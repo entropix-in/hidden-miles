@@ -66,7 +66,42 @@
   color: var(--studio-pine-dark);
   background: var(--studio-pine-wash);
 }
-.admin-nav-active { font-weight: 600; }
+.admin-nav-active {
+  position: relative;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--studio-pine) 35%, transparent);
+}
+.admin-nav-active::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.5rem;
+  inset-inline-start: -0.5rem;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--studio-pine);
+}
+.admin-nav-active svg { color: var(--studio-pine); }
+.admin-nav { display: grid; gap: var(--space-3); }
+.admin-nav-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.25rem 0.625rem;
+  border-radius: 0.375rem;
+  color: var(--studio-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-nav-heading:hover { color: var(--studio-text); }
+.admin-nav-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--studio-pine);
+}
+.admin-sidebar .admin-nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .admin-studio :is(.btn-primary, .btn-outline, .admin-icon-button) {
   min-height: 2.5rem;
@@ -260,7 +295,13 @@
 .admin-studio .admin-editor-input:focus-visible { outline-offset: -2px; }
 
 @media (min-width: 64rem) {
-  .admin-sidebar { border-block-end: 0; border-inline-end: 1px solid var(--studio-rule); }
+  .admin-sidebar { width: 13rem; border-block-end: 0; border-inline-end: 1px solid var(--studio-rule); }
+  .admin-sidebar[data-collapsed] { width: 4.5rem; padding-inline: 0.75rem; }
+  .admin-sidebar[data-collapsed] .admin-nav-label,
+  .admin-sidebar[data-collapsed] .admin-nav-heading { display: none; }
+  .admin-sidebar[data-collapsed] .admin-nav-link { justify-content: center; padding-inline: 0; }
+  .admin-sidebar[data-collapsed] .admin-nav-section { border-top: 1px solid var(--studio-rule); padding-top: var(--space-3); }
+  .admin-sidebar[data-collapsed] .admin-sidebar-top { justify-content: center; }
 }
 @media (pointer: coarse) {
   .admin-studio :is(.btn-primary, .btn-outline, .admin-icon-button, .field, .admin-nav-link) { min-height: 2.75rem; }

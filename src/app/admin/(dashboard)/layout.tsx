@@ -21,24 +21,26 @@ export default async function AdminDashboardLayout({
   await requireAdmin();
 
   return (
-    <div className="admin-studio admin-dashboard min-h-screen lg:grid lg:grid-cols-[208px_minmax(0,1fr)]">
+    <div className="admin-studio admin-dashboard min-h-screen lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
       <a href="#admin-main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
-      <AdminSidebar brand={<Link className="admin-brand" href="/admin"><Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10" /> Hidden Miles</Link>} actions={
+      <AdminSidebar brand={<Link className="admin-brand" href="/admin"><Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0" /> <span className="admin-nav-label">Hidden Miles</span></Link>} actions={
         <>
           <Link
             href="/"
             className="admin-nav-link"
+            title="View website"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
-            View website
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="admin-nav-label">View website</span>
           </Link>
           <form action={logoutAction}>
             <button
               type="submit"
               className="admin-nav-link w-full"
+              title="Sign out"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign out
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="admin-nav-label">Sign out</span>
             </button>
           </form>
         </>

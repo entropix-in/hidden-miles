@@ -4,6 +4,7 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteSavedBlockAction } from "@/app/admin/page-actions";
 import { blockDefinitionMap } from "@/lib/page-blocks";
 import { loadSavedBlocks } from "@/lib/pages";
+import { BlockTypeIcon } from "@/components/admin/page-builder/block-type-icon";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,10 @@ export default async function AdminBlocksPage() {
                 {blocks.map((block) => (
                   <tr key={block.id} className="admin-clickable-row">
                     <td>
-                      <Link href={`/admin/blocks/${block.id}`} className="admin-departure-package-title admin-row-link">{block.name}</Link>
+                      <Link href={`/admin/blocks/${block.id}`} className="admin-departure-package-link admin-row-link">
+                        <BlockTypeIcon type={block.type} />
+                        <span className="admin-departure-package-title">{block.name}</span>
+                      </Link>
                     </td>
                     <td data-mobile-label="Type">{blockDefinitionMap.get(block.type)?.label ?? block.type}</td>
                     <td data-mobile-label="Used on">{block.usedBy} {block.usedBy === 1 ? "page" : "pages"}</td>
