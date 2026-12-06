@@ -350,7 +350,7 @@ export function PersonalisedPlanner() {
           <span className="block">{step === 3 ? "Chat with us now." : "Drop us a WhatsApp message."}</span>
         </p>
         <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
-          className="btn btn-whatsapp btn-sm shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
+          className="btn btn-whatsapp shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
           <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us
         </a>
       </div>
