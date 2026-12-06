@@ -149,9 +149,6 @@ export function PersonalisedPlanner() {
               placeholder="Kerala, Bali, Japan…"
               className="field h-10 py-2 leading-5"
             />
-            <p className="field-hint">
-              Not sure yet? Leave it blank.
-            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
