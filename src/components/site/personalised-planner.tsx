@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 
@@ -318,6 +319,17 @@ export function PersonalisedPlanner() {
           </div>
         </form>
       )}
+
+      <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-sand-200 pt-5 text-center sm:flex-row sm:text-left">
+        <p className="type-small text-navy-700">
+          Want to connect directly?{" "}
+          <span className="block text-navy-500 sm:inline">Drop us a WhatsApp message.</span>
+        </p>
+        <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
+          className="btn btn-whatsapp btn-sm shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
+          <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us
+        </a>
+      </div>
     </div>
   );
 }
