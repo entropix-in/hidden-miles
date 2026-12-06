@@ -82,6 +82,7 @@ function mapTour(row: TourRow): AdminTour {
     addons: row.addons ?? [],
     hotels: row.hotels ?? [],
     gallery: row.gallery ?? [],
+    mobileImage: row.mobileImage || undefined,
     featured: Boolean(row.featured),
     status: row.status,
     pendingChanges: row.pendingChanges ?? undefined,

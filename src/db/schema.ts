@@ -76,6 +76,8 @@ export const tours = mysqlTable(
     >(),
     addons: json("addons").$type<TourAddon[]>(),
     hotels: json("hotels").$type<TourHotel[]>(),
+    /** Optional portrait cover shown on phones instead of the main cover. */
+    mobileImage: varchar("mobile_image", { length: 1000 }),
     /** Extra banner photos after the cover, in display order. */
     gallery: json("gallery").$type<string[]>(),
     featured: tinyint("featured").notNull().default(0),

@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD `mobile_image` varchar(1000);

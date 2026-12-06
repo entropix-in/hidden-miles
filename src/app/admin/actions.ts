@@ -320,6 +320,8 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   const addons = parseTourAddons(getString(formData, "addons"));
   const hotels = parseTourHotels(getString(formData, "hotels"));
   const gallery = parseGallery(getString(formData, "gallery"));
+  const mobileImageInput = getString(formData, "mobileImage");
+  const mobileImage = mediaPathPattern.test(mobileImageInput) ? mobileImageInput : undefined;
 
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
@@ -366,12 +368,13 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     addons,
     hotels,
     gallery,
+    mobileImage,
     featured: getBoolean(formData, "featured"),
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
   };
 
   await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)],
-    [...hotels.flatMap((hotel) => hotel.photos), ...gallery]);
+    [...hotels.flatMap((hotel) => hotel.photos), ...gallery, ...(mobileImage ? [mobileImage] : [])]);
   return { data, status: existing?.status };
 }
 

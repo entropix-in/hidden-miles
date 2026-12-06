@@ -24,7 +24,8 @@ export function AdminTourGallery({ initial = [] }: { initial?: string[] }) {
     <section className="admin-form-panel" data-field="gallery">
       <h2 className="text-base font-medium text-(--studio-text)">Banner photos</h2>
       <p className="mt-1 text-sm text-stone-600">
-        Shown in the tour page banner after the cover photo. Use the arrows to change the order.
+        When added, these make up the tour page banner and the cover photo is used on listing cards only.
+        Use the arrows to change the order.
       </p>
       <input type="hidden" name="gallery" value={JSON.stringify(photos)} />
 
@@ -39,7 +40,7 @@ export function AdminTourGallery({ initial = [] }: { initial?: string[] }) {
           {photos.map((photo, index) => (
             <li key={photo}>
               <Image src={photo} alt="" width={160} height={112} unoptimized />
-              <span className="admin-gallery-position">{index + 2}</span>
+              <span className="admin-gallery-position">{index + 1}</span>
               <div className="admin-gallery-tools">
                 <button type="button" aria-label={`Move photo ${index + 1} earlier`} disabled={index === 0}
                   onClick={() => move(index, -1)}><ChevronLeft size={14} aria-hidden /></button>

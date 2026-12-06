@@ -120,6 +120,13 @@
       "when": 1796585519028,
       "tag": "0016_tour_gallery",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1796585779503,
+      "tag": "0017_tour_mobile_image",
+      "breakpoints": true
     }
   ]
 }

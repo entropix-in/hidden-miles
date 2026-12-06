@@ -1706,3 +1706,5 @@ body:has(.admin-dashboard) {
 @media (prefers-reduced-motion: reduce) {
   .tour-hero-slide img, .tour-hero-progress span, .tour-hero-rail button, .tour-hero-rail button img { transition: none; }
 }
+/* A portrait mobile cover gets a taller banner on phones. */
+@media (max-width: 767px) { .tour-hero-gallery[data-mobile-cover] .tour-hero-main { aspect-ratio: 4 / 5; } }

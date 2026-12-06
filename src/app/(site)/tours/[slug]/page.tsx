@@ -84,9 +84,10 @@ export default async function TourDetailPage({
 
   // Only photos of this tour's own destination, without repeats, so the gallery
   // never shows another place.
-  // The package's own banner photos win. Without them, fall back to the cover plus
-  // photos of the same destination.
-  const gallery = tour.gallery?.length ? [...new Set([tour.image, ...tour.gallery].filter(Boolean))] : [
+  // The package's own banner photos win, and then the cover stays on listing cards only.
+  // Without them, fall back to the cover plus photos of the same destination.
+  const ownBanner = Boolean(tour.gallery?.length);
+  const gallery = ownBanner ? tour.gallery! : [
     tour.image,
     destination?.image,
     ...allTours
@@ -183,6 +184,7 @@ export default async function TourDetailPage({
             large: imageUrl(image, 1600),
             full: imageUrl(image, 1920),
             alt: index === 0 ? tour.title : `${tour.title}, photo ${index + 1}`,
+            mobile: index === 0 && !ownBanner && tour.mobileImage ? imageUrl(tour.mobileImage, 900) : undefined,
           }))}
         />
       </section>

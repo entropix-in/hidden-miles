@@ -7,7 +7,7 @@ import { AdminAuthoringForm } from "./admin-authoring-form";
 import { AdminContentEditor } from "./admin-content-editor";
 import { DestinationPicker, type DestinationOption } from "./admin-destination-picker";
 import { AdminPageUrl } from "./admin-page-url";
-import { CoverPhotoField } from "./admin-photo-upload";
+import { CoverPhotoField, MobileCoverPhotoField } from "./admin-photo-upload";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
@@ -221,6 +221,7 @@ export function AdminTourForm({
           </div>
           <div className="min-w-0">
             <CoverPhotoField initialValue={tour?.image} />
+            <MobileCoverPhotoField initialValue={tour?.mobileImage} />
           </div>
         </div>
       </section>

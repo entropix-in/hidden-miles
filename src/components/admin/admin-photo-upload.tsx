@@ -106,3 +106,18 @@ export function CoverPhotoField({ initialValue }: { initialValue?: string }) {
     </div>
   );
 }
+
+/** Optional portrait cover for phones. Without one, phones show the main cover cropped. */
+export function MobileCoverPhotoField({ initialValue }: { initialValue?: string }) {
+  const [value, setValue] = useState(initialValue ?? "");
+  return (
+    <div className="mt-5" data-field="mobileImage">
+      <input type="hidden" name="mobileImage" value={value} />
+      <AdminPhotoUpload label="Mobile cover photo" value={value} onUpload={([url]) => setValue(url)} />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="admin-editor-help">Optional portrait photo (4:5) shown in the banner on phones. Only used while the package has no banner photos.</p>
+        {value && <button type="button" className="admin-text-action admin-button-danger" onClick={() => setValue("")}>Remove</button>}
+      </div>
+    </div>
+  );
+}

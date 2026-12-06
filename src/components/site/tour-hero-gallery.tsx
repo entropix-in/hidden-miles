@@ -1,13 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LightboxGroup, useAutoplay } from "./lightbox";
 import { cn } from "@/lib/utils";
 
-type Photo = { thumb: string; large: string; full: string; alt: string };
+type Photo = { thumb: string; large: string; full: string; alt: string; mobile?: string };
+
+/** A slide photo, swapped for a portrait version on phones when the package has one. */
+function SlideImage({ photo, priority, sizes }: { photo: Photo; priority: boolean; sizes: string }) {
+  if (!photo.mobile) {
+    return <Image src={photo.large} alt={photo.alt} fill priority={priority} sizes={sizes} className="object-cover" />;
+  }
+  const common = { alt: photo.alt, fill: true, priority, sizes };
+  const { props: { srcSet: mobile } } = getImageProps({ ...common, src: photo.mobile, sizes: "100vw" });
+  const { props: desktop } = getImageProps({ ...common, src: photo.large });
+  return (
+    <picture>
+      <source media="(max-width: 767px)" srcSet={mobile} />
+      <img {...desktop} alt={photo.alt} className="object-cover" />
+    </picture>
+  );
+}
 
 /**
  * Tour page hero. A large carousel that moves on by itself, with every photo listed in a
@@ -39,6 +55,7 @@ export function TourHeroGallery({ photos }: { photos: Photo[] }) {
 
   return (
     <LightboxGroup className={cn("tour-hero-gallery", many && "has-rail")} data-autoplay-scope=""
+      data-mobile-cover={photos[0]?.mobile ? "" : undefined}
       photos={photos.map((photo) => ({ src: photo.full, alt: photo.alt }))}>
       <div className="tour-hero-main">
         <div className="tour-hero-viewport" ref={viewport}>
@@ -46,8 +63,8 @@ export function TourHeroGallery({ photos }: { photos: Photo[] }) {
             {photos.map((photo, index) => (
               <button type="button" key={`${photo.large}-${index}`} className="tour-hero-slide" data-lightbox={index}
                 data-active={index === selected || undefined} aria-label={`View ${photo.alt} full screen`}>
-                <Image src={photo.large} alt={photo.alt} fill priority={index === 0}
-                  sizes={many ? "(min-width: 1024px) 70vw, 100vw" : "100vw"} className="object-cover" />
+                <SlideImage photo={photo} priority={index === 0}
+                  sizes={many ? "(min-width: 1024px) 70vw, 100vw" : "100vw"} />
               </button>
             ))}
           </div>

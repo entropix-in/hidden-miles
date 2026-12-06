@@ -67,6 +67,8 @@ export type Tour = {
   addons?: TourAddon[];
   /** Where the group stays, each hotel tagged with its nights. */
   hotels?: TourHotel[];
+  /** Optional portrait cover for phones. */
+  mobileImage?: string;
   /** Extra banner photos shown after the cover on the tour page. */
   gallery?: string[];
   featured?: boolean;
