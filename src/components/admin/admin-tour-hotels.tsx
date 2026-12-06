@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { BedDouble, Plus, Star, Trash2, X } from "lucide-react";
+import { BedDouble, ChevronDown, Plus, Star, Trash2, X } from "lucide-react";
 import { AdminCheckbox } from "./admin-checkbox";
 import { AdminSelect } from "./admin-select";
 import { AdminPhotoUpload } from "./admin-photo-upload";
@@ -31,6 +31,8 @@ function useNightCount(initial: number) {
  */
 export function AdminTourHotels({ initial = [], initialNights }: { initial?: TourHotel[]; initialNights: number }) {
   const [hotels, setHotels] = useState<TourHotel[]>(initial);
+  // One hotel open at a time, like itinerary days. Start with the first one open.
+  const [open, setOpen] = useState<string | null>(initial[0]?.id ?? null);
   const nightCount = useNightCount(initialNights);
   const nights = Array.from({ length: nightCount }, (_, index) => index + 1);
   const toneOf = (id: string) => hotels.findIndex((hotel) => hotel.id === id) % TONES;
@@ -56,8 +58,11 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
   function add() {
     if (hotels.length >= MAX_HOTELS) return;
     // Start the new hotel on the nights nobody has claimed yet, which is what's usually wanted.
+    const id = newHotelId();
+    setOpen(id);
+    requestAnimationFrame(() => document.getElementById(`hotel-name-${id}`)?.focus());
     setHotels((current) => [...current, {
-      id: newHotelId(), name: "", location: "", stars: 4, roomType: "", description: "",
+      id, name: "", location: "", stars: 4, roomType: "", description: "",
       photos: [], nights: unassigned, orSimilar: true,
     }]);
   }
@@ -101,11 +106,26 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
       {hotels.length ? (
         <ol className="mt-4 space-y-3">
           {hotels.map((hotel, index) => (
-            <li key={hotel.id} className="admin-hotel-card" data-tone={index % TONES}>
+            <li key={hotel.id} className="admin-itinerary-day admin-hotel-card" data-tone={index % TONES}
+              data-open={open === hotel.id || undefined}>
+              <h3>
+                <button type="button" className="admin-day-toggle" aria-expanded={open === hotel.id}
+                  aria-controls={`hotel-panel-${hotel.id}`} onClick={() => setOpen(open === hotel.id ? null : hotel.id)}>
+                  <span className="admin-day-number admin-hotel-nights">
+                    {hotel.nights.length ? nightsLabel(hotel.nights) : "No nights"}
+                  </span>
+                  <span className="admin-day-title">
+                    {hotel.name || <span className="text-(--studio-muted)">Unnamed hotel</span>}
+                    {hotel.location && <span className="admin-hotel-location"> · {hotel.location}</span>}
+                  </span>
+                  <ChevronDown size={17} aria-hidden />
+                </button>
+              </h3>
+              <div id={`hotel-panel-${hotel.id}`} hidden={open !== hotel.id} className="admin-hotel-body">
               <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_0.7fr] sm:items-end">
                 <div>
                   <label htmlFor={`hotel-name-${hotel.id}`} className="field-label">Hotel name</label>
-                  <input id={`hotel-name-${hotel.id}`} value={hotel.name} maxLength={160} required
+                  <input id={`hotel-name-${hotel.id}`} value={hotel.name} maxLength={160}
                     placeholder="e.g. The Lalit Grand Palace" className="field h-10"
                     onChange={(event) => update(hotel.id, "name", event.target.value)} />
                 </div>
@@ -196,6 +216,7 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
                   onClick={() => setHotels((current) => current.filter((item) => item.id !== hotel.id))}>
                   <Trash2 className="h-4 w-4" />
                 </button>
+              </div>
               </div>
             </li>
           ))}
