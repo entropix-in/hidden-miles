@@ -7,6 +7,7 @@ import {
   FileText,
   Handshake,
   Library,
+  BedDouble,
   Ticket,
   Inbox,
   LayoutDashboard,
@@ -25,6 +26,7 @@ const links = [
   { href: "/admin/bookings", label: "Booking requests", icon: Ticket },
   { href: "/admin/discounts", label: "Discounts", icon: Percent },
   { href: "/admin/destinations", label: "Destinations", icon: MapPin },
+  { href: "/admin/hotels", label: "Hotel library", icon: BedDouble },
   { href: "/admin/experiences", label: "Experiences", icon: Sparkles },
   {
     href: "/admin/testimonials",

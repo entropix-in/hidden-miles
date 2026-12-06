@@ -127,6 +127,13 @@
       "when": 1796585779503,
       "tag": "0017_tour_mobile_image",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1796586216054,
+      "tag": "0018_hotel_library",
+      "breakpoints": true
     }
   ]
 }

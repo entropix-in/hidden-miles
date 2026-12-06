@@ -1,5 +1,6 @@
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminTourForm } from "@/components/admin/admin-tour-form";
+import { loadLibraryHotels } from "@/lib/hotel-library";
 import { loadAdminDestinations, loadAdminExperiences } from "@/lib/content";
 import { destinations as staticDestinations } from "@/data/destinations";
 import { experiences as staticExperiences } from "@/data/experiences";
@@ -14,6 +15,7 @@ export default async function NewTourPage() {
         title="Create a package"
       />
       <AdminTourForm
+        hotelLibrary={await loadLibraryHotels()}
         destinationOptions={(destinations.status.seeded ? destinations.data : staticDestinations)
           .map(({ slug, name, region }) => ({ slug, name, region }))}
         experienceOptions={options.map((experience) => ({

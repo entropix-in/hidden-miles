@@ -16,7 +16,33 @@ export type TourHotel = {
   nights: number[];
   /** Shows "or similar" because the exact property can change. */
   orSimilar: boolean;
+  /** Set when this hotel comes from the hotel library; its shared fields then follow the library. */
+  libraryId?: number;
 };
+
+/** A hotel saved for reuse. Packages add their own nights, room type and "or similar". */
+export type LibraryHotel = Pick<TourHotel, "name" | "location" | "stars" | "description" | "photos"> & { id: number };
+
+/** Copies a library hotel's shared fields onto a package's hotel. */
+export function withLibraryFields(hotel: TourHotel, library: LibraryHotel): TourHotel {
+  return {
+    ...hotel, libraryId: library.id, name: library.name, location: library.location,
+    stars: library.stars, description: library.description, photos: library.photos,
+  };
+}
+
+/** Cleans the shared fields of a hotel posted by the library editor. */
+export function parseLibraryHotelFields(input: Record<string, unknown>) {
+  return {
+    name: text(input.name, 160),
+    location: text(input.location, 120),
+    stars: Math.min(5, Math.max(0, Math.round(Number(input.stars) || 0))),
+    description: text(input.description, 600),
+    photos: (Array.isArray(input.photos) ? input.photos : [])
+      .filter((photo): photo is string => typeof photo === "string" && mediaPathPattern.test(photo))
+      .slice(0, MAX_HOTEL_PHOTOS),
+  };
+}
 
 export const MAX_HOTELS = 12;
 export const MAX_HOTEL_PHOTOS = 12;
@@ -60,6 +86,7 @@ export function parseTourHotels(raw: string): TourHotel[] {
         .slice(0, MAX_HOTEL_PHOTOS),
       nights: [...new Set(nights)].sort((a, b) => a - b),
       orSimilar: candidate.orSimilar === true,
+      ...(Number.isInteger(candidate.libraryId) && Number(candidate.libraryId) > 0 ? { libraryId: Number(candidate.libraryId) } : {}),
     });
     if (hotels.length === MAX_HOTELS) break;
   }

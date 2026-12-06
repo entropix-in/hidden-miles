@@ -18,6 +18,7 @@ import { defaultTourCities } from "@/lib/tour-cities";
 import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourAddons } from "./admin-tour-addons";
 import { AdminTourHotels } from "./admin-tour-hotels";
+import type { LibraryHotel } from "@/lib/tour-hotels";
 import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
 
@@ -152,7 +153,9 @@ export function AdminTourForm({
   tour,
   experienceOptions,
   destinationOptions,
+  hotelLibrary = [],
 }: {
+  hotelLibrary?: LibraryHotel[];
   tour?: AdminTour;
   experienceOptions: ExperienceOption[];
   destinationOptions: DestinationOption[];
@@ -346,7 +349,7 @@ export function AdminTourForm({
 
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
       <AdminItineraryEditor initialDays={tour?.itinerary} />
-      <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} />
+      <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary} />
 
     </AdminAuthoringForm>
   );

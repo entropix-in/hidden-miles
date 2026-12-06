@@ -22,6 +22,7 @@ import {
   testimonials as testimonialsTable,
   tourDepartures as tourDeparturesTable,
   tours as toursTable,
+  libraryHotels as libraryHotelsTable,
 } from "@/db/schema";
 import { readRichValues, type RichFields } from "@/lib/rich-fields";
 import { parseContentBlocks, readContentText, type ContentBlock } from "@/lib/content-blocks";
@@ -36,7 +37,8 @@ import { isBadgeIconKey } from "@/lib/badge-icons";
 import type { EnquiryStatus } from "@/lib/types";
 import { parseTourCities } from "@/lib/tour-cities";
 import { parseTourAddons } from "@/lib/addons";
-import { parseTourHotels } from "@/lib/tour-hotels";
+import { parseTourHotels, withLibraryFields, type TourHotel } from "@/lib/tour-hotels";
+import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
 import {
   ensureContentSeeded,
@@ -58,6 +60,20 @@ function coverPhoto(formData: FormData, existing?: string) {
   const image = getString(formData, "image");
   if (mediaPathPattern.test(image) || (image && image === existing)) return image;
   throw new FieldError("image", "Upload a cover photo.");
+}
+
+/** Library hotels always save with the library's current details; a deleted one stays as the package's own. */
+async function withCurrentLibraryHotels(db: AppDb, hotels: TourHotel[]) {
+  const ids = [...new Set(hotels.map((hotel) => hotel.libraryId).filter((id): id is number => Boolean(id)))];
+  if (!ids.length) return hotels;
+  const rows = await db.select().from(libraryHotelsTable).where(inArray(libraryHotelsTable.id, ids));
+  return hotels.map((hotel) => {
+    const row = rows.find((item) => item.id === hotel.libraryId);
+    if (row) return withLibraryFields(hotel, toLibraryHotel(row));
+    const own = { ...hotel };
+    delete own.libraryId;
+    return own;
+  });
 }
 
 const MAX_GALLERY_PHOTOS = 24;
@@ -318,7 +334,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     throw new FieldError("departureCities", "Add at least one departure city.");
   }
   const addons = parseTourAddons(getString(formData, "addons"));
-  const hotels = parseTourHotels(getString(formData, "hotels"));
+  const hotels = await withCurrentLibraryHotels(db, parseTourHotels(getString(formData, "hotels")));
   const gallery = parseGallery(getString(formData, "gallery"));
   const mobileImageInput = getString(formData, "mobileImage");
   const mobileImage = mediaPathPattern.test(mobileImageInput) ? mobileImageInput : undefined;

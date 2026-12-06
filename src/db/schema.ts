@@ -442,6 +442,23 @@ export const pages = mysqlTable(
   (table) => [uniqueIndex("uniq_pages_slug").on(table.slug)],
 );
 
+/**
+ * Hotel library: hotels reused across packages. Packages keep a copy of the shared fields
+ * (with libraryId); saving a library hotel rewrites those copies so every package stays in sync.
+ */
+export const libraryHotels = mysqlTable("library_hotels", {
+  id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+  name: varchar("name", { length: 160 }).notNull(),
+  location: varchar("location", { length: 120 }).notNull().default(""),
+  stars: int("stars").notNull().default(0),
+  description: text("description").notNull(),
+  photos: json("photos").$type<string[]>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+});
+
+export type LibraryHotelRow = typeof libraryHotels.$inferSelect;
+
 /** Reusable blocks: pages reference them by id, so edits sync everywhere. */
 export const savedBlocks = mysqlTable("saved_blocks", {
   id: bigint("id", { mode: "number", unsigned: true })
