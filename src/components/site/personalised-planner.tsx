@@ -123,20 +123,35 @@ export function PersonalisedPlanner() {
             <CheckCircle2 className="h-7 w-7" />
           </span>
           <h3 className="type-h3 mt-5 text-ink">Your brief is with us{contact.name ? `, ${contact.name.split(" ")[0]}` : ""}</h3>
-          <p className="type-small mt-1.5 text-navy-600">A travel specialist is on it.</p>
-          <ul className="mx-auto mt-6 max-w-xs space-y-3 text-left">
-            <li className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand-100 text-gold-700"><Clock3 className="h-4 w-4" aria-hidden /></span>
-              <span className="text-sm text-navy-700"><strong className="font-semibold text-ink">First itinerary</strong> within 24 hours</span>
-            </li>
-            <li className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand-100 text-gold-700"><MessageCircle className="h-4 w-4" aria-hidden /></span>
-              <span className="min-w-0 text-sm text-navy-700">
-                Sent on <strong className="font-semibold text-ink">WhatsApp</strong>
-                {contact.email && <span className="block truncate text-xs text-navy-500">Copy to {contact.email}</span>}
+          <p className="type-small mx-auto mt-1.5 max-w-xs text-navy-600">
+            We&apos;ve received it and a travel specialist will get back to you shortly.
+          </p>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-sand-300 bg-sand-50 text-left">
+            <div className="flex items-baseline justify-between gap-3 border-b border-sand-300 px-4 py-3">
+              <span className="text-[13px] font-medium text-navy-500">Your brief</span>
+              <span className="truncate font-semibold text-ink">{trip.destination.trim() || "Open to ideas"}</span>
+            </div>
+            <dl className="grid grid-cols-3 divide-x divide-sand-300 border-b border-sand-300">
+              {[["When", trip.when], ["Length", trip.duration], ["Style", trip.style]].map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse px-4 py-3">
+                  <dt className="mt-0.5 text-xs text-navy-500">{label}</dt>
+                  <dd className="truncate text-sm font-semibold text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {contact.message.trim() && (
+              <p className="line-clamp-3 border-b border-sand-300 px-4 py-3 text-sm italic text-navy-700">
+                &ldquo;{contact.message.trim()}&rdquo;
+              </p>
+            )}
+            <div className="flex items-center gap-2.5 px-4 py-3 text-sm text-navy-700">
+              <Clock3 className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+              <span className="min-w-0 truncate">
+                Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
+                {contact.email && <> · {contact.email}</>}
               </span>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       ) : step === 0 ? (
         <form
