@@ -26,7 +26,7 @@ import {
   libraryHotels as libraryHotelsTable,
 } from "@/db/schema";
 import { readRichValues, type RichFields } from "@/lib/rich-fields";
-import { parseContentBlocks, readContentText, type ContentBlock } from "@/lib/content-blocks";
+import { parseContentBlocks, type ContentBlock } from "@/lib/content-blocks";
 import { mediaPathPattern } from "@/lib/media-path";
 import { photoExists } from "@/lib/media";
 import { slugify } from "@/lib/utils";
@@ -41,6 +41,7 @@ import { parseTourAddons } from "@/lib/addons";
 import { parseTourHotels, withLibraryFields, type TourHotel } from "@/lib/tour-hotels";
 import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
+import { parseItineraryDayFields } from "@/lib/itinerary-day";
 import {
   ensureContentSeeded,
   markContentSeeded,
@@ -296,27 +297,23 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
 
   const days = formData.getAll("itineraryDay").map(String);
   const itineraryTitles = formData.getAll("itineraryTitle").map(String);
-  const itineraryDescriptions = formData
-    .getAll("itineraryDescription")
-    .map(String);
   const itineraryBadges = formData.getAll("itineraryBadges").map(String);
-  const itineraryContent = formData.getAll("itineraryContent").map(String);
+  const itineraryFields = formData.getAll("itineraryFields").map(String);
   const itinerary = itineraryTitles.flatMap((rawTitle, index) => {
     const title = rawTitle.trim();
-    const contentBlocks = parseContentBlocks(itineraryContent[index] ?? "");
+    const fields = parseItineraryDayFields(itineraryFields[index] ?? "");
     const badges = parseItineraryBadges(itineraryBadges[index] ?? "");
     if (!title) {
-      if (strict && (contentBlocks.length || badges.length)) throw new FieldError("itineraryTitle", `Add a title for itinerary day ${index + 1}.`);
+      const hasContent = Object.values(fields).some((value) => Array.isArray(value) ? value.length : Boolean(value));
+      if (strict && (hasContent || badges.length)) throw new FieldError("itineraryTitle", `Add a title for itinerary day ${index + 1}.`);
       return [];
     }
     return [{
       day: Number(days[index]) || index + 1,
       title,
-      description: itineraryContent.length
-        ? readContentText(contentBlocks) : (itineraryDescriptions[index] ?? "").trim(),
-      contentBlocks,
+      ...fields,
       badges,
-      manualBadges: itineraryContent.length > 0 && itineraryBadges[index] !== "",
+      manualBadges: itineraryBadges[index] !== "",
     }];
   });
 
@@ -391,8 +388,8 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
   };
 
-  await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)],
-    [...hotels.flatMap((hotel) => hotel.photos), ...gallery, ...(mobileImage ? [mobileImage] : [])]);
+  await requireSavedPhotos(data.image, data.contentBlocks ?? [],
+    [...hotels.flatMap((hotel) => hotel.photos), ...itinerary.flatMap((day) => day.photos ?? []), ...gallery, ...(mobileImage ? [mobileImage] : [])]);
   return { data, status: existing?.status };
 }
 

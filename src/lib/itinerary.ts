@@ -1,3 +1,4 @@
+import { dayText } from "./itinerary-day";
 import type { ItineraryBadge, ItineraryDay } from "@/data/tours";
 
 type BadgeRule = ItineraryBadge & {
@@ -55,7 +56,7 @@ const badgeRules: BadgeRule[] = [
 ];
 
 export function deriveItineraryBadges(day: ItineraryDay): ItineraryBadge[] {
-  const text = `${day.title} ${day.description}`;
+  const text = dayText(day);
   const badges: ItineraryBadge[] = [];
 
   for (const rule of badgeRules) {

@@ -354,7 +354,7 @@ export function AdminTourForm({
       </section>
 
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
-      <AdminItineraryEditor initialDays={tour?.itinerary} />
+      <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName} />
       <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary} />
 
     </AdminAuthoringForm>

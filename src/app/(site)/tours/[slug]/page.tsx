@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import {
   Check,
   Clock,
-  Download,
   Heart,
   MapPin,
   Minus,
@@ -20,6 +19,7 @@ import {
 import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ItineraryTimeline } from "@/components/site/itinerary-timeline";
+import { DownloadItineraryButton } from "@/components/site/download-itinerary-button";
 import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
 import { TourCard } from "@/components/site/tour-card";
@@ -168,13 +168,10 @@ export default async function TourDetailPage({
             <button type="button" className="btn btn-light btn-sm">
               <Share2 className="h-4 w-4" /> Share
             </button>
-            <a
-              href={`/tours/${tour.slug}`}
-              className="btn btn-light btn-sm"
-              aria-label="Download brochure"
-            >
-              <Download className="h-4 w-4" /> Brochure
-            </a>
+            <DownloadItineraryButton tour={{
+              slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
+              nights: tour.nights, image: tour.image, itinerary: tour.itinerary, hotels: tour.hotels,
+            }} />
           </div>
         </div>
       </section>

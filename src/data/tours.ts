@@ -4,6 +4,7 @@ import type { ContentBlock } from "@/lib/content-blocks";
 import type { TourCity } from "@/lib/tour-cities";
 import type { TourAddon } from "@/lib/addons";
 import type { TourHotel } from "@/lib/tour-hotels";
+import type { ItineraryLayout } from "@/lib/itinerary-day";
 import magicalKashmir from "./seed-tours/magical-kashmir.json";
 
 export type ItineraryBadgeKind =
@@ -20,13 +21,33 @@ export type ItineraryBadge = {
   icon?: string;
 };
 
+/** One day of a package. The website and the itinerary PDF both read these fields. */
 export type ItineraryDay = {
   day: number;
+  /** Headline for the day, e.g. "Into the land of clouds". */
   title: string;
+  /** Intro paragraph. Required reading for the "glance" layout, optional above the slots. */
   description: string;
+  /** Unset means "slots". */
+  layout?: ItineraryLayout;
+  morning?: string;
+  afternoon?: string;
+  evening?: string;
+  /** "glance" layout: e.g. "8:00 AM – Journey to Dirang". */
+  timeLine?: string;
+  /** "glance" layout: short points under the intro. */
+  bullets?: string[];
+  sightseeing?: string[];
+  /** "glance" layout: e.g. { value: "160 km", label: "Scenic mountain drive" }. */
+  stat?: { value: string; label: string };
+  /** Overrides the overnight town taken from the package hotels. */
+  overnight?: string;
+  /** Up to two uploaded photos. */
+  photos?: string[];
   badges?: ItineraryBadge[];
-  contentBlocks?: ContentBlock[];
   manualBadges?: boolean;
+  /** Rich text from before the structured fields. Still read for its gallery photos. */
+  contentBlocks?: ContentBlock[];
 };
 
 export type Tour = {

@@ -1893,3 +1893,73 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 .admin-hotel-picker li img { width: 3rem; height: 2.25rem; flex-shrink: 0; border-radius: 0.375rem; object-fit: cover; }
 .admin-hotel-picker-search:focus-within { border-color: var(--studio-pine); box-shadow: 0 0 0 3px var(--studio-pine-wash); }
 .admin-studio .admin-hotel-picker-search input:focus, .admin-studio .admin-hotel-picker-search input:focus-visible { outline: none; box-shadow: none; }
+
+/* Itinerary day fields and PDF preview */
+.admin-day-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.admin-day-layout legend { margin-block-end: var(--space-2); }
+.admin-day-layout label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--studio-field);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+.admin-day-layout label[data-checked] { border-color: currentColor; background: var(--studio-inset); }
+.admin-day-layout input { margin-block-start: 0.2rem; }
+.admin-day-layout strong { display: block; font-size: 0.875rem; }
+.admin-day-layout small { display: block; margin-block-start: 0.15rem; opacity: 0.75; font-size: 0.8125rem; line-height: 1.4; }
+.admin-day-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.admin-day-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.admin-day-photos:not(:empty) { margin-block-end: var(--space-3); }
+.admin-day-photo { position: relative; }
+.admin-day-photo img { width: 7.5rem; height: 5.6rem; object-fit: cover; border-radius: 0.375rem; }
+.admin-day-photo button {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  color: #fff;
+}
+.admin-pdf-dialog {
+  width: min(64rem, calc(100vw - 2rem));
+  height: calc(100dvh - 2rem);
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.admin-pdf-dialog[open] { display: flex; flex-direction: column; }
+.admin-pdf-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+.admin-pdf-dialog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-block-end: 1px solid var(--studio-rule);
+}
+.admin-pdf-dialog iframe { flex: 1; width: 100%; border: 0; }
+.admin-pdf-dialog[open] { margin: auto; inset: 0; }
