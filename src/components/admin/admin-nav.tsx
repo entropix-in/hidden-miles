@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarCheck,
+  FileText,
+  Library,
   Ticket,
   Inbox,
   LayoutDashboard,
@@ -29,6 +31,8 @@ const links = [
     icon: MessageSquareQuote,
   },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+  { href: "/admin/pages", label: "Pages", icon: FileText },
+  { href: "/admin/blocks", label: "Block library", icon: Library },
 ];
 
 export function AdminNav({ onNavigate }: { onNavigate: () => void }) {

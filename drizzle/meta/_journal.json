@@ -78,6 +78,13 @@
       "when": 1795562263051,
       "tag": "0010_addons_discounts",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1796553828619,
+      "tag": "0011_pages",
+      "breakpoints": true
     }
   ]
 }

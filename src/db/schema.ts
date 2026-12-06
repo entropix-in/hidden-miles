@@ -22,6 +22,7 @@ import {
 } from "drizzle-orm/mysql-core";
 
 import type { ContentBlock } from "@/lib/content-blocks";
+import type { PageBlock } from "@/lib/page-blocks";
 
 const photoData = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "mediumblob",
@@ -407,3 +408,41 @@ export type BookingRow = typeof bookings.$inferSelect;
 export type DiscountRow = typeof discounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type AuthSessionRow = typeof authSessions.$inferSelect;
+
+export const pages = mysqlTable(
+  "pages",
+  {
+    id: bigint("id", { mode: "number", unsigned: true })
+      .autoincrement()
+      .primaryKey(),
+    slug: varchar("slug", { length: 190 }).notNull(),
+    title: varchar("title", { length: 190 }).notNull(),
+    description: varchar("description", { length: 320 }).notNull().default(""),
+    blocks: json("blocks").$type<PageBlock[]>().notNull(),
+    published: tinyint("published").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .onUpdateNow(),
+  },
+  (table) => [uniqueIndex("uniq_pages_slug").on(table.slug)],
+);
+
+/** Reusable blocks: pages reference them by id, so edits sync everywhere. */
+export const savedBlocks = mysqlTable("saved_blocks", {
+  id: bigint("id", { mode: "number", unsigned: true })
+    .autoincrement()
+    .primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  type: varchar("type", { length: 40 }).notNull(),
+  data: json("data").$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .onUpdateNow(),
+});
+
+export type PageRow = typeof pages.$inferSelect;
+export type SavedBlockRow = typeof savedBlocks.$inferSelect;
