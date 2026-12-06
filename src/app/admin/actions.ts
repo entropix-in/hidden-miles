@@ -394,6 +394,35 @@ export async function deleteTourAction(formData: FormData) {
   succeed("/admin/tours", "Package deleted.");
 }
 
+/** Copy a package as a new draft (departures and bookings stay with the original), then open it for editing. */
+export async function duplicateTourAction(formData: FormData) {
+  await requireAdmin();
+  let copyId = 0;
+
+  try {
+    const db = requireDb();
+    const [source] = await db.select().from(toursTable)
+      .where(eq(toursTable.id, parseId(getString(formData, "id")))).limit(1);
+    if (!source) throw new Error("Package not found.");
+    const base = `${source.slug.replace(/-copy(?:-\d+)?$/, "")}-copy`.slice(0, 180);
+    const taken = new Set((await db.select({ slug: toursTable.slug }).from(toursTable)
+      .where(sql`${toursTable.slug} LIKE ${`${base}%`}`)).map((row) => row.slug));
+    let slug = base;
+    for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`;
+    const copy: Omit<typeof source, "id" | "createdAt" | "updatedAt"> & Partial<typeof source> = { ...source };
+    delete copy.id; delete copy.createdAt; delete copy.updatedAt;
+    const [created] = await db.insert(toursTable).values({
+      ...copy, slug, title: `${source.title} (copy)`.slice(0, 190),
+      urlAliases: null, featured: 0, status: "draft",
+    }).$returningId();
+    copyId = Number(created.id);
+  } catch (error) {
+    fail("/admin/tours", error);
+  }
+
+  succeed(`/admin/tours/${copyId}/edit`, "Package duplicated as a draft. Edit it, then publish.");
+}
+
 const tourStatusNotices: Record<TourStatus, string> = {
   published: "Package published. It is live on the website.",
   draft: "Package unpublished. It is now a draft.",

@@ -11,6 +11,7 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTourAction } from "@/app/admin/actions";
 import { loadAdminTours } from "@/lib/content";
 import { formatINR, imageUrl } from "@/lib/utils";
+import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge } from "@/components/admin/admin-tour-status";
 
 import { AdminSelect } from "@/components/admin/admin-select";
@@ -174,6 +175,7 @@ export default async function AdminToursPage({ searchParams }: {
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
                 </Link>
+                <AdminTourDuplicateButton id={tour._id} title={tour.title} compact />
                 <AdminDeleteButton
                   action={deleteTourAction}
                   id={tour._id}
