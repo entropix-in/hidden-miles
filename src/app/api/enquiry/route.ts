@@ -44,7 +44,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  // Email is optional for enquiries (WhatsApp is the main contact), but must be valid when given.
+  if ((email || type === "newsletter") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json(
       { ok: false, error: "Please enter a valid email address." },
       { status: 400 },
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
 
   if (type !== "newsletter" && (!name || phone.replace(/\D/g, "").length < 8)) {
     return NextResponse.json(
-      { ok: false, error: "Please share your name and a valid phone number." },
+      { ok: false, error: "Please share your name and a valid WhatsApp number." },
       { status: 400 },
     );
   }

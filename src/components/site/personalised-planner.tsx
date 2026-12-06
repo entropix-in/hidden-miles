@@ -114,7 +114,7 @@ export function PersonalisedPlanner() {
           <h3 className="type-h3 mt-5 text-ink">Your brief is with us.</h3>
           <p className="type-small mt-2 text-navy-700">
             A Hidden Miles specialist will send your first itinerary within 24
-            hours. Keep an eye on {contact.email || "your inbox"}.
+            hours. Keep an eye on WhatsApp{contact.email ? ` and ${contact.email}` : ""}.
           </p>
         </div>
       ) : step === 0 ? (
@@ -239,12 +239,11 @@ export function PersonalisedPlanner() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="planner-email" className="field-label">
-                Email
+                Email <span className="font-normal text-navy-500">(optional)</span>
               </label>
               <input
                 id="planner-email"
                 type="email"
-                required
                 value={contact.email}
                 onChange={(event) =>
                   setContact((current) => ({ ...current, email: event.target.value }))
@@ -256,11 +255,15 @@ export function PersonalisedPlanner() {
             </div>
             <div>
               <label htmlFor="planner-phone" className="field-label">
-                Phone
+                WhatsApp number
               </label>
               <input
                 id="planner-phone"
+                type="tel"
+                inputMode="tel"
                 required
+                pattern="[+0-9 ()-]{8,}"
+                title="Enter your WhatsApp number, e.g. +91 98765 43210"
                 value={contact.phone}
                 onChange={(event) =>
                   setContact((current) => ({ ...current, phone: event.target.value }))
