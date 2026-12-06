@@ -42,7 +42,7 @@ export type ItineraryDay = {
   stat?: { value: string; label: string };
   /** Overrides the overnight town taken from the package hotels. */
   overnight?: string;
-  /** Up to two uploaded photos. */
+  /** Uploaded photos: a carousel on the website, the first two in the PDF. */
   photos?: string[];
   badges?: ItineraryBadge[];
   manualBadges?: boolean;

@@ -10,7 +10,9 @@ export type ItineraryLayout = "slots" | "glance";
 
 export const DAY_TEXT_LIMIT = 700;
 export const DAY_LIST_LIMIT = 8;
-export const DAY_PHOTO_LIMIT = 2;
+export const DAY_PHOTO_LIMIT = 12;
+/** The PDF page has room for two photos; it uses the first two. */
+export const PDF_PHOTO_LIMIT = 2;
 
 export const daySlots = [
   { key: "morning", label: "Morning" },
@@ -51,7 +53,8 @@ export function parseItineraryDayFields(raw: string): ItineraryDayFields {
     sightseeing: list(input.sightseeing, 60),
     stat: text(stat.value, 24) ? { value: text(stat.value, 24), label: text(stat.label, 40) } : undefined,
     overnight: text(input.overnight, 40) || undefined,
-    photos: list(input.photos, 200).filter((photo) => mediaPathPattern.test(photo)).slice(0, DAY_PHOTO_LIMIT),
+    photos: (Array.isArray(input.photos) ? input.photos : []).map((photo) => text(photo, 200))
+      .filter((photo) => mediaPathPattern.test(photo)).slice(0, DAY_PHOTO_LIMIT),
   };
   for (const key of Object.keys(fields) as (keyof ItineraryDayFields)[]) {
     const value = fields[key];

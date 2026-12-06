@@ -1,5 +1,5 @@
 import type { Tour } from "@/data/tours";
-import { dayPhotos, filledSlots, type ItineraryLayout } from "@/lib/itinerary-day";
+import { PDF_PHOTO_LIMIT, dayPhotos, filledSlots, type ItineraryLayout } from "@/lib/itinerary-day";
 import { hotelForNight } from "@/lib/tour-hotels";
 import { mediaPathPattern } from "@/lib/media-path";
 
@@ -39,6 +39,7 @@ export type PdfDay = {
 
 export type PdfTour = {
   title: string;
+  destination: string;
   subtitle: string;
   duration: string;
   days: number;
@@ -49,7 +50,7 @@ export type PdfTour = {
 
 /** The day's photos, else the hotel it ends at, else the one it left. */
 function pagePhotos(day: Tour["itinerary"][number], hotels: Tour["hotels"]) {
-  const own = dayPhotos(day);
+  const own = dayPhotos(day).slice(0, PDF_PHOTO_LIMIT);
   if (own.length) return own;
   const hotel = hotelForNight(hotels, day.day) ?? hotelForNight(hotels, day.day - 1);
   return hotel?.photos.slice(0, 1) ?? [];
@@ -73,12 +74,15 @@ export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "day
       stat: day.stat,
       overnight: last ? undefined : day.overnight || hotelForNight(tour.hotels, day.day)?.location || undefined,
       last,
-      photos: pagePhotos(day, tour.hotels).map((photo) => pdfImageUrl(photo, origin, 900)),
+      // The last page has two photo stamps; the cover fills the second when the day has one photo.
+      photos: (last && pagePhotos(day, tour.hotels).length < 2 ? [...pagePhotos(day, tour.hotels), tour.image] : pagePhotos(day, tour.hotels))
+        .map((photo) => pdfImageUrl(photo, origin, 900)),
     };
   });
   const stops = [...new Set(itinerary.flatMap((day) => day.overnight ? [day.overnight] : []))];
   return {
     title: tour.title,
+    destination: tour.destinationName,
     subtitle: `${tour.days} days in ${tour.destinationName}`,
     duration: `${tour.days}D ${tour.nights}N`,
     days: tour.days,

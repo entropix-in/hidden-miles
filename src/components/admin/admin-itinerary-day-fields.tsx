@@ -112,7 +112,7 @@ export function AdminItineraryDayFields({ value, onChange }: {
           ))}
         </div>
         {photos.length < DAY_PHOTO_LIMIT ? (
-          <AdminPhotoUpload label={`Photos (up to ${DAY_PHOTO_LIMIT})`} multiple
+          <AdminPhotoUpload label={`Photos (up to ${DAY_PHOTO_LIMIT}; the PDF uses the first two)`} multiple
             onUpload={(urls) => onChange({ photos: [...photos, ...urls].slice(0, DAY_PHOTO_LIMIT) })} />
         ) : <p className="admin-editor-help mt-1">Remove a photo to add another.</p>}
       </div>
