@@ -633,7 +633,7 @@
     color: var(--color-danger);
     font-size: 13px;
     line-height: 18px;
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .field-hint {
