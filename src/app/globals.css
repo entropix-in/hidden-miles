@@ -1618,3 +1618,19 @@ body:has(.admin-dashboard) {
 .tour-hotel-photos::-webkit-scrollbar { display: none; }
 .tour-hotel-photo { position: relative; flex: 0 0 100%; scroll-snap-align: start; }
 .tour-hotel-count { position: absolute; right: 0.75rem; bottom: 0.75rem; pointer-events: none; border-radius: 999px; background: rgb(0 0 0 / 55%); padding: 0.25rem 0.625rem; color: #fff; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+
+/* Itinerary: the night's hotel under a day, with a fanned photo stack. */
+.day-stay { display: flex; align-items: center; gap: 0.875rem; margin-top: 1rem; width: fit-content; max-width: 100%; border-radius: 0.75rem; }
+.day-stay:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
+.day-stay-stack { position: relative; flex-shrink: 0; width: 4.25rem; height: 3rem; }
+.day-stay-stack[data-count="1"] { width: 3rem; }
+.day-stay-stack[data-count="2"] { width: 3.625rem; }
+.day-stay-stack > span { position: absolute; top: 0; width: 3rem; height: 3rem; overflow: hidden; border: 2px solid var(--color-paper); border-radius: 0.75rem; box-shadow: 0 2px 6px rgb(16 32 48 / 18%); transition: transform 200ms ease; }
+.day-stay-stack > span:nth-child(1) { left: 0; z-index: 3; }
+.day-stay-stack > span:nth-child(2) { left: 0.625rem; z-index: 2; transform: rotate(6deg); }
+.day-stay-stack > span:nth-child(3) { left: 1.25rem; z-index: 1; transform: rotate(12deg); }
+.day-stay:hover .day-stay-stack > span:nth-child(2) { transform: translateX(2px) rotate(9deg); }
+.day-stay:hover .day-stay-stack > span:nth-child(3) { transform: translateX(5px) rotate(16deg); }
+.day-stay-card { width: min(20rem, calc(100vw - 2rem)); overflow: hidden; border: 1px solid var(--color-sand-300); border-radius: 1rem; background: var(--color-paper); box-shadow: 0 18px 40px -16px rgb(16 32 48 / 40%); transform-origin: var(--transform-origin); transition: opacity 150ms, transform 150ms; }
+.day-stay-card[data-starting-style], .day-stay-card[data-ending-style] { opacity: 0; transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .day-stay-stack > span, .day-stay-card { transition: none; } }
