@@ -40,6 +40,8 @@ export function BookingCard({
   childPrice: childPriceSetting,
   infantPrice: infantPriceSetting,
   departures,
+  sampleDates = true,
+  offerDepartureIds = [],
   cities,
 }: {
   tourSlug: string;
@@ -48,6 +50,10 @@ export function BookingCard({
   childPrice?: number;
   infantPrice?: number;
   departures: TourDeparture[];
+  /** Show sample dates when the tour has none. Off when real dates exist but are hidden. */
+  sampleDates?: boolean;
+  /** Departures with an automatic date-limited offer. */
+  offerDepartureIds?: string[];
   tourTitle: string;
   cities: TourCity[];
 }) {
@@ -56,9 +62,9 @@ export function BookingCard({
     [basePrice, tourSlug],
   );
 
-  const allDates = departures.length ? departures : fallback;
+  const allDates = departures.length || !sampleDates ? departures : fallback;
   const [selectedId, setSelectedId] = useState(
-    allDates.find((date) => date.seatsLeft > 0)?._id ?? allDates[0]?._id ?? "",
+    allDates.find((date) => date.bookable)?._id ?? allDates[0]?._id ?? "",
   );
   const [pickerOpen, setPickerOpen] = useState(false);
   const [city, setCity] = useState(cities[0]?.name ?? "");
@@ -136,7 +142,7 @@ export function BookingCard({
                 : "text-navy-500",
             )}
           >
-            {seatLabel(selected.seatsLeft)}
+            {selected.bookable || selected.availability === "soldout" ? seatLabel(selected.seatsLeft) : selected.availabilityLabel}
           </span>
           <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-navy-500" />
         </button>
@@ -174,7 +180,8 @@ export function BookingCard({
               className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
             >
               {allDates.map((date) => {
-                const sold = date.seatsLeft <= 0;
+                const sold = !date.bookable;
+                const full = date.availability === "soldout";
                 const low = !sold && date.seatsLeft <= 5;
                 const active = selected?._id === date._id;
 
@@ -214,7 +221,11 @@ export function BookingCard({
                         active ? "text-navy-200" : "text-navy-500",
                       )}
                     >
-                      {sold ? "Sold out" : formatINR(date.price)}
+                      {full ? "Sold out" : formatINR(date.price)}
+                      {!sold && offerDepartureIds.includes(date._id) && (
+                        <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
+                          active ? "bg-gold-400 text-ink" : "bg-gold-100 text-gold-700")}>Offer</span>
+                      )}
                     </span>
                     <span
                       className={cn(
@@ -228,7 +239,7 @@ export function BookingCard({
                               : "text-success",
                       )}
                     >
-                      {sold ? "Waitlist" : seatLabel(date.seatsLeft)}
+                      {full ? "Waitlist" : sold ? date.availabilityLabel : seatLabel(date.seatsLeft)}
                     </span>
                   </button>
                 );

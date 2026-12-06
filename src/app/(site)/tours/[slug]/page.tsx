@@ -24,6 +24,7 @@ import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
 import { TourCard } from "@/components/site/tour-card";
 import {
+  loadAutomaticDiscounts,
   loadDepartures,
   loadDestination,
   loadTestimonials,
@@ -66,11 +67,12 @@ export default async function TourDetailPage({
   if (!tour) notFound();
   if (tour.slug !== slug) redirect(`/tours/${tour.slug}`);
 
-  const [allTours, departures, destination, testimonials] = await Promise.all([
+  const [allTours, { departures, hasHidden }, destination, testimonials, automaticDiscounts] = await Promise.all([
     loadTours(),
     loadDepartures(tour.slug),
     loadDestination(tour.destinationSlug),
     loadTestimonials(),
+    loadAutomaticDiscounts(tour.slug),
   ]);
 
   const related = allTours
@@ -387,6 +389,8 @@ export default async function TourDetailPage({
                 childPrice={tour.childPrice}
                 infantPrice={tour.infantPrice}
                 departures={departures}
+                sampleDates={!hasHidden}
+                offerDepartureIds={automaticDiscounts.flatMap((rule) => rule.departureIds ?? [])}
                 tourTitle={tour.title}
                 cities={resolveTourCities(tour.departureCities)}
               />

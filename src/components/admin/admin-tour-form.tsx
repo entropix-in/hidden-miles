@@ -240,7 +240,7 @@ export function AdminTourForm({
 
         <div className="admin-detail-groups">
           <div className="admin-detail-group">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label htmlFor="nights" className="field-label">Nights</label>
                 <input id="nights" name="nights" type="number" min="0"
@@ -255,6 +255,12 @@ export function AdminTourForm({
                 <label htmlFor="groupSize" className="field-label">Group size</label>
                 <input id="groupSize" name="groupSize" defaultValue={tour?.groupSize ?? ""}
                   placeholder="16–26 guests" className="field" />
+              </div>
+              <div>
+                <label htmlFor="bookingCutoffDays" className="field-label">Close bookings (days before)</label>
+                <input id="bookingCutoffDays" name="bookingCutoffDays" type="number" min="0" max="365"
+                  defaultValue={tour?.bookingCutoffDays ?? 0} className="field" aria-describedby="bookingCutoffDays-hint" />
+                <p id="bookingCutoffDays-hint" className="admin-field-hint">0 keeps a date open until the day it departs.</p>
               </div>
             </div>
           </div>

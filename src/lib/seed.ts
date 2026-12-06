@@ -79,6 +79,7 @@ export function tourValues(tour: Tour) {
     badge: tour.badge ?? null,
     departure: tour.departure,
     groupSize: tour.groupSize,
+    bookingCutoffDays: tour.bookingCutoffDays ?? 0,
     summary: tour.summary,
     richFields: tour.richFields ?? null,
     highlights: tour.highlights,

@@ -56,6 +56,8 @@ export type Tour = {
   /** Upcoming departure dates (YYYY-MM-DD) that still have seats. Set when loaded from the database. */
   departureDates?: string[];
   groupSize: string;
+  /** Online booking closes this many days before each departure. */
+  bookingCutoffDays?: number;
   summary: string;
   highlights: string[];
   inclusions: string[];

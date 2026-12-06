@@ -66,6 +66,8 @@ export const tours = mysqlTable(
     badge: varchar("badge", { length: 80 }),
     departure: varchar("departure", { length: 190 }).notNull().default(""),
     groupSize: varchar("group_size", { length: 80 }).notNull().default(""),
+    /** Online booking for a date closes this many days before it departs (0 = open until the day). */
+    bookingCutoffDays: int("booking_cutoff_days", { unsigned: true }).notNull().default(0),
     summary: text("summary").notNull(),
     highlights: json("highlights").$type<string[]>().notNull(),
     inclusions: json("inclusions").$type<string[]>().notNull(),
@@ -317,6 +319,10 @@ export const tourDepartures = mysqlTable(
     price: int("price", { unsigned: true }).notNull().default(0),
     capacity: int("capacity", { unsigned: true }).notNull().default(20),
     note: varchar("note", { length: 190 }),
+    /** Online booking opens on this date. Null means open as soon as the date is added. */
+    bookingOpensOn: date("booking_opens_on", { mode: "string" }),
+    /** Paused dates stay on the website but cannot be booked. */
+    bookingPaused: boolean("booking_paused").notNull().default(false),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -408,6 +414,23 @@ export const discountTours = mysqlTable(
   (table) => [
     primaryKey({ columns: [table.discountId, table.tourId] }),
     index("idx_discount_tours_tour").on(table.tourId),
+  ],
+);
+
+/** Limits a discount to these departure dates. No rows means it applies to every date. */
+export const discountDepartures = mysqlTable(
+  "discount_departures",
+  {
+    discountId: bigint("discount_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => discounts.id, { onDelete: "cascade" }),
+    departureId: bigint("departure_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => tourDepartures.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.discountId, table.departureId] }),
+    index("idx_discount_departures_departure").on(table.departureId),
   ],
 );
 

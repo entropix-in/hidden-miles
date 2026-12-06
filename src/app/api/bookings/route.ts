@@ -1,10 +1,11 @@
+import { departureAvailability } from "@/lib/departure-availability";
 import { NextResponse } from "next/server";
 import { and, eq, ne, sum } from "drizzle-orm";
 import { dbErrorMessage, getDb } from "@/db";
 import { bookings, tourDepartures, tours } from "@/db/schema";
 import { getSessionUser } from "@/lib/user-auth";
-import { availableDiscounts, normalizeCode, toDiscountRule } from "@/lib/discounts";
-import { quoteBooking } from "@/lib/pricing";
+import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discounts";
+import { discountsForDeparture, quoteBooking } from "@/lib/pricing";
 import { resolveTourCities } from "@/lib/tour-cities";
 
 export const runtime = "nodejs";
@@ -139,6 +140,7 @@ export async function POST(request: Request) {
         infantPrice: tours.infantPrice,
         addons: tours.addons,
         departureCities: tours.departureCities,
+        bookingCutoffDays: tours.bookingCutoffDays,
       })
       .from(tours)
       .where(eq(tours.slug, tourSlug))
@@ -193,6 +195,23 @@ export async function POST(request: Request) {
         );
 
       const seatsLeft = Number(departure.capacity) - Number(booked?.travellers ?? 0);
+      const availability = departureAvailability({
+        startDate: String(departure.startDate),
+        seatsLeft,
+        bookingOpensOn: departure.bookingOpensOn,
+        bookingPaused: departure.bookingPaused,
+      }, Number(tour.bookingCutoffDays), new Date().toISOString().slice(0, 10));
+      if (!availability.bookable && availability.availability !== "soldout") {
+        return NextResponse.json(
+          {
+            ok: false,
+            error: availability.availability === "upcoming"
+              ? `${availability.availabilityLabel} for this date. Please pick another date or call us.`
+              : "This date is not taking online bookings. Please pick another date or call us.",
+          },
+          { status: 409 },
+        );
+      }
       if (seatsLeft < travellers) {
         return NextResponse.json(
           {
@@ -211,6 +230,17 @@ export async function POST(request: Request) {
       departureId = Number(departure.id);
       startDate = String(departure.startDate);
       adultFare = Number(departure.price);
+    }
+
+    const discountRules = discountsForDeparture(
+      await toDiscountRules(db, discountRows),
+      departureId ? String(departureId) : undefined,
+    );
+    if (promoCode && !discountRules.some((rule) => rule.code === promoCode)) {
+      return NextResponse.json(
+        { ok: false, error: `The code ${promoCode} is not valid on this date. Remove it or pick another date.` },
+        { status: 409 },
+      );
     }
 
     const requestedCity = clean(payload.city, 120);
@@ -240,7 +270,7 @@ export async function POST(request: Request) {
       infants,
       addons: tour.addons ?? [],
       selectedAddonIds,
-      discounts: discountRows.map(toDiscountRule),
+      discounts: discountRules,
     });
     const amount = Math.max(0, quote.total);
     const discount = quote.discount;

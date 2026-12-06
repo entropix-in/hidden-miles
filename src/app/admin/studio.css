@@ -1050,6 +1050,20 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 .admin-date-trigger > svg { color: var(--studio-pine); flex: none; }
 .admin-date-trigger > svg:last-child { margin-inline-start: auto; }
 .admin-date-positioner { z-index: 76; }
+.admin-date-trigger:has(+ .admin-date-clear) { padding-inline-end: 2.5rem; }
+.admin-date-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.375rem;
+  margin-block: auto;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.375rem;
+  color: var(--studio-muted);
+}
+.admin-date-clear:hover { background: var(--studio-rule); }
 .admin-date-popup {
   width: min(20rem, var(--available-width));
   max-height: var(--available-height);

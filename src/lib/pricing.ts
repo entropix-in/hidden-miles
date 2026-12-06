@@ -19,7 +19,14 @@ export type DiscountRule = {
   value: number;
   maxAmount?: number;
   minTravellers: number;
+  /** Departure ids this offer is limited to. Undefined means every date. */
+  departureIds?: string[];
 };
+
+/** Rules that apply to a booking on this departure. Date-limited offers need a matching departure. */
+export function discountsForDeparture(rules: DiscountRule[], departureId?: string) {
+  return rules.filter((rule) => !rule.departureIds || Boolean(departureId && rule.departureIds.includes(departureId)));
+}
 
 export const GST_RATE = 0.05;
 

@@ -1,3 +1,4 @@
+import { departureAvailability } from "@/lib/departure-availability";
 import type { TourDeparture } from "@/lib/types";
 
 const fallbackSeats = [6, 18, 3, 12, 0, 9];
@@ -15,7 +16,7 @@ export function fallbackDepartures(
     const start = new Date();
     start.setUTCDate(start.getUTCDate() + 10 + index * 3);
     const seats = fallbackSeats[index % fallbackSeats.length] ?? 10;
-    return {
+    const base = {
       _id: `fallback-${index}`,
       tourSlug,
       startDate: start.toISOString().slice(0, 10),
@@ -24,7 +25,9 @@ export function fallbackDepartures(
       booked: 26 - seats,
       seatsLeft: seats,
       note: undefined,
+      bookingPaused: false,
       createdAt: 0,
-    } satisfies TourDeparture;
+    };
+    return { ...base, ...departureAvailability(base, 0, new Date().toISOString().slice(0, 10)) } satisfies TourDeparture;
   });
 }

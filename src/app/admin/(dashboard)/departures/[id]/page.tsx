@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Inbox } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Inbox, Pause, Play } from "lucide-react";
+import { setDeparturePausedAction } from "@/app/admin/actions";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
@@ -54,11 +55,27 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">{title}</h1>
-          <p className="admin-departure-meta mt-1">{isPast ? "Past departure" : departure.seatsLeft ? "Open for booking" : "Sold out"}</p>
+          <p className="admin-departure-meta mt-1">{isPast ? "Past departure" : departure.availability === "closed"
+              ? `Bookings closed on ${dateLabel(departure.bookingClosesOn)}`
+              : departure.bookable ? "Open for booking" : departure.availabilityLabel}
+            {!isPast && departure.availability !== "closed" && departure.bookingClosesOn !== departure.startDate
+              ? ` · Online booking closes ${dateLabel(departure.bookingClosesOn)}` : ""}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        {!isPast && (
+          <form action={setDeparturePausedAction}>
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="returnTo" value={url} />
+            {!departure.bookingPaused && <input type="hidden" name="paused" value="on" />}
+            <button type="submit" className="btn-outline">
+              {departure.bookingPaused ? <><Play size={16} aria-hidden /> Resume bookings</> : <><Pause size={16} aria-hidden /> Pause bookings</>}
+            </button>
+          </form>
+        )}
         <AdminDepartureEditor key={String(search.flash ?? "")} packages={tour ? [tour] : []}
           selected={tour} departure={departure} minDate={today} returnTo={url} triggerLabel="Edit departure"
           unavailable={departures.data.filter((item) => item.tourSlug === departure.tourSlug)} />
+        </div>
       </header>
 
       {(departures.status.error || bookingsResult.status.error) && <AdminNotice error={departures.status.error ?? bookingsResult.status.error} />}
@@ -81,7 +98,10 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
             <h2 id="departure-requests-title">Booking requests <span className="admin-count">{bookings.length}</span></h2>
             {!!pending && <p className="admin-departure-meta mt-1">{pending} pending</p>}
           </div>
-          {!!bookings.length && <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>}
+          {!!bookings.length && <div className="flex flex-wrap gap-2">
+            <a className="btn-outline" href={`/admin/departures/${id}/export`} download><Download size={15} aria-hidden /> Export CSV</a>
+            <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>
+          </div>}
         </header>
         {bookings.length ? (
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Requests for this departure">

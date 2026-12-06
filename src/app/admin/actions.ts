@@ -17,6 +17,7 @@ import {
   destinations as destinationsTable,
   discounts as discountsTable,
   discountTours as discountToursTable,
+  discountDepartures as discountDeparturesTable,
   enquiries as enquiriesTable,
   experiences as experiencesTable,
   testimonials as testimonialsTable,
@@ -375,6 +376,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     badge: badge || undefined,
     departure: "", // Shown on cards from departure dates (see loadTours), not edited here.
     groupSize: getString(formData, "groupSize"),
+    bookingCutoffDays: Math.min(365, Math.max(0, Math.floor(getNumber(formData, "bookingCutoffDays")) || 0)),
     summary: summary.text,
     highlights: highlights.text,
     inclusions: inclusions.text,
@@ -911,8 +913,13 @@ export async function saveDepartureAction(formData: FormData) {
     const price = getNumber(formData, "price");
     const capacity = getNumber(formData, "capacity", 20);
     const note = getString(formData, "note");
+    const bookingOpensOn = getString(formData, "bookingOpensOn") || null;
+    const bookingPaused = getBoolean(formData, "bookingPaused");
 
     if (!tourSlug) throw new FieldError("tourSlug", "Choose a tour package first.");
+    if (bookingOpensOn && (!/^\d{4}-\d{2}-\d{2}$/.test(bookingOpensOn) || bookingOpensOn > dates[dates.length - 1])) {
+      throw new FieldError("bookingOpensOn", "Bookings must open on or before the departure date.");
+    }
     if (!dates.length) throw new FieldError("startDate", "Choose at least one departure date.");
     if (dates.some((startDate) => {
       const date = new Date(`${startDate}T00:00:00Z`);
@@ -948,6 +955,8 @@ export async function saveDepartureAction(formData: FormData) {
           price,
           capacity,
           note: note || null,
+          bookingOpensOn,
+          bookingPaused,
         })
         .where(eq(tourDeparturesTable.id, numericId));
 
@@ -977,6 +986,8 @@ export async function saveDepartureAction(formData: FormData) {
           price,
           capacity,
           note: note || null,
+          bookingOpensOn,
+          bookingPaused,
         })),
       );
 
@@ -1001,6 +1012,28 @@ export async function saveDepartureAction(formData: FormData) {
   revalidatePath("/admin/departures");
   revalidatePath("/admin/bookings");
   succeed(backPath, message);
+}
+
+/** Pause or resume online booking for one departure without opening the editor. */
+export async function setDeparturePausedAction(formData: FormData) {
+  await requireAdmin();
+  const backPath = departuresBackPath(formData);
+  const paused = getBoolean(formData, "paused");
+  let tourSlug = "";
+  try {
+    const db = requireDb();
+    const numericId = parseId(getString(formData, "id"));
+    const [departure] = await db.select({ tourSlug: tourDeparturesTable.tourSlug }).from(tourDeparturesTable)
+      .where(eq(tourDeparturesTable.id, numericId)).limit(1);
+    if (!departure) throw new Error("Departure not found.");
+    tourSlug = departure.tourSlug;
+    await db.update(tourDeparturesTable).set({ bookingPaused: paused }).where(eq(tourDeparturesTable.id, numericId));
+  } catch (error) {
+    fail(backPath, error);
+  }
+  revalidatePath(`/tours/${tourSlug}`);
+  revalidatePath("/admin/departures");
+  succeed(backPath, paused ? "Bookings paused for this date." : "Bookings resumed for this date.");
 }
 
 export async function deleteDepartureAction(formData: FormData) {
@@ -1150,6 +1183,11 @@ export async function saveDiscountAction(formData: FormData) {
       .filter((tourId) => Number.isSafeInteger(tourId) && tourId > 0);
     if (scope === "selected" && !tourIds.length) throw new FieldError("tourIds", "Choose at least one package.");
 
+    const limitDates = getString(formData, "dateScope") === "selected";
+    const departureIds = limitDates ? [...new Set(getList(formData, "departureIds").map(Number))]
+      .filter((departureId) => Number.isSafeInteger(departureId) && departureId > 0) : [];
+    if (limitDates && !departureIds.length) throw new FieldError("departureIds", "Choose at least one departure date.");
+
     const startsOn = optionalDate(formData, "startsOn");
     const endsOn = optionalDate(formData, "endsOn");
     if (startsOn && endsOn && endsOn < startsOn) throw new FieldError("endsOn", "The end date must be on or after the start date.");
@@ -1182,6 +1220,7 @@ export async function saveDiscountAction(formData: FormData) {
         const [result] = await tx.update(discountsTable).set(values).where(eq(discountsTable.id, discountId));
         if (!result.affectedRows) throw new Error("Discount not found.");
         await tx.delete(discountToursTable).where(eq(discountToursTable.discountId, discountId));
+        await tx.delete(discountDeparturesTable).where(eq(discountDeparturesTable.discountId, discountId));
       } else {
         const [result] = await tx.insert(discountsTable).values(values);
         discountId = Number(result.insertId);
@@ -1191,6 +1230,20 @@ export async function saveDiscountAction(formData: FormData) {
         const found = await tx.select({ id: toursTable.id }).from(toursTable).where(inArray(toursTable.id, tourIds));
         if (!found.length) throw new FieldError("tourIds", "Choose at least one existing package.");
         await tx.insert(discountToursTable).values(found.map((tour) => ({ discountId, tourId: Number(tour.id) })));
+      }
+
+      if (departureIds.length) {
+        const found = await tx.select({ id: tourDeparturesTable.id, tourSlug: tourDeparturesTable.tourSlug })
+          .from(tourDeparturesTable).where(inArray(tourDeparturesTable.id, departureIds));
+        if (!found.length) throw new FieldError("departureIds", "Choose at least one existing departure date.");
+        if (scope === "selected") {
+          const slugs = new Set((await tx.select({ slug: toursTable.slug }).from(toursTable)
+            .where(inArray(toursTable.id, tourIds))).map((tour) => tour.slug));
+          if (found.some((departure) => !slugs.has(departure.tourSlug))) {
+            throw new FieldError("departureIds", "Some chosen dates belong to packages this discount doesn't apply to.");
+          }
+        }
+        await tx.insert(discountDeparturesTable).values(found.map((departure) => ({ discountId, departureId: Number(departure.id) })));
       }
     });
   } catch (error) {

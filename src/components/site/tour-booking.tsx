@@ -36,7 +36,7 @@ export function TourBooking({
   departures: TourDeparture[];
 }) {
   const bookable = useMemo(
-    () => departures.filter((departure) => departure.seatsLeft > 0),
+    () => departures.filter((departure) => departure.bookable),
     [departures],
   );
   const [selectedId, setSelectedId] = useState(bookable[0]?._id ?? "");
@@ -149,7 +149,7 @@ export function TourBooking({
           {departures.length ? (
             <div className="grid gap-3">
               {departures.map((departure) => {
-                const soldOut = departure.seatsLeft <= 0;
+                const soldOut = !departure.bookable;
                 const low = !soldOut && departure.seatsLeft <= 5;
 
                 return (
@@ -202,7 +202,7 @@ export function TourBooking({
                               : "bg-success-soft text-success",
                         )}
                       >
-                        {soldOut ? "Sold out" : `${departure.seatsLeft} seats left`}
+                        {soldOut ? departure.availabilityLabel : `${departure.seatsLeft} seats left`}
                       </span>
                     </span>
                   </label>
