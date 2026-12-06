@@ -1,5 +1,5 @@
 import type { RichFields } from "@/lib/rich-fields";
-import type { ItineraryDay } from "@/data/tours";
+import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
 import type { BookingAddon } from "@/lib/pricing";
 import {
@@ -79,6 +79,8 @@ export const tours = mysqlTable(
     status: mysqlEnum("status", ["draft", "published", "archived"])
       .notNull()
       .default("published"),
+    /** Unpublished edits to a live package (saved as draft or autosaved). Cleared when changes are saved. */
+    pendingChanges: json("pending_changes").$type<{ savedAt: number; tour: Tour }>(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()

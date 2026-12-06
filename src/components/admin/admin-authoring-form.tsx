@@ -1,15 +1,17 @@
 "use client";
 
 import { createContext, useRef, useState, useTransition, type ReactNode } from "react";
-import { Save } from "lucide-react";
+import { FileText, Save } from "lucide-react";
 import type { ActionResult } from "@/lib/field-error";
 import { clearFieldErrors, showFieldError, validateFields } from "./admin-field-errors";
 
 export const UploadActivity = createContext<(change: number) => void>(() => {});
 
 export function AdminAuthoringForm({
-  action, children, cancel, label, submitLabel = "Save changes", requiresCover = true,
+  action, children, cancel, label, submitLabel = "Save changes", requiresCover = true, draftLabel,
 }: {
+  /** Shows a second button that submits `intent=draft`, skipping the required-field checks. */
+  draftLabel?: string;
   requiresCover?: boolean;
   action: (data: FormData) => Promise<ActionResult>;
   children: ReactNode;
@@ -47,10 +49,13 @@ export function AdminAuthoringForm({
         event.stopPropagation();
         if (uploads.current || pending) return;
         const form = event.currentTarget;
+        const submitter = (event.nativeEvent as SubmitEvent).submitter;
+        const draft = submitter?.getAttribute("value") === "draft";
         setError("");
-        if (!validateFields(form)) return;
-        const data = new FormData(form);
-        if (requiresCover && !data.get("image")) {
+        clearFieldErrors(form);
+        if (!draft && !validateFields(form)) return;
+        const data = new FormData(form, submitter);
+        if (!draft && requiresCover && !data.get("image")) {
           showFieldError(form, "image", "Upload a cover photo before saving.");
           return;
         }
@@ -69,10 +74,18 @@ export function AdminAuthoringForm({
           {error && <p ref={errorSummary} role="alert" tabIndex={-1} className="mb-3 font-medium text-red-700">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3">
             {cancel}
-            <button type="submit" className="btn-primary" disabled={uploading || pending}>
+            <div className="flex flex-wrap items-center gap-2">
+            {draftLabel && (
+              <button type="submit" name="intent" value="draft" className="btn-outline" disabled={uploading || pending}>
+                <FileText size={16} aria-hidden />
+                {draftLabel}
+              </button>
+            )}
+            <button type="submit" name="intent" value="publish" className="btn-primary" disabled={uploading || pending}>
               <Save size={16} aria-hidden />
               {pending ? "Saving…" : uploading ? "Uploading photos…" : submitLabel}
             </button>
+            </div>
           </div>
         </div>
       </form>

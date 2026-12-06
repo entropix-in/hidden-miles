@@ -251,130 +251,179 @@ export async function logoutAction() {
   redirect("/admin/login");
 }
 
+type TourSaveMode = "publish" | "draft";
+
+/** Read the package form. Drafts may leave out the destination, cover photo and departure cities. */
+async function readTourForm(db: AppDb, formData: FormData, id: string, mode: TourSaveMode) {
+  const strict = mode === "publish";
+  const title = getString(formData, "title");
+  if (!title) throw new FieldError("title", strict ? "Package title is required." : "Give the package a title to save a draft.");
+  const destinationSlug = getString(formData, "destinationSlug");
+  if (strict && !destinationSlug) throw new FieldError("destinationSlug", "Choose a destination.");
+
+  const days = formData.getAll("itineraryDay").map(String);
+  const itineraryTitles = formData.getAll("itineraryTitle").map(String);
+  const itineraryDescriptions = formData
+    .getAll("itineraryDescription")
+    .map(String);
+  const itineraryBadges = formData.getAll("itineraryBadges").map(String);
+  const itineraryContent = formData.getAll("itineraryContent").map(String);
+  const itinerary = itineraryTitles.flatMap((rawTitle, index) => {
+    const title = rawTitle.trim();
+    const contentBlocks = parseContentBlocks(itineraryContent[index] ?? "");
+    const badges = parseItineraryBadges(itineraryBadges[index] ?? "");
+    if (!title) {
+      if (strict && (contentBlocks.length || badges.length)) throw new FieldError("itineraryTitle", `Add a title for itinerary day ${index + 1}.`);
+      return [];
+    }
+    return [{
+      day: Number(days[index]) || index + 1,
+      title,
+      description: itineraryContent.length
+        ? readContentText(contentBlocks) : (itineraryDescriptions[index] ?? "").trim(),
+      contentBlocks,
+      badges,
+      manualBadges: itineraryContent.length > 0 && itineraryBadges[index] !== "",
+    }];
+  });
+
+  const oldPriceRaw = getString(formData, "oldPrice");
+  const oldPrice = oldPriceRaw ? Number(oldPriceRaw) : undefined;
+  const childPriceRaw = getString(formData, "childPrice");
+  const childPrice = childPriceRaw ? Number(childPriceRaw) : undefined;
+  const infantPriceRaw = getString(formData, "infantPrice");
+  const infantPrice = infantPriceRaw ? Number(infantPriceRaw) : undefined;
+  const badge = getString(formData, "badge");
+  const departureCities = parseTourCities(
+    getString(formData, "departureCities"),
+  );
+
+  if (strict && !departureCities.length) {
+    throw new FieldError("departureCities", "Add at least one departure city.");
+  }
+  const addons = parseTourAddons(getString(formData, "addons"));
+
+  await ensureContentSeeded(db);
+  const [existing] = id ? await db.select({
+    image: toursTable.image, destinationSlug: toursTable.destinationSlug, destinationName: toursTable.destinationName,
+    region: toursTable.region, status: toursTable.status,
+  }).from(toursTable).where(eq(toursTable.id, parseId(id))).limit(1) : [];
+  if (id && !existing) throw new Error("Package not found.");
+  const [destination] = destinationSlug ? await db.select({
+    name: destinationsTable.name, region: destinationsTable.region,
+  }).from(destinationsTable).where(eq(destinationsTable.slug, destinationSlug)).limit(1) : [];
+  const legacyDestination = existing?.destinationSlug === destinationSlug ? existing : undefined;
+  if (destinationSlug && !destination && !legacyDestination) throw new FieldError("destinationSlug", "Choose an existing destination.");
+  const image = getString(formData, "image");
+  const summary = richText(formData, "summary");
+  const highlights = richList(formData, "highlights");
+  const inclusions = richList(formData, "inclusions");
+  const exclusions = richList(formData, "exclusions");
+  const data: Tour = {
+    slug: pageSlug(formData, title),
+    title,
+    destinationSlug,
+    destinationName: destination?.name ?? legacyDestination?.destinationName ?? "",
+    region: destination?.region ?? legacyDestination?.region ?? "India",
+    experiences: getList(formData, "experiences"),
+    image: strict || image ? coverPhoto(formData, existing?.image) : "",
+    contentBlocks: parseContentBlocks(getString(formData, "contentBlocks")),
+    nights: getNumber(formData, "nights"),
+    days: getNumber(formData, "days"),
+    price: getNumber(formData, "price"),
+    childPrice: Number.isFinite(childPrice) ? childPrice : undefined,
+    infantPrice: Number.isFinite(infantPrice) ? infantPrice : undefined,
+    oldPrice: Number.isFinite(oldPrice) ? oldPrice : undefined,
+    rating: getNumber(formData, "rating", 4.8),
+    reviews: getNumber(formData, "reviews"),
+    badge: badge || undefined,
+    departure: "", // Shown on cards from departure dates (see loadTours), not edited here.
+    groupSize: getString(formData, "groupSize"),
+    summary: summary.text,
+    highlights: highlights.text,
+    inclusions: inclusions.text,
+    exclusions: exclusions.text,
+    itinerary,
+    departureCities,
+    addons,
+    featured: getBoolean(formData, "featured"),
+    richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
+  };
+
+  await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)]);
+  return { data, status: existing?.status };
+}
+
+/**
+ * Save the package form.
+ * - publish: writes the package and makes a new or draft package live (archived ones stay archived).
+ * - draft: a new or unpublished package is saved as a draft; a live package keeps its
+ *   published content and the edits are held as pending changes until they are published.
+ */
+async function persistTour(formData: FormData, mode: TourSaveMode) {
+  const db = requireDb();
+  const id = getString(formData, "id");
+  const { data, status } = await readTourForm(db, formData, id, mode);
+
+  if (mode === "draft" && status === "published") {
+    await db.update(toursTable).set({ pendingChanges: { savedAt: Date.now(), tour: data } })
+      .where(eq(toursTable.id, parseId(id)));
+    return { id, pending: true };
+  }
+
+  const nextStatus = mode === "draft" ? (status === "archived" ? "archived" : "draft") : (status === "archived" ? "archived" : "published");
+  if (!id) {
+    const [created] = await db.insert(toursTable).values({ ...tourValues(data), status: nextStatus }).$returningId();
+    return { id: String(created.id), pending: false };
+  }
+
+  const numericId = parseId(id);
+  await db.transaction(async (tx) => {
+    const [current] = await tx.select({ slug: toursTable.slug, aliases: toursTable.urlAliases }).from(toursTable)
+      .where(eq(toursTable.id, numericId)).for("update");
+    if (!current) throw new Error("Package not found.");
+    await tx.update(toursTable).set({
+      ...tourValues(data), status: nextStatus, pendingChanges: null, urlAliases: updatedAliases(current, data.slug),
+    }).where(eq(toursTable.id, numericId));
+    if (current.slug !== data.slug) {
+      await tx.update(tourDeparturesTable).set({ tourSlug: data.slug }).where(eq(tourDeparturesTable.tourSlug, current.slug));
+      await tx.update(bookingsTable).set({ tourSlug: data.slug }).where(eq(bookingsTable.tourSlug, current.slug));
+    }
+  });
+  return { id, pending: false };
+}
+
 export async function saveTourAction(formData: FormData) {
   await requireAdmin();
-
-  const id = getString(formData, "id");
-  let savedId = id;
+  const mode: TourSaveMode = getString(formData, "intent") === "draft" ? "draft" : "publish";
+  const isNew = !getString(formData, "id");
+  let saved: Awaited<ReturnType<typeof persistTour>>;
 
   try {
-    const db = requireDb();
-    const title = getString(formData, "title");
-
-    if (!title) throw new FieldError("title", "Package title is required.");
-    const destinationSlug = getString(formData, "destinationSlug");
-    if (!destinationSlug) throw new FieldError("destinationSlug", "Choose a destination.");
-
-    const days = formData.getAll("itineraryDay").map(String);
-    const itineraryTitles = formData.getAll("itineraryTitle").map(String);
-    const itineraryDescriptions = formData
-      .getAll("itineraryDescription")
-      .map(String);
-    const itineraryBadges = formData.getAll("itineraryBadges").map(String);
-    const itineraryContent = formData.getAll("itineraryContent").map(String);
-    const itinerary = itineraryTitles.flatMap((rawTitle, index) => {
-      const title = rawTitle.trim();
-      const contentBlocks = parseContentBlocks(itineraryContent[index] ?? "");
-      const badges = parseItineraryBadges(itineraryBadges[index] ?? "");
-      if (!title) {
-        if (contentBlocks.length || badges.length) throw new FieldError("itineraryTitle", `Add a title for itinerary day ${index + 1}.`);
-        return [];
-      }
-      return [{
-        day: Number(days[index]) || index + 1,
-        title,
-        description: itineraryContent.length
-          ? readContentText(contentBlocks) : (itineraryDescriptions[index] ?? "").trim(),
-        contentBlocks,
-        badges,
-        manualBadges: itineraryContent.length > 0 && itineraryBadges[index] !== "",
-      }];
-    });
-
-    const oldPriceRaw = getString(formData, "oldPrice");
-    const oldPrice = oldPriceRaw ? Number(oldPriceRaw) : undefined;
-    const childPriceRaw = getString(formData, "childPrice");
-    const childPrice = childPriceRaw ? Number(childPriceRaw) : undefined;
-    const infantPriceRaw = getString(formData, "infantPrice");
-    const infantPrice = infantPriceRaw ? Number(infantPriceRaw) : undefined;
-    const badge = getString(formData, "badge");
-    const departureCities = parseTourCities(
-      getString(formData, "departureCities"),
-    );
-
-    if (!departureCities.length) {
-      throw new FieldError("departureCities", "Add at least one departure city.");
-    }
-    const addons = parseTourAddons(getString(formData, "addons"));
-
-    await ensureContentSeeded(db);
-    const [existingPhoto] = id ? await db.select({ image: toursTable.image, destinationSlug: toursTable.destinationSlug, destinationName: toursTable.destinationName, region: toursTable.region })
-      .from(toursTable).where(eq(toursTable.id, parseId(id))).limit(1) : [];
-    if (id && !existingPhoto) throw new Error("Package not found.");
-    const [destination] = await db.select({
-      name: destinationsTable.name, region: destinationsTable.region,
-    }).from(destinationsTable).where(eq(destinationsTable.slug, destinationSlug)).limit(1);
-    const legacyDestination = existingPhoto?.destinationSlug === destinationSlug ? existingPhoto : undefined;
-    if (!destination && !legacyDestination) throw new FieldError("destinationSlug", "Choose an existing destination.");
-    const summary = richText(formData, "summary");
-    const highlights = richList(formData, "highlights");
-    const inclusions = richList(formData, "inclusions");
-    const exclusions = richList(formData, "exclusions");
-    const data: Tour = {
-      slug: pageSlug(formData, title),
-      title,
-      destinationSlug,
-      destinationName: destination?.name ?? legacyDestination!.destinationName,
-      region: destination?.region ?? legacyDestination!.region,
-      experiences: getList(formData, "experiences"),
-      image: coverPhoto(formData, existingPhoto?.image),
-      contentBlocks: parseContentBlocks(getString(formData, "contentBlocks")),
-      nights: getNumber(formData, "nights"),
-      days: getNumber(formData, "days"),
-      price: getNumber(formData, "price"),
-      childPrice: Number.isFinite(childPrice) ? childPrice : undefined,
-      infantPrice: Number.isFinite(infantPrice) ? infantPrice : undefined,
-      oldPrice: Number.isFinite(oldPrice) ? oldPrice : undefined,
-      rating: getNumber(formData, "rating", 4.8),
-      reviews: getNumber(formData, "reviews"),
-      badge: badge || undefined,
-      departure: "", // Shown on cards from departure dates (see loadTours), not edited here.
-      groupSize: getString(formData, "groupSize"),
-      summary: summary.text,
-      highlights: highlights.text,
-      inclusions: inclusions.text,
-      exclusions: exclusions.text,
-      itinerary,
-      departureCities,
-      addons,
-      featured: getBoolean(formData, "featured"),
-      richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
-    };
-
-    await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)]);
-    if (id) {
-      const numericId = parseId(id);
-      await db.transaction(async (tx) => {
-        const [current] = await tx.select({ slug: toursTable.slug, aliases: toursTable.urlAliases }).from(toursTable)
-          .where(eq(toursTable.id, numericId)).for("update");
-        if (!current) throw new Error("Package not found.");
-        const { status: _status, ...values } = tourValues(data);
-        await tx.update(toursTable).set({ ...values, urlAliases: updatedAliases(current, data.slug) }).where(eq(toursTable.id, numericId));
-        if (current.slug !== data.slug) {
-          await tx.update(tourDeparturesTable).set({ tourSlug: data.slug }).where(eq(tourDeparturesTable.tourSlug, current.slug));
-          await tx.update(bookingsTable).set({ tourSlug: data.slug }).where(eq(bookingsTable.tourSlug, current.slug));
-        }
-      });
-    } else {
-      const [created] = await db.insert(toursTable).values(tourValues(data)).$returningId();
-      savedId = String(created.id);
-    }
+    saved = await persistTour(formData, mode);
   } catch (error) {
     return { error: messageFor(error), field: errorField(error) };
   }
 
+  if (mode === "draft") {
+    succeed(`/admin/tours/${saved.id}/edit`, saved.pending
+      ? "Draft saved. The live package is unchanged until you save changes."
+      : "Draft saved. It stays off the website until you publish it.");
+  }
   revalidateContent();
-  succeed(savedId ? `/admin/tours/${savedId}` : "/admin/tours", id ? "Package updated." : "Package added.");
+  succeed(`/admin/tours/${saved.id}`, isNew ? "Package published." : "Package updated.");
+}
+
+/** Discard edits held as pending changes on a live package. */
+export async function discardTourDraftAction(formData: FormData) {
+  await requireAdmin();
+  const id = getString(formData, "id");
+  try {
+    await requireDb().update(toursTable).set({ pendingChanges: null }).where(eq(toursTable.id, parseId(id)));
+  } catch (error) {
+    fail(`/admin/tours/${id}/edit`, error);
+  }
+  succeed(`/admin/tours/${id}/edit`, "Draft changes discarded.");
 }
 
 export async function deleteTourAction(formData: FormData) {
@@ -413,7 +462,7 @@ export async function duplicateTourAction(formData: FormData) {
     delete copy.id; delete copy.createdAt; delete copy.updatedAt;
     const [created] = await db.insert(toursTable).values({
       ...copy, slug, title: `${source.title} (copy)`.slice(0, 190),
-      urlAliases: null, featured: 0, status: "draft",
+      urlAliases: null, featured: 0, status: "draft", pendingChanges: null,
     }).$returningId();
     copyId = Number(created.id);
   } catch (error) {

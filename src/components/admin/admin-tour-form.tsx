@@ -156,8 +156,12 @@ export function AdminTourForm({
   destinationOptions: DestinationOption[];
 }) {
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
+  const status = tour?.status ?? "draft";
   return (
-    <AdminAuthoringForm submitLabel={tour ? "Save changes" : "Create package"} action={saveTourAction} cancel={
+    <AdminAuthoringForm action={saveTourAction}
+      submitLabel={status === "draft" ? "Publish" : "Save changes"}
+      draftLabel={status === "published" ? "Save as draft" : status === "draft" ? "Save draft" : undefined}
+      cancel={
       <Link href="/admin/tours" className="btn-outline">Cancel</Link>
     }>
       <input type="hidden" name="id" value={tour?._id ?? ""} />

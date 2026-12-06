@@ -9,7 +9,10 @@ export type DatabaseDoc = {
   _creationTime: number;
 };
 
-export type AdminTour = Tour & DatabaseDoc;
+export type AdminTour = Tour & DatabaseDoc & {
+  /** Unpublished edits to a live package. */
+  pendingChanges?: { savedAt: number; tour: Tour };
+};
 export type AdminDestination = Destination & DatabaseDoc;
 export type AdminExperience = Experience & DatabaseDoc;
 export type AdminTestimonial = Testimonial & DatabaseDoc;

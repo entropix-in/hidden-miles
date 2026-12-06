@@ -4,10 +4,14 @@ import { AdminTourForm } from "@/components/admin/admin-tour-form";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge, AdminTourStatusControls } from "@/components/admin/admin-tour-status";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
-import { deleteTourAction } from "@/app/admin/actions";
+import { deleteTourAction, discardTourDraftAction } from "@/app/admin/actions";
 import { loadAdminDestinations, loadAdminExperiences, loadAdminTour } from "@/lib/content";
 import { destinations as staticDestinations } from "@/data/destinations";
 import { experiences as staticExperiences } from "@/data/experiences";
+
+const draftTime = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata",
+});
 
 export default async function EditTourPage({
   params,
@@ -23,6 +27,8 @@ export default async function EditTourPage({
 
   if (!tour) notFound();
 
+  const draft = tour.pendingChanges;
+  const formTour = draft ? { ...tour, ...draft.tour, status: tour.status } : tour;
   const options = experiences.data.length
     ? experiences.data
     : staticExperiences;
@@ -45,8 +51,22 @@ export default async function EditTourPage({
         </div>
       </div>
 
+      {draft && (
+        <div className="admin-tour-draft-banner" role="status">
+          <p>
+            <strong>Showing unpublished draft changes</strong> saved {draftTime.format(draft.savedAt)}.
+            The live package is unchanged until you save changes.
+          </p>
+          <form action={discardTourDraftAction}>
+            <input type="hidden" name="id" value={tour._id} />
+            <button type="submit" className="btn-outline">Discard draft</button>
+          </form>
+        </div>
+      )}
+
       <AdminTourForm
-        tour={tour}
+        key={draft?.savedAt ?? "live"}
+        tour={formTour}
         destinationOptions={(destinations.status.seeded ? destinations.data : staticDestinations)
           .map(({ slug, name, region }) => ({ slug, name, region }))}
         experienceOptions={options.map((experience) => ({

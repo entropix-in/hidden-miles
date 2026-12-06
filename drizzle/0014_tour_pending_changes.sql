@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD `pending_changes` json;

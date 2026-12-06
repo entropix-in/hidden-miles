@@ -82,6 +82,7 @@ function mapTour(row: TourRow): AdminTour {
     addons: row.addons ?? [],
     featured: Boolean(row.featured),
     status: row.status,
+    pendingChanges: row.pendingChanges ?? undefined,
   };
 }
 
@@ -193,7 +194,7 @@ export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[
     return rows.map((row) => {
       const tour = mapTour(row);
       const dates = departures.get(tour.slug) ?? [];
-      return { ...tour, departure: departureLabel(dates), departureDates: dates.filter((date) => date.seatsLeft > 0).map((date) => date.startDate) };
+      return { ...tour, pendingChanges: undefined, departure: departureLabel(dates), departureDates: dates.filter((date) => date.seatsLeft > 0).map((date) => date.startDate) };
     });
   } catch {
     return staticTours;
