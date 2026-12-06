@@ -1760,3 +1760,8 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
   .admin-autosave-status[data-state="idle"] { display: none; }
   .admin-autosave-status { width: 100%; margin-right: 0; }
 }
+.admin-badge-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr)); gap: 0.25rem; max-width: 20rem; }
+.admin-badge-icons button { display: grid; place-items: center; height: 2.25rem; border-radius: 0.5rem; border: 1px solid transparent; color: var(--studio-secondary); cursor: pointer; }
+.admin-badge-icons button:hover { background: var(--studio-inset); }
+.admin-badge-icons button[aria-pressed="true"] { border-color: var(--studio-pine); background: var(--studio-pine-wash); color: var(--studio-pine-dark); }
+.admin-badge-icons button:focus-visible { outline: 2px solid var(--studio-pine); outline-offset: 1px; }

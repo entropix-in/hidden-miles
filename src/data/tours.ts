@@ -16,6 +16,8 @@ export type ItineraryBadgeKind =
 export type ItineraryBadge = {
   label: string;
   kind: ItineraryBadgeKind;
+  /** Key from badgeIcons, or "none". Unset picks a default from the label. */
+  icon?: string;
 };
 
 export type ItineraryDay = {

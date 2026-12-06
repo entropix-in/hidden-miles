@@ -32,6 +32,7 @@ import type { Destination } from "@/data/destinations";
 import { experienceIconLabels, type Experience } from "@/data/experiences";
 import type { Testimonial } from "@/data/site";
 import type { ItineraryBadge, ItineraryBadgeKind, Tour, TourStatus } from "@/data/tours";
+import { isBadgeIconKey } from "@/lib/badge-icons";
 import type { EnquiryStatus } from "@/lib/types";
 import { parseTourCities } from "@/lib/tour-cities";
 import { parseTourAddons } from "@/lib/addons";
@@ -128,7 +129,7 @@ function parseItineraryBadges(raw: string): ItineraryBadge[] {
 
     for (const item of parsed) {
       if (!item || typeof item !== "object") continue;
-      const candidate = item as { label?: unknown; kind?: unknown };
+      const candidate = item as { label?: unknown; kind?: unknown; icon?: unknown };
       const label =
         typeof candidate.label === "string"
           ? candidate.label.trim().slice(0, 40)
@@ -144,7 +145,7 @@ function parseItineraryBadges(raw: string): ItineraryBadge[] {
         continue;
       }
 
-      badges.push({ label, kind });
+      badges.push(isBadgeIconKey(candidate.icon) ? { label, kind, icon: candidate.icon } : { label, kind });
       if (badges.length === 8) break;
     }
 

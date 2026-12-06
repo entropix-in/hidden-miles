@@ -2,6 +2,7 @@ import { BedDouble, Minus, Plus } from "lucide-react";
 import { hotelForNight, type TourHotel } from "@/lib/tour-hotels";
 import type { ItineraryDay } from "@/data/tours";
 import { getItineraryBadges } from "@/lib/itinerary";
+import { iconForBadge } from "@/lib/badge-icons";
 import { PageContentBlocks } from "./page-content-blocks";
 import { cn } from "@/lib/utils";
 
@@ -55,14 +56,18 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                 <PageContentBlocks blocks={day.contentBlocks} />
                 {badges.length ? (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {badges.map((badge) => (
-                      <span
-                        key={`${badge.kind}-${badge.label}`}
-                        className="rounded-full border border-sand-300 bg-paper px-3 py-1 text-xs font-semibold text-navy-700"
-                      >
-                        {badge.label}
-                      </span>
-                    ))}
+                    {badges.map((badge) => {
+                      const Icon = iconForBadge(badge);
+                      return (
+                        <span
+                          key={`${badge.kind}-${badge.label}`}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-xs font-semibold text-navy-700"
+                        >
+                          {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-gold-700" aria-hidden />}
+                          {badge.label}
+                        </span>
+                      );
+                    })}
                   </div>
                 ) : null}
                 {stay && (
