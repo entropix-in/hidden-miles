@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download, Inbox, Pause, Play } from "lucide-react";
 import { setDeparturePausedAction } from "@/app/admin/actions";
+import { AdminChecklistButton } from "@/components/admin/admin-checklist-button";
+import { site } from "@/data/site";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTours } from "@/lib/content";
 import { bookingStatusLabels } from "@/lib/booking-status";
-import { calendarToday, dateLabel } from "@/lib/departure-dates";
+import { calendarToday, dateLabel, shiftDay } from "@/lib/departure-dates";
 import { formatINR } from "@/lib/utils";
 
 export default async function AdminDepartureDetailPage({ params, searchParams }: {
@@ -45,6 +47,23 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
   const isPast = departure.startDate < today;
   const url = `/admin/departures/${id}`;
   const datesUrl = `/admin/departures?tour=${encodeURIComponent(departure.tourSlug)}${isPast ? "&when=past" : ""}`;
+  const confirmed = bookings.filter((item) => item.status === "confirmed");
+  const checklist = {
+    tourTitle: source?.title ?? departure.tourSlug,
+    destination: source?.destinationName ?? "",
+    dateRange: source?.nights
+      ? `${dateLabel(departure.startDate)} – ${dateLabel(shiftDay(departure.startDate, source.nights))}`
+      : dateLabel(departure.startDate),
+    duration: source ? `${source.nights}N / ${source.days}D` : "",
+    departureNote: departure.note,
+    generatedOn: "",
+    officePhone: site.phone,
+    officeEmail: site.email,
+    bookings: confirmed.map((item) => ({
+      id: item._id, name: item.name, phone: item.phone, email: item.email, travellers: item.travellers,
+      city: item.city, addons: item.addons, notes: item.notes,
+    })),
+  };
   const requestsUrl = `/admin/bookings?tour=${encodeURIComponent(departure.tourSlug)}&departure=${id}`;
 
   return (
@@ -99,6 +118,7 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
             {!!pending && <p className="admin-departure-meta mt-1">{pending} pending</p>}
           </div>
           {!!bookings.length && <div className="flex flex-wrap gap-2">
+            {!!confirmed.length && <AdminChecklistButton data={checklist} fileName={`${departure.tourSlug}-${departure.startDate}-checklist.pdf`} />}
             <a className="btn-outline" href={`/admin/departures/${id}/export`} download><Download size={15} aria-hidden /> Export CSV</a>
             <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>
           </div>}
