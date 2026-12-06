@@ -446,3 +446,30 @@ export const savedBlocks = mysqlTable("saved_blocks", {
 
 export type PageRow = typeof pages.$inferSelect;
 export type SavedBlockRow = typeof savedBlocks.$inferSelect;
+
+export const agentRegistrations = mysqlTable(
+  "agent_registrations",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    agency: varchar("agency", { length: 160 }).notNull(),
+    contactName: varchar("contact_name", { length: 120 }).notNull(),
+    email: varchar("email", { length: 190 }).notNull(),
+    phone: varchar("phone", { length: 40 }).notNull(),
+    city: varchar("city", { length: 80 }).notNull().default(""),
+    state: varchar("state", { length: 80 }).notNull().default(""),
+    agencyType: varchar("agency_type", { length: 40 }).notNull().default(""),
+    yearsInBusiness: varchar("years_in_business", { length: 20 }).notNull().default(""),
+    gstin: varchar("gstin", { length: 20 }).notNull().default(""),
+    licence: varchar("licence", { length: 80 }).notNull().default(""),
+    website: varchar("website", { length: 190 }).notNull().default(""),
+    message: text("message"),
+    status: mysqlEnum("status", ["new", "approved", "rejected"]).notNull().default("new"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_agent_registrations_created_at").on(table.createdAt),
+    index("idx_agent_registrations_status").on(table.status),
+  ],
+);
+
+export type AgentRegistrationRow = typeof agentRegistrations.$inferSelect;

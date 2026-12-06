@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { Mail, MapPin, MessageCircle, Minus, Phone, Plus, Link2 } from "lucide-react";
 import type { SerializedEditorState } from "lexical";
+import { AgentRegistrationForm } from "./agent-registration-form";
 import { BlockIcon } from "./block-icon";
+import { Breadcrumbs } from "./breadcrumbs";
 import { ContactForm } from "./contact-form";
 import { Contours } from "./contours";
 import { CorporateProposalForm } from "./corporate-proposal-form";
@@ -33,7 +35,7 @@ export type BlockCatalog = {
 };
 
 type Data = Record<string, unknown>;
-type Ctx = { catalog: BlockCatalog; first: boolean; pageTitle: string; index: number };
+type Ctx = { catalog: BlockCatalog; first: boolean; pageTitle: string; index: number; prev?: string };
 
 const s = (value: unknown) => (typeof value === "string" ? value : "");
 const list = <T = Data,>(value: unknown) => (Array.isArray(value) ? (value as T[]) : []);
@@ -117,15 +119,34 @@ function Heading({ data, dark, right }: { data: Data; dark: boolean; right?: Rea
 
 /* ---------------------------------------------------------------- blocks */
 
+function EmbeddedForm({ name, ctx, dark }: { name: unknown; ctx: Ctx; dark: boolean }) {
+  switch (name) {
+    case "enquiry": return <EnquiryForm destinations={ctx.catalog.destinations} />;
+    case "corporate": return <CorporateProposalForm />;
+    case "planner": return <PersonalisedPlanner />;
+    case "agent": return <AgentRegistrationForm />;
+    case "newsletter": return <div className={cn("rounded-[20px] p-6", dark ? "bg-white/[0.04]" : "border border-sand-300 bg-paper")}><NewsletterForm /></div>;
+    default: return <ContactForm />;
+  }
+}
+
+/** The opening header gets a breadcrumb trail back home. */
+function PageCrumbs({ ctx }: { ctx: Ctx }) {
+  return ctx.first && ctx.pageTitle ? <Breadcrumbs className="mb-5" items={[{ label: "Home", href: "/" }, { label: ctx.pageTitle }]} /> : null;
+}
+
 function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   const layout = s(data.layout) || "split";
   const Title = ctx.first ? "h1" : "h2";
   const buttons = list(data.buttons).map((item) => link(item.link)).filter((item): item is LinkValue => Boolean(item));
   const main = photo(data.image, ctx.catalog, ctx.index);
   const description = rich(data.description);
+  const stats = list(data.stats).filter((stat) => s(stat.value));
+  const steps = list(data.steps).filter((step) => s(step.title));
 
   const text = (
     <div className={layout === "text" ? "max-w-3xl" : "max-w-[600px]"}>
+      <PageCrumbs ctx={ctx} />
       <Title className={cn("type-h1", "text-ink")}>
         <HeadingText value={data.heading} />
       </Title>
@@ -141,8 +162,42 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
           ))}
         </div>
       ) : null}
+      {stats.length ? (
+        <div className={cn("mt-8 grid max-w-[520px] gap-4", stats.length === 4 ? "grid-cols-2 sm:grid-cols-4" : stats.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+          {stats.map((stat, index) => (
+            <div key={index}>
+              <p className="type-h3 text-ink">{s(stat.value)}</p>
+              <p className="type-small mt-1.5 text-navy-700">{s(stat.label)}</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {layout === "form" && steps.length ? (
+        <ol className="mt-8 grid gap-5 border-t border-sand-300 pt-6">
+          {steps.map((step, index) => (
+            <li key={index} className="flex gap-4">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-gold-400">{index + 1}</span>
+              <span>
+                <span className="type-title block text-ink">{s(step.title)}</span>
+                <span className="type-small mt-1 block text-navy-700">{s(step.description)}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
+
+  if (layout === "form") {
+    return (
+      <section className="container-page pt-8 pb-10 md:pt-12 md:pb-14">
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_480px] lg:gap-12">
+          {text}
+          <div id="form" className="scroll-mt-24 lg:sticky lg:top-24"><EmbeddedForm name={data.form} ctx={ctx} dark={false} /></div>
+        </div>
+      </section>
+    );
+  }
 
   if (layout === "text") {
     return <section className="container-page pt-8 pb-10 md:pt-12 md:pb-12">{text}</section>;
@@ -236,8 +291,28 @@ function ToursBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
 }
 
 function ExperiencesBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
-  const items = pick(ctx.catalog.experiences, data.items, 4);
+  const grid = data.layout === "grid";
+  const items = pick(ctx.catalog.experiences, data.items, grid ? ctx.catalog.experiences.length : 4);
   const dark = data.tone === "ink";
+  if (grid) {
+    return (
+      <Section tone={data.tone} inner={ctx.index > 0 && ctx.prev === "hero" ? "pb-12 md:pb-16" : undefined}>
+        <Heading data={data} dark={dark} />
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((experience) => (
+            <Link key={experience.slug} href={`/speciality-tours/${experience.slug}`} className="group">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-ink">
+                <Image src={imageUrl(experience.image, 900)} alt={experience.title} fill
+                  sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
+              </div>
+              <h3 className={cn("type-h4 mt-4 transition", dark ? "text-paper" : "text-ink group-hover:text-navy-700")}>{experience.title}</h3>
+              <p className={cn("type-small mt-1.5 line-clamp-2", dark ? "text-navy-200" : "text-navy-500")}>{experience.description}</p>
+            </Link>
+          ))}
+        </div>
+      </Section>
+    );
+  }
   return (
     <Section tone={data.tone}>
       <Heading data={data} dark={dark} />
@@ -454,6 +529,83 @@ function TestimonialsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   );
 }
 
+const wallColours = ["bg-blue-600", "bg-danger", "bg-gold-700", "bg-success", "bg-navy-500", "bg-blue-700"];
+
+function ReviewsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
+  const Title = ctx.first ? "h1" : "h2";
+  const { testimonials, destinations } = ctx.catalog;
+  const bars = list(data.bars).filter((bar) => s(bar.stars));
+  // A review's photo comes from the destination named in its tour, so it always matches.
+  const photoFor = (tour: string) => destinations.find((item) => tour.toLowerCase().includes(item.name.toLowerCase()))?.image ?? null;
+  const columns = [0, 1, 2].map((column) => testimonials.filter((_, index) => index % 3 === column));
+  return (
+    <section className="container-page py-10 md:py-12">
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <PageCrumbs ctx={ctx} />
+          <Title className={cn(ctx.first ? "type-h1" : "type-h2", "max-w-3xl text-ink")}><HeadingText value={data.heading} /></Title>
+        </div>
+        {s(data.score) ? (
+          <div className="on-ink flex w-full shrink-0 items-center gap-6 rounded-[20px] bg-ink p-6 sm:gap-8 sm:p-7 lg:w-auto">
+            <div>
+              <p className="text-[40px] font-semibold leading-none text-paper">{s(data.score)}</p>
+              <p className="mt-2 text-sm font-semibold tracking-[0.1em] text-gold-400">★★★★★</p>
+              {s(data.count) ? <p className="mt-1 whitespace-nowrap text-[13px] font-medium text-navy-200">{s(data.count)}</p> : null}
+            </div>
+            {bars.length ? (
+              <div className="min-w-0 flex-1 space-y-2.5 sm:w-[220px] sm:flex-none">
+                {bars.map((bar, index) => (
+                  <div key={index} className="flex items-center gap-2.5">
+                    <span className="w-6 text-xs font-semibold text-navy-200">{s(bar.stars)}★</span>
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                      <span className="block h-full rounded-full bg-gold-400" style={{ width: `${Math.min(100, Math.max(Number(s(bar.share)) || 0, 1))}%` }} />
+                    </span>
+                    <span className="w-9 text-right text-xs font-medium text-navy-200">{s(bar.count)}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {columns.map((column, columnIndex) => (
+          <div key={columnIndex} className="flex flex-col gap-6">
+            {column.map((testimonial, index) => {
+              const image = (columnIndex === 0 && index === 0) || (columnIndex === 2 && index === 1) ? photoFor(testimonial.tour) : null;
+              return (
+                <article key={`${testimonial.name}-${index}`} className="flex flex-col rounded-[20px] border border-sand-300 bg-paper p-6 lg:flex-1">
+                  {image ? (
+                    <div className="relative mb-5 aspect-[320/200] overflow-hidden rounded-[20px] bg-ink">
+                      <Image src={imageUrl(image, 700)} alt={testimonial.tour} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
+                    </div>
+                  ) : null}
+                  <span className="text-sm font-semibold tracking-[0.1em] text-gold-400">{"★".repeat(testimonial.rating)}</span>
+                  <blockquote className="mt-3 text-[16px] leading-[1.55] text-ink">
+                    “<RichFieldText editor={testimonial.richFields?.quote} fallback={testimonial.quote} />”
+                  </blockquote>
+                  <div className="flex-1" aria-hidden="true" />
+                  <div className="route-line my-5" />
+                  <div className="flex items-center gap-3.5">
+                    <span className={`grid h-11 w-11 place-items-center rounded-full text-xs font-semibold text-white ${wallColours[(columnIndex + index) % wallColours.length]}`}>
+                      {testimonial.name.split(" ").filter((word) => /[A-Za-z]/.test(word[0] ?? "")).map((word) => word[0]).join("").slice(0, 2)}
+                    </span>
+                    <span>
+                      <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
+                      <span className="mt-0.5 block text-[13px] font-medium leading-5 text-navy-500">{testimonial.tour} · {testimonial.city}</span>
+                    </span>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function FaqBlock({ data }: { data: Data }) {
   const dark = data.tone === "ink";
   return (
@@ -517,13 +669,6 @@ function ContactCardsBlock({ data }: { data: Data }) {
 
 function FormBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   const dark = data.tone === "ink";
-  const form = {
-    enquiry: <EnquiryForm destinations={ctx.catalog.destinations} />,
-    contact: <ContactForm />,
-    corporate: <CorporateProposalForm />,
-    planner: <PersonalisedPlanner />,
-    newsletter: <div className={cn("rounded-[20px] p-6", dark ? "bg-white/[0.04]" : "border border-sand-300 bg-paper")}><NewsletterForm /></div>,
-  }[s(data.form)] ?? <ContactForm />;
   return (
     <Section tone={data.tone}>
       <div className="grid gap-8 xl:grid-cols-[1fr_520px] xl:items-start xl:gap-16">
@@ -531,7 +676,7 @@ function FormBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
           <Heading data={data} dark={dark} />
           <IconList items={list(data.points)} dark={dark} />
         </div>
-        {form}
+        <div id="form" className="scroll-mt-24"><EmbeddedForm name={data.form} ctx={ctx} dark={dark} /></div>
       </div>
     </Section>
   );
@@ -586,6 +731,7 @@ const views: Record<string, (props: { data: Data; ctx: Ctx }) => ReactNode> = {
   photos: PhotosBlock,
   richText: RichTextBlock,
   testimonials: TestimonialsBlock,
+  reviews: ReviewsBlock,
   faq: FaqBlock,
   contactCards: ContactCardsBlock,
   form: FormBlock,
@@ -600,12 +746,12 @@ function toneFor(block: PageBlock) {
 }
 
 export function PageBlocks({ blocks, catalog, title }: { blocks: PageBlock[]; catalog: BlockCatalog; title: string }) {
-  const firstHero = blocks[0]?.type === "hero";
+  const firstHero = blocks[0]?.type === "hero" || blocks[0]?.type === "reviews";
   return blocks.map((block, index) => {
     const View = views[block.type];
     return View ? (
       <div key={block.id} data-block={block.type} data-block-id={block.id}>
-        <View data={{ ...block.data, tone: toneFor(block) }} ctx={{ catalog, first: firstHero && index === 0, pageTitle: title, index }} />
+        <View data={{ ...block.data, tone: toneFor(block) }} ctx={{ catalog, first: firstHero && index === 0, pageTitle: title, index, prev: blocks[index - 1]?.type }} />
       </div>
     ) : null;
   });

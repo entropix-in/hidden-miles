@@ -10,6 +10,7 @@ export const blockIconNames = [
   "wallet", "badge", "headset", "shield", "phone", "heart", "rupee", "users", "mountain",
   "sparkles", "crown", "flower", "plane", "map", "calendar", "concierge", "check", "star",
   "camera", "compass", "globe", "sun", "leaf", "utensils", "bed", "bus", "gift", "clock",
+  "briefcase", "building", "handshake", "presentation", "trophy", "percent", "layers", "flag", "mail", "message",
 ] as const;
 export type BlockIconName = (typeof blockIconNames)[number];
 
@@ -84,6 +85,13 @@ const heading = (placeholder = "Write a heading"): BlockField => ({
 const intro: BlockField = { key: "description", label: "Intro", kind: "textarea", placeholder: "Optional short line under the heading", max: 400 };
 const sectionLink: BlockField = { key: "link", label: "Button beside the heading", kind: "link", placeholder: "/tours" };
 
+/** Forms a page can embed. Shared by the header and form blocks. */
+export const pageForms = [
+  { value: "enquiry", label: "Tour enquiry" }, { value: "contact", label: "Contact message" },
+  { value: "corporate", label: "Corporate / MICE proposal" }, { value: "planner", label: "Personalised trip planner" },
+  { value: "agent", label: "Travel agent registration" }, { value: "newsletter", label: "Newsletter sign-up" },
+];
+
 export const blockDefinitions: BlockDefinition[] = [
   {
     type: "hero",
@@ -94,18 +102,30 @@ export const blockDefinitions: BlockDefinition[] = [
     fields: [
       { key: "layout", label: "Layout", kind: "choice", options: [
         { value: "split", label: "Text + photo" },
+        { value: "form", label: "Text + form" },
         { value: "text", label: "Text only" },
       ] },
       heading("A holiday built around you."),
       { key: "description", label: "Intro", kind: "rich", placeholder: "Tell visitors what this page is about." },
-      { key: "image", label: "Photo", kind: "image", showIf: { key: "layout", not: "text" } },
+      { key: "image", label: "Photo", kind: "image", showIf: { key: "layout", is: "split" } },
+      { key: "form", label: "Form", kind: "select", options: pageForms.filter((form) => form.value !== "newsletter"), showIf: { key: "layout", is: "form" } },
       { key: "buttons", label: "Buttons", kind: "list", itemLabel: "button", max: 2, titleKey: "link",
         fields: [{ key: "link", label: "Button", kind: "link", placeholder: "/tours" }] },
+      { key: "stats", label: "Quick facts", kind: "list", itemLabel: "fact", max: 4, titleKey: "value", help: "Optional numbers under the intro.",
+        fields: [
+          { key: "value", label: "Number", kind: "text", placeholder: "24 hrs", max: 20, half: true },
+          { key: "label", label: "Label", kind: "text", placeholder: "first itinerary", max: 40, half: true },
+        ] },
+      { key: "steps", label: "Steps beside the form", kind: "list", itemLabel: "step", max: 5, titleKey: "title", showIf: { key: "layout", is: "form" },
+        fields: [
+          { key: "title", label: "Title", kind: "text", placeholder: "Tell us your dream", max: 80 },
+          { key: "description", label: "Description", kind: "text", placeholder: "A ten-minute call or a two-minute form.", max: 160 },
+        ] },
     ],
     defaults: () => ({
       layout: "split", heading: headingState("A new page\n*worth exploring.*"),
-      description: r("Thoughtfully planned journeys across India and the world."), image: "",
-      buttons: [{ link: { label: "Explore tours", href: "/tours" } }],
+      description: r("Thoughtfully planned journeys across India and the world."), image: "", form: "planner",
+      buttons: [{ link: { label: "Explore tours", href: "/tours" } }], stats: [], steps: [],
     }),
   },
   {
@@ -177,11 +197,15 @@ export const blockDefinitions: BlockDefinition[] = [
     category: "Travel",
     icon: "Sparkles",
     fields: [
+      { key: "layout", label: "Layout", kind: "choice", options: [
+        { value: "cards", label: "Tall cards" },
+        { value: "grid", label: "Grid with descriptions" },
+      ] },
       heading(), intro, sectionLink,
-      { key: "items", label: "Specialities", kind: "refs", source: "experiences", max: 8, help: "Leave empty to show the first four." },
+      { key: "items", label: "Specialities", kind: "refs", source: "experiences", max: 12, help: "Leave empty to show them automatically." },
     ],
     defaults: () => ({
-      heading: headingState("Travel that fits\n*the way you live.*"), description: "",
+      layout: "cards", heading: headingState("Travel that fits\n*the way you live.*"), description: "",
       link: { label: "All speciality tours", href: "/speciality-tours" }, items: [],
     }),
   },
@@ -312,6 +336,30 @@ export const blockDefinitions: BlockDefinition[] = [
     defaults: () => ({ heading: headingState("Guests who've\n*been there.*"), description: "" }),
   },
   {
+    type: "reviews",
+    label: "Guest stories wall",
+    description: "Every guest review with a rating summary card.",
+    category: "Social proof",
+    icon: "Star",
+    fields: [
+      heading("12,400 travellers, in their own words."),
+      { key: "score", label: "Average rating", kind: "text", placeholder: "4.9", max: 8, half: true },
+      { key: "count", label: "Under the rating", kind: "text", placeholder: "12,400+ reviews", max: 40, half: true },
+      { key: "bars", label: "Rating breakdown", kind: "list", itemLabel: "row", max: 5, titleKey: "stars", fields: [
+        { key: "stars", label: "Stars", kind: "text", placeholder: "5", max: 2, half: true },
+        { key: "share", label: "Share of reviews (%)", kind: "text", placeholder: "91", max: 4, half: true },
+        { key: "count", label: "Count shown", kind: "text", placeholder: "11.3k", max: 12, half: true },
+      ] },
+    ],
+    defaults: () => ({
+      heading: headingState("12,400 travellers,\n*in their own words.*"), score: "4.9", count: "12,400+ reviews",
+      bars: [
+        { stars: "5", share: "91", count: "11.3k" }, { stars: "4", share: "7", count: "900" },
+        { stars: "3", share: "1", count: "140" }, { stars: "2", share: "0", count: "40" }, { stars: "1", share: "0", count: "20" },
+      ],
+    }),
+  },
+  {
     type: "faq",
     label: "FAQ",
     description: "Questions that expand to show the answer.",
@@ -360,14 +408,11 @@ export const blockDefinitions: BlockDefinition[] = [
   {
     type: "form",
     label: "Form",
-    description: "Enquiry, contact, corporate or planner form with selling points.",
+    description: "Enquiry, contact, proposal, planner or agent form with selling points.",
     category: "Contact & forms",
     icon: "ClipboardList",
     fields: [
-      { key: "form", label: "Form", kind: "select", options: [
-        { value: "enquiry", label: "Tour enquiry" }, { value: "contact", label: "Contact message" },
-        { value: "corporate", label: "Corporate proposal" }, { value: "planner", label: "Personalised trip planner" },
-        { value: "newsletter", label: "Newsletter sign-up" }] },
+      { key: "form", label: "Form", kind: "select", options: pageForms },
       heading(), intro,
       { key: "points", label: "Selling points", kind: "list", itemLabel: "point", max: 5, titleKey: "title", fields: [
         { key: "icon", label: "Icon", kind: "icon" },
@@ -447,7 +492,7 @@ export function createBlock(type: string): PageBlock {
 /* ------------------------------------------------------------ validation */
 
 const linkPattern = /^(\/(?![\\/])[^\s\\]*|#[\w-]*|(mailto:|tel:)\S+|https?:\/\/[^\s\\]+)$/i;
-const imagePattern = /^(\/api\/media\/[a-f0-9]{64}|https:\/\/images\.unsplash\.com\/[^\s"'()\\]+)$/;
+const imagePattern = /^(\/api\/media\/[a-f0-9]{64}|\/images\/[\w-]+\.(?:jpe?g|png|webp)|https:\/\/images\.unsplash\.com\/[^\s"'()\\]+)$/;
 
 export function isBlockLink(value: string) {
   return linkPattern.test(value);
@@ -517,7 +562,7 @@ export function blockSummary(block: PageBlock) {
 }
 
 export const reservedPageSlugs = new Set([
-  "about", "account", "admin", "api", "contact", "corporate", "design-system", "destinations", "experiences",
-  "forgot-password", "page-preview", "login", "personalised", "reset-password", "signup", "speciality-tours", "testimonials",
+  "account", "admin", "api", "design-system", "destinations",
+  "forgot-password", "page-preview", "login", "reset-password", "signup", "speciality-tours",
   "tours", "verify-email", "sitemap.xml", "robots.txt", "icon.png",
 ]);

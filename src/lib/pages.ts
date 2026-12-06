@@ -95,6 +95,14 @@ export const loadPublishedPage = cache(async (slug: string) => {
   return { ...row, blocks: await resolveBlocks(row.blocks) };
 });
 
+/** True when any page (draft or published) owns this URL. */
+export async function pageSlugTaken(slug: string) {
+  const db = getDb();
+  if (!db) return false;
+  const [row] = await db.select({ id: pagesTable.id }).from(pagesTable).where(eq(pagesTable.slug, slug)).limit(1);
+  return Boolean(row);
+}
+
 export async function loadPreviewPage(id: string) {
   const page = await loadAdminPage(id);
   return page ? { ...page, blocks: await resolveBlocks(page.blocks) } : undefined;

@@ -12,7 +12,8 @@ import { cleanPageBlocks, cleanSavedBlockData } from "@/lib/pages";
 import { photoExists } from "@/lib/media";
 import { mediaPathPattern } from "@/lib/media-path";
 import { slugify } from "@/lib/utils";
-import { loadDestinations } from "@/lib/content";
+import { loadDestinations, loadExperiences } from "@/lib/content";
+import { sitePageTemplates } from "@/lib/page-templates";
 import { demoPageBlocks, demoReusableCta } from "@/lib/page-demo";
 
 function requireDb() {
@@ -175,4 +176,23 @@ export async function createDemoPageAction() {
   else id = (await db.insert(pagesTable).values(values))[0].insertId;
   revalidatePages("demo-page");
   flash(`/admin/pages/${id}`, "Demo page ready at /demo-page.");
+}
+
+/** Adds any missing built-in page (About, Contact, MICE…) to Pages so it can be edited. */
+export async function createSitePagesAction() {
+  await requireAdmin();
+  const db = requireDb();
+  const [destinations, experiences, existing] = await Promise.all([
+    loadDestinations(), loadExperiences(), db.select({ slug: pagesTable.slug }).from(pagesTable),
+  ]);
+  const taken = new Set(existing.map((page) => page.slug));
+  const missing = sitePageTemplates({ destinations, experiences }).filter((template) => !taken.has(template.slug));
+  for (const template of missing) {
+    await db.insert(pagesTable).values({
+      slug: template.slug, title: template.title, description: template.description, published: 1,
+      blocks: cleanPageBlocks(JSON.stringify(template.blocks)),
+    });
+    revalidatePages(template.slug);
+  }
+  flash("/admin/pages", missing.length ? `Added ${missing.length} site ${missing.length === 1 ? "page" : "pages"}. Edit them like any other page.` : "Every site page is already here.");
 }

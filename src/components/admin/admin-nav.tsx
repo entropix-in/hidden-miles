@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarCheck,
   FileText,
+  Handshake,
   Library,
   Ticket,
   Inbox,
@@ -31,6 +32,7 @@ const links = [
     icon: MessageSquareQuote,
   },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
+  { href: "/admin/agents", label: "Travel agents", icon: Handshake },
   { href: "/admin/pages", label: "Pages", icon: FileText },
   { href: "/admin/blocks", label: "Block library", icon: Library },
 ];

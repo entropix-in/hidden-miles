@@ -24,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/testimonials",
     "/about",
     "/contact",
+    "/mice",
+    "/b2b-partnerships",
+    "/travel-agent-registration",
   ].map((path) => ({
     url: `${site.url}${path}`,
     lastModified: new Date(),
@@ -57,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...tourPages,
     ...destinationPages,
     ...specialityPages,
-    ...customPages.map((page) => ({
+    ...customPages.filter((page) => !staticPages.some((item) => item.url === `${site.url}/${page.slug}`)).map((page) => ({
       url: `${site.url}/${page.slug}`,
       lastModified: page.updatedAt,
       changeFrequency: "monthly" as const,

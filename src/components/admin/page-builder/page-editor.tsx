@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, LoaderCircle, Monitor, Save, Settings2, Smartphone, Layers } from "lucide-react";
+import { ArrowLeft, ExternalLink, LoaderCircle, Monitor, Plus, Save, Settings2, Smartphone, Layers } from "lucide-react";
 import { savePageAction } from "@/app/admin/page-actions";
 import { AdminCheckbox } from "@/components/admin/admin-checkbox";
 import { AdminPageUrl } from "@/components/admin/admin-page-url";
 import { UploadActivity } from "@/components/admin/admin-authoring-form";
 import type { PageBlock } from "@/lib/page-blocks";
 import type { BuilderCatalog } from "./block-fields";
-import { PageBuilder, type LibraryBlock } from "./page-builder";
+import { PageBuilder, type LibraryBlock, type PageBuilderHandle } from "./page-builder";
 
 type EditablePage = { id: number; title: string; slug: string; description: string; published: number; blocks: PageBlock[] };
 
@@ -94,6 +94,7 @@ export function PageEditor({ page, catalog, library: initialLibrary }: {
   library: LibraryBlock[];
 }) {
   const form = useRef<HTMLFormElement>(null);
+  const builder = useRef<PageBuilderHandle>(null);
   const [title, setTitle] = useState(page?.title ?? "");
   const [blocks, setBlocks] = useState<PageBlock[]>(page?.blocks ?? []);
   const [library, setLibrary] = useState(initialLibrary);
@@ -190,11 +191,14 @@ export function PageEditor({ page, catalog, library: initialLibrary }: {
             <div className="admin-pe-tabs" role="tablist">
               <button type="button" role="tab" aria-selected={tab === "blocks"} onClick={() => setTab("blocks")}><Layers size={15} aria-hidden /> Blocks</button>
               <button type="button" role="tab" aria-selected={tab === "settings"} onClick={() => setTab("settings")}><Settings2 size={15} aria-hidden /> Page settings</button>
+              <button type="button" className="btn-primary admin-pe-add" onClick={() => { setTab("blocks"); builder.current?.addBlock(); }}>
+                <Plus size={15} aria-hidden /> Add block
+              </button>
             </div>
             {error ? <p role="alert" className="admin-pe-error">{error}</p> : null}
 
             <div className="admin-pe-scroll" hidden={tab !== "blocks"}>
-              <PageBuilder blocks={blocks} setBlocks={setBlocks} library={library} setLibrary={setLibrary}
+              <PageBuilder ref={builder} blocks={blocks} setBlocks={setBlocks} library={library} setLibrary={setLibrary}
                 expanded={expanded} setExpanded={setExpanded} catalog={catalog} />
             </div>
 

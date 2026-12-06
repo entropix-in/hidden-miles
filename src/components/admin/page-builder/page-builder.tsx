@@ -1,14 +1,15 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useImperativeHandle, useState, useTransition, type Ref } from "react";
 import Link from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
+import { Menu } from "@base-ui/react/menu";
 import {
   BookOpen, Building2, ChartNoAxesColumn, ChevronDown, CircleHelp, ClipboardList, Copy, Eye, EyeOff, GripVertical,
-  Images, LayoutGrid, Library, ListOrdered, MapPin, Megaphone, MessageSquareQuote, Milestone, Package, PanelTop,
-  Pencil, Phone, Plus, Search, Sparkles, Trash2, Type, Unlink, X, type LucideIcon,
+  Ellipsis, Images, LayoutGrid, Library, ListOrdered, MapPin, Megaphone, MessageSquareQuote, Milestone, Package, PanelTop,
+  Pencil, Phone, Plus, Search, Sparkles, Star, Trash2, Type, Unlink, X, type LucideIcon,
 } from "lucide-react";
-import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { DndContext, type Modifier, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { createSavedBlockAction } from "@/app/admin/page-actions";
@@ -19,15 +20,14 @@ import { FieldsEditor, type BuilderCatalog } from "./block-fields";
 
 export const builderIcons: Record<string, LucideIcon> = {
   PanelTop, Search, ChartNoAxesColumn, MapPin, Package, Sparkles, LayoutGrid, ListOrdered, BookOpen, Milestone,
-  Images, Type, MessageSquareQuote, CircleHelp, Phone, ClipboardList, Building2, Megaphone,
+  Images, Type, MessageSquareQuote, CircleHelp, Phone, ClipboardList, Building2, Megaphone, Star,
 };
 
 export type LibraryBlock = { id: number; name: string; type: string; data: Record<string, unknown> };
 
-function BlockCard({ block, index, total, expanded, library, catalog, onToggle, onChange, onRemove, onDuplicate, onMove, onSaveToLibrary, onDetach, onInsert }: {
+function BlockCard({ block, index, expanded, library, catalog, onToggle, onChange, onRemove, onDuplicate, onSaveToLibrary, onDetach, onInsert }: {
   block: PageBlock;
   index: number;
-  total: number;
   expanded: boolean;
   library: LibraryBlock[];
   catalog: BuilderCatalog;
@@ -35,7 +35,6 @@ function BlockCard({ block, index, total, expanded, library, catalog, onToggle, 
   onChange: (block: PageBlock) => void;
   onRemove: () => void;
   onDuplicate: () => void;
-  onMove: (to: number) => void;
   onSaveToLibrary: () => void;
   onDetach: (source: LibraryBlock) => void;
   onInsert: () => void;
@@ -63,15 +62,24 @@ function BlockCard({ block, index, total, expanded, library, catalog, onToggle, 
           </span>
           <ChevronDown size={16} className="admin-pb-chevron" aria-hidden />
         </button>
-        <div className="admin-pb-actions">
-          <button type="button" className="admin-icon-button" title={block.hidden ? "Show on page" : "Hide from page"}
-            aria-label={block.hidden ? "Show block on page" : "Hide block from page"}
-            onClick={() => onChange({ ...block, hidden: !block.hidden || undefined })}>
-            {block.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
-          </button>
-          <button type="button" className="admin-icon-button" title="Duplicate" aria-label="Duplicate block" onClick={onDuplicate}><Copy size={15} /></button>
-          <button type="button" className="admin-icon-button admin-button-danger" title="Remove" aria-label="Remove block" onClick={onRemove}><Trash2 size={15} /></button>
-        </div>
+        <Menu.Root>
+          <Menu.Trigger className="admin-icon-button" aria-label={`Block ${index + 1} actions`} title="More actions">
+            <Ellipsis size={16} aria-hidden />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner className="admin-pb-menu-positioner" align="end" sideOffset={4}>
+              <Menu.Popup className="admin-studio admin-pb-menu">
+                <Menu.Item className="admin-pb-menu-item" onClick={() => onChange({ ...block, hidden: !block.hidden || undefined })}>
+                  {block.hidden ? <Eye size={15} aria-hidden /> : <EyeOff size={15} aria-hidden />}
+                  {block.hidden ? "Show on page" : "Hide from page"}
+                </Menu.Item>
+                <Menu.Item className="admin-pb-menu-item" onClick={onDuplicate}><Copy size={15} aria-hidden /> Duplicate</Menu.Item>
+                <Menu.Separator className="admin-pb-menu-rule" />
+                <Menu.Item className="admin-pb-menu-item" data-danger onClick={onRemove}><Trash2 size={15} aria-hidden /> Remove</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       </div>
 
       {expanded ? (
@@ -92,10 +100,6 @@ function BlockCard({ block, index, total, expanded, library, catalog, onToggle, 
                 onChange={(data) => onChange({ ...block, data })} />
               <div className="admin-pb-footer">
                 <button type="button" className="admin-text-action" onClick={onSaveToLibrary}><Library size={14} aria-hidden /> Save as reusable block</button>
-                <span className="flex gap-1">
-                  <button type="button" className="admin-text-action" disabled={!index} onClick={() => onMove(index - 1)}>Move up</button>
-                  <button type="button" className="admin-text-action" disabled={index === total - 1} onClick={() => onMove(index + 1)}>Move down</button>
-                </span>
               </div>
             </>
           ) : null}
@@ -200,7 +204,13 @@ function BlockPicker({ open, onOpenChange, library, onPick }: {
   );
 }
 
-export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, setExpanded, catalog }: {
+/** Blocks only move up and down. */
+const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
+export type PageBuilderHandle = { addBlock: () => void };
+
+export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, setExpanded, catalog, ref }: {
+  ref?: Ref<PageBuilderHandle>;
   blocks: PageBlock[];
   setBlocks: React.Dispatch<React.SetStateAction<PageBlock[]>>;
   library: LibraryBlock[];
@@ -211,6 +221,7 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
 }) {
   const dndId = useId();
   const [picker, setPicker] = useState<{ at: number } | null>(null);
+  useImperativeHandle(ref, () => ({ addBlock: () => setPicker({ at: blocks.length }) }), [blocks.length]);
   const [message, setMessage] = useState("");
   const [, startTransition] = useTransition();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -238,14 +249,10 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
 
   return (
     <section className="admin-pb" aria-label="Page blocks">
-      <div className="admin-pb-toolbar">
-        <h2>{blocks.length} {blocks.length === 1 ? "block" : "blocks"}</h2>
-        <button type="button" className="btn-primary" onClick={() => setPicker({ at: blocks.length })}><Plus size={16} aria-hidden /> Add block</button>
-      </div>
       {message ? <p role="status" className="admin-pb-message">{message}</p> : null}
 
       {blocks.length ? (
-        <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
+        <DndContext id={dndId} sensors={sensors} modifiers={[verticalOnly]} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
           if (!over || active.id === over.id) return;
           setBlocks((current) => arrayMove(current,
             current.findIndex((block) => block.id === active.id), current.findIndex((block) => block.id === over.id)));
@@ -253,7 +260,7 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
           <SortableContext items={blocks.map((block) => block.id)} strategy={verticalListSortingStrategy}>
             <ol className="admin-pb-list">
               {blocks.map((block, index) => (
-                  <BlockCard key={block.id} block={block} index={index} total={blocks.length} expanded={expanded === block.id}
+                  <BlockCard key={block.id} block={block} index={index} expanded={expanded === block.id}
                     library={library} catalog={catalog}
                     onToggle={() => setExpanded(expanded === block.id ? null : block.id)}
                     onChange={(next) => replace(block.id, next)}
@@ -264,7 +271,6 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
                       }
                     }}
                     onDuplicate={() => insert(index + 1, { ...structuredClone(block), id: newBlockId() })}
-                    onMove={(to) => setBlocks((current) => arrayMove(current, index, to))}
                     onSaveToLibrary={() => saveToLibrary(block)}
                     onDetach={(source) => replace(block.id, { id: block.id, type: source.type, hidden: block.hidden, data: structuredClone(source.data) })}
                     onInsert={() => setPicker({ at: index + 1 })} />

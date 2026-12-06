@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { ExternalLink, Library, Pencil, Sparkles } from "lucide-react";
+import { ExternalLink, FilePlus2, Library, Pencil, Sparkles } from "lucide-react";
 import { AdminEmptyState, AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
-import { createDemoPageAction, deletePageAction } from "@/app/admin/page-actions";
+import { createDemoPageAction, createSitePagesAction, deletePageAction } from "@/app/admin/page-actions";
+import { sitePageSlugs } from "@/lib/page-templates";
 import { loadAdminPages } from "@/lib/pages";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPagesPage() {
   const pages = await loadAdminPages();
+  const missingSitePages = sitePageSlugs.filter((slug) => !pages.some((page) => page.slug === slug)).length;
   return (
     <div>
       <AdminPageHeader title="Pages" actionHref="/admin/pages/new" actionLabel="New page" />
@@ -16,9 +18,16 @@ export default async function AdminPagesPage() {
         Build landing pages from blocks. Blocks you save as reusable live in the
         <Link href="/admin/blocks" className="admin-data-link inline-flex items-center gap-1"><Library size={14} aria-hidden /> block library</Link>.
       </p>
-      <form action={createDemoPageAction} className="mb-4">
-        <button type="submit" className="btn-outline"><Sparkles size={15} aria-hidden /> {pages.some((page) => page.slug === "demo-page") ? "Rebuild" : "Create"} demo page with every block</button>
-      </form>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {missingSitePages ? (
+          <form action={createSitePagesAction}>
+            <button type="submit" className="btn-primary"><FilePlus2 size={15} aria-hidden /> Add {missingSitePages} built-in site {missingSitePages === 1 ? "page" : "pages"} to edit</button>
+          </form>
+        ) : null}
+        <form action={createDemoPageAction}>
+          <button type="submit" className="btn-outline"><Sparkles size={15} aria-hidden /> {pages.some((page) => page.slug === "demo-page") ? "Rebuild" : "Create"} demo page with every block</button>
+        </form>
+      </div>
       {pages.length ? (
         <div className="admin-data-panel">
           <table className="admin-data-table w-full">

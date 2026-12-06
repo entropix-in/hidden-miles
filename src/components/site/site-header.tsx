@@ -162,7 +162,7 @@ export function SiteHeader({
     featured;
 
   const navItems: NavLink[] = [
-    ...["Group Tours", "Destinations", "Speciality Tours", "Personalised", "More"]
+    ...["Group Tours", "Destinations", "Speciality Tours", "Personalised", "Business", "More"]
       .map((label) => navLinks.find((link) => link.label === label))
       .filter((link): link is NavLink => Boolean(link)),
   ].map((link) =>
@@ -460,7 +460,7 @@ export function SiteHeader({
             ) : (
               <Link
                 href="/login"
-                className="hidden h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-ink transition hover:bg-sand-100 sm:inline-flex"
+                className="hidden h-9 items-center gap-1.5 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold text-ink transition hover:bg-sand-100 sm:inline-flex"
               >
                 <UserRound className="h-4 w-4" />
                 Sign in
@@ -559,7 +559,10 @@ export function SiteHeader({
               { label: "Destinations", href: "/destinations" },
               { label: "Speciality Tours", href: "/speciality-tours" },
               { label: "Personalised", href: "/personalised" },
-              { label: "Corporate", href: "/corporate" },
+              { label: "Corporate Travel", href: "/corporate" },
+              { label: "MICE", href: "/mice" },
+              { label: "B2B Partnerships", href: "/b2b-partnerships" },
+              { label: "Agent Registration", href: "/travel-agent-registration" },
               { label: "Experiences", href: "/experiences" },
               { label: "About", href: "/about" },
               { label: "Guest stories", href: "/testimonials" },

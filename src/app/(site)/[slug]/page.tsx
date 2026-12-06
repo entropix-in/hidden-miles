@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { PageBlocks } from "@/components/site/page-block-view";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { loadDestinations, loadExperiences, loadTestimonials, loadTours } from "@/lib/content";
-import { loadPreviewPage, loadPublishedPage } from "@/lib/pages";
+import { loadPreviewPage, loadPublishedPage, pageSlugTaken } from "@/lib/pages";
+import { sitePageSlugs, sitePageTemplates } from "@/lib/page-templates";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,15 @@ async function loadPage({ params, searchParams }: Props) {
     const draft = await loadPreviewPage(preview);
     if (draft) return draft;
   }
-  return loadPublishedPage(slug);
+  const page = await loadPublishedPage(slug);
+  if (page) return page;
+  // Built-in pages render their starting template until an admin adds them to Pages.
+  if ((sitePageSlugs as readonly string[]).includes(slug) && !(await pageSlugTaken(slug).catch(() => false))) {
+    const [destinations, experiences] = await Promise.all([loadDestinations(), loadExperiences()]);
+    const template = sitePageTemplates({ destinations, experiences }).find((item) => item.slug === slug);
+    return template ? { ...template, published: 1 } : undefined;
+  }
+  return undefined;
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
