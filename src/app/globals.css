@@ -1614,10 +1614,36 @@ body:has(.admin-dashboard) {
 }
 
 /* Tour hotels: swipeable photo strip */
-.tour-hotel-photos { position: relative; display: flex; aspect-ratio: 16 / 10; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.tour-hotel-photos::-webkit-scrollbar { display: none; }
-.tour-hotel-photo { position: relative; flex: 0 0 100%; scroll-snap-align: start; }
-.tour-hotel-count { position: absolute; right: 0.75rem; bottom: 0.75rem; pointer-events: none; border-radius: 999px; background: rgb(0 0 0 / 55%); padding: 0.25rem 0.625rem; color: #fff; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+.tour-hotel-viewport { overflow: hidden; aspect-ratio: 16 / 10; }
+.tour-hotel-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.tour-hotel-photo { position: relative; flex: 0 0 100%; min-width: 0; cursor: zoom-in; }
+.tour-hotel-photo:focus-visible { outline: 3px solid var(--color-gold-400); outline-offset: -3px; }
+.tour-hotel-expand { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: rgb(0 0 0 / 45%); color: #fff; pointer-events: none; opacity: 0; transition: opacity 150ms; }
+.tour-hotel-viewport:hover ~ .tour-hotel-expand { opacity: 1; }
+.tour-hotel-dots { position: absolute; bottom: 0.75rem; left: 50%; display: flex; gap: 0.375rem; transform: translateX(-50%); border-radius: 999px; background: rgb(0 0 0 / 30%); padding: 0.3125rem 0.5rem; }
+.tour-hotel-dots button { width: 0.4375rem; height: 0.4375rem; border-radius: 999px; background: rgb(255 255 255 / 55%); cursor: pointer; transition: width 200ms, background 200ms; }
+.tour-hotel-dots button[aria-current="true"] { width: 1.125rem; background: #fff; }
+
+/* Full-screen photo viewer shared by every gallery. */
+.lightbox { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 0; background: rgb(8 16 24 / 96%); color: #fff; }
+.lightbox::backdrop { background: rgb(8 16 24 / 80%); }
+.lightbox[open] { display: flex; flex-direction: column; animation: lightbox-in 180ms ease-out; }
+@keyframes lightbox-in { from { opacity: 0; } }
+.lightbox-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 80%); }
+.lightbox-bar button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: #fff; cursor: pointer; }
+.lightbox-bar button:hover { background: rgb(255 255 255 / 12%); }
+.lightbox-viewport { flex: 1; min-height: 0; overflow: hidden; }
+.lightbox-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.lightbox-slide { position: relative; flex: 0 0 100%; min-width: 0; margin: 0 1rem; }
+@media (min-width: 768px) { .lightbox-slide { margin: 0 5rem; } }
+.lightbox-caption { padding: 0.75rem 1rem 1.25rem; text-align: center; font-size: 0.875rem; color: rgb(255 255 255 / 75%); }
+.lightbox-arrow { position: absolute; top: 50%; display: none; place-items: center; width: 3rem; height: 3rem; transform: translateY(-50%); border-radius: 999px; background: rgb(255 255 255 / 10%); color: #fff; cursor: pointer; }
+.lightbox-arrow:hover { background: rgb(255 255 255 / 20%); }
+.lightbox-arrow[data-side="prev"] { left: 1rem; }
+.lightbox-arrow[data-side="next"] { right: 1rem; }
+@media (min-width: 768px) { .lightbox-arrow { display: grid; } }
+[data-lightbox] { cursor: zoom-in; }
+@media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } .tour-hotel-dots button { transition: none; } }
 
 /* Itinerary: the night's hotel under a day, with a fanned photo stack. */
 .day-stay { display: flex; align-items: center; gap: 0.875rem; margin-top: 1rem; width: fit-content; max-width: 100%; border-radius: 0.75rem; }

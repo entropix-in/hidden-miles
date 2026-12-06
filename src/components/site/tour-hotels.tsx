@@ -1,25 +1,14 @@
-import Image from "next/image";
 import { BedDouble, MapPin, Star } from "lucide-react";
 import { hotelsInStayOrder, nightsLabel, type TourHotel } from "@/lib/tour-hotels";
 import { imageUrl } from "@/lib/utils";
+import { HotelPhotoCarousel } from "./hotel-photo-carousel";
 
 function HotelPhotos({ hotel }: { hotel: TourHotel }) {
   if (!hotel.photos.length) {
     return <div className="grid aspect-[16/10] place-items-center bg-sand-100 text-navy-500"><BedDouble className="h-8 w-8" aria-hidden /></div>;
   }
-  return (
-    <div className="relative">
-    <div className="tour-hotel-photos" tabIndex={0} role="region" aria-label={`Photos of ${hotel.name}`}>
-      {hotel.photos.map((photo, index) => (
-        <div key={photo} className="tour-hotel-photo">
-          <Image src={imageUrl(photo, 720)} alt={index === 0 ? hotel.name : `${hotel.name}, photo ${index + 1}`}
-            fill sizes="(min-width: 768px) 360px, 90vw" className="object-cover" />
-        </div>
-      ))}
-    </div>
-    {hotel.photos.length > 1 && <span className="tour-hotel-count" aria-hidden>{hotel.photos.length} photos · swipe</span>}
-    </div>
-  );
+  return <HotelPhotoCarousel name={hotel.name}
+    photos={hotel.photos.map((photo) => ({ thumb: imageUrl(photo, 720), full: imageUrl(photo, 1920) }))} />;
 }
 
 /** "Where you'll stay": the package's hotels in the order the group reaches them. */

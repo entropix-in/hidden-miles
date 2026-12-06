@@ -18,6 +18,7 @@ import { PageContentBlocks, RichFieldText } from "./page-content-blocks";
 import { PersonalisedPlanner } from "./personalised-planner";
 import { Stamp } from "./stamp";
 import { TestimonialCarousel } from "./testimonial-carousel";
+import { LightboxGroup } from "./lightbox";
 import { TourCard } from "./tour-card";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
@@ -458,17 +459,22 @@ function TimelineBlock({ data }: { data: Data }) {
 
 function PhotosBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   const items = list(data.items).slice(0, 3);
+  const photos = items.map((item, index) => ({
+    src: imageUrl(photo(item.image, ctx.catalog, index + 3), 1920),
+    alt: s(item.alt),
+  }));
   return (
     <section className="container-page py-10">
-      <div className={cn("relative grid gap-4 md:items-end", items.length === 3 ? "md:grid-cols-3" : items.length === 2 ? "md:grid-cols-2" : "")}>
+      <LightboxGroup photos={photos} className={cn("relative grid gap-4 md:items-end", items.length === 3 ? "md:grid-cols-3" : items.length === 2 ? "md:grid-cols-2" : "")}>
         {items.map((item, index) => (
-          <div key={index} className="relative aspect-[420/440] overflow-hidden rounded-[20px] bg-ink">
+          <button type="button" key={index} data-lightbox={index} aria-label={`View ${s(item.alt) || `photo ${index + 1}`} full screen`}
+            className="relative block aspect-[420/440] overflow-hidden rounded-[20px] bg-ink">
             <Image src={imageUrl(photo(item.image, ctx.catalog, index + 3), 1000)} alt={s(item.alt)} fill
               sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-          </div>
+          </button>
         ))}
         {data.stamp ? <span className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 md:block lg:left-[62%]"><Stamp size={150} /></span> : null}
-      </div>
+      </LightboxGroup>
     </section>
   );
 }

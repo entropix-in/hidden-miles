@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { LightboxGroup, useAutoplay } from "./lightbox";
 import type { GalleryColumns, GalleryPhoto } from "@/lib/content-blocks";
 
 export function GalleryCarousel({ photos, columns }: { photos: GalleryPhoto[]; columns: GalleryColumns }) {
@@ -12,6 +13,7 @@ export function GalleryCarousel({ photos, columns }: { photos: GalleryPhoto[]; c
   const [selected, setSelected] = useState(0);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
+  useAutoplay(embla);
 
   const sync = useCallback(() => {
     if (!embla) return;
@@ -34,13 +36,16 @@ export function GalleryCarousel({ photos, columns }: { photos: GalleryPhoto[]; c
   const sizes = columns === 1 ? "(min-width: 1024px) 720px, 90vw" : `(min-width: 640px) ${Math.round(70 / columns)}vw, 45vw`;
 
   return (
+    <LightboxGroup photos={photos.map((photo) => ({ src: photo.url, alt: photo.alt }))}>
     <div className="page-gallery-carousel" data-columns={columns} role="region" aria-roledescription="carousel" aria-label="Photo gallery">
       <div className="page-gallery-viewport" ref={viewport}>
         <div className="page-gallery-track">
           {photos.map((photo, index) => (
             <div className="page-gallery-slide" key={index} role="group" aria-roledescription="slide"
               aria-label={`${index + 1} of ${photos.length}`}>
-              <Image src={photo.url} alt={photo.alt} width={columns === 1 ? 1280 : 640} height={columns === 1 ? 720 : 480} sizes={sizes} />
+              <button type="button" data-lightbox={index} className="block w-full" aria-label={`View ${photo.alt || `photo ${index + 1}`} full screen`}>
+                <Image src={photo.url} alt={photo.alt} width={columns === 1 ? 1280 : 640} height={columns === 1 ? 720 : 480} sizes={sizes} />
+              </button>
             </div>
           ))}
         </div>
@@ -64,5 +69,6 @@ export function GalleryCarousel({ photos, columns }: { photos: GalleryPhoto[]; c
         </div>
       )}
     </div>
+    </LightboxGroup>
   );
 }

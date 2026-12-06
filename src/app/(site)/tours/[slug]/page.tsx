@@ -17,6 +17,7 @@ import {
   Star,
   Sun,
   X,
+  Images,
 } from "lucide-react";
 import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
@@ -33,6 +34,7 @@ import {
 } from "@/lib/content";
 import { resolveTourCities } from "@/lib/tour-cities";
 import { imageUrl } from "@/lib/utils";
+import { LightboxGroup } from "@/components/site/lightbox";
 
 export const dynamic = "force-dynamic";
 
@@ -176,14 +178,21 @@ export default async function TourDetailPage({
       </section>
 
       <section className="container-page mt-6">
-        <div
+        <LightboxGroup
+          photos={(gallery.length ? gallery : [tour.image]).map((image, index) => ({
+            src: imageUrl(image, 1920),
+            alt: index === 0 ? tour.title : `${tour.title}, photo ${index + 1}`,
+          }))}
           className={showMosaic ? "grid gap-3 lg:grid-cols-[1.5fr_1fr]" : ""}
         >
-          <div
+          <button
+            type="button"
+            data-lightbox={0}
+            aria-label={`View ${tour.title} photos full screen`}
             className={
               showMosaic
-                ? "relative aspect-[708/480] overflow-hidden rounded-[20px] bg-ink"
-                : "relative aspect-[16/9] overflow-hidden rounded-[20px] bg-ink lg:aspect-[21/8]"
+                ? "relative block w-full aspect-[708/480] overflow-hidden rounded-[20px] bg-ink"
+                : "relative block w-full aspect-[16/9] overflow-hidden rounded-[20px] bg-ink lg:aspect-[21/8]"
             }
           >
             <Image
@@ -194,14 +203,22 @@ export default async function TourDetailPage({
               sizes={showMosaic ? "(max-width: 1024px) 100vw, 708px" : "100vw"}
               className="object-cover"
             />
-          </div>
+            {gallery.length > 1 && (
+              <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm">
+                <Images className="h-3.5 w-3.5" aria-hidden /> {gallery.length} photos
+              </span>
+            )}
+          </button>
 
           {showMosaic ? (
             <div className="grid grid-cols-2 gap-3">
               {gallery.slice(1, 5).map((image, index) => (
-                <div
+                <button
+                  type="button"
                   key={`${image}-${index}`}
-                  className="relative aspect-square overflow-hidden rounded-[20px] bg-ink"
+                  data-lightbox={index + 1}
+                  aria-label={`View ${tour.title} photo ${index + 2} full screen`}
+                  className="relative block aspect-square overflow-hidden rounded-[20px] bg-ink"
                 >
                   <Image
                     src={imageUrl(image, 600)}
@@ -210,11 +227,11 @@ export default async function TourDetailPage({
                     sizes="(max-width: 1024px) 50vw, 240px"
                     className="object-cover transition duration-500 hover:scale-105"
                   />
-                </div>
+                </button>
               ))}
             </div>
           ) : null}
-        </div>
+        </LightboxGroup>
       </section>
 
       <div className="container-page mt-12 pb-16 md:pb-20">
