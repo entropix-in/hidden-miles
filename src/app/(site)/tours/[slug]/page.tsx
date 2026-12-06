@@ -1,7 +1,6 @@
 import { TourSectionTabs } from "@/components/site/tour-section-tabs";
 import { PageContentBlocks, RichFieldText } from "@/components/site/page-content-blocks";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import {
   Check,
@@ -17,7 +16,6 @@ import {
   Star,
   Sun,
   X,
-  Images,
 } from "lucide-react";
 import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
@@ -34,7 +32,7 @@ import {
 } from "@/lib/content";
 import { resolveTourCities } from "@/lib/tour-cities";
 import { imageUrl } from "@/lib/utils";
-import { LightboxGroup } from "@/components/site/lightbox";
+import { TourHeroGallery } from "@/components/site/tour-hero-gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -100,7 +98,6 @@ export default async function TourDetailPage({
     (image, index, all): image is string =>
       Boolean(image) && all.indexOf(image) === index,
   );
-  const showMosaic = gallery.length >= 5;
 
   const quote =
     testimonials.find((item) => item.tour === tour.title) ?? testimonials[0];
@@ -178,60 +175,14 @@ export default async function TourDetailPage({
       </section>
 
       <section className="container-page mt-6">
-        <LightboxGroup
+        <TourHeroGallery
           photos={(gallery.length ? gallery : [tour.image]).map((image, index) => ({
-            src: imageUrl(image, 1920),
+            thumb: imageUrl(image, 480),
+            large: imageUrl(image, 1600),
+            full: imageUrl(image, 1920),
             alt: index === 0 ? tour.title : `${tour.title}, photo ${index + 1}`,
           }))}
-          className={showMosaic ? "grid gap-3 lg:grid-cols-[1.5fr_1fr]" : ""}
-        >
-          <button
-            type="button"
-            data-lightbox={0}
-            aria-label={`View ${tour.title} photos full screen`}
-            className={
-              showMosaic
-                ? "relative block w-full aspect-[708/480] overflow-hidden rounded-[20px] bg-ink"
-                : "relative block w-full aspect-[16/9] overflow-hidden rounded-[20px] bg-ink lg:aspect-[21/8]"
-            }
-          >
-            <Image
-              src={imageUrl(gallery[0] ?? tour.image, 1600)}
-              alt={tour.title}
-              fill
-              priority
-              sizes={showMosaic ? "(max-width: 1024px) 100vw, 708px" : "100vw"}
-              className="object-cover"
-            />
-            {gallery.length > 1 && (
-              <span className="absolute right-4 bottom-4 inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3 py-1.5 text-xs font-semibold text-ink shadow-sm">
-                <Images className="h-3.5 w-3.5" aria-hidden /> {gallery.length} photos
-              </span>
-            )}
-          </button>
-
-          {showMosaic ? (
-            <div className="grid grid-cols-2 gap-3">
-              {gallery.slice(1, 5).map((image, index) => (
-                <button
-                  type="button"
-                  key={`${image}-${index}`}
-                  data-lightbox={index + 1}
-                  aria-label={`View ${tour.title} photo ${index + 2} full screen`}
-                  className="relative block aspect-square overflow-hidden rounded-[20px] bg-ink"
-                >
-                  <Image
-                    src={imageUrl(image, 600)}
-                    alt={`${tour.title} gallery ${index + 1}`}
-                    fill
-                    sizes="(max-width: 1024px) 50vw, 240px"
-                    className="object-cover transition duration-500 hover:scale-105"
-                  />
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </LightboxGroup>
+        />
       </section>
 
       <div className="container-page mt-12 pb-16 md:pb-20">

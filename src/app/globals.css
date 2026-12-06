@@ -1660,3 +1660,42 @@ body:has(.admin-dashboard) {
 .day-stay-card { width: min(20rem, calc(100vw - 2rem)); overflow: hidden; border: 1px solid var(--color-sand-300); border-radius: 1rem; background: var(--color-paper); box-shadow: 0 18px 40px -16px rgb(16 32 48 / 40%); transform-origin: var(--transform-origin); transition: opacity 150ms, transform 150ms; }
 .day-stay-card[data-starting-style], .day-stay-card[data-ending-style] { opacity: 0; transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { .day-stay-stack > span, .day-stay-card { transition: none; } }
+
+/* Tour page hero: main carousel plus a scrollable column of every photo on desktop. */
+.tour-hero-gallery { display: grid; gap: 0.75rem; }
+@media (min-width: 1024px) {
+  .tour-hero-gallery.has-rail { grid-template-columns: minmax(0, 1fr) 13.5rem; height: clamp(26rem, 38vw, 33rem); }
+}
+.tour-hero-main { position: relative; min-width: 0; overflow: hidden; border-radius: 20px; background: var(--color-ink); aspect-ratio: 16 / 10; }
+@media (min-width: 1024px) { .tour-hero-gallery.has-rail .tour-hero-main { aspect-ratio: auto; height: 100%; } }
+.tour-hero-gallery:not(.has-rail) .tour-hero-main { aspect-ratio: 16 / 9; }
+@media (min-width: 1024px) { .tour-hero-gallery:not(.has-rail) .tour-hero-main { aspect-ratio: 21 / 8; } }
+.tour-hero-viewport { height: 100%; overflow: hidden; }
+.tour-hero-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.tour-hero-slide { position: relative; flex: 0 0 100%; min-width: 0; overflow: hidden; cursor: zoom-in; }
+.tour-hero-slide img { transform: scale(1.06); transition: transform 6s ease-out; }
+.tour-hero-slide[data-active] img { transform: scale(1); }
+.tour-hero-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; transform: translateY(-50%); border-radius: 999px; background: rgb(255 255 255 / 88%); color: var(--color-ink); box-shadow: 0 4px 14px rgb(0 0 0 / 18%); opacity: 0; cursor: pointer; transition: opacity 200ms, transform 200ms, background 150ms; }
+.tour-hero-arrow[data-side="prev"] { left: 1rem; }
+.tour-hero-arrow[data-side="next"] { right: 1rem; }
+.tour-hero-arrow:hover { background: #fff; }
+.tour-hero-main:hover .tour-hero-arrow, .tour-hero-arrow:focus-visible { opacity: 1; }
+@media (hover: none) { .tour-hero-arrow { display: none; } }
+.tour-hero-count { position: absolute; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; background: rgb(255 255 255 / 94%); padding: 0.375rem 0.75rem; color: var(--color-ink); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 12%); }
+.tour-hero-progress { position: absolute; left: 1rem; right: 7rem; bottom: 1.5625rem; height: 3px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 35%); pointer-events: none; }
+.tour-hero-progress span { display: block; height: 100%; border-radius: inherit; background: #fff; transition: width 500ms ease; }
+.tour-hero-rail { display: none; }
+@media (min-width: 1024px) {
+  .tour-hero-rail { display: flex; flex-direction: column; gap: 0.625rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-sand-300) transparent; padding-right: 0.125rem; }
+  .tour-hero-rail button { position: relative; flex: 0 0 auto; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--color-ink); cursor: pointer; opacity: 0.55; transition: opacity 250ms, box-shadow 250ms; }
+  .tour-hero-rail button img { transition: transform 400ms ease; }
+  .tour-hero-rail button:hover { opacity: 0.9; }
+  .tour-hero-rail button:hover img { transform: scale(1.05); }
+  .tour-hero-rail button[aria-current="true"] { opacity: 1; }
+  .tour-hero-rail button[aria-current="true"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--color-gold-400); }
+  .tour-hero-rail button:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
+  .tour-hero-rail[data-few] button { flex: 1 1 0; aspect-ratio: auto; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hero-slide img, .tour-hero-progress span, .tour-hero-rail button, .tour-hero-rail button img { transition: none; }
+}
