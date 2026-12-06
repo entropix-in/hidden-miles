@@ -351,7 +351,7 @@ export function PersonalisedPlanner() {
         </p>
         <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
           className="btn btn-whatsapp shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
-          <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp us
+          <MessageCircle className="h-4 w-4" aria-hidden /> Chat on WhatsApp
         </a>
       </div>
     </div>
