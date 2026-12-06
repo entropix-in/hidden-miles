@@ -16,7 +16,8 @@ export type LightboxPhoto = { src: string; alt: string };
 export function useAutoplay(embla: EmblaCarouselType | undefined, delay = 4500) {
   useEffect(() => {
     if (!embla || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const root = embla.rootNode();
+    // Pause over the whole gallery (e.g. a thumbnail column), not just the sliding area.
+    const root = embla.rootNode().closest<HTMLElement>("[data-autoplay-scope]") ?? embla.rootNode();
     let paused = false;
     let timer = 0;
     const start = () => {
@@ -33,8 +34,9 @@ export function useAutoplay(embla: EmblaCarouselType | undefined, delay = 4500) 
     root.addEventListener("pointerleave", resume);
     root.addEventListener("focusin", pause);
     root.addEventListener("focusout", resume);
-    // A swipe or arrow click restarts the wait, so it never jumps right after the visitor moved it.
-    embla.on("pointerDown", start);
+    // Any move (swipe, arrow, thumbnail or its own tick) restarts the wait, so it never
+    // jumps right after the visitor picked a photo.
+    embla.on("select", start);
     start();
     return () => {
       window.clearInterval(timer);
@@ -42,7 +44,7 @@ export function useAutoplay(embla: EmblaCarouselType | undefined, delay = 4500) 
       root.removeEventListener("pointerleave", resume);
       root.removeEventListener("focusin", pause);
       root.removeEventListener("focusout", resume);
-      embla.off("pointerDown", start);
+      embla.off("select", start);
     };
   }, [embla, delay]);
 }

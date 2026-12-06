@@ -1693,7 +1693,7 @@ body:has(.admin-dashboard) {
 .tour-hero-progress span { display: block; height: 100%; border-radius: inherit; background: #fff; transition: width 500ms ease; }
 .tour-hero-rail { display: none; }
 @media (min-width: 1024px) {
-  .tour-hero-rail { display: flex; flex-direction: column; gap: 0.625rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-sand-300) transparent; padding-right: 0.125rem; }
+  .tour-hero-rail { position: relative; display: flex; flex-direction: column; gap: 0.625rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-sand-300) transparent; padding-right: 0.125rem; }
   .tour-hero-rail button { position: relative; flex: 0 0 auto; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--color-ink); cursor: pointer; opacity: 0.55; transition: opacity 250ms, box-shadow 250ms; }
   .tour-hero-rail button img { transition: transform 400ms ease; }
   .tour-hero-rail button:hover { opacity: 0.9; }

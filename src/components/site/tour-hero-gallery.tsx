@@ -38,7 +38,7 @@ export function TourHeroGallery({ photos }: { photos: Photo[] }) {
   }, [selected]);
 
   return (
-    <LightboxGroup className={cn("tour-hero-gallery", many && "has-rail")}
+    <LightboxGroup className={cn("tour-hero-gallery", many && "has-rail")} data-autoplay-scope=""
       photos={photos.map((photo) => ({ src: photo.full, alt: photo.alt }))}>
       <div className="tour-hero-main">
         <div className="tour-hero-viewport" ref={viewport}>
