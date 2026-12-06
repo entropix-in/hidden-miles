@@ -35,6 +35,7 @@ import type { ItineraryBadge, ItineraryBadgeKind, Tour, TourStatus } from "@/dat
 import type { EnquiryStatus } from "@/lib/types";
 import { parseTourCities } from "@/lib/tour-cities";
 import { parseTourAddons } from "@/lib/addons";
+import { parseTourHotels } from "@/lib/tour-hotels";
 import { normalizeCode } from "@/lib/discounts";
 import {
   ensureContentSeeded,
@@ -58,8 +59,8 @@ function coverPhoto(formData: FormData, existing?: string) {
   throw new FieldError("image", "Upload a cover photo.");
 }
 
-async function requireSavedPhotos(cover: string, blocks: ContentBlock[] = []) {
-  const urls = [cover, ...blocks.flatMap((block) =>
+async function requireSavedPhotos(cover: string, blocks: ContentBlock[] = [], extra: string[] = []) {
+  const urls = [cover, ...extra, ...blocks.flatMap((block) =>
     block.type === "gallery" ? block.photos.map((photo) => photo.url) : [])];
   const ids = [...new Set(urls.filter((url) => mediaPathPattern.test(url)).map((url) => url.split("/").at(-1)!))];
   if (!ids.length) return;
@@ -302,6 +303,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     throw new FieldError("departureCities", "Add at least one departure city.");
   }
   const addons = parseTourAddons(getString(formData, "addons"));
+  const hotels = parseTourHotels(getString(formData, "hotels"));
 
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
@@ -346,11 +348,13 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     itinerary,
     departureCities,
     addons,
+    hotels,
     featured: getBoolean(formData, "featured"),
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
   };
 
-  await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)]);
+  await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)],
+    hotels.flatMap((hotel) => hotel.photos));
   return { data, status: existing?.status };
 }
 

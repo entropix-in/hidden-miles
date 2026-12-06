@@ -21,6 +21,7 @@ import {
 import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ItineraryTimeline } from "@/components/site/itinerary-timeline";
+import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
 import { TourCard } from "@/components/site/tour-card";
 import {
@@ -105,6 +106,7 @@ export default async function TourDetailPage({
   const tabs = [
     { label: "Overview", href: "#overview" },
     { label: "Itinerary", href: "#itinerary" },
+    ...(tour.hotels?.length ? [{ label: "Stays", href: "#stays" }] : []),
     { label: "Inclusions", href: "#inclusions" },
     { label: "Reviews", href: "#reviews" },
     { label: "FAQs", href: "#faqs" },
@@ -285,8 +287,15 @@ export default async function TourDetailPage({
 
             <section id="itinerary" className="scroll-mt-40 pt-12">
               <h2 className="type-h3 text-ink">Day by day</h2>
-              <ItineraryTimeline days={tour.itinerary} />
+              <ItineraryTimeline days={tour.itinerary} hotels={tour.hotels} />
             </section>
+
+            {!!tour.hotels?.length && (
+              <section id="stays" className="scroll-mt-40 pt-12">
+                <h2 className="type-h3 text-ink">Where you&apos;ll stay</h2>
+                <TourHotels hotels={tour.hotels} />
+              </section>
+            )}
 
             <section id="inclusions" className="scroll-mt-40 pt-12">
               <div className="grid gap-6 md:grid-cols-2">

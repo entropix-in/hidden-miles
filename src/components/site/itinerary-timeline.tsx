@@ -1,15 +1,17 @@
-import { Minus, Plus } from "lucide-react";
+import { BedDouble, Minus, Plus } from "lucide-react";
+import { hotelForNight, type TourHotel } from "@/lib/tour-hotels";
 import type { ItineraryDay } from "@/data/tours";
 import { getItineraryBadges } from "@/lib/itinerary";
 import { PageContentBlocks } from "./page-content-blocks";
 import { cn } from "@/lib/utils";
 
-export function ItineraryTimeline({ days }: { days: ItineraryDay[] }) {
+export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[]; hotels?: TourHotel[] }) {
   return (
     <ol className="mt-6">
       {days.map((day, index) => {
         const badges = getItineraryBadges(day);
         const last = index === days.length - 1;
+        const stay = hotelForNight(hotels, day.day);
 
         return (
           <li
@@ -63,6 +65,13 @@ export function ItineraryTimeline({ days }: { days: ItineraryDay[] }) {
                     ))}
                   </div>
                 ) : null}
+                {stay && (
+                  <a href="#stays" className="mt-4 flex items-center gap-2 text-sm text-navy-700 hover:text-ink">
+                    <BedDouble className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                    <span>Overnight at <strong className="font-semibold text-ink">{stay.name}</strong>
+                      {stay.orSimilar ? " or similar" : ""}{stay.location ? `, ${stay.location}` : ""}</span>
+                  </a>
+                )}
               </div>
             </details>
           </li>

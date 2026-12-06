@@ -1612,3 +1612,9 @@ body:has(.admin-dashboard) {
 .page-block[data-join-below] > section > .container-page {
   padding-bottom: var(--block-gap);
 }
+
+/* Tour hotels: swipeable photo strip */
+.tour-hotel-photos { position: relative; display: flex; aspect-ratio: 16 / 10; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.tour-hotel-photos::-webkit-scrollbar { display: none; }
+.tour-hotel-photo { position: relative; flex: 0 0 100%; scroll-snap-align: start; }
+.tour-hotel-count { position: absolute; right: 0.75rem; bottom: 0.75rem; pointer-events: none; border-radius: 999px; background: rgb(0 0 0 / 55%); padding: 0.25rem 0.625rem; color: #fff; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }

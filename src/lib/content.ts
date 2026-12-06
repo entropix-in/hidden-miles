@@ -80,6 +80,7 @@ function mapTour(row: TourRow): AdminTour {
     itinerary: row.itinerary,
     departureCities: row.departureCities ?? undefined,
     addons: row.addons ?? [],
+    hotels: row.hotels ?? [],
     featured: Boolean(row.featured),
     status: row.status,
     pendingChanges: row.pendingChanges ?? undefined,

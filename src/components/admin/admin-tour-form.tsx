@@ -17,6 +17,7 @@ import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
 import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourAddons } from "./admin-tour-addons";
+import { AdminTourHotels } from "./admin-tour-hotels";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
 
 function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
@@ -341,6 +342,7 @@ export function AdminTourForm({
 
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
       <AdminItineraryEditor initialDays={tour?.itinerary} />
+      <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} />
 
     </AdminAuthoringForm>
   );

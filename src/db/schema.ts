@@ -1,6 +1,7 @@
 import type { RichFields } from "@/lib/rich-fields";
 import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
+import type { TourHotel } from "@/lib/tour-hotels";
 import type { BookingAddon } from "@/lib/pricing";
 import {
   bigint,
@@ -74,6 +75,7 @@ export const tours = mysqlTable(
       Array<{ name: string; note: string; priceDelta: number }>
     >(),
     addons: json("addons").$type<TourAddon[]>(),
+    hotels: json("hotels").$type<TourHotel[]>(),
     featured: tinyint("featured").notNull().default(0),
     /** Only published packages appear on the website. */
     status: mysqlEnum("status", ["draft", "published", "archived"])

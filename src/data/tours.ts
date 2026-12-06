@@ -3,6 +3,7 @@ import type { ContentBlock } from "@/lib/content-blocks";
 
 import type { TourCity } from "@/lib/tour-cities";
 import type { TourAddon } from "@/lib/addons";
+import type { TourHotel } from "@/lib/tour-hotels";
 import magicalKashmir from "./seed-tours/magical-kashmir.json";
 
 export type ItineraryBadgeKind =
@@ -62,6 +63,8 @@ export type Tour = {
   departureCities?: TourCity[];
   /** Optional extras offered at checkout for this package. */
   addons?: TourAddon[];
+  /** Where the group stays, each hotel tagged with its nights. */
+  hotels?: TourHotel[];
   featured?: boolean;
   /** Draft and archived packages stay off the website. Static tours are always published. */
   status?: TourStatus;
