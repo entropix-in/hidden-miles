@@ -633,7 +633,7 @@
     color: var(--color-danger);
     font-size: 13px;
     line-height: 18px;
-    font-weight: 600;
+    font-weight: 400;
   }
 
   .field-hint {
@@ -1600,3 +1600,111 @@ body:has(.admin-dashboard) {
   font-size: 13px;
   line-height: 20px;
 }
+
+/* Page builder: adjacent blocks on the same background share a single gap. */
+.page-block { --block-gap: 48px; }
+@media (min-width: 768px) { .page-block { --block-gap: 72px; } }
+.page-block[data-join] > :first-child,
+.page-block[data-join] > section > .container-page {
+  padding-top: 0;
+}
+.page-block[data-join-below] > :first-child:not(:has(> .container-page)),
+.page-block[data-join-below] > section > .container-page {
+  padding-bottom: var(--block-gap);
+}
+
+/* Tour hotels: swipeable photo strip */
+.tour-hotel-viewport { overflow: hidden; aspect-ratio: 16 / 10; }
+.tour-hotel-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.tour-hotel-photo { position: relative; flex: 0 0 100%; min-width: 0; cursor: zoom-in; }
+.tour-hotel-photo:focus-visible { outline: 3px solid var(--color-gold-400); outline-offset: -3px; }
+.tour-hotel-dots { position: absolute; bottom: 0.75rem; left: 50%; display: flex; gap: 0.375rem; transform: translateX(-50%); border-radius: 999px; background: rgb(0 0 0 / 30%); padding: 0.3125rem 0.5rem; }
+.tour-hotel-dots button { width: 0.4375rem; height: 0.4375rem; border-radius: 999px; background: rgb(255 255 255 / 55%); cursor: pointer; transition: width 200ms, background 200ms; }
+.tour-hotel-dots button[aria-current="true"] { width: 1.125rem; background: #fff; }
+
+/* Full-screen photo viewer shared by every gallery. */
+.lightbox { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; border: 0; padding: 0; background: rgb(8 16 24 / 96%); color: #fff; }
+.lightbox::backdrop { background: rgb(8 16 24 / 80%); }
+.lightbox[open] { display: flex; flex-direction: column; animation: lightbox-in 180ms ease-out; }
+@keyframes lightbox-in { from { opacity: 0; } }
+.lightbox-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 80%); }
+.lightbox-bar button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: #fff; cursor: pointer; }
+.lightbox-bar button:hover { background: rgb(255 255 255 / 12%); }
+.lightbox-viewport { flex: 1; min-height: 0; overflow: hidden; }
+.lightbox-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.lightbox-slide { position: relative; flex: 0 0 100%; min-width: 0; margin: 0 1rem; }
+@media (min-width: 768px) { .lightbox-slide { margin: 0 5rem; } }
+.lightbox-caption { padding: 0.75rem 1rem 1.25rem; text-align: center; font-size: 0.875rem; color: rgb(255 255 255 / 75%); }
+.lightbox-arrow { position: absolute; top: 50%; display: none; place-items: center; width: 3rem; height: 3rem; transform: translateY(-50%); border-radius: 999px; background: rgb(255 255 255 / 10%); color: #fff; cursor: pointer; }
+.lightbox-arrow:hover { background: rgb(255 255 255 / 20%); }
+.lightbox-arrow[data-side="prev"] { left: 1rem; }
+.lightbox-arrow[data-side="next"] { right: 1rem; }
+@media (min-width: 768px) { .lightbox-arrow { display: grid; } }
+/* Every photo that opens the viewer shows an expand badge on hover or keyboard focus. */
+[data-lightbox] { position: relative; cursor: zoom-in; }
+[data-lightbox]::after {
+  content: ""; position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2; width: 2rem; height: 2rem;
+  border-radius: 999px; pointer-events: none; opacity: 0; transform: scale(0.85);
+  background: rgb(0 0 0 / 50%) no-repeat center / 1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 15 6 6'/%3E%3Cpath d='m15 9 6-6'/%3E%3Cpath d='M21 16v5h-5'/%3E%3Cpath d='M21 8V3h-5'/%3E%3Cpath d='M3 16v5h5'/%3E%3Cpath d='m3 21 6-6'/%3E%3Cpath d='M3 8V3h5'/%3E%3Cpath d='M9 9 3 3'/%3E%3C/svg%3E");
+  transition: opacity 150ms, transform 150ms;
+}
+[data-lightbox]:hover::after, [data-lightbox]:focus-visible::after { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { [data-lightbox]::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } .tour-hotel-dots button { transition: none; } }
+
+/* Itinerary: the night's hotel under a day, with a fanned photo stack. */
+.day-stay { display: flex; align-items: center; gap: 0.875rem; margin-top: 1rem; width: fit-content; max-width: 100%; border-radius: 0.75rem; }
+.day-stay:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
+.day-stay-stack { position: relative; flex-shrink: 0; width: 4.25rem; height: 3rem; }
+.day-stay-stack[data-count="1"] { width: 3rem; }
+.day-stay-stack[data-count="2"] { width: 3.625rem; }
+.day-stay-stack > span { position: absolute; top: 0; width: 3rem; height: 3rem; overflow: hidden; border: 2px solid var(--color-paper); border-radius: 0.75rem; box-shadow: 0 2px 6px rgb(16 32 48 / 18%); transition: transform 200ms ease; }
+.day-stay-stack > span:nth-child(1) { left: 0; z-index: 3; }
+.day-stay-stack > span:nth-child(2) { left: 0.625rem; z-index: 2; transform: rotate(6deg); }
+.day-stay-stack > span:nth-child(3) { left: 1.25rem; z-index: 1; transform: rotate(12deg); }
+.day-stay:hover .day-stay-stack > span:nth-child(2) { transform: translateX(2px) rotate(9deg); }
+.day-stay:hover .day-stay-stack > span:nth-child(3) { transform: translateX(5px) rotate(16deg); }
+.day-stay-card { width: min(20rem, calc(100vw - 2rem)); overflow: hidden; border: 1px solid var(--color-sand-300); border-radius: 1rem; background: var(--color-paper); box-shadow: 0 18px 40px -16px rgb(16 32 48 / 40%); transform-origin: var(--transform-origin); transition: opacity 150ms, transform 150ms; }
+.day-stay-card[data-starting-style], .day-stay-card[data-ending-style] { opacity: 0; transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .day-stay-stack > span, .day-stay-card { transition: none; } }
+
+/* Tour page hero: main carousel plus a scrollable column of every photo on desktop. */
+.tour-hero-gallery { display: grid; gap: 0.75rem; }
+@media (min-width: 1024px) {
+  .tour-hero-gallery.has-rail { grid-template-columns: minmax(0, 1fr) 13.5rem; height: clamp(26rem, 38vw, 33rem); }
+}
+.tour-hero-main { position: relative; min-width: 0; overflow: hidden; border-radius: 20px; background: var(--color-ink); aspect-ratio: 16 / 10; }
+@media (min-width: 1024px) { .tour-hero-gallery.has-rail .tour-hero-main { aspect-ratio: auto; height: 100%; } }
+.tour-hero-gallery:not(.has-rail) .tour-hero-main { aspect-ratio: 16 / 9; }
+@media (min-width: 1024px) { .tour-hero-gallery:not(.has-rail) .tour-hero-main { aspect-ratio: 21 / 8; } }
+.tour-hero-viewport { height: 100%; overflow: hidden; }
+.tour-hero-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
+.tour-hero-slide { position: relative; flex: 0 0 100%; min-width: 0; overflow: hidden; cursor: zoom-in; }
+.tour-hero-slide img { transform: scale(1.06); transition: transform 6s ease-out; }
+.tour-hero-slide[data-active] img { transform: scale(1); }
+.tour-hero-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; transform: translateY(-50%); border-radius: 999px; background: rgb(255 255 255 / 88%); color: var(--color-ink); box-shadow: 0 4px 14px rgb(0 0 0 / 18%); opacity: 0; cursor: pointer; transition: opacity 200ms, transform 200ms, background 150ms; }
+.tour-hero-arrow[data-side="prev"] { left: 1rem; }
+.tour-hero-arrow[data-side="next"] { right: 1rem; }
+.tour-hero-arrow:hover { background: #fff; }
+.tour-hero-main:hover .tour-hero-arrow, .tour-hero-arrow:focus-visible { opacity: 1; }
+@media (hover: none) { .tour-hero-arrow { display: none; } }
+.tour-hero-count { position: absolute; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; background: rgb(255 255 255 / 94%); padding: 0.375rem 0.75rem; color: var(--color-ink); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; pointer-events: none; box-shadow: 0 2px 8px rgb(0 0 0 / 12%); }
+.tour-hero-progress { position: absolute; left: 1rem; right: 7rem; bottom: 1.5625rem; height: 3px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / 35%); pointer-events: none; }
+.tour-hero-progress span { display: block; height: 100%; border-radius: inherit; background: #fff; transition: width 500ms ease; }
+.tour-hero-rail { display: none; }
+@media (min-width: 1024px) {
+  .tour-hero-rail { position: relative; display: flex; flex-direction: column; gap: 0.625rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-sand-300) transparent; padding-right: 0.125rem; }
+  .tour-hero-rail button { position: relative; flex: 0 0 auto; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--color-ink); cursor: pointer; opacity: 0.55; transition: opacity 250ms, box-shadow 250ms; }
+  .tour-hero-rail button img { transition: transform 400ms ease; }
+  .tour-hero-rail button:hover { opacity: 0.9; }
+  .tour-hero-rail button:hover img { transform: scale(1.05); }
+  .tour-hero-rail button[aria-current="true"] { opacity: 1; }
+  .tour-hero-rail button[aria-current="true"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 3px var(--color-gold-400); }
+  .tour-hero-rail button:focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
+  .tour-hero-rail[data-few] button { flex: 1 1 0; aspect-ratio: auto; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hero-slide img, .tour-hero-progress span, .tour-hero-rail button, .tour-hero-rail button img { transition: none; }
+}
+/* A portrait mobile cover gets a taller banner on phones. */
+@media (max-width: 767px) { .tour-hero-gallery[data-mobile-cover] .tour-hero-main { aspect-ratio: 4 / 5; } }

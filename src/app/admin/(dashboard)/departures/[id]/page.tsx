@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Inbox } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Inbox, Pause, Play } from "lucide-react";
+import { setDeparturePausedAction } from "@/app/admin/actions";
+import { AdminChecklistButton } from "@/components/admin/admin-checklist-button";
+import { site } from "@/data/site";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTours } from "@/lib/content";
 import { bookingStatusLabels } from "@/lib/booking-status";
-import { calendarToday, dateLabel } from "@/lib/departure-dates";
+import { calendarToday, dateLabel, shiftDay } from "@/lib/departure-dates";
 import { formatINR } from "@/lib/utils";
 
 export default async function AdminDepartureDetailPage({ params, searchParams }: {
@@ -44,6 +47,23 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
   const isPast = departure.startDate < today;
   const url = `/admin/departures/${id}`;
   const datesUrl = `/admin/departures?tour=${encodeURIComponent(departure.tourSlug)}${isPast ? "&when=past" : ""}`;
+  const confirmed = bookings.filter((item) => item.status === "confirmed");
+  const checklist = {
+    tourTitle: source?.title ?? departure.tourSlug,
+    destination: source?.destinationName ?? "",
+    dateRange: source?.nights
+      ? `${dateLabel(departure.startDate)} – ${dateLabel(shiftDay(departure.startDate, source.nights))}`
+      : dateLabel(departure.startDate),
+    duration: source ? `${source.nights}N / ${source.days}D` : "",
+    departureNote: departure.note,
+    generatedOn: "",
+    officePhone: site.phone,
+    officeEmail: site.email,
+    bookings: confirmed.map((item) => ({
+      id: item._id, name: item.name, phone: item.phone, email: item.email, travellers: item.travellers,
+      city: item.city, addons: item.addons, notes: item.notes,
+    })),
+  };
   const requestsUrl = `/admin/bookings?tour=${encodeURIComponent(departure.tourSlug)}&departure=${id}`;
 
   return (
@@ -54,11 +74,27 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">{title}</h1>
-          <p className="admin-departure-meta mt-1">{isPast ? "Past departure" : departure.seatsLeft ? "Open for booking" : "Sold out"}</p>
+          <p className="admin-departure-meta mt-1">{isPast ? "Past departure" : departure.availability === "closed"
+              ? `Bookings closed on ${dateLabel(departure.bookingClosesOn)}`
+              : departure.bookable ? "Open for booking" : departure.availabilityLabel}
+            {!isPast && departure.availability !== "closed" && departure.bookingClosesOn !== departure.startDate
+              ? ` · Online booking closes ${dateLabel(departure.bookingClosesOn)}` : ""}</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        {!isPast && (
+          <form action={setDeparturePausedAction}>
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="returnTo" value={url} />
+            {!departure.bookingPaused && <input type="hidden" name="paused" value="on" />}
+            <button type="submit" className="btn-outline">
+              {departure.bookingPaused ? <><Play size={16} aria-hidden /> Resume bookings</> : <><Pause size={16} aria-hidden /> Pause bookings</>}
+            </button>
+          </form>
+        )}
         <AdminDepartureEditor key={String(search.flash ?? "")} packages={tour ? [tour] : []}
           selected={tour} departure={departure} minDate={today} returnTo={url} triggerLabel="Edit departure"
           unavailable={departures.data.filter((item) => item.tourSlug === departure.tourSlug)} />
+        </div>
       </header>
 
       {(departures.status.error || bookingsResult.status.error) && <AdminNotice error={departures.status.error ?? bookingsResult.status.error} />}
@@ -81,7 +117,11 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
             <h2 id="departure-requests-title">Booking requests <span className="admin-count">{bookings.length}</span></h2>
             {!!pending && <p className="admin-departure-meta mt-1">{pending} pending</p>}
           </div>
-          {!!bookings.length && <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>}
+          {!!bookings.length && <div className="flex flex-wrap gap-2">
+            {!!confirmed.length && <AdminChecklistButton data={checklist} fileName={`${departure.tourSlug}-${departure.startDate}-checklist.pdf`} />}
+            <a className="btn-outline" href={`/admin/departures/${id}/export`} download><Download size={15} aria-hidden /> Export CSV</a>
+            <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>
+          </div>}
         </header>
         {bookings.length ? (
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Requests for this departure">

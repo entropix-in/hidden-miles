@@ -11,6 +11,8 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTourAction } from "@/app/admin/actions";
 import { loadAdminTours } from "@/lib/content";
 import { formatINR, imageUrl } from "@/lib/utils";
+import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
+import { AdminTourStatusBadge } from "@/components/admin/admin-tour-status";
 
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
@@ -26,8 +28,10 @@ export default async function AdminToursPage({ searchParams }: {
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const region = params.region === "India" || params.region === "International" ? params.region : "";
   const featured = params.featured === "yes" || params.featured === "no" ? params.featured : "";
+  const status = params.status === "published" || params.status === "draft" || params.status === "archived" ? params.status : "";
   const search = query.toLowerCase();
   const matched = tours.filter((tour) =>
+    (status ? tour.status === status : tour.status !== "archived") &&
     (!region || tour.region === region) &&
     (!featured || Boolean(tour.featured) === (featured === "yes")) &&
     (!search || `${tour.title} ${tour.destinationName} ${tour.slug}`.toLowerCase().includes(search)));
@@ -35,6 +39,8 @@ export default async function AdminToursPage({ searchParams }: {
   if (query) filters.set("q", query);
   if (region) filters.set("region", region);
   if (featured) filters.set("featured", featured);
+  if (status) filters.set("status", status);
+  const archivedCount = tours.filter((tour) => tour.status === "archived").length;
   const page = adminPageNumber(params.page, Math.max(1, Math.ceil(matched.length / pageSize)));
 
   if (!result.status.configured) {
@@ -86,6 +92,12 @@ export default async function AdminToursPage({ searchParams }: {
                 <option value="India">India</option><option value="International">International</option>
               </AdminSelect>
             </label>
+            <label><span className="field-label">Status</span>
+              <AdminSelect name="status" defaultValue={status}><option value="">Active packages</option>
+                <option value="published">Published</option><option value="draft">Drafts</option>
+                <option value="archived">Archived</option>
+              </AdminSelect>
+            </label>
             <label><span className="field-label">Featured</span>
               <AdminSelect name="featured" defaultValue={featured}><option value="">All packages</option>
                 <option value="yes">Featured</option><option value="no">Not featured</option>
@@ -98,7 +110,8 @@ export default async function AdminToursPage({ searchParams }: {
           </form>
         </search>
       )}
-      {!!tours.length && <p className="admin-editor-help mb-3">{matched.length} {matched.length === 1 ? "package" : "packages"}</p>}
+      {!!tours.length && <p className="admin-editor-help mb-3">{matched.length} {matched.length === 1 ? "package" : "packages"}
+        {!status && !!archivedCount && <> · <Link className="underline" href="/admin/tours?status=archived">{archivedCount} archived</Link></>}</p>}
 
       {matched.length ? (
         <div className="space-y-3">
@@ -125,6 +138,7 @@ export default async function AdminToursPage({ searchParams }: {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
+                  {tour.status !== "published" && <AdminTourStatusBadge status={tour.status} />}
                   <span className="rounded-full bg-sand-200 px-2.5 py-1 text-sm font-medium text-(--studio-secondary)">
                     {tour.region}
                   </span>
@@ -146,14 +160,14 @@ export default async function AdminToursPage({ searchParams }: {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                <Link
+                {tour.status === "published" && <Link
                   href={`/tours/${tour.slug}`}
                   target="_blank"
                   className="btn-outline admin-icon-button"
                   aria-label={`View ${tour.title} on the website`}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
+                </Link>}
                 <Link
                   href={`/admin/tours/${tour._id}/edit`}
                   className="btn-outline"
@@ -161,6 +175,7 @@ export default async function AdminToursPage({ searchParams }: {
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
                 </Link>
+                <AdminTourDuplicateButton id={tour._id} title={tour.title} compact />
                 <AdminDeleteButton
                   action={deleteTourAction}
                   id={tour._id}

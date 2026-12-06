@@ -79,6 +79,7 @@ export function tourValues(tour: Tour) {
     badge: tour.badge ?? null,
     departure: tour.departure,
     groupSize: tour.groupSize,
+    bookingCutoffDays: tour.bookingCutoffDays ?? 0,
     summary: tour.summary,
     richFields: tour.richFields ?? null,
     highlights: tour.highlights,
@@ -87,7 +88,11 @@ export function tourValues(tour: Tour) {
     itinerary: tour.itinerary,
     departureCities: tour.departureCities ?? defaultTourCities,
     addons: tour.addons ?? seedAddonsFor(tour.slug),
+    hotels: tour.hotels ?? [],
+    gallery: tour.gallery ?? [],
+    mobileImage: tour.mobileImage ?? null,
     featured: tour.featured ? 1 : 0,
+    status: tour.status ?? "published",
   } satisfies typeof toursTable.$inferInsert;
 }
 

@@ -27,6 +27,7 @@
     "@lexical/react": "^0.53.0",
     "@lexical/rich-text": "^0.53.0",
     "@lexical/selection": "^0.53.0",
+    "@react-pdf/renderer": "^4.9.2",
     "better-auth": "^1.7.27",
     "drizzle-orm": "^0.45.4",
     "embla-carousel-react": "^8.6.0",

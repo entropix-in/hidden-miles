@@ -162,7 +162,7 @@ export default async function AdminDeparturesPage({ searchParams }: {
                               <td role="cell" className="admin-departure-package">{tour ? <AdminDeparturePackage tour={tour} /> : departure.tourSlug}</td>
                               <td role="cell" data-mobile-label="Price per person" className="whitespace-nowrap">{formatINR(departure.price)}</td>
                               <td role="cell" data-mobile-label="Seats booked" className="whitespace-nowrap"><strong>{departure.booked} / {departure.capacity}</strong>
-                                <p>{past ? "Past departure" : departure.seatsLeft ? `${departure.seatsLeft} available` : "Sold out"}</p>
+                                <p>{past ? "Past departure" : departure.bookable ? `${departure.seatsLeft} available` : departure.availabilityLabel}</p>
                               </td>
                               <td role="cell" className="admin-departure-actions"><div className="admin-table-actions">
                                 <AdminDepartureEditor key={`${params.edit === departure._id ? "edit" : "closed"}-${params.flash ?? ""}`}

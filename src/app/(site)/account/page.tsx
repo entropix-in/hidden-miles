@@ -54,7 +54,7 @@ export default async function AccountPage() {
   const user = await requireUser("/account");
   const [bookings, tours] = await Promise.all([
     loadUserBookings(user.id),
-    loadTours(),
+    loadTours({ includeUnlisted: true }),
   ]);
   const toursBySlug = new Map(tours.map((tour) => [tour.slug, tour]));
 

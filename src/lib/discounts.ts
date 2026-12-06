@@ -1,14 +1,14 @@
 import "server-only";
 import { and, count, eq, gte, inArray, isNull, lte, ne, or, sql } from "drizzle-orm";
 import type { AppDb } from "@/db";
-import { bookings, discounts, discountTours, tours, type DiscountRow } from "@/db/schema";
+import { bookings, discountDepartures, discounts, discountTours, tours, type DiscountRow } from "@/db/schema";
 import type { DiscountRule } from "./pricing";
 
 export function normalizeCode(value: unknown) {
   return typeof value === "string" ? value.trim().toUpperCase().replace(/\s+/g, "").slice(0, 40) : "";
 }
 
-export function toDiscountRule(row: DiscountRow): DiscountRule {
+export function toDiscountRule(row: DiscountRow, departureIds?: string[]): DiscountRule {
   return {
     id: String(row.id),
     name: row.name,
@@ -17,7 +17,26 @@ export function toDiscountRule(row: DiscountRow): DiscountRule {
     value: Number(row.value),
     maxAmount: row.maxAmount === null ? undefined : Number(row.maxAmount),
     minTravellers: Math.max(1, Number(row.minTravellers)),
+    ...(departureIds?.length ? { departureIds } : {}),
   };
+}
+
+/** Departure ids each discount is limited to (discounts without any are left out). */
+export async function discountDepartureIds(db: AppDb, ids?: number[]) {
+  if (ids && !ids.length) return new Map<number, string[]>();
+  const rows = await db.select().from(discountDepartures)
+    .where(ids ? inArray(discountDepartures.discountId, ids) : undefined);
+  const map = new Map<number, string[]>();
+  for (const row of rows) {
+    map.set(Number(row.discountId), [...(map.get(Number(row.discountId)) ?? []), String(row.departureId)]);
+  }
+  return map;
+}
+
+/** Discount rows as pricing rules, with any departure-date limits attached. */
+export async function toDiscountRules(db: AppDb, rows: DiscountRow[]) {
+  const links = await discountDepartureIds(db, rows.map((row) => Number(row.id)));
+  return rows.map((row) => toDiscountRule(row, links.get(Number(row.id))));
 }
 
 function today() {

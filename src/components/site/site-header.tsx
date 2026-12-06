@@ -92,6 +92,15 @@ export function SiteHeader({
 
   useEffect(() => cancelClose, [cancelClose]);
 
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const expanded = pathname === "/" && !scrolled && !searchOpen;
+
   useEffect(() => {
     if (!searchOpen) return;
     searchInputRef.current?.focus({ preventScroll: true });
@@ -153,7 +162,7 @@ export function SiteHeader({
     featured;
 
   const navItems: NavLink[] = [
-    ...["Group Tours", "Destinations", "Speciality Tours", "Personalised", "More"]
+    ...["Group Tours", "Destinations", "Speciality Tours", "Personalised", "Business", "More"]
       .map((label) => navLinks.find((link) => link.label === label))
       .filter((link): link is NavLink => Boolean(link)),
   ].map((link) =>
@@ -211,8 +220,20 @@ export function SiteHeader({
       </div>
 
       {/* Main nav */}
-      <div className="relative border-b border-sand-300/80 bg-paper/90 backdrop-blur-xl">
-        <div className="container-page flex h-14 items-center justify-between gap-6">
+      <div
+        className={cn(
+          "relative border-b bg-paper/90 backdrop-blur-xl transition-[border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none",
+          expanded
+            ? "border-transparent shadow-none"
+            : "border-sand-300/80 shadow-[0_4px_20px_-12px_rgba(15,35,50,0.18)]",
+        )}
+      >
+        <div
+          className={cn(
+            "container-page flex items-center justify-between gap-6 transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            expanded ? "h-20" : "h-14",
+          )}
+        >
           <Logo compact />
 
           <nav
@@ -439,7 +460,7 @@ export function SiteHeader({
             ) : (
               <Link
                 href="/login"
-                className="hidden h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold text-ink transition hover:bg-sand-100 sm:inline-flex"
+                className="hidden h-9 items-center gap-1.5 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold text-ink transition hover:bg-sand-100 sm:inline-flex"
               >
                 <UserRound className="h-4 w-4" />
                 Sign in
@@ -483,9 +504,17 @@ export function SiteHeader({
                   placeholder="Search tours, destinations or a feeling…"
                   className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-ink outline-none placeholder:text-navy-500"
                 />
-                <button type="submit" className="btn btn-primary btn-sm">
+                <button type="submit" className="btn btn-primary btn-sm h-9">
                   Search
                   <span className="btn-dot">→</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink transition hover:bg-sand-100"
+                  aria-label="Close search"
+                >
+                  <X className="h-[18px] w-[18px]" />
                 </button>
               </form>
             </div>
@@ -530,7 +559,10 @@ export function SiteHeader({
               { label: "Destinations", href: "/destinations" },
               { label: "Speciality Tours", href: "/speciality-tours" },
               { label: "Personalised", href: "/personalised" },
-              { label: "Corporate", href: "/corporate" },
+              { label: "Corporate Travel", href: "/corporate" },
+              { label: "MICE", href: "/mice" },
+              { label: "B2B Partnerships", href: "/b2b-partnerships" },
+              { label: "Agent Registration", href: "/travel-agent-registration" },
               { label: "Experiences", href: "/experiences" },
               { label: "About", href: "/about" },
               { label: "Guest stories", href: "/testimonials" },

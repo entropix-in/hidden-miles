@@ -1,3 +1,4 @@
+import type { DepartureAvailability } from "@/lib/departure-availability";
 import type { BookingAddon } from "@/lib/pricing";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
@@ -9,7 +10,10 @@ export type DatabaseDoc = {
   _creationTime: number;
 };
 
-export type AdminTour = Tour & DatabaseDoc;
+export type AdminTour = Tour & DatabaseDoc & {
+  /** Unpublished edits to a live package. */
+  pendingChanges?: { savedAt: number; tour: Tour };
+};
 export type AdminDestination = Destination & DatabaseDoc;
 export type AdminExperience = Experience & DatabaseDoc;
 export type AdminTestimonial = Testimonial & DatabaseDoc;
@@ -44,6 +48,15 @@ export type TourDeparture = {
   booked: number;
   seatsLeft: number;
   note?: string;
+  /** Online booking opens on this date (YYYY-MM-DD). */
+  bookingOpensOn?: string;
+  bookingPaused: boolean;
+  /** Last day this date can be booked online, from the package's cutoff. */
+  bookingClosesOn: string;
+  availability: DepartureAvailability;
+  /** Empty when bookable; otherwise "Sold out", "Bookings closed", … */
+  availabilityLabel: string;
+  bookable: boolean;
   createdAt?: number;
 };
 
@@ -56,6 +69,8 @@ export type AdminDiscount = {
   maxAmount?: number;
   scope: "all" | "selected";
   tourIds: string[];
+  /** Departure ids the discount is limited to; empty means every date. */
+  departureIds: string[];
   minTravellers: number;
   startsOn?: string;
   endsOn?: string;

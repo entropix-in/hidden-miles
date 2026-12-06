@@ -110,6 +110,32 @@ export const navLinks: NavLink[] = [
   { label: "Destinations", href: "/destinations" },
   { label: "Personalised", href: "/personalised" },
   {
+    label: "Business",
+    href: "/corporate",
+    children: [
+      {
+        label: "Corporate Travel",
+        href: "/corporate",
+        description: "Offsites, incentives and team retreats",
+      },
+      {
+        label: "MICE",
+        href: "/mice",
+        description: "Meetings, conferences and events",
+      },
+      {
+        label: "B2B Travel Partnerships",
+        href: "/b2b-partnerships",
+        description: "Sell, white-label or partner with us",
+      },
+      {
+        label: "Travel Agent Registration",
+        href: "/travel-agent-registration",
+        description: "Join as an agent partner",
+      },
+    ],
+  },
+  {
     label: "More",
     href: "/about",
     children: [
@@ -117,11 +143,6 @@ export const navLinks: NavLink[] = [
         label: "Experiences",
         href: "/experiences",
         description: "Photography, food, wildlife and culture",
-      },
-      {
-        label: "Corporate",
-        href: "/corporate",
-        description: "Offsites, incentives and team retreats",
       },
       {
         label: "About Us",

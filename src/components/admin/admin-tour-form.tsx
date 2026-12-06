@@ -7,16 +7,19 @@ import { AdminAuthoringForm } from "./admin-authoring-form";
 import { AdminContentEditor } from "./admin-content-editor";
 import { DestinationPicker, type DestinationOption } from "./admin-destination-picker";
 import { AdminPageUrl } from "./admin-page-url";
-import { CoverPhotoField } from "./admin-photo-upload";
+import { CoverPhotoField, MobileCoverPhotoField } from "./admin-photo-upload";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
-import { saveTourAction } from "@/app/admin/actions";
+import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
 import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourAddons } from "./admin-tour-addons";
+import { AdminTourHotels } from "./admin-tour-hotels";
+import type { LibraryHotel } from "@/lib/tour-hotels";
+import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
 
 function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
@@ -150,17 +153,26 @@ export function AdminTourForm({
   tour,
   experienceOptions,
   destinationOptions,
+  hotelLibrary = [],
 }: {
+  hotelLibrary?: LibraryHotel[];
   tour?: AdminTour;
   experienceOptions: ExperienceOption[];
   destinationOptions: DestinationOption[];
 }) {
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
+  const status = tour?.status ?? "draft";
   return (
-    <AdminAuthoringForm submitLabel={tour ? "Save changes" : "Create package"} action={saveTourAction} cancel={
+    <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
+      onAutosaved={(id) => {
+        if (!tour) window.history.replaceState(null, "", `/admin/tours/${id}/edit`);
+      }}
+      submitLabel={status === "draft" ? "Publish" : "Save changes"}
+      draftLabel={status === "published" ? "Save as draft" : status === "draft" ? "Save draft" : undefined}
+      cancel={
       <Link href="/admin/tours" className="btn-outline">Cancel</Link>
     }>
-      <input type="hidden" name="id" value={tour?._id ?? ""} />
+      <input type="hidden" name="id" defaultValue={tour?._id ?? ""} />
 
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">
@@ -212,9 +224,12 @@ export function AdminTourForm({
           </div>
           <div className="min-w-0">
             <CoverPhotoField initialValue={tour?.image} />
+            <MobileCoverPhotoField initialValue={tour?.mobileImage} />
           </div>
         </div>
       </section>
+
+      <AdminTourGallery initial={tour?.gallery} />
 
       <AdminContentEditor initialBlocks={tour?.contentBlocks} />
 
@@ -225,7 +240,7 @@ export function AdminTourForm({
 
         <div className="admin-detail-groups">
           <div className="admin-detail-group">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label htmlFor="nights" className="field-label">Nights</label>
                 <input id="nights" name="nights" type="number" min="0"
@@ -240,6 +255,12 @@ export function AdminTourForm({
                 <label htmlFor="groupSize" className="field-label">Group size</label>
                 <input id="groupSize" name="groupSize" defaultValue={tour?.groupSize ?? ""}
                   placeholder="16–26 guests" className="field" />
+              </div>
+              <div>
+                <label htmlFor="bookingCutoffDays" className="field-label">Close bookings (days before)</label>
+                <input id="bookingCutoffDays" name="bookingCutoffDays" type="number" min="0" max="365"
+                  defaultValue={tour?.bookingCutoffDays ?? 0} className="field" aria-describedby="bookingCutoffDays-hint" />
+                <p id="bookingCutoffDays-hint" className="admin-field-hint">0 keeps a date open until the day it departs.</p>
               </div>
             </div>
           </div>
@@ -333,7 +354,8 @@ export function AdminTourForm({
       </section>
 
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
-      <AdminItineraryEditor initialDays={tour?.itinerary} />
+      <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName} />
+      <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary} />
 
     </AdminAuthoringForm>
   );

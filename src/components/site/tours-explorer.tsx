@@ -488,7 +488,7 @@ export function ToursExplorer({
               id={`${idPrefix}-destination`}
               value={destination}
               onValueChange={setDestination}
-              className="border-transparent bg-sand-100 h-10 py-0 pr-10"
+              className="border-transparent bg-sand-100 h-10 py-0"
             >
               <option value="">All destinations</option>
               {destinations.map((item) => (
@@ -509,7 +509,7 @@ export function ToursExplorer({
               id={`${idPrefix}-month`}
               value={month}
               onValueChange={setMonth}
-              className="border-transparent bg-sand-100 h-10 py-0 pr-10"
+              className="border-transparent bg-sand-100 h-10 py-0"
             >
               {months.map((item) => (
                 <option key={item} value={item}>

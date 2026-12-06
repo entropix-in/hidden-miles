@@ -73,7 +73,7 @@ export default async function AdminDiscountsPage() {
                   </div>
                   <h2 className="mt-1 text-base font-medium text-(--studio-text)">{discount.name}</h2>
                   <p className="mt-1 text-sm font-medium text-stone-500">
-                    {packages} · {window}
+                    {packages}{discount.departureIds.length ? ` · ${discount.departureIds.length} departure ${discount.departureIds.length === 1 ? "date" : "dates"}` : ""} · {window}
                     {discount.minTravellers > 1 ? ` · ${discount.minTravellers}+ travellers` : ""}
                     {" · "}Used {discount.used}{discount.usageLimit ? ` of ${discount.usageLimit}` : ""}
                   </p>

@@ -7,6 +7,8 @@ import { CalendarPlus, Pencil, X } from "lucide-react";
 import { saveDepartureAction } from "@/app/admin/actions";
 import type { TourDeparture } from "@/lib/types";
 import { AdminDeparturePackage, type DeparturePackage } from "./admin-departure-package";
+import { AdminDatePicker } from "./admin-date-picker";
+import { AdminCheckbox } from "./admin-checkbox";
 import { AdminPackagePicker } from "./admin-package-picker";
 import { DepartureCalendar } from "./departure-calendar";
 
@@ -132,6 +134,13 @@ function DepartureFields({ packages, selected, departure, unavailable, minDate, 
           <label><span className="field-label">Note <span className="font-normal">(optional)</span></span>
             <input className="field" name="note" defaultValue={departure?.note ?? ""} />
           </label>
+          <div data-field="bookingOpensOn">
+            <AdminDatePicker name="bookingOpensOn" label="Bookings open on" optional today={minDate}
+              defaultValue={departure?.bookingOpensOn} placeholder="Open right away" describedBy="bookingOpensOn-hint" />
+            <p id="bookingOpensOn-hint" className="admin-field-hint">Leave blank to take bookings right away.</p>
+          </div>
+          <AdminCheckbox name="bookingPaused" value="on" defaultChecked={departure?.bookingPaused ?? false}
+            label={`Pause online bookings for ${departure ? "this date" : "these dates"}`} />
         </>
       )}
       {error && <p ref={errorText} tabIndex={-1} className="text-sm text-red-700" role="alert">{error}</p>}

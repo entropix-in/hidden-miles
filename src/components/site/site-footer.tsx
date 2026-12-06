@@ -11,7 +11,16 @@ const columns = [
       { label: "Destinations", href: "/destinations" },
       { label: "Speciality tours", href: "/speciality-tours" },
       { label: "Personalised holidays", href: "/personalised" },
+      { label: "Experiences", href: "/experiences" },
+    ],
+  },
+  {
+    title: "Business",
+    items: [
       { label: "Corporate travel", href: "/corporate" },
+      { label: "MICE", href: "/mice" },
+      { label: "B2B partnerships", href: "/b2b-partnerships" },
+      { label: "Travel agent registration", href: "/travel-agent-registration" },
     ],
   },
   {
@@ -19,7 +28,6 @@ const columns = [
     items: [
       { label: "About us", href: "/about" },
       { label: "Guest stories", href: "/testimonials" },
-      { label: "Experiences", href: "/experiences" },
       { label: "Careers", href: "/about" },
       { label: "Contact", href: "/contact" },
     ],
@@ -114,7 +122,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-7 sm:grid-cols-3 lg:grid-cols-5">
             {columns.map((column) => (
               <div key={column.title}>
                 <h3 className="type-label text-gold-400">{column.title}</h3>

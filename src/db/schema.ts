@@ -1,6 +1,7 @@
 import type { RichFields } from "@/lib/rich-fields";
-import type { ItineraryDay } from "@/data/tours";
+import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
+import type { TourHotel } from "@/lib/tour-hotels";
 import type { BookingAddon } from "@/lib/pricing";
 import {
   bigint,
@@ -22,6 +23,7 @@ import {
 } from "drizzle-orm/mysql-core";
 
 import type { ContentBlock } from "@/lib/content-blocks";
+import type { PageBlock } from "@/lib/page-blocks";
 
 const photoData = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "mediumblob",
@@ -64,6 +66,8 @@ export const tours = mysqlTable(
     badge: varchar("badge", { length: 80 }),
     departure: varchar("departure", { length: 190 }).notNull().default(""),
     groupSize: varchar("group_size", { length: 80 }).notNull().default(""),
+    /** Online booking for a date closes this many days before it departs (0 = open until the day). */
+    bookingCutoffDays: int("booking_cutoff_days", { unsigned: true }).notNull().default(0),
     summary: text("summary").notNull(),
     highlights: json("highlights").$type<string[]>().notNull(),
     inclusions: json("inclusions").$type<string[]>().notNull(),
@@ -73,7 +77,18 @@ export const tours = mysqlTable(
       Array<{ name: string; note: string; priceDelta: number }>
     >(),
     addons: json("addons").$type<TourAddon[]>(),
+    hotels: json("hotels").$type<TourHotel[]>(),
+    /** Optional portrait cover shown on phones instead of the main cover. */
+    mobileImage: varchar("mobile_image", { length: 1000 }),
+    /** Extra banner photos after the cover, in display order. */
+    gallery: json("gallery").$type<string[]>(),
     featured: tinyint("featured").notNull().default(0),
+    /** Only published packages appear on the website. */
+    status: mysqlEnum("status", ["draft", "published", "archived"])
+      .notNull()
+      .default("published"),
+    /** Unpublished edits to a live package (saved as draft or autosaved). Cleared when changes are saved. */
+    pendingChanges: json("pending_changes").$type<{ savedAt: number; tour: Tour }>(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -82,6 +97,7 @@ export const tours = mysqlTable(
   },
   (table) => [
     uniqueIndex("uniq_tours_slug").on(table.slug),
+    index("idx_tours_status").on(table.status),
     index("idx_tours_destination").on(table.destinationSlug),
     index("idx_tours_featured").on(table.featured),
   ],
@@ -303,6 +319,10 @@ export const tourDepartures = mysqlTable(
     price: int("price", { unsigned: true }).notNull().default(0),
     capacity: int("capacity", { unsigned: true }).notNull().default(20),
     note: varchar("note", { length: 190 }),
+    /** Online booking opens on this date. Null means open as soon as the date is added. */
+    bookingOpensOn: date("booking_opens_on", { mode: "string" }),
+    /** Paused dates stay on the website but cannot be booked. */
+    bookingPaused: boolean("booking_paused").notNull().default(false),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -397,6 +417,23 @@ export const discountTours = mysqlTable(
   ],
 );
 
+/** Limits a discount to these departure dates. No rows means it applies to every date. */
+export const discountDepartures = mysqlTable(
+  "discount_departures",
+  {
+    discountId: bigint("discount_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => discounts.id, { onDelete: "cascade" }),
+    departureId: bigint("departure_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => tourDepartures.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.discountId, table.departureId] }),
+    index("idx_discount_departures_departure").on(table.departureId),
+  ],
+);
+
 export type TourRow = typeof tours.$inferSelect;
 export type DestinationRow = typeof destinations.$inferSelect;
 export type ExperienceRow = typeof experiences.$inferSelect;
@@ -407,3 +444,85 @@ export type BookingRow = typeof bookings.$inferSelect;
 export type DiscountRow = typeof discounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type AuthSessionRow = typeof authSessions.$inferSelect;
+
+export const pages = mysqlTable(
+  "pages",
+  {
+    id: bigint("id", { mode: "number", unsigned: true })
+      .autoincrement()
+      .primaryKey(),
+    slug: varchar("slug", { length: 190 }).notNull(),
+    title: varchar("title", { length: 190 }).notNull(),
+    description: varchar("description", { length: 320 }).notNull().default(""),
+    blocks: json("blocks").$type<PageBlock[]>().notNull(),
+    published: tinyint("published").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at")
+      .notNull()
+      .defaultNow()
+      .onUpdateNow(),
+  },
+  (table) => [uniqueIndex("uniq_pages_slug").on(table.slug)],
+);
+
+/**
+ * Hotel library: hotels reused across packages. Packages keep a copy of the shared fields
+ * (with libraryId); saving a library hotel rewrites those copies so every package stays in sync.
+ */
+export const libraryHotels = mysqlTable("library_hotels", {
+  id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+  name: varchar("name", { length: 160 }).notNull(),
+  location: varchar("location", { length: 120 }).notNull().default(""),
+  stars: int("stars").notNull().default(0),
+  description: text("description").notNull(),
+  photos: json("photos").$type<string[]>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+});
+
+export type LibraryHotelRow = typeof libraryHotels.$inferSelect;
+
+/** Reusable blocks: pages reference them by id, so edits sync everywhere. */
+export const savedBlocks = mysqlTable("saved_blocks", {
+  id: bigint("id", { mode: "number", unsigned: true })
+    .autoincrement()
+    .primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  type: varchar("type", { length: 40 }).notNull(),
+  data: json("data").$type<Record<string, unknown>>().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .defaultNow()
+    .onUpdateNow(),
+});
+
+export type PageRow = typeof pages.$inferSelect;
+export type SavedBlockRow = typeof savedBlocks.$inferSelect;
+
+export const agentRegistrations = mysqlTable(
+  "agent_registrations",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    agency: varchar("agency", { length: 160 }).notNull(),
+    contactName: varchar("contact_name", { length: 120 }).notNull(),
+    email: varchar("email", { length: 190 }).notNull(),
+    phone: varchar("phone", { length: 40 }).notNull(),
+    city: varchar("city", { length: 80 }).notNull().default(""),
+    state: varchar("state", { length: 80 }).notNull().default(""),
+    agencyType: varchar("agency_type", { length: 40 }).notNull().default(""),
+    yearsInBusiness: varchar("years_in_business", { length: 20 }).notNull().default(""),
+    gstin: varchar("gstin", { length: 20 }).notNull().default(""),
+    licence: varchar("licence", { length: 80 }).notNull().default(""),
+    website: varchar("website", { length: 190 }).notNull().default(""),
+    message: text("message"),
+    status: mysqlEnum("status", ["new", "approved", "rejected"]).notNull().default("new"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("idx_agent_registrations_created_at").on(table.createdAt),
+    index("idx_agent_registrations_status").on(table.status),
+  ],
+);
+
+export type AgentRegistrationRow = typeof agentRegistrations.$inferSelect;

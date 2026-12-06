@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Clock3, Loader2, MessageCircle } from "lucide-react";
+import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 
@@ -54,9 +55,19 @@ export function PersonalisedPlanner() {
     message: "",
   });
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+  // Errors show after the first send attempt, then update as the visitor types.
+  const [checked, setChecked] = useState(false);
+  const errors = validateContact(contact);
+  const errorFor = (field: ContactField) => (checked ? errors[field] : undefined);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setChecked(true);
+    const firstInvalid = (["name", "email", "phone"] as const).find((field) => errors[field]);
+    if (firstInvalid) {
+      document.getElementById(`planner-${firstInvalid}`)?.focus();
+      return;
+    }
     setStatus("sending");
 
     try {
@@ -111,11 +122,36 @@ export function PersonalisedPlanner() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-gold-400">
             <CheckCircle2 className="h-7 w-7" />
           </span>
-          <h3 className="type-h3 mt-5 text-ink">Your brief is with us.</h3>
-          <p className="type-small mt-2 text-navy-700">
-            A Hidden Miles specialist will send your first itinerary within 24
-            hours. Keep an eye on {contact.email || "your inbox"}.
+          <h3 className="type-h3 mt-5 text-ink">Your brief is with us{contact.name ? `, ${contact.name.split(" ")[0]}` : ""}</h3>
+          <p className="type-small mx-auto mt-1.5 max-w-xs text-navy-600">
+            We&apos;ve received it and a travel specialist will get back to you shortly.
           </p>
+          <div className="mt-6 overflow-hidden rounded-2xl border border-sand-300 bg-sand-50 text-left">
+            <div className="flex items-baseline justify-between gap-3 border-b border-sand-300 px-4 py-3">
+              <span className="text-[13px] font-medium text-navy-500">Your brief</span>
+              <span className="truncate font-semibold text-ink">{trip.destination.trim() || "Open to ideas"}</span>
+            </div>
+            <dl className="grid grid-cols-3 divide-x divide-sand-300 border-b border-sand-300">
+              {[["When", trip.when], ["Length", trip.duration], ["Style", trip.style]].map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse px-4 py-3">
+                  <dt className="mt-0.5 text-xs text-navy-500">{label}</dt>
+                  <dd className="truncate text-sm font-semibold text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {contact.message.trim() && (
+              <p className="line-clamp-3 border-b border-sand-300 px-4 py-3 text-sm italic text-navy-700">
+                &ldquo;{contact.message.trim()}&rdquo;
+              </p>
+            )}
+            <div className="flex items-center gap-2.5 px-4 py-3 text-sm text-navy-700">
+              <Clock3 className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+              <span className="min-w-0 truncate">
+                Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
+                {contact.email && <> · {contact.email}</>}
+              </span>
+            </div>
+          </div>
         </div>
       ) : step === 0 ? (
         <form
@@ -138,9 +174,6 @@ export function PersonalisedPlanner() {
               placeholder="Kerala, Bali, Japan…"
               className="field h-10 py-2 leading-5"
             />
-            <p className="field-hint">
-              Not sure yet? Leave it blank.
-            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -157,7 +190,7 @@ export function PersonalisedPlanner() {
                     when: next,
                   }))
                 }
-                className="h-10 py-2 pr-12 leading-5"
+                className="h-10 py-2 leading-5"
               >
                 {monthOptions.map((month) => (
                   <option key={month} value={month}>
@@ -180,7 +213,7 @@ export function PersonalisedPlanner() {
                     duration: next,
                   }))
                 }
-                className="h-10 py-2 pr-12 leading-5"
+                className="h-10 py-2 leading-5"
               >
                 {durationOptions.map((duration) => (
                   <option key={duration} value={duration}>
@@ -219,14 +252,16 @@ export function PersonalisedPlanner() {
           </p>
         </form>
       ) : (
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        <form onSubmit={submit} noValidate className="mt-6 space-y-4">
           <div>
             <label htmlFor="planner-name" className="field-label">
-              Your name
+              Your name <span className="text-danger" aria-hidden>*</span>
             </label>
             <input
               id="planner-name"
               required
+              aria-invalid={Boolean(errorFor("name"))}
+              aria-describedby={errorFor("name") ? "planner-name-error" : undefined}
               value={contact.name}
               onChange={(event) =>
                 setContact((current) => ({ ...current, name: event.target.value }))
@@ -235,6 +270,7 @@ export function PersonalisedPlanner() {
               autoComplete="name"
               className="field"
             />
+            <FieldError id="planner-name-error" message={errorFor("name")} />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -244,7 +280,8 @@ export function PersonalisedPlanner() {
               <input
                 id="planner-email"
                 type="email"
-                required
+                aria-invalid={Boolean(errorFor("email"))}
+                aria-describedby={errorFor("email") ? "planner-email-error" : undefined}
                 value={contact.email}
                 onChange={(event) =>
                   setContact((current) => ({ ...current, email: event.target.value }))
@@ -253,14 +290,19 @@ export function PersonalisedPlanner() {
                 autoComplete="email"
                 className="field"
               />
+              <FieldError id="planner-email-error" message={errorFor("email")} />
             </div>
             <div>
               <label htmlFor="planner-phone" className="field-label">
-                Phone
+                WhatsApp number <span className="text-danger" aria-hidden>*</span>
               </label>
               <input
                 id="planner-phone"
+                type="tel"
+                inputMode="tel"
                 required
+                aria-invalid={Boolean(errorFor("phone"))}
+                aria-describedby={errorFor("phone") ? "planner-phone-error" : undefined}
                 value={contact.phone}
                 onChange={(event) =>
                   setContact((current) => ({ ...current, phone: event.target.value }))
@@ -269,6 +311,7 @@ export function PersonalisedPlanner() {
                 autoComplete="tel"
                 className="field"
               />
+              <FieldError id="planner-phone-error" message={errorFor("phone")} />
             </div>
           </div>
           <div>
@@ -315,6 +358,39 @@ export function PersonalisedPlanner() {
           </div>
         </form>
       )}
+
+      <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-sand-200 pt-5 text-center sm:flex-row sm:text-left">
+        <p className="type-small text-navy-700">
+          <span className="block font-semibold text-ink">{step === 3 ? "Need something sooner?" : "Want to connect directly?"}</span>
+          {step === 3 && <span className="block">Chat with us now.</span>}
+        </p>
+        <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
+          className="btn btn-whatsapp shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
+          <MessageCircle className="h-4 w-4" aria-hidden /> Chat on WhatsApp
+        </a>
+      </div>
     </div>
   );
+}
+
+type ContactField = "name" | "email" | "phone";
+
+/** Checks the contact step. Email is optional but must look right when given. */
+function validateContact(contact: { name: string; email: string; phone: string }) {
+  const errors: Partial<Record<ContactField, string>> = {};
+  if (contact.name.trim().length < 2) errors.name = "Please enter your name.";
+  const email = contact.email.trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "Enter a valid email.";
+  const phone = contact.phone.trim();
+  const digits = phone.replace(/\D/g, "");
+  if (!digits) errors.phone = "Please enter your number.";
+  else if (/[^+\d\s()-]/.test(phone) || digits.length < 8 || digits.length > 15) {
+    errors.phone = "Enter a valid number.";
+  }
+  return errors;
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return <p id={id} className="field-error" role="alert">{message}</p>;
 }

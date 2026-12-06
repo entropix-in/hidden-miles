@@ -3,6 +3,7 @@ import Image from "next/image";
 import { type SerializedEditorState, IS_BOLD, IS_CODE, IS_HIGHLIGHT, IS_ITALIC, IS_STRIKETHROUGH, IS_SUBSCRIPT, IS_SUPERSCRIPT, IS_UNDERLINE } from "lexical";
 import { isContentLink, type ContentBlock, type GalleryBlock } from "@/lib/content-blocks";
 import { GalleryCarousel } from "./gallery-carousel";
+import { LightboxGroup } from "./lightbox";
 import { mediaPathPattern } from "@/lib/media-path";
 
 type RichNode = {
@@ -77,13 +78,16 @@ function GalleryBlockView({ block }: { block: GalleryBlock }) {
   if (block.display === "carousel") return <GalleryCarousel photos={photos} columns={columns ?? 1} />;
   const full = columns === 1;
   return (
-    <div className="page-content-gallery" data-columns={columns}>
+    <LightboxGroup className="page-content-gallery" data-columns={columns} photos={photos.map((photo) => ({ src: photo.url, alt: photo.alt }))}>
       {photos.map((photo, position) => (
-        <Image key={position} src={photo.url} alt={photo.alt} width={full ? 1280 : 640} height={full ? 720 : 480}
+        <button type="button" key={position} data-lightbox={position} className="block"
+          aria-label={`View ${photo.alt || `photo ${position + 1}`} full screen`}>
+        <Image src={photo.url} alt={photo.alt} width={full ? 1280 : 640} height={full ? 720 : 480}
           sizes={full ? "(min-width: 1024px) 720px, 90vw"
             : columns ? `(min-width: 640px) ${Math.round(70 / columns)}vw, 45vw` : "(min-width: 640px) 40vw, 90vw"} />
+        </button>
       ))}
-    </div>
+    </LightboxGroup>
   );
 }
 

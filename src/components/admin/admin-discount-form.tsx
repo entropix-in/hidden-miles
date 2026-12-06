@@ -7,14 +7,20 @@ import { Check, Package, Search } from "lucide-react";
 import { saveDiscountAction } from "@/app/admin/actions";
 import { AdminAuthoringForm } from "./admin-authoring-form";
 import { AdminCheckbox } from "./admin-checkbox";
+import { AdminDatePicker } from "./admin-date-picker";
+import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { AdminSelect } from "./admin-select";
 import type { AdminDiscount } from "@/lib/types";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
 
 export type DiscountPackageOption = { id: string; title: string; destinationName: string; image: string; price: number };
+export type DiscountDepartureOption = { id: string; tourId: string; tourTitle: string; startDate: string };
 
-function PackageChooser({ packages, initial }: { packages: DiscountPackageOption[]; initial: string[] }) {
-  const [selected, setSelected] = useState<string[]>(initial.filter((id) => packages.some((tour) => tour.id === id)));
+function PackageChooser({ packages, selected, setSelected }: {
+  packages: DiscountPackageOption[];
+  selected: string[];
+  setSelected: (update: (current: string[]) => string[]) => void;
+}) {
   const [query, setQuery] = useState("");
   const visible = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -41,7 +47,7 @@ function PackageChooser({ packages, initial }: { packages: DiscountPackageOption
           <button type="button" className="btn-outline" onClick={() => setSelected((current) => [...new Set([...current, ...visible.map((tour) => tour.id)])])}>
             Select shown
           </button>
-          <button type="button" className="admin-text-action" disabled={!selected.length} onClick={() => setSelected([])}>Clear</button>
+          <button type="button" className="admin-text-action" disabled={!selected.length} onClick={() => setSelected(() => [])}>Clear</button>
         </div>
       </div>
       <div className="mt-3 grid max-h-[26rem] gap-2 overflow-y-auto sm:grid-cols-2">
@@ -71,9 +77,63 @@ function PackageChooser({ packages, initial }: { packages: DiscountPackageOption
   );
 }
 
-export function AdminDiscountForm({ discount, packages }: { discount?: AdminDiscount; packages: DiscountPackageOption[] }) {
+/** Checklist of departure dates, grouped by package. */
+function DepartureChooser({ departures, initial }: { departures: DiscountDepartureOption[]; initial: string[] }) {
+  const [selected, setSelected] = useState<string[]>(initial);
+  const groups = useMemo(() => {
+    const map = new Map<string, DiscountDepartureOption[]>();
+    for (const departure of departures) map.set(departure.tourTitle, [...(map.get(departure.tourTitle) ?? []), departure]);
+    return [...map];
+  }, [departures]);
+  const chosen = selected.filter((id) => departures.some((departure) => departure.id === id));
+
+  return (
+    <div className="mt-4" data-field="departureIds">
+      {chosen.map((id) => <input key={id} type="hidden" name="departureIds" value={id} />)}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="admin-editor-help">{chosen.length} of {departures.length} dates selected</span>
+        <button type="button" className="admin-text-action" disabled={!chosen.length} onClick={() => setSelected([])}>Clear</button>
+      </div>
+      {groups.length ? (
+        <div className="mt-3 grid max-h-[26rem] gap-4 overflow-y-auto">
+          {groups.map(([title, items]) => (
+            <fieldset key={title}>
+              <legend className="field-label">{title}</legend>
+              <div className="flex flex-wrap gap-2">
+                {items.map((departure) => {
+                  const on = selected.includes(departure.id);
+                  return (
+                    <button key={departure.id} type="button" role="checkbox" aria-checked={on}
+                      onClick={() => setSelected((current) => on ? current.filter((id) => id !== departure.id) : [...current, departure.id])}
+                      className={cn("inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition",
+                        on ? "border-(--studio-pine) bg-(--studio-pine-wash) text-(--studio-text)" : "border-stone-200 bg-white hover:border-stone-300")}>
+                      <span className={cn("grid h-4 w-4 place-items-center rounded border",
+                        on ? "border-(--studio-pine) bg-(--studio-pine) text-white" : "border-stone-300 bg-white")} aria-hidden>
+                        {on && <Check size={11} strokeWidth={2.75} />}
+                      </span>
+                      {dateLabel(departure.startDate)}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+      ) : <p className="admin-editor-help mt-3">No upcoming departures for the chosen packages.</p>}
+    </div>
+  );
+}
+
+export function AdminDiscountForm({ discount, packages, departures }: {
+  discount?: AdminDiscount;
+  packages: DiscountPackageOption[];
+  departures: DiscountDepartureOption[];
+}) {
   const [kind, setKind] = useState(discount?.kind ?? "percent");
   const [scope, setScope] = useState(discount?.scope ?? "all");
+  const [tourIds, setTourIds] = useState<string[]>((discount?.tourIds ?? []).filter((id) => packages.some((tour) => tour.id === id)));
+  const [dateScope, setDateScope] = useState(discount?.departureIds.length ? "selected" : "all");
+  const dateOptions = scope === "selected" ? departures.filter((departure) => tourIds.includes(departure.tourId)) : departures;
   const [automatic, setAutomatic] = useState(discount ? !discount.code : false);
 
   return (
@@ -151,21 +211,36 @@ export function AdminDiscountForm({ discount, packages }: { discount?: AdminDisc
             </AdminSelect>
           </label>
         </div>
-        {scope === "selected" && <PackageChooser packages={packages} initial={discount?.tourIds ?? []} />}
+        {scope === "selected" && <PackageChooser packages={packages} selected={tourIds} setSelected={setTourIds} />}
+      </section>
+
+      <section className="admin-form-panel">
+        <h2 className="text-base font-medium text-(--studio-text)">Departure dates</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label>
+            <span className="field-label">Valid for</span>
+            <AdminSelect name="dateScope" value={dateScope} onValueChange={(value) => setDateScope(value === "selected" ? "selected" : "all")}>
+              <option value="all">All departure dates</option>
+              <option value="selected">Selected departure dates</option>
+            </AdminSelect>
+          </label>
+        </div>
+        <p className="admin-editor-help mt-3">Limit an offer to specific dates. Automatic offers show an “Offer” tag on those dates on the website.</p>
+        {dateScope === "selected" && <DepartureChooser departures={dateOptions} initial={discount?.departureIds ?? []} />}
       </section>
 
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">Limits</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label htmlFor="startsOn" className="field-label">Starts on</label>
-            <input id="startsOn" name="startsOn" type="date" defaultValue={discount?.startsOn ?? ""} className="field" />
-            <p className="admin-field-hint">Blank starts now.</p>
+          <div data-field="startsOn">
+            <AdminDatePicker name="startsOn" label="Starts on" today={calendarToday()} defaultValue={discount?.startsOn}
+              placeholder="Starts now" describedBy="startsOn-hint" />
+            <p id="startsOn-hint" className="admin-field-hint">Blank starts now.</p>
           </div>
-          <div>
-            <label htmlFor="endsOn" className="field-label">Ends on</label>
-            <input id="endsOn" name="endsOn" type="date" defaultValue={discount?.endsOn ?? ""} className="field" />
-            <p className="admin-field-hint">Blank never ends.</p>
+          <div data-field="endsOn">
+            <AdminDatePicker name="endsOn" label="Ends on" today={calendarToday()} defaultValue={discount?.endsOn}
+              placeholder="Never ends" describedBy="endsOn-hint" />
+            <p id="endsOn-hint" className="admin-field-hint">Blank never ends.</p>
           </div>
           <div>
             <label htmlFor="minTravellers" className="field-label">Minimum travellers</label>

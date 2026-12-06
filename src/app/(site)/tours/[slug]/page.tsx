@@ -1,12 +1,10 @@
 import { TourSectionTabs } from "@/components/site/tour-section-tabs";
 import { PageContentBlocks, RichFieldText } from "@/components/site/page-content-blocks";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound, redirect } from "next/navigation";
 import {
   Check,
   Clock,
-  Download,
   Heart,
   MapPin,
   Minus,
@@ -21,9 +19,12 @@ import {
 import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ItineraryTimeline } from "@/components/site/itinerary-timeline";
+import { DownloadItineraryButton } from "@/components/site/download-itinerary-button";
+import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
 import { TourCard } from "@/components/site/tour-card";
 import {
+  loadAutomaticDiscounts,
   loadDepartures,
   loadDestination,
   loadTestimonials,
@@ -32,6 +33,7 @@ import {
 } from "@/lib/content";
 import { resolveTourCities } from "@/lib/tour-cities";
 import { imageUrl } from "@/lib/utils";
+import { TourHeroGallery } from "@/components/site/tour-hero-gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -65,11 +67,12 @@ export default async function TourDetailPage({
   if (!tour) notFound();
   if (tour.slug !== slug) redirect(`/tours/${tour.slug}`);
 
-  const [allTours, departures, destination, testimonials] = await Promise.all([
+  const [allTours, { departures, hasHidden }, destination, testimonials, automaticDiscounts] = await Promise.all([
     loadTours(),
     loadDepartures(tour.slug),
     loadDestination(tour.destinationSlug),
     loadTestimonials(),
+    loadAutomaticDiscounts(tour.slug),
   ]);
 
   const related = allTours
@@ -83,7 +86,10 @@ export default async function TourDetailPage({
 
   // Only photos of this tour's own destination, without repeats, so the gallery
   // never shows another place.
-  const gallery = [
+  // The package's own banner photos win, and then the cover stays on listing cards only.
+  // Without them, fall back to the cover plus photos of the same destination.
+  const ownBanner = Boolean(tour.gallery?.length);
+  const gallery = ownBanner ? tour.gallery! : [
     tour.image,
     destination?.image,
     ...allTours
@@ -97,7 +103,6 @@ export default async function TourDetailPage({
     (image, index, all): image is string =>
       Boolean(image) && all.indexOf(image) === index,
   );
-  const showMosaic = gallery.length >= 5;
 
   const quote =
     testimonials.find((item) => item.tour === tour.title) ?? testimonials[0];
@@ -105,6 +110,7 @@ export default async function TourDetailPage({
   const tabs = [
     { label: "Overview", href: "#overview" },
     { label: "Itinerary", href: "#itinerary" },
+    ...(tour.hotels?.length ? [{ label: "Stays", href: "#stays" }] : []),
     { label: "Inclusions", href: "#inclusions" },
     { label: "Reviews", href: "#reviews" },
     { label: "FAQs", href: "#faqs" },
@@ -162,57 +168,24 @@ export default async function TourDetailPage({
             <button type="button" className="btn btn-light btn-sm">
               <Share2 className="h-4 w-4" /> Share
             </button>
-            <a
-              href={`/tours/${tour.slug}`}
-              className="btn btn-light btn-sm"
-              aria-label="Download brochure"
-            >
-              <Download className="h-4 w-4" /> Brochure
-            </a>
+            <DownloadItineraryButton tour={{
+              slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
+              nights: tour.nights, image: tour.image, itinerary: tour.itinerary, hotels: tour.hotels,
+            }} />
           </div>
         </div>
       </section>
 
       <section className="container-page mt-6">
-        <div
-          className={showMosaic ? "grid gap-3 lg:grid-cols-[1.5fr_1fr]" : ""}
-        >
-          <div
-            className={
-              showMosaic
-                ? "relative aspect-[708/480] overflow-hidden rounded-[20px] bg-ink"
-                : "relative aspect-[16/9] overflow-hidden rounded-[20px] bg-ink lg:aspect-[21/8]"
-            }
-          >
-            <Image
-              src={imageUrl(gallery[0] ?? tour.image, 1600)}
-              alt={tour.title}
-              fill
-              priority
-              sizes={showMosaic ? "(max-width: 1024px) 100vw, 708px" : "100vw"}
-              className="object-cover"
-            />
-          </div>
-
-          {showMosaic ? (
-            <div className="grid grid-cols-2 gap-3">
-              {gallery.slice(1, 5).map((image, index) => (
-                <div
-                  key={`${image}-${index}`}
-                  className="relative aspect-square overflow-hidden rounded-[20px] bg-ink"
-                >
-                  <Image
-                    src={imageUrl(image, 600)}
-                    alt={`${tour.title} gallery ${index + 1}`}
-                    fill
-                    sizes="(max-width: 1024px) 50vw, 240px"
-                    className="object-cover transition duration-500 hover:scale-105"
-                  />
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
+        <TourHeroGallery
+          photos={(gallery.length ? gallery : [tour.image]).map((image, index) => ({
+            thumb: imageUrl(image, 480),
+            large: imageUrl(image, 1600),
+            full: imageUrl(image, 1920),
+            alt: index === 0 ? tour.title : `${tour.title}, photo ${index + 1}`,
+            mobile: index === 0 && !ownBanner && tour.mobileImage ? imageUrl(tour.mobileImage, 900) : undefined,
+          }))}
+        />
       </section>
 
       <div className="container-page mt-12 pb-16 md:pb-20">
@@ -285,8 +258,15 @@ export default async function TourDetailPage({
 
             <section id="itinerary" className="scroll-mt-40 pt-12">
               <h2 className="type-h3 text-ink">Day by day</h2>
-              <ItineraryTimeline days={tour.itinerary} />
+              <ItineraryTimeline days={tour.itinerary} hotels={tour.hotels} />
             </section>
+
+            {!!tour.hotels?.length && (
+              <section id="stays" className="scroll-mt-40 pt-12">
+                <h2 className="type-h3 text-ink">Where you&apos;ll stay</h2>
+                <TourHotels hotels={tour.hotels} />
+              </section>
+            )}
 
             <section id="inclusions" className="scroll-mt-40 pt-12">
               <div className="grid gap-6 md:grid-cols-2">
@@ -406,6 +386,8 @@ export default async function TourDetailPage({
                 childPrice={tour.childPrice}
                 infantPrice={tour.infantPrice}
                 departures={departures}
+                sampleDates={!hasHidden}
+                offerDepartureIds={automaticDiscounts.flatMap((rule) => rule.departureIds ?? [])}
                 tourTitle={tour.title}
                 cities={resolveTourCities(tour.departureCities)}
               />

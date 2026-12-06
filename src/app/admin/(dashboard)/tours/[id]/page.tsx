@@ -10,6 +10,8 @@ import { loadAdminBookings, loadAdminDepartures, loadAdminTour } from "@/lib/con
 import { bookingStatusLabels } from "@/lib/booking-status";
 import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { formatINR, imageUrl } from "@/lib/utils";
+import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
+import { AdminTourStatusBadge, AdminTourStatusControls } from "@/components/admin/admin-tour-status";
 
 const requestsPageSize = 10;
 
@@ -63,9 +65,11 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/tours/${tour.slug}`} target="_blank" className="btn-outline admin-icon-button"
-            aria-label={`View ${tour.title} on the website`}><ExternalLink className="h-3.5 w-3.5" /></Link>
+          {tour.status === "published" && <Link href={`/tours/${tour.slug}`} target="_blank" className="btn-outline admin-icon-button"
+            aria-label={`View ${tour.title} on the website`}><ExternalLink className="h-3.5 w-3.5" /></Link>}
           <Link href={`${url}/edit`} className="btn-outline"><Pencil className="h-3.5 w-3.5" /> Edit package</Link>
+          <AdminTourDuplicateButton id={tour._id} title={tour.title} />
+          <AdminTourStatusControls id={tour._id} status={tour.status} returnTo={url} />
         </div>
       </header>
 
@@ -78,6 +82,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
         </span>
         <div className="admin-tour-hero-body">
           <div className="flex flex-wrap items-center gap-2">
+            <AdminTourStatusBadge status={tour.status} />
             <span className="admin-tour-chip">{tour.region}</span>
             {tour.featured && <span className="admin-tour-chip" data-tone="pine">Featured</span>}
             <span className="admin-tour-chip">{tour.nights}N / {tour.days}D</span>

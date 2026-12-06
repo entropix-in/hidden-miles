@@ -3,6 +3,8 @@ import type { ContentBlock } from "@/lib/content-blocks";
 
 import type { TourCity } from "@/lib/tour-cities";
 import type { TourAddon } from "@/lib/addons";
+import type { TourHotel } from "@/lib/tour-hotels";
+import type { ItineraryLayout } from "@/lib/itinerary-day";
 import magicalKashmir from "./seed-tours/magical-kashmir.json";
 
 export type ItineraryBadgeKind =
@@ -15,15 +17,37 @@ export type ItineraryBadgeKind =
 export type ItineraryBadge = {
   label: string;
   kind: ItineraryBadgeKind;
+  /** Key from badgeIcons, or "none". Unset picks a default from the label. */
+  icon?: string;
 };
 
+/** One day of a package. The website and the itinerary PDF both read these fields. */
 export type ItineraryDay = {
   day: number;
+  /** Headline for the day, e.g. "Into the land of clouds". */
   title: string;
+  /** Intro paragraph. Required reading for the "glance" layout, optional above the slots. */
   description: string;
+  /** Unset means "slots". */
+  layout?: ItineraryLayout;
+  morning?: string;
+  afternoon?: string;
+  evening?: string;
+  /** "glance" layout: e.g. "8:00 AM – Journey to Dirang". */
+  timeLine?: string;
+  /** "glance" layout: short points under the intro. */
+  bullets?: string[];
+  sightseeing?: string[];
+  /** "glance" layout: e.g. { value: "160 km", label: "Scenic mountain drive" }. */
+  stat?: { value: string; label: string };
+  /** Overrides the overnight town taken from the package hotels. */
+  overnight?: string;
+  /** Uploaded photos: a carousel on the website, the first two in the PDF. */
+  photos?: string[];
   badges?: ItineraryBadge[];
-  contentBlocks?: ContentBlock[];
   manualBadges?: boolean;
+  /** Rich text from before the structured fields. Still read for its gallery photos. */
+  contentBlocks?: ContentBlock[];
 };
 
 export type Tour = {
@@ -53,6 +77,8 @@ export type Tour = {
   /** Upcoming departure dates (YYYY-MM-DD) that still have seats. Set when loaded from the database. */
   departureDates?: string[];
   groupSize: string;
+  /** Online booking closes this many days before each departure. */
+  bookingCutoffDays?: number;
   summary: string;
   highlights: string[];
   inclusions: string[];
@@ -62,8 +88,18 @@ export type Tour = {
   departureCities?: TourCity[];
   /** Optional extras offered at checkout for this package. */
   addons?: TourAddon[];
+  /** Where the group stays, each hotel tagged with its nights. */
+  hotels?: TourHotel[];
+  /** Optional portrait cover for phones. */
+  mobileImage?: string;
+  /** Extra banner photos shown after the cover on the tour page. */
+  gallery?: string[];
   featured?: boolean;
+  /** Draft and archived packages stay off the website. Static tours are always published. */
+  status?: TourStatus;
 };
+
+export type TourStatus = "draft" | "published" | "archived";
 
 const indiaInclusions = [
   "Handpicked 4-star stays with daily breakfast",

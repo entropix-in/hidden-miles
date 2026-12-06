@@ -39,7 +39,7 @@ export default async function BookTourPage({
   const nextPath = `/tours/${slug}/book${nextParams.size ? `?${nextParams}` : ""}`;
   const user = await requireUser(nextPath);
 
-  const [departures, automaticDiscounts] = await Promise.all([
+  const [{ departures, hasHidden }, automaticDiscounts] = await Promise.all([
     loadDepartures(tour.slug),
     loadAutomaticDiscounts(tour.slug),
   ]);
@@ -72,6 +72,7 @@ export default async function BookTourPage({
         destinationName: tour.destinationName,
       }}
       departures={departures}
+      sampleDates={!hasHidden}
       addons={tour.addons ?? []}
       automaticDiscounts={automaticDiscounts}
       cities={resolveTourCities(tour.departureCities)}

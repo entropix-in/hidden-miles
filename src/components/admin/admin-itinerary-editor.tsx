@@ -1,14 +1,20 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { plainTextEditorState } from "@/lib/rich-fields";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import type { ItineraryDay } from "@/data/tours";
 import { getItineraryBadges } from "@/lib/itinerary";
-import { RichTextBlock, blocksToState, stateToBlocks } from "./admin-content-editor";
+import { dayPhotos, type ItineraryDayFields } from "@/lib/itinerary-day";
 import { AdminItineraryBadges } from "./admin-itinerary-badges";
+import { AdminItineraryDayFields } from "./admin-itinerary-day-fields";
+import { AdminItineraryPdfPreview } from "./admin-itinerary-pdf-preview";
 
 type DayDraft = ItineraryDay & { key: string };
+
+function fieldsOf(day: ItineraryDay): ItineraryDayFields {
+  const { layout, description, morning, afternoon, evening, timeLine, bullets, sightseeing, stat, overnight, photos } = day;
+  return { layout, description, morning, afternoon, evening, timeLine, bullets, sightseeing, stat, overnight, photos };
+}
 
 function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
   day: DayDraft;
@@ -18,10 +24,6 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
   onRemove: () => void;
 }) {
   const id = useId();
-  const [initialState] = useState(() => day.contentBlocks?.length
-    ? blocksToState(day.contentBlocks) : plainTextEditorState(day.description));
-  const [editorState, setEditorState] = useState(initialState);
-  const blocks = day.contentBlocks ?? (initialState ? stateToBlocks(initialState) : []);
   const automatic = !day.manualBadges && !day.badges?.length;
   const badges = getItineraryBadges(day);
 
@@ -29,7 +31,7 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
     <li className="admin-itinerary-day" data-open={open || undefined}>
       <input type="hidden" name="itineraryDay" value={day.day} />
       <input type="hidden" name="itineraryTitle" value={day.title} />
-      <input type="hidden" name="itineraryContent" value={JSON.stringify(blocks)} />
+      <input type="hidden" name="itineraryFields" value={JSON.stringify(fieldsOf(day))} />
       <input type="hidden" name="itineraryBadges" value={automatic ? "" : JSON.stringify(badges)} />
       <h3>
         <button type="button" className="admin-day-toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}>
@@ -41,30 +43,25 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
       <div id={id} hidden={!open}>
         <div className="admin-day-body">
           <div>
-            <label className="field-label" htmlFor={id + "-title"}>Day title</label>
-            <input className="field" id={id + "-title"} value={day.title} maxLength={190}
-              placeholder="e.g. Arrival in Srinagar"
+            <label className="field-label" htmlFor={id + "-title"}>Day headline</label>
+            <input className="field" id={id + "-title"} value={day.title} maxLength={80}
+              placeholder="e.g. Into the land of clouds"
               onChange={(event) => {
                 const title = event.target.value;
                 onUpdate((current) => ({ ...current, title }));
               }} />
+            <p className="admin-editor-help mt-1">Shown on the website and as the big headline on the PDF page.</p>
           </div>
-          <div>
-            <span className="field-label">Description</span>
-            <div className="admin-day-editor">
-              <RichTextBlock compact gallery value={editorState} label={`Day ${day.day} description`}
-                onChange={(value, description) => {
-                  setEditorState(value);
-                  onUpdate((current) => ({ ...current, description, contentBlocks: stateToBlocks(value) }));
-                }} />
+          <AdminItineraryDayFields value={fieldsOf(day)}
+            onChange={(patch) => onUpdate((current) => ({ ...current, ...patch }))} />
+          <div className="flex items-end gap-3">
+            <div className="min-w-0 flex-1">
+              <AdminItineraryBadges badges={day.title || day.description || !automatic ? badges : []} automatic={automatic}
+                onChange={(next) => onUpdate((current) => ({ ...current, badges: next, manualBadges: Boolean(next) }))} />
             </div>
-          </div>
-          <AdminItineraryBadges badges={day.title || day.description || !automatic ? badges : []} automatic={automatic}
-            onChange={(next) => onUpdate((current) => ({ ...current, badges: next, manualBadges: Boolean(next) }))} />
-          <div>
-            <button type="button" className="admin-text-action admin-button-danger"
-              aria-label={`Remove day ${day.day}`} onClick={onRemove}>
-              <Trash2 size={15} aria-hidden /> Remove day
+            <button type="button" className="btn-outline admin-icon-button admin-button-danger"
+              aria-label={`Remove day ${day.day}`} title="Remove day" onClick={onRemove}>
+              <Trash2 className="h-4 w-4" aria-hidden />
             </button>
           </div>
         </div>
@@ -73,12 +70,13 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
   );
 }
 
-export function AdminItineraryEditor({ initialDays = [] }: { initialDays?: ItineraryDay[] }) {
+export function AdminItineraryEditor({ initialDays = [], destinationName = "" }: { initialDays?: ItineraryDay[]; destinationName?: string }) {
   const id = useId();
   const nextId = useRef(Math.max(initialDays.length, 1));
   const [days, setDays] = useState<DayDraft[]>(() =>
     (initialDays.length ? initialDays : [{ day: 1, title: "", description: "" }])
-      .map((day, index) => ({ ...day, key: `${id}-${index}` })));
+      // Older days kept photos in a rich-text gallery; lift them so they carry over on save.
+      .map(({ contentBlocks, ...day }, index) => ({ ...day, photos: dayPhotos({ ...day, contentBlocks }), key: `${id}-${index}` })));
   const [open, setOpen] = useState<string | null>(`${id}-0`);
 
   function addDay() {
@@ -92,10 +90,16 @@ export function AdminItineraryEditor({ initialDays = [] }: { initialDays?: Itine
   return (
     <section className="admin-form-panel" data-itinerary>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-medium">Itinerary</h2>
-        <button type="button" className="btn-outline" onClick={addDay}>
-          <Plus size={16} aria-hidden /> Add day
-        </button>
+        <div>
+          <h2 className="text-base font-medium">Itinerary</h2>
+          <p className="admin-editor-help">The same days appear on the website and in the downloadable PDF.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <AdminItineraryPdfPreview days={days} destinationName={destinationName} />
+          <button type="button" className="btn-outline" onClick={addDay}>
+            <Plus size={16} aria-hidden /> Add day
+          </button>
+        </div>
       </div>
       {days.length ? (
         <ol className="admin-itinerary-days">

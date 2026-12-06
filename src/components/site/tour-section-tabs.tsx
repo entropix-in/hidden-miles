@@ -88,7 +88,7 @@ export function TourSectionTabs({ tabs }: { tabs: Tab[] }) {
       aria-label="Tour sections"
       style={{ top: headerHeight }}
       data-stuck={stuck || undefined}
-      className="tour-section-tabs sticky z-30 -mx-5 flex overflow-x-auto whitespace-nowrap border-b border-sand-300 bg-paper px-5 scroll-px-4 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 md:[mask-image:none]"
+      className="tour-section-tabs sticky z-30 -mx-5 flex overflow-x-auto whitespace-nowrap bg-ink px-5 shadow-[0_12px_24px_-16px_rgba(11,39,53,0.5)] sm:rounded-2xl sm:data-stuck:rounded-t-none transition-[border-radius] duration-300 ease-out motion-reduce:transition-none sm:px-2 scroll-px-4 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 md:[mask-image:none]"
     >
       {tabs.map((tab, index) => (
         <a
@@ -101,7 +101,7 @@ export function TourSectionTabs({ tabs }: { tabs: Tab[] }) {
             lockedUntil.current = performance.now() + 900;
           }}
           className={`relative px-4 py-3 text-sm font-semibold transition-colors duration-300 ${
-            index === active ? "text-ink" : "text-navy-500 hover:text-ink"
+            index === active ? "text-white" : "text-sand-300/75 hover:text-white"
           }`}
         >
           {tab.label}
@@ -110,7 +110,7 @@ export function TourSectionTabs({ tabs }: { tabs: Tab[] }) {
       {indicator && (
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-full bg-gold-400 transition-[transform,width] duration-300 ease-out motion-reduce:transition-none"
+          className="pointer-events-none absolute bottom-1.5 left-0 h-[3px] rounded-full bg-gold-400 transition-[transform,width] duration-300 ease-out motion-reduce:transition-none"
           style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }}
         />
       )}

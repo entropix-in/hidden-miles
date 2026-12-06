@@ -20,7 +20,8 @@ import {
   type TestimonialRow,
   type TourRow,
 } from "@/db/schema";
-import { availableDiscounts, discountUsage, toDiscountRule } from "@/lib/discounts";
+import { departureAvailability } from "@/lib/departure-availability";
+import { availableDiscounts, discountDepartureIds, discountUsage, toDiscountRules } from "@/lib/discounts";
 import type { DiscountRule } from "@/lib/pricing";
 import type {
   AdminDiscount,
@@ -73,6 +74,7 @@ function mapTour(row: TourRow): AdminTour {
     badge: row.badge ?? undefined,
     departure: row.departure,
     groupSize: row.groupSize,
+    bookingCutoffDays: Number(row.bookingCutoffDays),
     summary: row.summary,
     highlights: row.highlights,
     inclusions: row.inclusions,
@@ -80,7 +82,12 @@ function mapTour(row: TourRow): AdminTour {
     itinerary: row.itinerary,
     departureCities: row.departureCities ?? undefined,
     addons: row.addons ?? [],
+    hotels: row.hotels ?? [],
+    gallery: row.gallery ?? [],
+    mobileImage: row.mobileImage || undefined,
     featured: Boolean(row.featured),
+    status: row.status,
+    pendingChanges: row.pendingChanges ?? undefined,
   };
 }
 
@@ -170,7 +177,8 @@ export const getContentStatus = cache(async (): Promise<ContentStatus> => {
   }
 });
 
-export async function loadTours(): Promise<Tour[]> {
+/** Published packages only, unless `includeUnlisted` (e.g. to show a traveller's past bookings). */
+export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[]> {
   const status = await getContentStatus();
   if (!status.configured || !status.seeded) return staticTours;
 
@@ -181,6 +189,7 @@ export async function loadTours(): Promise<Tour[]> {
     const rows = await db
       .select()
       .from(toursTable)
+      .where(includeUnlisted ? undefined : eq(toursTable.status, "published"))
       .orderBy(
         desc(toursTable.featured),
         desc(toursTable.rating),
@@ -190,7 +199,7 @@ export async function loadTours(): Promise<Tour[]> {
     return rows.map((row) => {
       const tour = mapTour(row);
       const dates = departures.get(tour.slug) ?? [];
-      return { ...tour, departure: departureLabel(dates), departureDates: dates.filter((date) => date.seatsLeft > 0).map((date) => date.startDate) };
+      return { ...tour, pendingChanges: undefined, departure: departureLabel(dates), departureDates: dates.filter((date) => date.bookable).map((date) => date.startDate) };
     });
   } catch {
     return staticTours;
@@ -200,9 +209,9 @@ export async function loadTours(): Promise<Tour[]> {
 const nextDateFormatter = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** "Sat, 9 Jan", plus a seat warning when few remain; "Sold out" or "" when nothing is bookable. */
-function departureLabel(dates: { startDate: string; seatsLeft: number }[]) {
-  const next = dates.find((date) => date.seatsLeft > 0);
-  if (!next) return dates.length ? "Sold out" : "";
+function departureLabel(dates: TourDeparture[]) {
+  const next = dates.find((date) => date.bookable);
+  if (!next) return dates.some((date) => date.availability === "soldout") ? "Sold out" : "";
   const label = nextDateFormatter.format(new Date(`${next.startDate}T00:00:00Z`));
   return next.seatsLeft <= 5 ? `${label} · Only ${next.seatsLeft} left` : label;
 }
@@ -214,12 +223,13 @@ async function loadDepartureSummaries(db: AppDb) {
     db.select().from(tourDeparturesTable)
       .where(gte(tourDeparturesTable.startDate, today))
       .orderBy(asc(tourDeparturesTable.startDate)),
-    bookedSeatsByDeparture(db),
+    departureContext(db),
   ]);
-  const byTour = new Map<string, { startDate: string; seatsLeft: number }[]>();
+  const byTour = new Map<string, TourDeparture[]>();
   for (const row of rows) {
-    const { startDate, seatsLeft } = mapDeparture(row, booked.get(Number(row.id)) ?? 0);
-    byTour.set(row.tourSlug, [...(byTour.get(row.tourSlug) ?? []), { startDate, seatsLeft }]);
+    const departure = booked(row);
+    if (hiddenFromSite(departure)) continue;
+    byTour.set(row.tourSlug, [...(byTour.get(row.tourSlug) ?? []), departure]);
   }
   return byTour;
 }
@@ -291,9 +301,24 @@ async function bookedSeatsByDeparture(db: AppDb) {
   return booked;
 }
 
-function mapDeparture(row: DepartureRow, booked: number): TourDeparture {
+/** Dates not yet open for booking, or paused, are left off the website entirely. */
+function hiddenFromSite(departure: TourDeparture) {
+  return departure.availability === "upcoming" || departure.availability === "paused";
+}
+
+/** Seats taken per departure and each package's booking cutoff, for mapDeparture. */
+async function departureContext(db: AppDb) {
+  const [booked, cutoffRows] = await Promise.all([
+    bookedSeatsByDeparture(db),
+    db.select({ slug: toursTable.slug, days: toursTable.bookingCutoffDays }).from(toursTable),
+  ]);
+  const cutoffs = new Map(cutoffRows.map((row) => [row.slug, Number(row.days)]));
+  return (row: DepartureRow) => mapDeparture(row, booked.get(Number(row.id)) ?? 0, cutoffs.get(row.tourSlug) ?? 0);
+}
+
+function mapDeparture(row: DepartureRow, booked: number, cutoffDays: number): TourDeparture {
   const capacity = Number(row.capacity);
-  return {
+  const base = {
     _id: String(row.id),
     tourSlug: row.tourSlug,
     startDate: String(row.startDate),
@@ -302,15 +327,19 @@ function mapDeparture(row: DepartureRow, booked: number): TourDeparture {
     booked,
     seatsLeft: Math.max(0, capacity - booked),
     note: row.note ?? undefined,
+    bookingOpensOn: row.bookingOpensOn ? String(row.bookingOpensOn) : undefined,
+    bookingPaused: Boolean(row.bookingPaused),
     createdAt: row.createdAt.getTime(),
   };
+  return { ...base, ...departureAvailability(base, cutoffDays, new Date().toISOString().slice(0, 10)) };
 }
 
+/** Upcoming departures shown on the website; `hasHidden` is true when some are not open yet or paused. */
 export async function loadDepartures(
   tourSlug: string,
-): Promise<TourDeparture[]> {
+): Promise<{ departures: TourDeparture[]; hasHidden: boolean }> {
   const db = getDb();
-  if (!db) return [];
+  if (!db) return { departures: [], hasHidden: false };
 
   try {
     const today = new Date().toISOString().slice(0, 10);
@@ -325,14 +354,14 @@ export async function loadDepartures(
           ),
         )
         .orderBy(asc(tourDeparturesTable.startDate)),
-      bookedSeatsByDeparture(db),
+      departureContext(db),
     ]);
 
-    return rows.map((row) =>
-      mapDeparture(row, booked.get(Number(row.id)) ?? 0),
-    );
+    const all = rows.map(booked);
+    const departures = all.filter((departure) => !hiddenFromSite(departure));
+    return { departures, hasHidden: departures.length < all.length };
   } catch {
-    return [];
+    return { departures: [], hasHidden: false };
   }
 }
 
@@ -357,13 +386,11 @@ export async function loadAdminDepartures(
             .select()
             .from(tourDeparturesTable)
             .orderBy(asc(tourDeparturesTable.startDate)),
-      bookedSeatsByDeparture(db),
+      departureContext(db),
     ]);
 
     return {
-      data: rows.map((row) =>
-        mapDeparture(row, booked.get(Number(row.id)) ?? 0),
-      ),
+      data: rows.map(booked),
       status,
     };
   } catch (error) {
@@ -583,17 +610,19 @@ export function loadAdminBooking(id: string): Promise<AdminResult<TourBooking>> 
 
 export async function loadAdminDiscounts(): Promise<AdminResult<AdminDiscount>> {
   return adminResult(async (db) => {
-    const [rows, links, usage] = await Promise.all([
+    const [rows, links, usage, dates] = await Promise.all([
       db.select().from(discountsTable).orderBy(desc(discountsTable.createdAt)),
       db.select().from(discountToursTable),
       discountUsage(db),
+      discountDepartureIds(db),
     ]);
     return rows.map((row) => ({
       row,
       tourIds: links.filter((link) => link.discountId === row.id).map((link) => String(link.tourId)),
+      departureIds: dates.get(Number(row.id)) ?? [],
       used: usage.get(Number(row.id)) ?? 0,
     }));
-  }, ({ row, tourIds, used }) => ({
+  }, ({ row, tourIds, departureIds, used }) => ({
     _id: String(row.id),
     name: row.name,
     code: row.code ?? undefined,
@@ -602,6 +631,7 @@ export async function loadAdminDiscounts(): Promise<AdminResult<AdminDiscount>> 
     maxAmount: row.maxAmount === null ? undefined : Number(row.maxAmount),
     scope: row.scope,
     tourIds,
+    departureIds,
     minTravellers: Number(row.minTravellers),
     startsOn: row.startsOn ?? undefined,
     endsOn: row.endsOn ?? undefined,
@@ -622,7 +652,7 @@ export async function loadAutomaticDiscounts(tourSlug: string): Promise<Discount
   const db = getDb();
   if (!db) return [];
   try {
-    return (await availableDiscounts(db, tourSlug)).map(toDiscountRule);
+    return await toDiscountRules(db, await availableDiscounts(db, tourSlug));
   } catch {
     return [];
   }

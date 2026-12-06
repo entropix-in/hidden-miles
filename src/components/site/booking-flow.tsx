@@ -24,7 +24,7 @@ import { fallbackDepartures } from "@/lib/tour-departures";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
 import { AddonIconView } from "@/components/site/addon-icon";
 import type { TourAddon } from "@/lib/addons";
-import { addonQuantity, quoteBooking, type DiscountRule } from "@/lib/pricing";
+import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
 
 const STEPS = ["Trip details", "Lead traveller", "Add-ons", "Payment"];
 
@@ -47,6 +47,7 @@ const longDateFormatter = new Intl.DateTimeFormat("en-IN", {
 export function BookingFlow({
   tour,
   departures,
+  sampleDates = true,
   addons: tourAddons,
   automaticDiscounts,
   cities,
@@ -72,6 +73,8 @@ export function BookingFlow({
     destinationName: string;
   };
   departures: TourDeparture[];
+  /** Show sample dates when the tour has none. Off when real dates exist but are hidden. */
+  sampleDates?: boolean;
   addons: TourAddon[];
   automaticDiscounts: DiscountRule[];
   cities: TourCity[];
@@ -88,16 +91,16 @@ export function BookingFlow({
     [tour.price, tour.slug],
   );
 
-  const dates = departures.length ? departures : fallback;
+  const dates = departures.length || !sampleDates ? departures : fallback;
   const [step, setStep] = useState(0);
   const initialSelectedDate = initialDate
     ? dates.find(
-        (date) => date.startDate === initialDate && date.seatsLeft > 0,
+        (date) => date.startDate === initialDate && date.bookable,
       )
     : undefined;
   const [dateId, setDateId] = useState(
     initialSelectedDate?._id ??
-      dates.find((date) => date.seatsLeft > 0)?._id ??
+      dates.find((date) => date.bookable)?._id ??
       dates[0]?._id ??
       "",
   );
@@ -162,12 +165,14 @@ export function BookingFlow({
     infants,
     addons: tourAddons,
     selectedAddonIds: addons,
-    discounts: promoRule ? [...automaticDiscounts, promoRule] : automaticDiscounts,
+    discounts: discountsForDeparture(promoRule ? [...automaticDiscounts, promoRule] : automaticDiscounts, selectedDate?._id),
   });
   const { gst, total } = quote;
   const appliedDiscount = quote.discount;
   const promoBeaten = Boolean(promoRule && appliedDiscount && appliedDiscount.rule.id !== promoRule.id);
   const promoBelowMinimum = Boolean(promoRule && travellers < promoRule.minTravellers);
+  const promoWrongDate = Boolean(promoRule && !discountsForDeparture([promoRule], selectedDate?._id).length);
+  const offerDates = new Set(automaticDiscounts.flatMap((rule) => rule.departureIds ?? []));
   const due = Math.round(total * 0.25);
   const fullPayment = Math.round(total * 0.98);
   const emi = Math.round(total / 6);
@@ -197,7 +202,7 @@ export function BookingFlow({
       const response = await fetch("/api/discounts/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tourSlug: tour.slug, code }),
+        body: JSON.stringify({ tourSlug: tour.slug, code, departureId: selectedDate?._id }),
       });
       const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string; discount?: DiscountRule };
       if (!response.ok || !data.ok || !data.discount) throw new Error(data.error || "That code isn't valid for this tour.");
@@ -231,7 +236,7 @@ export function BookingFlow({
           notes: lead.requests,
           city,
           addons: quote.addons.map((addon) => addon.id),
-          promoCode: promoRule?.code ?? "",
+          promoCode: promoWrongDate ? "" : promoRule?.code ?? "",
           tourSlug: tour.slug,
           tourTitle: tour.title,
           departureId: selectedDate?._id?.startsWith("fallback")
@@ -421,7 +426,8 @@ export function BookingFlow({
                 >
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                     {dates.slice(0, 18).map((date) => {
-                      const sold = date.seatsLeft <= 0;
+                      const sold = !date.bookable;
+                      const full = date.availability === "soldout";
                       const low = !sold && date.seatsLeft <= 5;
                       const active = dateId === date._id;
                       return (
@@ -443,7 +449,11 @@ export function BookingFlow({
                             {dateFormatter.format(new Date(`${date.startDate}T00:00:00Z`))}
                           </span>
                           <span className={cn("mt-0.5 block text-[12px] font-medium", active ? "text-navy-200" : "text-navy-500")}>
-                            {sold ? "Sold out" : formatINR(date.price)}
+                            {full ? "Sold out" : formatINR(date.price)}
+                            {!sold && offerDates.has(date._id) && (
+                              <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
+                                active ? "bg-gold-400 text-ink" : "bg-gold-100 text-gold-700")}>Offer</span>
+                            )}
                           </span>
                           <span
                             className={cn(
@@ -457,7 +467,7 @@ export function BookingFlow({
                                     : "text-success",
                             )}
                           >
-                            {sold ? "Waitlist" : `${date.seatsLeft} seats left`}
+                            {full ? "Waitlist" : sold ? date.availabilityLabel : `${date.seatsLeft} seats left`}
                           </span>
                         </button>
                       );
@@ -793,7 +803,9 @@ export function BookingFlow({
                   {promoRule ? (
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] bg-success-soft px-4 py-3">
                       <p className="text-sm font-semibold text-success">
-                        {promoBelowMinimum
+                        {promoWrongDate
+                          ? `${promoRule.code} is only valid on selected dates. Pick one of those dates to use it.`
+                          : promoBelowMinimum
                           ? `${promoRule.code} needs at least ${promoRule.minTravellers} travellers.`
                           : promoBeaten
                             ? `${promoRule.code} applied, but ${appliedDiscount?.rule.name} saves you more.`

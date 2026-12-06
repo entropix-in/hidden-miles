@@ -1,14 +1,16 @@
 import type { MetadataRoute } from "next";
 import { loadDestinations, loadExperiences, loadTours } from "@/lib/content";
 import { site } from "@/data/site";
+import { loadPublishedPageSlugs } from "@/lib/pages";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [tours, destinations, experiences] = await Promise.all([
+  const [tours, destinations, experiences, customPages] = await Promise.all([
     loadTours(),
     loadDestinations(),
     loadExperiences(),
+    loadPublishedPageSlugs().catch(() => []),
   ]);
 
   const staticPages = [
@@ -22,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/testimonials",
     "/about",
     "/contact",
+    "/mice",
+    "/b2b-partnerships",
+    "/travel-agent-registration",
   ].map((path) => ({
     url: `${site.url}${path}`,
     lastModified: new Date(),
@@ -55,5 +60,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...tourPages,
     ...destinationPages,
     ...specialityPages,
+    ...customPages.filter((page) => !staticPages.some((item) => item.url === `${site.url}/${page.slug}`)).map((page) => ({
+      url: `${site.url}/${page.slug}`,
+      lastModified: page.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
 }
