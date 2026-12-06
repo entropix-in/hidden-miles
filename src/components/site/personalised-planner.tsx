@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { CheckCircle2, Clock3, Loader2, MessageCircle } from "lucide-react";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
@@ -112,11 +112,21 @@ export function PersonalisedPlanner() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-gold-400">
             <CheckCircle2 className="h-7 w-7" />
           </span>
-          <h3 className="type-h3 mt-5 text-ink">Your brief is with us.</h3>
-          <p className="type-small mt-2 text-navy-700">
-            A Hidden Miles specialist will send your first itinerary within 24
-            hours. Keep an eye on WhatsApp{contact.email ? ` and ${contact.email}` : ""}.
-          </p>
+          <h3 className="type-h3 mt-5 text-ink">Your brief is with us{contact.name ? `, ${contact.name.split(" ")[0]}` : ""}</h3>
+          <p className="type-small mt-1.5 text-navy-600">A travel specialist is on it.</p>
+          <ul className="mx-auto mt-6 max-w-xs space-y-3 text-left">
+            <li className="flex items-center gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand-100 text-gold-700"><Clock3 className="h-4 w-4" aria-hidden /></span>
+              <span className="text-sm text-navy-700"><strong className="font-semibold text-ink">First itinerary</strong> within 24 hours</span>
+            </li>
+            <li className="flex items-center gap-3">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand-100 text-gold-700"><MessageCircle className="h-4 w-4" aria-hidden /></span>
+              <span className="min-w-0 text-sm text-navy-700">
+                Sent on <strong className="font-semibold text-ink">WhatsApp</strong>
+                {contact.email && <span className="block truncate text-xs text-navy-500">Copy to {contact.email}</span>}
+              </span>
+            </li>
+          </ul>
         </div>
       ) : step === 0 ? (
         <form
@@ -322,8 +332,8 @@ export function PersonalisedPlanner() {
 
       <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-sand-200 pt-5 text-center sm:flex-row sm:text-left">
         <p className="type-small text-navy-700">
-          <span className="block font-semibold text-ink">Want to connect directly?</span>
-          <span className="block">Drop us a WhatsApp message.</span>
+          <span className="block font-semibold text-ink">{step === 3 ? "Need something sooner?" : "Want to connect directly?"}</span>
+          <span className="block">{step === 3 ? "Chat with us now." : "Drop us a WhatsApp message."}</span>
         </p>
         <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
           className="btn btn-whatsapp btn-sm shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
