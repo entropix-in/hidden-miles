@@ -88,7 +88,7 @@ export function TourSectionTabs({ tabs }: { tabs: Tab[] }) {
       aria-label="Tour sections"
       style={{ top: headerHeight }}
       data-stuck={stuck || undefined}
-      className="tour-section-tabs sticky z-30 -mx-5 flex overflow-x-auto whitespace-nowrap bg-ink px-5 shadow-[0_12px_24px_-16px_rgba(11,39,53,0.5)] sm:rounded-2xl sm:px-2 scroll-px-4 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 md:[mask-image:none]"
+      className="tour-section-tabs sticky z-30 -mx-5 flex overflow-x-auto whitespace-nowrap bg-ink px-5 shadow-[0_12px_24px_-16px_rgba(11,39,53,0.5)] sm:rounded-2xl sm:data-stuck:rounded-t-none transition-[border-radius] duration-300 ease-out motion-reduce:transition-none sm:px-2 scroll-px-4 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 md:[mask-image:none]"
     >
       {tabs.map((tab, index) => (
         <a
