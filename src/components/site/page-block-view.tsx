@@ -164,17 +164,18 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
         </div>
       ) : null}
       {stats.length ? (
-        <div className={cn("mt-8 grid max-w-[520px] gap-4", stats.length === 4 ? "grid-cols-2 sm:grid-cols-4" : stats.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+        <dl className={cn("mt-8 grid max-w-[560px] overflow-hidden rounded-2xl border border-sand-300 bg-paper",
+          stats.length === 4 ? "grid-cols-2 sm:grid-cols-4" : stats.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
           {stats.map((stat, index) => (
-            <div key={index}>
-              <p className="type-h3 text-ink">{s(stat.value)}</p>
-              <p className="type-small mt-1.5 text-navy-700">{s(stat.label)}</p>
+            <div key={index} className={cn("flex flex-col-reverse px-4 py-4 sm:px-5", index > 0 && "border-l border-sand-300")}>
+              <dt className="mt-1 text-[13px] font-medium text-navy-600">{s(stat.label)}</dt>
+              <dd className="text-2xl font-semibold tracking-tight text-ink">{s(stat.value)}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       ) : null}
       {layout === "form" && steps.length ? (
-        <ol className="mt-8 grid gap-5 border-t border-sand-300 pt-6">
+        <ol className={cn("grid max-w-[560px] gap-5", stats.length ? "mt-8" : "mt-8 border-t border-sand-300 pt-6")}>
           {steps.map((step, index) => (
             <li key={index} className="flex gap-4">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-gold-400">{index + 1}</span>
