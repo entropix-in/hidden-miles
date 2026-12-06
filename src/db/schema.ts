@@ -75,6 +75,10 @@ export const tours = mysqlTable(
     >(),
     addons: json("addons").$type<TourAddon[]>(),
     featured: tinyint("featured").notNull().default(0),
+    /** Only published packages appear on the website. */
+    status: mysqlEnum("status", ["draft", "published", "archived"])
+      .notNull()
+      .default("published"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -83,6 +87,7 @@ export const tours = mysqlTable(
   },
   (table) => [
     uniqueIndex("uniq_tours_slug").on(table.slug),
+    index("idx_tours_status").on(table.status),
     index("idx_tours_destination").on(table.destinationSlug),
     index("idx_tours_featured").on(table.featured),
   ],

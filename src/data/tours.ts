@@ -63,7 +63,11 @@ export type Tour = {
   /** Optional extras offered at checkout for this package. */
   addons?: TourAddon[];
   featured?: boolean;
+  /** Draft and archived packages stay off the website. Static tours are always published. */
+  status?: TourStatus;
 };
+
+export type TourStatus = "draft" | "published" | "archived";
 
 const indiaInclusions = [
   "Handpicked 4-star stays with daily breakfast",

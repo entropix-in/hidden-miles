@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminTourForm } from "@/components/admin/admin-tour-form";
+import { AdminTourStatusBadge, AdminTourStatusControls } from "@/components/admin/admin-tour-status";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTourAction } from "@/app/admin/actions";
 import { loadAdminDestinations, loadAdminExperiences, loadAdminTour } from "@/lib/content";
@@ -31,7 +32,9 @@ export default async function EditTourPage({
         <AdminPageHeader
           title={tour.title}
         />
-        <div className="mb-6 shrink-0">
+        <div className="mb-6 flex shrink-0 flex-wrap items-center gap-2">
+          <AdminTourStatusBadge status={tour.status} />
+          <AdminTourStatusControls id={tour._id} status={tour.status} returnTo={`/admin/tours/${tour._id}/edit`} />
           <AdminDeleteButton
             action={deleteTourAction}
             id={tour._id}

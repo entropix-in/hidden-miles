@@ -31,7 +31,7 @@ import { slugify } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
 import { experienceIconLabels, type Experience } from "@/data/experiences";
 import type { Testimonial } from "@/data/site";
-import type { ItineraryBadge, ItineraryBadgeKind, Tour } from "@/data/tours";
+import type { ItineraryBadge, ItineraryBadgeKind, Tour, TourStatus } from "@/data/tours";
 import type { EnquiryStatus } from "@/lib/types";
 import { parseTourCities } from "@/lib/tour-cities";
 import { parseTourAddons } from "@/lib/addons";
@@ -358,7 +358,8 @@ export async function saveTourAction(formData: FormData) {
         const [current] = await tx.select({ slug: toursTable.slug, aliases: toursTable.urlAliases }).from(toursTable)
           .where(eq(toursTable.id, numericId)).for("update");
         if (!current) throw new Error("Package not found.");
-        await tx.update(toursTable).set({ ...tourValues(data), urlAliases: updatedAliases(current, data.slug) }).where(eq(toursTable.id, numericId));
+        const { status: _status, ...values } = tourValues(data);
+        await tx.update(toursTable).set({ ...values, urlAliases: updatedAliases(current, data.slug) }).where(eq(toursTable.id, numericId));
         if (current.slug !== data.slug) {
           await tx.update(tourDeparturesTable).set({ tourSlug: data.slug }).where(eq(tourDeparturesTable.tourSlug, current.slug));
           await tx.update(bookingsTable).set({ tourSlug: data.slug }).where(eq(bookingsTable.tourSlug, current.slug));
@@ -391,6 +392,42 @@ export async function deleteTourAction(formData: FormData) {
 
   revalidateContent();
   succeed("/admin/tours", "Package deleted.");
+}
+
+const tourStatusNotices: Record<TourStatus, string> = {
+  published: "Package published. It is live on the website.",
+  draft: "Package unpublished. It is now a draft.",
+  archived: "Package archived. It is hidden from the website.",
+};
+
+/** Move a package between draft, published and archived. Publishing checks the package is complete. */
+export async function setTourStatusAction(formData: FormData) {
+  await requireAdmin();
+  const id = getString(formData, "id");
+  const status = getString(formData, "status") as TourStatus;
+  const back = getString(formData, "returnTo").startsWith("/admin/") ? getString(formData, "returnTo") : `/admin/tours/${id}`;
+
+  try {
+    if (!(status in tourStatusNotices)) throw new Error("Unknown package status.");
+    const db = requireDb();
+    const numericId = parseId(id);
+    const [tour] = await db.select().from(toursTable).where(eq(toursTable.id, numericId)).limit(1);
+    if (!tour) throw new Error("Package not found.");
+    if (status === "published") {
+      const missing = [
+        !tour.destinationSlug && "a destination",
+        !tour.image && "a cover photo",
+        !tour.departureCities?.length && "a departure city",
+      ].filter(Boolean);
+      if (missing.length) throw new Error(`Add ${missing.join(", ")} before publishing.`);
+    }
+    await db.update(toursTable).set({ status }).where(eq(toursTable.id, numericId));
+  } catch (error) {
+    fail(back, error);
+  }
+
+  revalidateContent();
+  succeed(back, tourStatusNotices[status]);
 }
 
 export async function persistDestinationAction(formData: FormData) {

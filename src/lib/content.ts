@@ -81,6 +81,7 @@ function mapTour(row: TourRow): AdminTour {
     departureCities: row.departureCities ?? undefined,
     addons: row.addons ?? [],
     featured: Boolean(row.featured),
+    status: row.status,
   };
 }
 
@@ -170,7 +171,8 @@ export const getContentStatus = cache(async (): Promise<ContentStatus> => {
   }
 });
 
-export async function loadTours(): Promise<Tour[]> {
+/** Published packages only, unless `includeUnlisted` (e.g. to show a traveller's past bookings). */
+export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[]> {
   const status = await getContentStatus();
   if (!status.configured || !status.seeded) return staticTours;
 
@@ -181,6 +183,7 @@ export async function loadTours(): Promise<Tour[]> {
     const rows = await db
       .select()
       .from(toursTable)
+      .where(includeUnlisted ? undefined : eq(toursTable.status, "published"))
       .orderBy(
         desc(toursTable.featured),
         desc(toursTable.rating),
