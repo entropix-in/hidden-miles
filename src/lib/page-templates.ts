@@ -169,12 +169,13 @@ export function sitePageTemplates({ destinations, experiences }: Photos): PageTe
             step("Measure the event", "A post-event report with feedback, spends and GST invoices."),
           ],
         }),
+        block("testimonials", { heading: headingState("Delegates who've\n*been there.*"), description: "" }),
         block("form", {
           form: "corporate", heading: headingState("Plan your next\n*event with us.*"),
           description: "Tell us the basics — we reply within one working day.", points: proposalPoints,
         }),
         block("faq", {
-          heading: headingState("MICE questions, *answered.*"), description: "",
+          heading: headingState("MICE questions, *answered.*"), description: "", image: photo("goa", 2),
           items: [
             faq("What group sizes do you handle?", "Anything from a 20-person leadership retreat to conferences with 2,000+ delegates."),
             faq("Can you work with our chosen venue?", "Yes. We can manage logistics at a venue you've already booked, or source and negotiate one for you."),
@@ -258,7 +259,7 @@ export function sitePageTemplates({ destinations, experiences }: Photos): PageTe
           ],
         }),
         block("faq", {
-          heading: headingState("Agent questions, *answered.*"), description: "",
+          heading: headingState("Agent questions, *answered.*"), description: "", image: photo("kerala", 1),
           items: [
             faq("Who can register?", "Travel agencies, tour operators, online travel companies, corporate travel desks and freelance agents operating in India."),
             faq("Do I need a GSTIN or IATA accreditation?", "No. A GSTIN helps us invoice you correctly, but freelance agents without one can register too."),
@@ -337,7 +338,7 @@ export function sitePageTemplates({ destinations, experiences }: Photos): PageTe
           ],
         }),
         block("faq", {
-          heading: headingState("Questions, *answered.*"),
+          heading: headingState("Questions, *answered.*"), image: photo("ladakh", 3),
           items: [
             faq("How do I book a Hidden Miles holiday?", "Pick a departure online and pay 25% to reserve, or call us and we'll book it for you. The balance is due 30 days before travel."),
             faq("Can you customise an existing tour?", "Yes. Every itinerary can be made private, extended or slowed down. Tell us what you'd change and we'll rework it within 24 hours."),

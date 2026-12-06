@@ -35,7 +35,7 @@ export type BlockCatalog = {
 };
 
 type Data = Record<string, unknown>;
-type Ctx = { catalog: BlockCatalog; first: boolean; pageTitle: string; index: number; prev?: string };
+type Ctx = { catalog: BlockCatalog; first: boolean; pageTitle: string; index: number };
 
 const s = (value: unknown) => (typeof value === "string" ? value : "");
 const list = <T = Data,>(value: unknown) => (Array.isArray(value) ? (value as T[]) : []);
@@ -296,7 +296,7 @@ function ExperiencesBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   const dark = data.tone === "ink";
   if (grid) {
     return (
-      <Section tone={data.tone} inner={ctx.index > 0 && ctx.prev === "hero" ? "pb-12 md:pb-16" : undefined}>
+      <Section tone={data.tone} >
         <Heading data={data} dark={dark} />
         <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((experience) => (
@@ -459,7 +459,7 @@ function TimelineBlock({ data }: { data: Data }) {
 function PhotosBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   const items = list(data.items).slice(0, 3);
   return (
-    <section className="container-page pb-10">
+    <section className="container-page py-10">
       <div className={cn("relative grid gap-4 md:items-end", items.length === 3 ? "md:grid-cols-3" : items.length === 2 ? "md:grid-cols-2" : "")}>
         {items.map((item, index) => (
           <div key={index} className="relative aspect-[420/440] overflow-hidden rounded-[20px] bg-ink">
@@ -608,8 +608,8 @@ function ReviewsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
 
 function FaqBlock({ data }: { data: Data }) {
   const dark = data.tone === "ink";
-  return (
-    <Section tone={data.tone}>
+  const image = s(data.image);
+  const questions = (
       <div className="grid max-w-3xl gap-2">
         <Heading data={data} dark={dark} />
         <div>
@@ -631,6 +631,17 @@ function FaqBlock({ data }: { data: Data }) {
           ))}
         </div>
       </div>
+  );
+  return (
+    <Section tone={data.tone}>
+      {image ? (
+        <div className="grid gap-10 lg:grid-cols-[1fr_400px] lg:items-start lg:gap-16">
+          {questions}
+          <div className="relative hidden aspect-[4/5] overflow-hidden rounded-[20px] bg-ink lg:sticky lg:top-24 lg:block">
+            <Image src={imageUrl(image, 900)} alt="" fill sizes="400px" className="object-cover" />
+          </div>
+        </div>
+      ) : questions}
     </Section>
   );
 }
@@ -645,7 +656,7 @@ const channelStyle = {
 function ContactCardsBlock({ data }: { data: Data }) {
   const items = list(data.items);
   return (
-    <section className="container-page pb-12">
+    <section className="container-page py-12">
       <div className={cn("grid gap-5", items.length >= 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3")}>
         {items.map((item, index) => {
           const style = channelStyle[s(item.kind) as keyof typeof channelStyle] ?? channelStyle.other;
@@ -685,7 +696,7 @@ function FormBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
 function OfficeBlock({ data }: { data: Data }) {
   const button = link(data.link);
   return (
-    <section className="container-page pb-12">
+    <section className="container-page py-12">
       <div className="grid gap-6 md:grid-cols-[1fr_420px]">
         <div className="relative min-h-[240px] overflow-hidden rounded-[20px] bg-navy-100">
           <Contours color="rgba(25,103,133,0.28)" count={8} cx={0.5} cy={0.5} seed={2.4} />
@@ -745,13 +756,25 @@ function toneFor(block: PageBlock) {
   return ({ tours: "sand", timeline: "sand", testimonials: "sand", faq: "sand", steps: "ink", form: "ink" } as Record<string, string>)[block.type] ?? "paper";
 }
 
+/**
+ * Background at a block's top and bottom edge. The CTA band starts on paper
+ * (its own gap above) but ends on its dark band.
+ */
+function edges(block: PageBlock) {
+  return block.type === "cta" ? { top: "paper", bottom: "band" } : { top: toneFor(block), bottom: toneFor(block) };
+}
+
 export function PageBlocks({ blocks, catalog, title }: { blocks: PageBlock[]; catalog: BlockCatalog; title: string }) {
   const firstHero = blocks[0]?.type === "hero" || blocks[0]?.type === "reviews";
-  return blocks.map((block, index) => {
+  const known = blocks.filter((block) => views[block.type]);
+  return known.map((block, index) => {
     const View = views[block.type];
+    // Two blocks on the same background share one gap: the lower one drops its top padding.
+    const join = index > 0 && edges(known[index - 1]).bottom === edges(block).top;
+    const joinBelow = index < known.length - 1 && edges(block).bottom === edges(known[index + 1]).top;
     return View ? (
-      <div key={block.id} data-block={block.type} data-block-id={block.id}>
-        <View data={{ ...block.data, tone: toneFor(block) }} ctx={{ catalog, first: firstHero && index === 0, pageTitle: title, index, prev: blocks[index - 1]?.type }} />
+      <div key={block.id} data-block={block.type} data-block-id={block.id} data-join={join || undefined} data-join-below={joinBelow || undefined} className="page-block">
+        <View data={{ ...block.data, tone: toneFor(block) }} ctx={{ catalog, first: firstHero && index === 0, pageTitle: title, index }} />
       </div>
     ) : null;
   });

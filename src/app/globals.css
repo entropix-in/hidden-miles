@@ -1600,3 +1600,15 @@ body:has(.admin-dashboard) {
   font-size: 13px;
   line-height: 20px;
 }
+
+/* Page builder: adjacent blocks on the same background share a single gap. */
+.page-block { --block-gap: 48px; }
+@media (min-width: 768px) { .page-block { --block-gap: 72px; } }
+.page-block[data-join] > :first-child,
+.page-block[data-join] > section > .container-page {
+  padding-top: 0;
+}
+.page-block[data-join-below] > :first-child:not(:has(> .container-page)),
+.page-block[data-join-below] > section > .container-page {
+  padding-bottom: var(--block-gap);
+}

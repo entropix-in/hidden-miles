@@ -371,6 +371,7 @@ export const blockDefinitions: BlockDefinition[] = [
         { key: "question", label: "Question", kind: "text", placeholder: "Are flights included?", max: 160 },
         { key: "answer", label: "Answer", kind: "rich", placeholder: "Write the answer…" },
       ] },
+      { key: "image", label: "Photo beside the questions", kind: "image", help: "Optional. Leave empty for a single column." },
     ],
     defaults: () => ({
       heading: headingState("Questions, *answered.*"), description: "Can't find yours? Call us — it's what we're here for.",
@@ -378,6 +379,7 @@ export const blockDefinitions: BlockDefinition[] = [
         { question: "Are flights included in the price?", answer: r("Yes — for group tours, return economy flights from the listed departure cities are included.") },
         { question: "Can I change my travel dates?", answer: r("Free date changes up to 30 days before departure, subject to availability.") },
       ],
+      image: "",
     }),
   },
   {
