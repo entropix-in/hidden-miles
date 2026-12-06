@@ -11,7 +11,7 @@ import { CoverPhotoField } from "./admin-photo-upload";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
-import { saveTourAction } from "@/app/admin/actions";
+import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
@@ -158,13 +158,16 @@ export function AdminTourForm({
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
   const status = tour?.status ?? "draft";
   return (
-    <AdminAuthoringForm action={saveTourAction}
+    <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
+      onAutosaved={(id) => {
+        if (!tour) window.history.replaceState(null, "", `/admin/tours/${id}/edit`);
+      }}
       submitLabel={status === "draft" ? "Publish" : "Save changes"}
       draftLabel={status === "published" ? "Save as draft" : status === "draft" ? "Save draft" : undefined}
       cancel={
       <Link href="/admin/tours" className="btn-outline">Cancel</Link>
     }>
-      <input type="hidden" name="id" value={tour?._id ?? ""} />
+      <input type="hidden" name="id" defaultValue={tour?._id ?? ""} />
 
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">

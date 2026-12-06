@@ -414,6 +414,19 @@ export async function saveTourAction(formData: FormData) {
   succeed(`/admin/tours/${saved.id}`, isNew ? "Package published." : "Package updated.");
 }
 
+export type AutosaveResult = { id?: string; savedAt?: number; error?: string };
+
+/** Background save from the package editor. Behaves like "Save draft" but never redirects. */
+export async function autosaveTourAction(formData: FormData): Promise<AutosaveResult> {
+  await requireAdmin();
+  try {
+    const saved = await persistTour(formData, "draft");
+    return { id: saved.id, savedAt: Date.now() };
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+}
+
 /** Discard edits held as pending changes on a live package. */
 export async function discardTourDraftAction(formData: FormData) {
   await requireAdmin();
