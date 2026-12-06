@@ -253,7 +253,7 @@ export function PersonalisedPlanner() {
               }
               placeholder="Your name"
               autoComplete="name"
-              className={cn("field", errorFor("name") && "field-error")}
+              className="field"
             />
             <FieldError id="planner-name-error" message={errorFor("name")} />
           </div>
@@ -273,7 +273,7 @@ export function PersonalisedPlanner() {
                 }
                 placeholder="you@email.com"
                 autoComplete="email"
-                className={cn("field", errorFor("email") && "field-error")}
+                className="field"
               />
               <FieldError id="planner-email-error" message={errorFor("email")} />
             </div>
@@ -294,7 +294,7 @@ export function PersonalisedPlanner() {
                 }
                 placeholder="+91"
                 autoComplete="tel"
-                className={cn("field", errorFor("phone") && "field-error")}
+                className="field"
               />
               <FieldError id="planner-phone-error" message={errorFor("phone")} />
             </div>
@@ -368,7 +368,7 @@ function validateContact(contact: { name: string; email: string; phone: string }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "Enter a valid email.";
   const phone = contact.phone.trim();
   const digits = phone.replace(/\D/g, "");
-  if (!digits) errors.phone = "Please enter your WhatsApp number.";
+  if (!digits) errors.phone = "Please enter your number.";
   else if (/[^+\d\s()-]/.test(phone) || digits.length < 8 || digits.length > 15) {
     errors.phone = "Enter a valid number.";
   }
@@ -377,5 +377,5 @@ function validateContact(contact: { name: string; email: string; phone: string }
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
-  return <p id={id} className="mt-1.5 text-xs font-medium text-danger" role="alert">{message}</p>;
+  return <p id={id} className="field-error" role="alert">{message}</p>;
 }

@@ -1708,7 +1708,3 @@ body:has(.admin-dashboard) {
 }
 /* A portrait mobile cover gets a taller banner on phones. */
 @media (max-width: 767px) { .tour-hero-gallery[data-mobile-cover] .tour-hero-main { aspect-ratio: 4 / 5; } }
-
-/* A field with a validation message under it. */
-.field.field-error, .field.field-error:focus { border-color: var(--color-danger); }
-.field.field-error:focus { box-shadow: 0 0 0 3px var(--color-danger-soft); }
