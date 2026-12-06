@@ -116,9 +116,11 @@ export function AdminNav({ onNavigate, collapsed = false }: { onNavigate: () => 
               {!open && hasActive && <span className="admin-nav-dot" aria-label="(current page inside)" />}
               <ChevronDown className={cn("ml-auto h-3.5 w-3.5 transition-transform", !open && "-rotate-90")} aria-hidden />
             </button>
-            <ul id={listId} hidden={!open} className="grid gap-0.5">
-              {section.links.map(renderLink)}
-            </ul>
+            <div id={listId} className="admin-nav-collapse" data-open={open || undefined} inert={!open}>
+              <ul className="grid min-h-0 gap-0.5">
+                {section.links.map(renderLink)}
+              </ul>
+            </div>
           </div>
         );
       })}
