@@ -61,10 +61,10 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
           </div>
           <AdminItineraryBadges badges={day.title || day.description || !automatic ? badges : []} automatic={automatic}
             onChange={(next) => onUpdate((current) => ({ ...current, badges: next, manualBadges: Boolean(next) }))} />
-          <div>
-            <button type="button" className="admin-text-action admin-button-danger"
-              aria-label={`Remove day ${day.day}`} onClick={onRemove}>
-              <Trash2 size={15} aria-hidden /> Remove day
+          <div className="flex justify-end">
+            <button type="button" className="btn-outline admin-icon-button admin-button-danger"
+              aria-label={`Remove day ${day.day}`} title="Remove day" onClick={onRemove}>
+              <Trash2 className="h-4 w-4" aria-hidden />
             </button>
           </div>
         </div>
