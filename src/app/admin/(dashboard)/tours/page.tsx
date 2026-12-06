@@ -138,7 +138,7 @@ export default async function AdminToursPage({ searchParams }: {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <AdminTourStatusBadge status={tour.status} />
+                  {tour.status !== "published" && <AdminTourStatusBadge status={tour.status} />}
                   <span className="rounded-full bg-sand-200 px-2.5 py-1 text-sm font-medium text-(--studio-secondary)">
                     {tour.region}
                   </span>
@@ -160,14 +160,14 @@ export default async function AdminToursPage({ searchParams }: {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                <Link
+                {tour.status === "published" && <Link
                   href={`/tours/${tour.slug}`}
                   target="_blank"
                   className="btn-outline admin-icon-button"
                   aria-label={`View ${tour.title} on the website`}
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
+                </Link>}
                 <Link
                   href={`/admin/tours/${tour._id}/edit`}
                   className="btn-outline"

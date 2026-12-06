@@ -322,8 +322,8 @@ export function PersonalisedPlanner() {
 
       <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-sand-200 pt-5 text-center sm:flex-row sm:text-left">
         <p className="type-small text-navy-700">
-          Want to connect directly?{" "}
-          <span className="block text-navy-500 sm:inline">Drop us a WhatsApp message.</span>
+          <span className="block font-semibold text-ink">Want to connect directly?</span>
+          <span className="block">Drop us a WhatsApp message.</span>
         </p>
         <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
           className="btn btn-whatsapp btn-sm shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">

@@ -106,13 +106,13 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
                 <div>
                   <label htmlFor={`hotel-name-${hotel.id}`} className="field-label">Hotel name</label>
                   <input id={`hotel-name-${hotel.id}`} value={hotel.name} maxLength={160} required
-                    placeholder="The Lalit Grand Palace" className="field h-10"
+                    placeholder="e.g. The Lalit Grand Palace" className="field h-10"
                     onChange={(event) => update(hotel.id, "name", event.target.value)} />
                 </div>
                 <div>
                   <label htmlFor={`hotel-location-${hotel.id}`} className="field-label">Location</label>
                   <input id={`hotel-location-${hotel.id}`} value={hotel.location} maxLength={120}
-                    placeholder="Srinagar" className="field h-10"
+                    placeholder="Town or area" className="field h-10"
                     onChange={(event) => update(hotel.id, "location", event.target.value)} />
                 </div>
                 <label>
@@ -126,13 +126,13 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
                 <div>
                   <label htmlFor={`hotel-room-${hotel.id}`} className="field-label">Room type</label>
                   <input id={`hotel-room-${hotel.id}`} value={hotel.roomType} maxLength={120}
-                    placeholder="Deluxe lake-view room" className="field h-10"
+                    placeholder="e.g. Deluxe room" className="field h-10"
                     onChange={(event) => update(hotel.id, "roomType", event.target.value)} />
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor={`hotel-description-${hotel.id}`} className="field-label">Description</label>
                   <input id={`hotel-description-${hotel.id}`} value={hotel.description} maxLength={600}
-                    placeholder="Heritage palace on the banks of Dal Lake with Mughal-style gardens." className="field h-10"
+                    placeholder="A line or two about the property and its setting" className="field h-10"
                     onChange={(event) => update(hotel.id, "description", event.target.value)} />
                 </div>
               </div>
@@ -148,7 +148,8 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
                       const mine = owner?.id === hotel.id;
                       return (
                         <button key={night} type="button" aria-pressed={mine}
-                          data-taken={owner && !mine ? toneOf(owner.id) : undefined}
+                          data-taken={owner && !mine ? "" : undefined}
+                          data-tone={owner && !mine ? toneOf(owner.id) : undefined}
                           title={owner && !mine ? `Move night ${night} from ${owner.name || "another hotel"}` : undefined}
                           onClick={() => toggleNight(hotel.id, night)}>
                           {night}
@@ -162,8 +163,12 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
               </fieldset>
 
               <div className="mt-4">
+                <AdminPhotoUpload label={`Photos (${hotel.photos.length}/${MAX_HOTEL_PHOTOS})`} multiple
+                  disabled={hotel.photos.length >= MAX_HOTEL_PHOTOS}
+                  onUpload={(urls) => setHotels((current) => current.map((item) => item.id === hotel.id
+                    ? { ...item, photos: [...item.photos, ...urls].slice(0, MAX_HOTEL_PHOTOS) } : item))} />
                 {!!hotel.photos.length && (
-                  <ul className="admin-hotel-photos">
+                  <ul className="admin-hotel-photos mt-3">
                     {hotel.photos.map((photo, photoIndex) => (
                       <li key={photo}>
                         <Image src={photo} alt="" width={120} height={84} unoptimized />
@@ -181,10 +186,6 @@ export function AdminTourHotels({ initial = [], initialNights }: { initial?: Tou
                     ))}
                   </ul>
                 )}
-                <AdminPhotoUpload label={`Photos (${hotel.photos.length}/${MAX_HOTEL_PHOTOS})`} multiple
-                  disabled={hotel.photos.length >= MAX_HOTEL_PHOTOS}
-                  onUpload={(urls) => setHotels((current) => current.map((item) => item.id === hotel.id
-                    ? { ...item, photos: [...item.photos, ...urls].slice(0, MAX_HOTEL_PHOTOS) } : item))} />
               </div>
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">

@@ -5,7 +5,7 @@ import { imageUrl } from "@/lib/utils";
 
 function HotelPhotos({ hotel }: { hotel: TourHotel }) {
   if (!hotel.photos.length) {
-    return <div className="tour-hotel-photos grid place-items-center bg-sand-100 text-navy-500"><BedDouble className="h-8 w-8" aria-hidden /></div>;
+    return <div className="grid aspect-[16/10] place-items-center bg-sand-100 text-navy-500"><BedDouble className="h-8 w-8" aria-hidden /></div>;
   }
   return (
     <div className="relative">

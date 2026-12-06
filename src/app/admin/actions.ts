@@ -372,13 +372,13 @@ async function persistTour(formData: FormData, mode: TourSaveMode) {
   if (mode === "draft" && status === "published") {
     await db.update(toursTable).set({ pendingChanges: { savedAt: Date.now(), tour: data } })
       .where(eq(toursTable.id, parseId(id)));
-    return { id, pending: true };
+    return { id, pending: true, wentLive: false };
   }
 
   const nextStatus = mode === "draft" ? (status === "archived" ? "archived" : "draft") : (status === "archived" ? "archived" : "published");
   if (!id) {
     const [created] = await db.insert(toursTable).values({ ...tourValues(data), status: nextStatus }).$returningId();
-    return { id: String(created.id), pending: false };
+    return { id: String(created.id), pending: false, wentLive: nextStatus === "published" };
   }
 
   const numericId = parseId(id);
@@ -394,13 +394,12 @@ async function persistTour(formData: FormData, mode: TourSaveMode) {
       await tx.update(bookingsTable).set({ tourSlug: data.slug }).where(eq(bookingsTable.tourSlug, current.slug));
     }
   });
-  return { id, pending: false };
+  return { id, pending: false, wentLive: nextStatus === "published" && status !== "published" };
 }
 
 export async function saveTourAction(formData: FormData) {
   await requireAdmin();
   const mode: TourSaveMode = getString(formData, "intent") === "draft" ? "draft" : "publish";
-  const isNew = !getString(formData, "id");
   let saved: Awaited<ReturnType<typeof persistTour>>;
 
   try {
@@ -415,7 +414,7 @@ export async function saveTourAction(formData: FormData) {
       : "Draft saved. It stays off the website until you publish it.");
   }
   revalidateContent();
-  succeed(`/admin/tours/${saved.id}`, isNew ? "Package published." : "Package updated.");
+  succeed(`/admin/tours/${saved.id}`, saved.wentLive ? "Package published. It is live on the website." : "Package updated.");
 }
 
 export type AutosaveResult = { id?: string; savedAt?: number; error?: string };
