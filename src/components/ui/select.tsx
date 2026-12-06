@@ -87,7 +87,7 @@ function parseOptions(children: ReactNode): ParsedOption[] {
 }
 
 const defaultTriggerClassName =
-  "field flex cursor-pointer items-center justify-between gap-3 pr-10 text-left disabled:cursor-not-allowed disabled:opacity-50";
+  "field flex cursor-pointer items-center justify-between gap-3 pr-3.5 text-left disabled:cursor-not-allowed disabled:opacity-50";
 
 export type SelectProps = {
   id?: string;
