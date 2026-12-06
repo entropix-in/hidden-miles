@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight, Expand } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { LightboxGroup, useAutoplay } from "./lightbox";
 import { cn } from "@/lib/utils";
 
@@ -63,9 +63,7 @@ export function TourHeroGallery({ photos }: { photos: Photo[] }) {
             </div>
           </>
         )}
-        <span className="tour-hero-count">
-          <Expand size={13} aria-hidden /> {many ? `${selected + 1} / ${photos.length}` : "View photo"}
-        </span>
+        {many && <span className="tour-hero-count">{selected + 1} / {photos.length}</span>}
       </div>
 
       {many && (

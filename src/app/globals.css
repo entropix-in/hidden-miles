@@ -1618,8 +1618,6 @@ body:has(.admin-dashboard) {
 .tour-hotel-track { display: flex; height: 100%; touch-action: pan-y pinch-zoom; }
 .tour-hotel-photo { position: relative; flex: 0 0 100%; min-width: 0; cursor: zoom-in; }
 .tour-hotel-photo:focus-visible { outline: 3px solid var(--color-gold-400); outline-offset: -3px; }
-.tour-hotel-expand { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: rgb(0 0 0 / 45%); color: #fff; pointer-events: none; opacity: 0; transition: opacity 150ms; }
-.tour-hotel-viewport:hover ~ .tour-hotel-expand { opacity: 1; }
 .tour-hotel-dots { position: absolute; bottom: 0.75rem; left: 50%; display: flex; gap: 0.375rem; transform: translateX(-50%); border-radius: 999px; background: rgb(0 0 0 / 30%); padding: 0.3125rem 0.5rem; }
 .tour-hotel-dots button { width: 0.4375rem; height: 0.4375rem; border-radius: 999px; background: rgb(255 255 255 / 55%); cursor: pointer; transition: width 200ms, background 200ms; }
 .tour-hotel-dots button[aria-current="true"] { width: 1.125rem; background: #fff; }
@@ -1642,7 +1640,16 @@ body:has(.admin-dashboard) {
 .lightbox-arrow[data-side="prev"] { left: 1rem; }
 .lightbox-arrow[data-side="next"] { right: 1rem; }
 @media (min-width: 768px) { .lightbox-arrow { display: grid; } }
-[data-lightbox] { cursor: zoom-in; }
+/* Every photo that opens the viewer shows an expand badge on hover or keyboard focus. */
+[data-lightbox] { position: relative; cursor: zoom-in; }
+[data-lightbox]::after {
+  content: ""; position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2; width: 2rem; height: 2rem;
+  border-radius: 999px; pointer-events: none; opacity: 0; transform: scale(0.85);
+  background: rgb(0 0 0 / 50%) no-repeat center / 1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 15 6 6'/%3E%3Cpath d='m15 9 6-6'/%3E%3Cpath d='M21 16v5h-5'/%3E%3Cpath d='M21 8V3h-5'/%3E%3Cpath d='M3 16v5h5'/%3E%3Cpath d='m3 21 6-6'/%3E%3Cpath d='M3 8V3h5'/%3E%3Cpath d='M9 9 3 3'/%3E%3C/svg%3E");
+  transition: opacity 150ms, transform 150ms;
+}
+[data-lightbox]:hover::after, [data-lightbox]:focus-visible::after { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) { [data-lightbox]::after { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .lightbox[open] { animation: none; } .tour-hotel-dots button { transition: none; } }
 
 /* Itinerary: the night's hotel under a day, with a fanned photo stack. */

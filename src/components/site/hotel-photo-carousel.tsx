@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
-import { Expand } from "lucide-react";
 import { LightboxGroup, useAutoplay } from "./lightbox";
 
 /** A hotel's photos: they move on by themselves, swipe on touch, and open full screen on click. */
@@ -33,7 +32,6 @@ export function HotelPhotoCarousel({ name, photos }: { name: string; photos: { t
           ))}
         </div>
       </div>
-      <span className="tour-hotel-expand" aria-hidden><Expand size={14} /></span>
       {photos.length > 1 && (
         <div className="tour-hotel-dots">
           {photos.map((_, index) => (
