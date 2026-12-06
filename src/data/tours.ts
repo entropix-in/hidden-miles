@@ -67,6 +67,8 @@ export type Tour = {
   addons?: TourAddon[];
   /** Where the group stays, each hotel tagged with its nights. */
   hotels?: TourHotel[];
+  /** Extra banner photos shown after the cover on the tour page. */
+  gallery?: string[];
   featured?: boolean;
   /** Draft and archived packages stay off the website. Static tours are always published. */
   status?: TourStatus;

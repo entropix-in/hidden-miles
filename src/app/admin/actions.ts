@@ -60,6 +60,20 @@ function coverPhoto(formData: FormData, existing?: string) {
   throw new FieldError("image", "Upload a cover photo.");
 }
 
+const MAX_GALLERY_PHOTOS = 24;
+
+/** Banner photos posted by the package form: uploaded media paths only, no repeats. */
+function parseGallery(raw: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw || "[]");
+    if (!Array.isArray(parsed)) return [];
+    const urls = parsed.filter((url): url is string => typeof url === "string" && mediaPathPattern.test(url));
+    return [...new Set(urls)].slice(0, MAX_GALLERY_PHOTOS);
+  } catch {
+    return [];
+  }
+}
+
 async function requireSavedPhotos(cover: string, blocks: ContentBlock[] = [], extra: string[] = []) {
   const urls = [cover, ...extra, ...blocks.flatMap((block) =>
     block.type === "gallery" ? block.photos.map((photo) => photo.url) : [])];
@@ -305,6 +319,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   }
   const addons = parseTourAddons(getString(formData, "addons"));
   const hotels = parseTourHotels(getString(formData, "hotels"));
+  const gallery = parseGallery(getString(formData, "gallery"));
 
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
@@ -350,12 +365,13 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     departureCities,
     addons,
     hotels,
+    gallery,
     featured: getBoolean(formData, "featured"),
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
   };
 
   await requireSavedPhotos(data.image, [...(data.contentBlocks ?? []), ...itinerary.flatMap((day) => day.contentBlocks)],
-    hotels.flatMap((hotel) => hotel.photos));
+    [...hotels.flatMap((hotel) => hotel.photos), ...gallery]);
   return { data, status: existing?.status };
 }
 

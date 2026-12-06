@@ -76,6 +76,8 @@ export const tours = mysqlTable(
     >(),
     addons: json("addons").$type<TourAddon[]>(),
     hotels: json("hotels").$type<TourHotel[]>(),
+    /** Extra banner photos after the cover, in display order. */
+    gallery: json("gallery").$type<string[]>(),
     featured: tinyint("featured").notNull().default(0),
     /** Only published packages appear on the website. */
     status: mysqlEnum("status", ["draft", "published", "archived"])

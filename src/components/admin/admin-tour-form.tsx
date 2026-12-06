@@ -18,6 +18,7 @@ import { defaultTourCities } from "@/lib/tour-cities";
 import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourAddons } from "./admin-tour-addons";
 import { AdminTourHotels } from "./admin-tour-hotels";
+import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
 
 function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
@@ -223,6 +224,8 @@ export function AdminTourForm({
           </div>
         </div>
       </section>
+
+      <AdminTourGallery initial={tour?.gallery} />
 
       <AdminContentEditor initialBlocks={tour?.contentBlocks} />
 

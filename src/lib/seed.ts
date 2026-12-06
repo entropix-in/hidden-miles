@@ -88,6 +88,7 @@ export function tourValues(tour: Tour) {
     departureCities: tour.departureCities ?? defaultTourCities,
     addons: tour.addons ?? seedAddonsFor(tour.slug),
     hotels: tour.hotels ?? [],
+    gallery: tour.gallery ?? [],
     featured: tour.featured ? 1 : 0,
     status: tour.status ?? "published",
   } satisfies typeof toursTable.$inferInsert;

@@ -84,7 +84,9 @@ export default async function TourDetailPage({
 
   // Only photos of this tour's own destination, without repeats, so the gallery
   // never shows another place.
-  const gallery = [
+  // The package's own banner photos win. Without them, fall back to the cover plus
+  // photos of the same destination.
+  const gallery = tour.gallery?.length ? [...new Set([tour.image, ...tour.gallery].filter(Boolean))] : [
     tour.image,
     destination?.image,
     ...allTours
