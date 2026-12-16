@@ -55,7 +55,6 @@ export function BookingFlow({
   initialCity,
   initialAdults,
   initialChildren,
-  initialInfants,
   account,
 }: {
   tour: {
@@ -64,7 +63,6 @@ export function BookingFlow({
     image: string;
     price: number;
     childPrice?: number;
-    infantPrice?: number;
     oldPrice?: number;
     nights: number;
     days: number;
@@ -82,7 +80,6 @@ export function BookingFlow({
   initialCity?: string;
   initialAdults?: number;
   initialChildren?: number;
-  initialInfants?: number;
   account: { name: string; email: string; phone: string };
 }) {
   const router = useRouter();
@@ -119,11 +116,6 @@ export function BookingFlow({
       ? Math.min(10, Math.max(0, Math.round(initialChildren)))
       : 1,
   );
-  const [infants, setInfants] = useState(
-    initialInfants !== undefined
-      ? Math.min(10, Math.max(0, Math.round(initialInfants)))
-      : 0,
-  );
   const [lead, setLead] = useState({
     name: account.name,
     email: account.email,
@@ -151,18 +143,15 @@ export function BookingFlow({
   const cityOption =
     cities.find((item) => item.name === city) ??
     cities[0] ?? { name: "", note: "", priceDelta: 0 };
-  const travellers = adults + children + infants;
+  const travellers = adults + children;
   const adultPrice =
     (selectedDate?.price ?? tour.price) + cityOption.priceDelta;
   const childPrice = tour.childPrice ?? Math.round(adultPrice * 0.75);
-  const infantPrice = tour.infantPrice ?? 0;
   const quote = quoteBooking({
     adultFare: adultPrice,
     childFare: childPrice,
-    infantFare: infantPrice,
     adults,
     children,
-    infants,
     addons: tourAddons,
     selectedAddonIds: addons,
     discounts: discountsForDeparture(promoRule ? [...automaticDiscounts, promoRule] : automaticDiscounts, selectedDate?._id),
@@ -182,7 +171,6 @@ export function BookingFlow({
   const travellerSummary = [
     `${adults} ${adults === 1 ? "adult" : "adults"}`,
     children ? `${children} ${children === 1 ? "child" : "children"}` : "",
-    infants ? `${infants} ${infants === 1 ? "infant" : "infants"}` : "",
   ].filter(Boolean).join(" · ");
 
   function toggleAddon(id: string) {
@@ -245,7 +233,6 @@ export function BookingFlow({
           travellers,
           adults,
           children,
-          infants,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -529,33 +516,22 @@ export function BookingFlow({
 
                 <SectionCard
                   title="3. Who's travelling?"
-                  subtitle={`Adults are 12+. Children are 5–11 at ${formatINR(childPrice)}. ${
-                    infantPrice > 0
-                      ? `Infants under 5 are ${formatINR(infantPrice)}.`
-                      : "Infants under 5 travel free."
-                  }`}
+                  subtitle={`Adults are 11+. Children are 10 or under at ${formatINR(childPrice)}.`}
                 >
                   <div className="grid gap-3">
                     <Counter
                       label="Adults"
-                      sub={`12+ yrs · ${formatINR(adultPrice)}`}
+                      sub={`11+ yrs · ${formatINR(adultPrice)}`}
                       value={adults}
                       min={1}
                       onChange={setAdults}
                     />
                     <Counter
                       label="Children"
-                      sub={`5–11 yrs · ${formatINR(childPrice)}`}
+                      sub={`10 & under · ${formatINR(childPrice)}`}
                       value={children}
                       min={0}
                       onChange={setChildren}
-                    />
-                    <Counter
-                      label="Infants"
-                      sub={`Under 5 · ${infantPrice > 0 ? formatINR(infantPrice) : "free"}`}
-                      value={infants}
-                      min={0}
-                      onChange={setInfants}
                     />
                   </div>
                   <p className="mt-4 rounded-[14px] bg-blue-50 px-4 py-3 text-[13px] font-medium text-blue-700">
@@ -1106,16 +1082,6 @@ export function BookingFlow({
                     Children · {formatINR(childPrice)} × {children}
                   </span>
                   <span className="font-semibold text-ink">{formatINR(childPrice * children)}</span>
-                </div>
-              ) : null}
-              {infants ? (
-                <div className="flex items-center justify-between gap-4 text-[13px]">
-                  <span className="text-navy-700">
-                    Infants · {infantPrice > 0 ? formatINR(infantPrice) : "free"} × {infants}
-                  </span>
-                  <span className="font-semibold text-ink">
-                    {infantPrice > 0 ? formatINR(infantPrice * infants) : "Free"}
-                  </span>
                 </div>
               ) : null}
               {quote.addons.map((addon) => (

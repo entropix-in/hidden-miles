@@ -271,20 +271,14 @@ export function AdminTourForm({
                 <label htmlFor="price" className="field-label">Adult price (INR)</label>
                 <input id="price" name="price" type="number" min="0" required
                   defaultValue={tour?.price ?? 0} className="field" />
-                <p className="admin-field-hint">12 years and up.</p>
+                <p className="admin-field-hint">11 years and up.</p>
               </div>
               <div>
                 <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
                 <input id="childPrice" name="childPrice" type="number" min="0"
                   defaultValue={tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : "")}
                   className="field" />
-                <p className="admin-field-hint">Ages 5–11. Blank uses 75% of adult.</p>
-              </div>
-              <div>
-                <label htmlFor="infantPrice" className="field-label">Infant price (INR)</label>
-                <input id="infantPrice" name="infantPrice" type="number" min="0"
-                  defaultValue={tour?.infantPrice ?? 0} className="field" />
-                <p className="admin-field-hint">Under 5. 0 keeps infants free.</p>
+                <p className="admin-field-hint">Ages 10 and under. Blank uses 75% of adult.</p>
               </div>
               <div>
                 <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>

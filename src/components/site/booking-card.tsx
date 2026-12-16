@@ -38,7 +38,6 @@ export function BookingCard({
   basePrice,
   oldPrice,
   childPrice: childPriceSetting,
-  infantPrice: infantPriceSetting,
   departures,
   sampleDates = true,
   offerDepartureIds = [],
@@ -48,7 +47,6 @@ export function BookingCard({
   basePrice: number;
   oldPrice?: number;
   childPrice?: number;
-  infantPrice?: number;
   departures: TourDeparture[];
   /** Show sample dates when the tour has none. Off when real dates exist but are hidden. */
   sampleDates?: boolean;
@@ -70,7 +68,6 @@ export function BookingCard({
   const [city, setCity] = useState(cities[0]?.name ?? "");
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(1);
-  const [infants, setInfants] = useState(0);
 
   const selected = allDates.find((date) => date._id === selectedId) ?? allDates[0];
   const cityOption =
@@ -78,10 +75,8 @@ export function BookingCard({
     cities[0] ?? { name: "", note: "", priceDelta: 0 };
   const adultPrice = (selected?.price ?? basePrice) + cityOption.priceDelta;
   const childPrice = childPriceSetting ?? Math.round(adultPrice * 0.75);
-  const infantPrice = infantPriceSetting ?? 0;
-  const travellers = adults + children + infants;
-  const total =
-    adultPrice * adults + childPrice * children + infantPrice * infants;
+  const travellers = adults + children;
+  const total = adultPrice * adults + childPrice * children;
 
   const landOnly = /tour only|no flight|land-only/i.test(cityOption.note);
   const cityHint = landOnly
@@ -95,7 +90,6 @@ export function BookingCard({
   if (cityOption.name) bookingParams.set("city", cityOption.name);
   bookingParams.set("adults", String(adults));
   bookingParams.set("children", String(children));
-  bookingParams.set("infants", String(infants));
   const bookingHref = `/tours/${tourSlug}/book?${bookingParams.toString()}`;
 
   return (
@@ -277,9 +271,8 @@ export function BookingCard({
         <p className="type-label text-navy-500">Travellers</p>
         <div className="mt-2 grid gap-2">
           {[
-            { label: "Adults", sub: `12+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
-            { label: "Children", sub: `5 – 11 years · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
-            { label: "Infants", sub: `Under 5 · ${infantPrice > 0 ? formatINR(infantPrice) : "Free"}`, value: infants, set: setInfants, min: 0 },
+            { label: "Adults", sub: `11+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
+            { label: "Children", sub: `10 & under · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
           ].map((traveller) => (
             <div
               key={traveller.label}
@@ -340,17 +333,6 @@ export function BookingCard({
               </span>
               <span className="font-semibold tabular-nums text-ink">
                 {formatINR(childPrice * children)}
-              </span>
-            </div>
-          ) : null}
-          {infants ? (
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-navy-700">
-                {infants} infant{infants === 1 ? "" : "s"} ×{" "}
-                {infantPrice > 0 ? formatINR(infantPrice) : "Free"}
-              </span>
-              <span className="font-semibold tabular-nums text-ink">
-                {infantPrice > 0 ? formatINR(infantPrice * infants) : "Free"}
               </span>
             </div>
           ) : null}

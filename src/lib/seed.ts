@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import type { AppDb } from "@/db";
 import {
+  authAccounts as authAccountsTable,
   bookings as bookingsTable,
   destinations as destinationsTable,
   discounts as discountsTable,
@@ -11,6 +12,7 @@ import {
   testimonials as testimonialsTable,
   tourDepartures as tourDeparturesTable,
   tours as toursTable,
+  users as usersTable,
 } from "@/db/schema";
 import { destinations as staticDestinations } from "@/data/destinations";
 import type { Destination } from "@/data/destinations";
@@ -28,6 +30,8 @@ import type { Tour } from "@/data/tours";
 import { defaultTourCities } from "@/lib/tour-cities";
 import { seedAddonsFor } from "@/data/seed-addons";
 import { seedDiscounts } from "@/data/seed-discounts";
+import { seedUsers as seedUserAccounts } from "@/data/seed-users";
+import { hashPassword } from "@/lib/password";
 
 export type SeedCount = {
   added: number;
@@ -47,6 +51,7 @@ export type SeedActivitySummary = {
   departures: SeedCount;
   bookings: SeedCount;
   enquiries: SeedCount;
+  users: SeedCount;
 };
 
 type SeedOptions = {
@@ -72,7 +77,6 @@ export function tourValues(tour: Tour) {
     days: tour.days,
     price: tour.price,
     childPrice: tour.childPrice ?? null,
-    infantPrice: tour.infantPrice ?? null,
     oldPrice: tour.oldPrice ?? null,
     rating: String(tour.rating),
     reviews: tour.reviews,
@@ -264,6 +268,7 @@ export async function seedSampleActivity(
     departures: emptyCount(),
     bookings: emptyCount(),
     enquiries: emptyCount(),
+    users: emptyCount(),
   };
 
   const [existingDiscounts, tourIds] = await Promise.all([
@@ -477,6 +482,81 @@ export async function seedSampleActivity(
 
     await db.insert(enquiriesTable).values(values);
     summary.enquiries.added += 1;
+  }
+
+  summary.users = await seedUsers(db, { force });
+
+  return summary;
+}
+
+/**
+ * Seeds login-ready traveller accounts with Better Auth credential records.
+ * Safe to re-run: existing accounts are skipped unless `force` is set.
+ */
+export async function seedUsers(
+  db: AppDb,
+  { force = false }: SeedOptions = {},
+): Promise<SeedCount> {
+  const summary = emptyCount();
+
+  for (const seed of seedUserAccounts) {
+    const email = seed.email.trim().toLowerCase();
+    const [existing] = await db
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, email))
+      .limit(1);
+
+    const userValues = {
+      name: seed.name,
+      email,
+      emailVerified: seed.emailVerified ?? true,
+      phone: seed.phone,
+    } satisfies typeof usersTable.$inferInsert;
+    const password = await hashPassword(seed.password);
+
+    if (existing) {
+      if (!force) {
+        summary.skipped += 1;
+        continue;
+      }
+      const userId = Number(existing.id);
+      await db.transaction(async (tx) => {
+        await tx.update(usersTable).set(userValues).where(eq(usersTable.id, userId));
+        const [account] = await tx
+          .select({ id: authAccountsTable.id })
+          .from(authAccountsTable)
+          .where(and(eq(authAccountsTable.userId, userId), eq(authAccountsTable.providerId, "credential")))
+          .limit(1);
+        if (account) {
+          await tx
+            .update(authAccountsTable)
+            .set({ accountId: String(userId), password })
+            .where(eq(authAccountsTable.id, account.id));
+        } else {
+          await tx.insert(authAccountsTable).values({
+            userId,
+            providerId: "credential",
+            accountId: String(userId),
+            password,
+          });
+        }
+      });
+      summary.updated += 1;
+      continue;
+    }
+
+    await db.transaction(async (tx) => {
+      const [result] = await tx.insert(usersTable).values(userValues);
+      const userId = Number(result.insertId);
+      await tx.insert(authAccountsTable).values({
+        userId,
+        providerId: "credential",
+        accountId: String(userId),
+        password,
+      });
+    });
+    summary.added += 1;
   }
 
   return summary;

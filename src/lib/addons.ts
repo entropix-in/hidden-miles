@@ -19,7 +19,7 @@ export type TourAddon = {
   title: string;
   description: string;
   price: number;
-  /** Charged for every traveller (infants excluded) or once per booking. */
+  /** Charged for every traveller or once per booking. */
   unit: "person" | "booking";
   icon: AddonIcon;
   /** Switched on when the traveller reaches the add-ons step. */

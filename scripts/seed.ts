@@ -7,6 +7,7 @@ import {
   markContentSeeded,
   seedSampleActivity,
   seedStaticContent,
+  seedUsers,
   type SeedCount,
 } from "@/lib/seed";
 import { destinations } from "@/data/destinations";
@@ -62,6 +63,7 @@ async function main() {
   }
 
   const force = process.argv.includes("--force");
+  const usersOnly = process.argv.includes("--users");
   const port = Number(process.env.DB_PORT ?? 3306);
 
   const pool = mysql.createPool({
@@ -87,6 +89,13 @@ async function main() {
         : "Mode: safe — only missing rows will be added.\n",
     );
 
+    if (usersOnly) {
+      const usersSummary = await seedUsers(db, { force });
+      console.log(line("Users", usersSummary));
+      console.log("\nDone. Traveller accounts are ready in the database.");
+      return;
+    }
+
     console.log(`Downloading starter photos into ${mediaDir()}`);
     const photos = await localiseSeedPhotos(tours, destinations, experiences);
     console.log(
@@ -105,6 +114,7 @@ async function main() {
     console.log(line("Departures", activity.departures));
     console.log(line("Bookings", activity.bookings));
     console.log(line("Enquiries", activity.enquiries));
+    console.log(line("Users", activity.users));
 
     const specialityCoverage = experiences.map((experience) => ({
       label: experience.shortTitle,

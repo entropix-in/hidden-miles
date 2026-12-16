@@ -20,7 +20,6 @@ type BookingPayload = {
   travellers?: string | number;
   adults?: string | number;
   children?: string | number;
-  infants?: string | number;
   notes?: string;
   city?: string;
   addons?: unknown;
@@ -56,19 +55,15 @@ export async function POST(request: Request) {
   );
   const hasTravellerBreakdown =
     payload.adults !== undefined ||
-    payload.children !== undefined ||
-    payload.infants !== undefined;
+    payload.children !== undefined;
   const adults = hasTravellerBreakdown
     ? Math.min(20, Math.max(1, Number(payload.adults) || 1))
     : rawTravellers;
   const children = hasTravellerBreakdown
     ? Math.min(20, Math.max(0, Number(payload.children) || 0))
     : 0;
-  const infants = hasTravellerBreakdown
-    ? Math.min(20, Math.max(0, Number(payload.infants) || 0))
-    : 0;
   const travellers = hasTravellerBreakdown
-    ? Math.min(60, adults + children + infants)
+    ? Math.min(60, adults + children)
     : rawTravellers;
 
   // Honeypot: silently accept bot submissions without writing anything.
@@ -137,7 +132,6 @@ export async function POST(request: Request) {
       .select({
         price: tours.price,
         childPrice: tours.childPrice,
-        infantPrice: tours.infantPrice,
         addons: tours.addons,
         departureCities: tours.departureCities,
         bookingCutoffDays: tours.bookingCutoffDays,
@@ -257,17 +251,14 @@ export async function POST(request: Request) {
       tour.childPrice === null
         ? Math.round(adultFare * 0.75)
         : Number(tour.childPrice);
-    const infantFare = Number(tour.infantPrice ?? 0);
     const selectedAddonIds = Array.isArray(payload.addons)
       ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
       : [];
     const quote = quoteBooking({
       adultFare,
       childFare,
-      infantFare,
       adults,
       children,
-      infants,
       addons: tour.addons ?? [],
       selectedAddonIds,
       discounts: discountRules,

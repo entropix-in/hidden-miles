@@ -63,7 +63,6 @@ export default async function BookTourPage({
         image: tour.image,
         price: tour.price,
         childPrice: tour.childPrice,
-        infantPrice: tour.infantPrice,
         oldPrice: tour.oldPrice,
         nights: tour.nights,
         days: tour.days,
@@ -80,7 +79,6 @@ export default async function BookTourPage({
       initialCity={readParam("city")}
       initialAdults={readNumber("adults")}
       initialChildren={readNumber("children")}
-      initialInfants={readNumber("infants")}
       account={{
         name: user.name,
         email: user.email,

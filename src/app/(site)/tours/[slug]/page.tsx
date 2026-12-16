@@ -384,7 +384,6 @@ export default async function TourDetailPage({
                 basePrice={tour.price}
                 oldPrice={tour.oldPrice}
                 childPrice={tour.childPrice}
-                infantPrice={tour.infantPrice}
                 departures={departures}
                 sampleDates={!hasHidden}
                 offerDepartureIds={automaticDiscounts.flatMap((rule) => rule.departureIds ?? [])}

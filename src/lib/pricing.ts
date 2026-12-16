@@ -30,7 +30,7 @@ export function discountsForDeparture(rules: DiscountRule[], departureId?: strin
 
 export const GST_RATE = 0.05;
 
-/** Paying travellers for per-person add-ons. Infants ride free. */
+/** Travellers charged for per-person add-ons. */
 export function addonQuantity(addon: Pick<TourAddon, "unit">, adults: number, children: number) {
   return addon.unit === "booking" ? 1 : adults + children;
 }
@@ -55,10 +55,8 @@ export function bestDiscount(rules: DiscountRule[], fare: number, travellers: nu
 export type QuoteInput = {
   adultFare: number;
   childFare: number;
-  infantFare: number;
   adults: number;
   children: number;
-  infants: number;
   addons: TourAddon[];
   selectedAddonIds: string[];
   discounts: DiscountRule[];
@@ -66,9 +64,9 @@ export type QuoteInput = {
 
 /** One price calculation shared by the checkout page and the bookings API. */
 export function quoteBooking(input: QuoteInput) {
-  const { adults, children, infants } = input;
-  const travellers = adults + children + infants;
-  const fare = input.adultFare * adults + input.childFare * children + input.infantFare * infants;
+  const { adults, children } = input;
+  const travellers = adults + children;
+  const fare = input.adultFare * adults + input.childFare * children;
   const addons: BookingAddon[] = input.addons
     .filter((addon) => input.selectedAddonIds.includes(addon.id))
     .map((addon) => {
