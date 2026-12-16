@@ -23,6 +23,7 @@ const columns = [
 ] as const;
 
 function enquiryTopic(item: AdminEnquiry) {
+  if (item.type === "collaboration") return "Collaboration request";
   return item.tour || item.destination || (item.type === "newsletter" ? "Newsletter signup" : "General enquiry");
 }
 

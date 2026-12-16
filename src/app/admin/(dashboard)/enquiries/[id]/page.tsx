@@ -42,7 +42,7 @@ export default async function AdminEnquiryDetailPage({ params, searchParams }: {
           <header className="admin-workspace-header">
             <div>
               <h1 className="admin-page-title">{name}</h1>
-              <p className="admin-departure-meta mt-1">{enquiry.type === "newsletter" ? "Newsletter signup" : `Enquiry #${enquiry._id}`} · {received.format(new Date(enquiry.createdAt))}</p>
+              <p className="admin-departure-meta mt-1">{enquiry.type === "collaboration" ? "Collaboration request" : enquiry.type === "newsletter" ? "Newsletter signup" : `Enquiry #${enquiry._id}`} · {received.format(new Date(enquiry.createdAt))}</p>
             </div>
             <AdminRequestStatus key={status} id={enquiry._id} name={name} status={status} labels={enquiryStatusLabels}
               action={updateEnquiryStatusAction} fieldLabel="Enquiry status"

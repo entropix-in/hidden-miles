@@ -37,7 +37,7 @@ const proposalPoints = [
 
 export const sitePageSlugs = [
   "personalised", "experiences", "corporate", "mice", "b2b-partnerships", "travel-agent-registration",
-  "about", "testimonials", "contact",
+  "collaborate", "about", "testimonials", "contact",
 ] as const;
 
 export function sitePageTemplates({ destinations, experiences }: Photos): PageTemplate[] {
@@ -266,6 +266,42 @@ export function sitePageTemplates({ destinations, experiences }: Photos): PageTe
             faq("How is commission paid?", "By bank transfer within 7 days of your client's departure, with a GST-compliant statement."),
             faq("Can I sell under my own brand?", "Yes — ask about white-label holidays on our B2B partnerships page."),
           ],
+        }),
+      ],
+    },
+    {
+      slug: "collaborate",
+      title: "Collaborate With Us",
+      description: "Partner with Hidden Miles on brand collaborations, creator campaigns, events and travel partnerships.",
+      blocks: [
+        block("hero", {
+          layout: "form", form: "collaboration", buttons: [],
+          heading: headingState("Let's create something\n*worth sharing.*"),
+          description: doc("Brand collaborations, creator partnerships, events and travel tie-ups — tell us what you have in mind and our partnerships team will reach out."),
+          stats: [{ value: "48 hrs", label: "response time" }, { value: "60+", label: "destinations" }, { value: "1.2M+", label: "travellers hosted" }],
+          steps: [
+            step("Share your idea", "Tell us about your brand, audience or event."),
+            step("We'll reach out", "Our partnerships team responds within two working days."),
+            step("Build it together", "Campaigns, co-branded trips, events or content collaborations."),
+          ],
+        }),
+        block("features", {
+          heading: headingState("Ways we can\n*collaborate.*"), description: "",
+          items: [
+            item("camera", "Brand campaigns", "Co-created content and campaigns that showcase real journeys."),
+            item("users", "Creator partnerships", "Hosted trips and storytelling collaborations with trusted creators."),
+            item("handshake", "Travel partnerships", "Agency, corporate and community collaborations across our network."),
+            item("calendar", "Events & activations", "Meetups, travel talks and on-ground experiences with our community."),
+            item("gift", "Co-branded experiences", "Custom itineraries and offers built with your brand in mind."),
+            item("globe", "Reach & distribution", "Access to our audience, destinations and on-trip production expertise."),
+          ],
+        }),
+        block("cta", {
+          heading: headingState("Have something else\n*in mind?*"),
+          description: "Tell us about your idea and we'll find the right way to work together.",
+          image: photo("kerala", 1),
+          primary: { label: "Get in touch", href: "/contact" },
+          secondary: { label: "Email our team", href: site.emailHref },
         }),
       ],
     },

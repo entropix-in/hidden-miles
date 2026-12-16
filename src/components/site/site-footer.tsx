@@ -21,6 +21,7 @@ const columns = [
       { label: "MICE", href: "/mice" },
       { label: "B2B partnerships", href: "/b2b-partnerships" },
       { label: "Travel agent registration", href: "/travel-agent-registration" },
+      { label: "Collaborate with us", href: "/collaborate" },
     ],
   },
   {
