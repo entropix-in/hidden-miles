@@ -1298,6 +1298,11 @@ export async function saveDiscountAction(formData: FormData) {
       }
     });
   } catch (error) {
+    const code = (error as { code?: string; cause?: { code?: string } }).code
+      ?? (error as { cause?: { code?: string } }).cause?.code;
+    if (code === "ER_DUP_ENTRY") {
+      return { error: "Another discount already uses this code.", field: "code" };
+    }
     return { error: messageFor(error), field: errorField(error) };
   }
 

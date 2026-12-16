@@ -133,11 +133,6 @@ export const navLinks: NavLink[] = [
         href: "/travel-agent-registration",
         description: "Join as an agent partner",
       },
-      {
-        label: "Collaborate With Us",
-        href: "/collaborate",
-        description: "Brand, creator and event partnerships",
-      },
     ],
   },
   {

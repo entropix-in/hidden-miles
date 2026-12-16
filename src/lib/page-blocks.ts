@@ -89,8 +89,7 @@ const sectionLink: BlockField = { key: "link", label: "Button beside the heading
 export const pageForms = [
   { value: "enquiry", label: "Tour enquiry" }, { value: "contact", label: "Contact message" },
   { value: "corporate", label: "Corporate / MICE proposal" }, { value: "planner", label: "Personalised trip planner" },
-  { value: "agent", label: "Travel agent registration" }, { value: "collaboration", label: "Collaboration request" },
-  { value: "newsletter", label: "Newsletter sign-up" },
+  { value: "agent", label: "Travel agent registration" }, { value: "newsletter", label: "Newsletter sign-up" },
 ];
 
 export const blockDefinitions: BlockDefinition[] = [
@@ -411,7 +410,7 @@ export const blockDefinitions: BlockDefinition[] = [
   {
     type: "form",
     label: "Form",
-    description: "Enquiry, contact, proposal, planner, agent or collaboration form with selling points.",
+    description: "Enquiry, contact, proposal, planner or agent form with selling points.",
     category: "Contact & forms",
     icon: "ClipboardList",
     fields: [

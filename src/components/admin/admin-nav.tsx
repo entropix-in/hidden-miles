@@ -12,7 +12,6 @@ import {
   LayoutDashboard,
   Library,
   MapPin,
-  Megaphone,
   MessageSquareQuote,
   Package,
   Percent,
@@ -35,7 +34,6 @@ const sections: NavSection[] = [
     links: [
       { href: "/admin/bookings", label: "Booking requests", icon: Ticket },
       { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
-      { href: "/admin/collaborations", label: "Collaborations", icon: Megaphone },
       { href: "/admin/departures", label: "Departures", icon: CalendarCheck },
       { href: "/admin/discounts", label: "Discounts", icon: Percent },
       { href: "/admin/agents", label: "Travel agents", icon: Handshake },

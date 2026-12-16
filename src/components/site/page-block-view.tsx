@@ -6,7 +6,6 @@ import type { SerializedEditorState } from "lexical";
 import { AgentRegistrationForm } from "./agent-registration-form";
 import { BlockIcon } from "./block-icon";
 import { Breadcrumbs } from "./breadcrumbs";
-import { CollaborationForm } from "./collaboration-form";
 import { ContactForm } from "./contact-form";
 import { Contours } from "./contours";
 import { CorporateProposalForm } from "./corporate-proposal-form";
@@ -127,7 +126,6 @@ function EmbeddedForm({ name, ctx, dark }: { name: unknown; ctx: Ctx; dark: bool
     case "corporate": return <CorporateProposalForm />;
     case "planner": return <PersonalisedPlanner />;
     case "agent": return <AgentRegistrationForm />;
-    case "collaboration": return <CollaborationForm />;
     case "newsletter": return <div className={cn("rounded-[20px] p-6", dark ? "bg-white/[0.04]" : "border border-sand-300 bg-paper")}><NewsletterForm /></div>;
     default: return <ContactForm />;
   }

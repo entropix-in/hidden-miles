@@ -563,7 +563,6 @@ export function SiteHeader({
               { label: "MICE", href: "/mice" },
               { label: "B2B Partnerships", href: "/b2b-partnerships" },
               { label: "Agent Registration", href: "/travel-agent-registration" },
-              { label: "Collaborate", href: "/collaborate" },
               { label: "Experiences", href: "/experiences" },
               { label: "About", href: "/about" },
               { label: "Guest stories", href: "/testimonials" },
