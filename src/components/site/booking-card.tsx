@@ -70,20 +70,11 @@ export function BookingCard({
   const [children, setChildren] = useState(1);
 
   const selected = allDates.find((date) => date._id === selectedId) ?? allDates[0];
-  const cityOption =
-    cities.find((item) => item.name === city) ??
-    cities[0] ?? { name: "", note: "", priceDelta: 0 };
-  const adultPrice = (selected?.price ?? basePrice) + cityOption.priceDelta;
+  const cityOption = cities.find((item) => item.name === city) ?? cities[0];
+  const adultPrice = selected?.price ?? basePrice;
   const childPrice = childPriceSetting ?? Math.round(adultPrice * 0.75);
   const travellers = adults + children;
   const total = adultPrice * adults + childPrice * children;
-
-  const landOnly = /tour only|no flight|land-only/i.test(cityOption.note);
-  const cityHint = landOnly
-    ? "Land-only package · no flights included"
-    : cityOption.priceDelta === 0
-      ? null
-      : `${cityOption.priceDelta > 0 ? "Add" : "Less"} ${formatINR(Math.abs(cityOption.priceDelta))} · return flights included`;
 
   const bookingParams = new URLSearchParams();
   if (selected) bookingParams.set("date", selected.startDate);
@@ -258,21 +249,18 @@ export function BookingCard({
         >
           {cities.map((item) => (
             <option key={item.name} value={item.name}>
-              {item.name} · {item.note}
+              {item.name}
             </option>
           ))}
         </Select>
-        {cityHint ? (
-          <p className="mt-1.5 text-xs font-medium text-navy-500">{cityHint}</p>
-        ) : null}
       </div>
 
       <div className="mt-6">
         <p className="type-label text-navy-500">Travellers</p>
         <div className="mt-2 grid gap-2">
           {[
-            { label: "Adults", sub: `11+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
-            { label: "Children", sub: `10 & under · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
+            { label: "Adults", sub: `10+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
+            { label: "Children", sub: `Under 10 years · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
           ].map((traveller) => (
             <div
               key={traveller.label}

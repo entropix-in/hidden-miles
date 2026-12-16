@@ -140,12 +140,8 @@ export function BookingFlow({
   const [bookingRef, setBookingRef] = useState("");
 
   const selectedDate = dates.find((date) => date._id === dateId) ?? dates[0];
-  const cityOption =
-    cities.find((item) => item.name === city) ??
-    cities[0] ?? { name: "", note: "", priceDelta: 0 };
   const travellers = adults + children;
-  const adultPrice =
-    (selectedDate?.price ?? tour.price) + cityOption.priceDelta;
+  const adultPrice = selectedDate?.price ?? tour.price;
   const childPrice = tour.childPrice ?? Math.round(adultPrice * 0.75);
   const quote = quoteBooking({
     adultFare: adultPrice,
@@ -464,7 +460,7 @@ export function BookingFlow({
 
                 <SectionCard
                   title="2. Departure city"
-                  subtitle="Where will you start? Fares adjust for flights or land-only options."
+                  subtitle="Where will you start your tour?"
                 >
                   <div className="grid gap-2.5">
                     {cities.map((option) => (
@@ -491,23 +487,8 @@ export function BookingFlow({
                             <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
                           ) : null}
                         </span>
-                        <span className="flex-1">
-                          <span className="block text-sm font-semibold text-ink">
-                            {option.name}
-                          </span>
-                          <span className="block text-[13px] font-medium leading-5 text-navy-500">
-                            {option.note}
-                          </span>
-                        </span>
-                        <span
-                          className={cn(
-                            "text-sm font-semibold",
-                            option.priceDelta < 0 ? "text-success" : "text-ink",
-                          )}
-                        >
-                          {option.priceDelta === 0
-                            ? "Included"
-                            : `${option.priceDelta > 0 ? "+" : "–"} ${formatINR(Math.abs(option.priceDelta))}`}
+                        <span className="block text-sm font-semibold text-ink">
+                          {option.name}
                         </span>
                       </button>
                     ))}
@@ -516,19 +497,19 @@ export function BookingFlow({
 
                 <SectionCard
                   title="3. Who's travelling?"
-                  subtitle={`Adults are 11+. Children are 10 or under at ${formatINR(childPrice)}.`}
+                  subtitle={`Adults are 10+. Children below 10 are ${formatINR(childPrice)}.`}
                 >
                   <div className="grid gap-3">
                     <Counter
                       label="Adults"
-                      sub={`11+ yrs · ${formatINR(adultPrice)}`}
+                      sub={`10+ yrs · ${formatINR(adultPrice)}`}
                       value={adults}
                       min={1}
                       onChange={setAdults}
                     />
                     <Counter
                       label="Children"
-                      sub={`10 & under · ${formatINR(childPrice)}`}
+                      sub={`Under 10 yrs · ${formatINR(childPrice)}`}
                       value={children}
                       min={0}
                       onChange={setChildren}

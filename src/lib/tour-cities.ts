@@ -1,20 +1,12 @@
 export type TourCity = {
   name: string;
-  note: string;
-  /** Added to the per-person departure price. Use a negative value for land-only options. */
-  priceDelta: number;
 };
 
 export const defaultTourCities: TourCity[] = [
-  { name: "Mumbai", note: "Flight included", priceDelta: 0 },
-  { name: "Delhi", note: "Flight included", priceDelta: -2400 },
-  { name: "Bengaluru", note: "Flight included", priceDelta: 3800 },
-  { name: "Pune", note: "Flight via Mumbai", priceDelta: 1900 },
-  {
-    name: "Join at destination",
-    note: "Tour only · book your own flights",
-    priceDelta: -9500,
-  },
+  { name: "Mumbai" },
+  { name: "Delhi" },
+  { name: "Bengaluru" },
+  { name: "Pune" },
 ];
 
 /**
@@ -22,14 +14,17 @@ export const defaultTourCities: TourCity[] = [
  * Tours saved from the admin panel always carry at least one city.
  */
 export function resolveTourCities(
-  cities?: TourCity[] | null,
+  cities?: Array<Partial<TourCity>> | null,
 ): TourCity[] {
-  return cities?.length ? cities : defaultTourCities;
+  if (!cities?.length) return defaultTourCities;
+  return cities
+    .map((city) => ({ name: typeof city.name === "string" ? city.name.trim() : "" }))
+    .filter((city) => city.name);
 }
 
 /**
  * Parses the JSON payload posted by the admin departure-cities editor.
- * Invalid rows are dropped, names are de-duplicated, and values are clamped.
+ * Invalid rows are dropped and names are de-duplicated.
  */
 export function parseTourCities(raw: string): TourCity[] {
   if (!raw) return [];
@@ -42,11 +37,7 @@ export function parseTourCities(raw: string): TourCity[] {
 
     for (const item of parsed) {
       if (!item || typeof item !== "object") continue;
-      const candidate = item as {
-        name?: unknown;
-        note?: unknown;
-        priceDelta?: unknown;
-      };
+      const candidate = item as { name?: unknown };
       const name =
         typeof candidate.name === "string"
           ? candidate.name.trim().slice(0, 120)
@@ -61,17 +52,7 @@ export function parseTourCities(raw: string): TourCity[] {
         continue;
       }
 
-      const note =
-        typeof candidate.note === "string"
-          ? candidate.note.trim().slice(0, 190)
-          : "";
-      const delta = Math.round(Number(candidate.priceDelta) || 0);
-
-      cities.push({
-        name,
-        note,
-        priceDelta: Math.min(100000, Math.max(-100000, delta)),
-      });
+      cities.push({ name });
 
       if (cities.length === 12) break;
     }

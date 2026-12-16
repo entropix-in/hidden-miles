@@ -245,8 +245,6 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    adultFare = Math.max(0, adultFare + (city?.priceDelta ?? 0));
-
     const childFare =
       tour.childPrice === null
         ? Math.round(adultFare * 0.75)

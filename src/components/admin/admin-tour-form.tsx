@@ -27,25 +27,17 @@ function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
     initial.length ? initial : defaultTourCities,
   );
 
-  function update(index: number, field: keyof TourCity, value: string) {
+  function update(index: number, value: string) {
     setCities((current) =>
       current.map((city, cityIndex) =>
-        cityIndex === index
-          ? {
-              ...city,
-              [field]: field === "priceDelta" ? Number(value) || 0 : value,
-            }
-          : city,
+        cityIndex === index ? { name: value } : city,
       ),
     );
   }
 
   function addCity() {
     if (cities.length >= 12) return;
-    setCities((current) => [
-      ...current,
-      { name: "", note: "Flight included", priceDelta: 0 },
-    ]);
+    setCities((current) => [...current, { name: "" }]);
   }
 
   function removeCity(index: number) {
@@ -69,7 +61,7 @@ function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
             key={index}
             className="rounded-2xl border border-stone-200 bg-sand-50 p-5"
           >
-            <div className="grid gap-3 sm:grid-cols-[1.1fr_1.5fr_0.7fr_auto] sm:items-end">
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <div>
                 <label htmlFor={`city-name-${index}`} className="field-label">
                   City
@@ -77,41 +69,9 @@ function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
                 <input
                   id={`city-name-${index}`}
                   value={city.name}
-                  onChange={(event) =>
-                    update(index, "name", event.target.value)
-                  }
+                  onChange={(event) => update(index, event.target.value)}
                   placeholder="Mumbai"
                   maxLength={120}
-                  className="field h-10"
-                />
-              </div>
-              <div>
-                <label htmlFor={`city-note-${index}`} className="field-label">
-                  Note shown to travellers
-                </label>
-                <input
-                  id={`city-note-${index}`}
-                  value={city.note}
-                  onChange={(event) =>
-                    update(index, "note", event.target.value)
-                  }
-                  placeholder="Flight included"
-                  maxLength={190}
-                  className="field h-10"
-                />
-              </div>
-              <div>
-                <label htmlFor={`city-delta-${index}`} className="field-label">
-                  Fare adjustment (₹)
-                </label>
-                <input
-                  id={`city-delta-${index}`}
-                  type="number"
-                  step="100"
-                  value={city.priceDelta}
-                  onChange={(event) =>
-                    update(index, "priceDelta", event.target.value)
-                  }
                   className="field h-10"
                 />
               </div>
@@ -131,9 +91,8 @@ function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-xl text-sm text-stone-600">
-          The adjustment is added to the per-person package price. Use a
-          negative number for land-only or join-at-destination options. Leave 0
-          to include flights at the base fare.
+          Cities travellers can start their tour from. All cities share the
+          same per-person package price.
         </p>
         <button
           type="button"
@@ -271,14 +230,14 @@ export function AdminTourForm({
                 <label htmlFor="price" className="field-label">Adult price (INR)</label>
                 <input id="price" name="price" type="number" min="0" required
                   defaultValue={tour?.price ?? 0} className="field" />
-                <p className="admin-field-hint">11 years and up.</p>
+                <p className="admin-field-hint">10 years and up.</p>
               </div>
               <div>
                 <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
                 <input id="childPrice" name="childPrice" type="number" min="0"
                   defaultValue={tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : "")}
                   className="field" />
-                <p className="admin-field-hint">Ages 10 and under. Blank uses 75% of adult.</p>
+                <p className="admin-field-hint">Below 10 years. Blank uses 75% of adult.</p>
               </div>
               <div>
                 <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>

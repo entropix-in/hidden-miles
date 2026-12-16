@@ -72,9 +72,7 @@ export const tours = mysqlTable(
     inclusions: json("inclusions").$type<string[]>().notNull(),
     exclusions: json("exclusions").$type<string[]>().notNull(),
     itinerary: json("itinerary").$type<ItineraryDay[]>().notNull(),
-    departureCities: json("departure_cities").$type<
-      Array<{ name: string; note: string; priceDelta: number }>
-    >(),
+    departureCities: json("departure_cities").$type<Array<{ name: string }>>(),
     addons: json("addons").$type<TourAddon[]>(),
     hotels: json("hotels").$type<TourHotel[]>(),
     /** Optional portrait cover shown on phones instead of the main cover. */
