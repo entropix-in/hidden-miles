@@ -23,18 +23,12 @@ import type { TourCity } from "@/lib/tour-cities";
 import { fallbackDepartures } from "@/lib/tour-departures";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
 import { AddonIconView } from "@/components/site/addon-icon";
+import { DepartureCalendar } from "@/components/site/departure-calendar";
 import type { TourAddon } from "@/lib/addons";
 import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
 
 const STEPS = ["Trip details", "Lead traveller", "Add-ons", "Payment"];
 
-
-const dateFormatter = new Intl.DateTimeFormat("en-IN", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
 
 const longDateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -411,55 +405,12 @@ export function BookingFlow({
                   title="1. Choose a departure date"
                   subtitle="Every departure is an escorted group of up to 26 travellers."
                 >
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                    {dates.slice(0, 18).map((date) => {
-                      const sold = !date.bookable;
-                      const full = date.availability === "soldout";
-                      const low = !sold && date.seatsLeft <= 5;
-                      const active = dateId === date._id;
-                      return (
-                        <button
-                          key={date._id}
-                          type="button"
-                          disabled={sold}
-                          onClick={() => setDateId(date._id)}
-                          className={cn(
-                            "rounded-[12px] border-[1.5px] px-3 py-2.5 text-left transition",
-                            active
-                              ? "border-ink bg-ink text-paper"
-                              : sold
-                                ? "border-sand-300 bg-sand-100 text-navy-500"
-                                : "border-sand-300 bg-paper text-ink hover:border-navy-300",
-                          )}
-                        >
-                          <span className={cn("block text-[13px] font-semibold", sold && "line-through")}>
-                            {dateFormatter.format(new Date(`${date.startDate}T00:00:00Z`))}
-                          </span>
-                          <span className={cn("mt-0.5 block text-[12px] font-medium", active ? "text-navy-200" : "text-navy-500")}>
-                            {full ? "Sold out" : formatINR(date.price)}
-                            {!sold && offerDates.has(date._id) && (
-                              <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
-                                active ? "bg-gold-400 text-ink" : "bg-gold-100 text-gold-700")}>Offer</span>
-                            )}
-                          </span>
-                          <span
-                            className={cn(
-                              "mt-1 block text-xs font-semibold",
-                              active
-                                ? "text-gold-400"
-                                : sold
-                                  ? "text-navy-500"
-                                  : low
-                                    ? "text-danger"
-                                    : "text-success",
-                            )}
-                          >
-                            {full ? "Waitlist" : sold ? date.availabilityLabel : `${date.seatsLeft} seats left`}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <DepartureCalendar
+                    dates={dates}
+                    selectedId={dateId}
+                    onSelect={setDateId}
+                    offerIds={offerDates}
+                  />
                 </SectionCard>
 
                 <SectionCard
