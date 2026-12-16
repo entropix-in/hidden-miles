@@ -856,6 +856,63 @@ export async function deleteEnquiryAction(formData: FormData) {
   succeed(back, "Enquiry deleted.");
 }
 
+function collaborationsBackPath(formData: FormData) {
+  const requested = getString(formData, "returnTo");
+  return /^\/admin\/collaborations(?:\/\d+)?(?:\?|$)/.test(requested)
+    ? requested
+    : "/admin/collaborations";
+}
+
+export async function updateCollaborationStatusAction(formData: FormData) {
+  await requireAdmin();
+  const back = collaborationsBackPath(formData);
+
+  try {
+    const db = requireDb();
+    const status = getString(formData, "status") as EnquiryStatus;
+    if (!enquiryStatuses.includes(status)) throw new Error("Invalid request status.");
+
+    const numericId = parseId(getString(formData, "id"));
+    const [existing] = await db
+      .select({ id: enquiriesTable.id, type: enquiriesTable.type })
+      .from(enquiriesTable)
+      .where(eq(enquiriesTable.id, numericId))
+      .limit(1);
+    if (!existing || existing.type !== "collaboration") throw new Error("Collaboration request not found.");
+
+    await db.update(enquiriesTable).set({ status }).where(eq(enquiriesTable.id, numericId));
+  } catch (error) {
+    fail(back, error);
+  }
+
+  revalidatePath("/admin/collaborations");
+  revalidatePath("/admin");
+  succeed(back, "Collaboration status updated.");
+}
+
+export async function deleteCollaborationAction(formData: FormData) {
+  await requireAdmin();
+  const back = collaborationsBackPath(formData);
+
+  try {
+    const db = requireDb();
+    const numericId = parseId(getString(formData, "id"));
+    const [existing] = await db
+      .select({ id: enquiriesTable.id, type: enquiriesTable.type })
+      .from(enquiriesTable)
+      .where(eq(enquiriesTable.id, numericId))
+      .limit(1);
+    if (!existing || existing.type !== "collaboration") throw new Error("Collaboration request not found.");
+    await db.delete(enquiriesTable).where(eq(enquiriesTable.id, numericId));
+  } catch (error) {
+    fail(back, error);
+  }
+
+  revalidatePath("/admin/collaborations");
+  revalidatePath("/admin");
+  succeed(back, "Collaboration request deleted.");
+}
+
 export async function seedContentAction() {
   await requireAdmin();
 
