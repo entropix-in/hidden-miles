@@ -90,9 +90,9 @@ export function DepartureCalendar({
 
           const sold = !departure.bookable;
           const full = departure.availability === "soldout";
-          const low = !sold && departure.seatsLeft <= 5;
           const active = selectedId === departure._id;
           const offer = offerIds.has(departure._id);
+          const status = full ? "Waitlist" : sold ? departure.availabilityLabel : "";
 
           return (
             <button
@@ -101,8 +101,8 @@ export function DepartureCalendar({
               disabled={sold}
               onClick={() => onSelect(departure._id)}
               aria-pressed={active}
-              aria-label={`${dateLabel(date)}, ${full ? "sold out" : formatINR(departure.price)}, ${
-                full ? "waitlist" : sold ? departure.availabilityLabel : `${departure.seatsLeft} seats left`
+              aria-label={`${dateLabel(date)}, ${full ? "sold out" : formatINR(departure.price)}${
+                status ? `, ${status}` : ""
               }`}
               className={cn(
                 "relative flex min-h-[54px] flex-col items-center justify-center rounded-[10px] border-[1.5px] px-1 py-1.5 text-center transition sm:min-h-[82px] sm:px-2",
@@ -133,21 +133,22 @@ export function DepartureCalendar({
               >
                 {full ? "Sold out" : formatINR(departure.price)}
               </span>
-              <span
-                className={cn(
-                  "mt-0.5 hidden text-[10px] font-semibold leading-3 sm:block",
-                  active ? "text-gold-400" : sold ? "text-navy-500" : low ? "text-danger" : "text-success",
-                )}
-              >
-                {full ? "Waitlist" : sold ? departure.availabilityLabel : `${departure.seatsLeft} seats left`}
-              </span>
-              <span
-                className={cn(
-                  "mt-1.5 h-1.5 w-1.5 rounded-full sm:hidden",
-                  active ? "bg-gold-400" : sold ? "bg-sand-300" : low ? "bg-danger" : "bg-success",
-                )}
-                aria-hidden="true"
-              />
+              {status ? (
+                <span
+                  className={cn(
+                    "mt-0.5 hidden text-[10px] font-semibold leading-3 sm:block",
+                    active ? "text-gold-400" : "text-navy-500",
+                  )}
+                >
+                  {status}
+                </span>
+              ) : null}
+              {sold ? (
+                <span
+                  className={cn("mt-1.5 h-1.5 w-1.5 rounded-full sm:hidden", active ? "bg-gold-400" : "bg-sand-300")}
+                  aria-hidden="true"
+                />
+              ) : null}
             </button>
           );
         })}
@@ -157,12 +158,10 @@ export function DepartureCalendar({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-sand-100 px-3.5 py-2.5 text-[13px]">
           <span className="font-semibold text-ink">{dateLabel(selected.startDate)}</span>
           <span className={cn("font-medium", selected.bookable ? "text-navy-700" : "text-navy-500")}>
-            {formatINR(selected.price)} ·{" "}
-            {selected.availability === "soldout"
-              ? "Waitlist"
-              : selected.bookable
-                ? `${selected.seatsLeft} seats left`
-                : selected.availabilityLabel}
+            {formatINR(selected.price)}
+            {!selected.bookable
+              ? ` · ${selected.availability === "soldout" ? "Waitlist" : selected.availabilityLabel}`
+              : ""}
           </span>
         </div>
       ) : null}

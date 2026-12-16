@@ -19,6 +19,7 @@ import { cn, formatINR } from "@/lib/utils";
 import { useScrollingSticky } from "@/lib/use-scrolling-sticky";
 import type { TourCity } from "@/lib/tour-cities";
 import { Select } from "@/components/ui/select";
+import { DepartureCalendar } from "@/components/site/departure-calendar";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -159,76 +160,16 @@ export function BookingCard({
               </Dialog.Close>
             </div>
 
-            <div
-              role="radiogroup"
-              aria-label="Departure date"
-              className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
-            >
-              {allDates.map((date) => {
-                const sold = !date.bookable;
-                const full = date.availability === "soldout";
-                const low = !sold && date.seatsLeft <= 5;
-                const active = selected?._id === date._id;
-
-                return (
-                  <button
-                    key={date._id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    disabled={sold}
-                    onClick={() => {
-                      setSelectedId(date._id);
-                      setPickerOpen(false);
-                    }}
-                    className={cn(
-                      "rounded-[12px] border-[1.5px] px-3 py-2.5 text-left transition",
-                      active
-                        ? "border-ink bg-ink text-paper"
-                        : sold
-                          ? "border-sand-300 bg-sand-100 text-navy-500"
-                          : "border-sand-300 bg-paper text-ink hover:border-navy-300",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "block text-[13px] font-semibold",
-                        sold && "line-through",
-                      )}
-                    >
-                      {dateFormatter.format(
-                        new Date(`${date.startDate}T00:00:00Z`),
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-0.5 block text-[12px] font-medium",
-                        active ? "text-navy-200" : "text-navy-500",
-                      )}
-                    >
-                      {full ? "Sold out" : formatINR(date.price)}
-                      {!sold && offerDepartureIds.includes(date._id) && (
-                        <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
-                          active ? "bg-gold-400 text-ink" : "bg-gold-100 text-gold-700")}>Offer</span>
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-1 block text-xs font-semibold",
-                        active
-                          ? "text-gold-400"
-                          : sold
-                            ? "text-navy-500"
-                            : low
-                              ? "text-danger"
-                              : "text-success",
-                      )}
-                    >
-                      {full ? "Waitlist" : sold ? date.availabilityLabel : seatLabel(date.seatsLeft)}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="mt-4">
+              <DepartureCalendar
+                dates={allDates}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  setPickerOpen(false);
+                }}
+                offerIds={new Set(offerDepartureIds)}
+              />
             </div>
           </Dialog.Popup>
         </Dialog.Portal>
