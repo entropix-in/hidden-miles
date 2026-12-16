@@ -68,7 +68,12 @@ export default async function AdminCollaborationsPage({ searchParams }: {
 
   return (
     <div className="admin-departure-workspace">
-      <header><h1 className="admin-page-title">Collaborations</h1></header>
+      <header>
+        <div>
+          <h1 className="admin-page-title">Collaborations</h1>
+          <p className="admin-editor-help mt-1">Review partnership and collaboration requests from the Collaborate page.</p>
+        </div>
+      </header>
       {!result.status.configured ? <DatabaseSetupNotice configured={false} error={result.status.error} /> : (
         <>
           {result.status.error && <AdminNotice error={result.status.error} />}

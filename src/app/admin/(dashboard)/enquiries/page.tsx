@@ -67,7 +67,12 @@ export default async function AdminEnquiriesPage({ searchParams }: {
 
   return (
     <div className="admin-departure-workspace">
-      <header><h1 className="admin-page-title">Enquiries</h1></header>
+      <header>
+        <div>
+          <h1 className="admin-page-title">Enquiries</h1>
+          <p className="admin-editor-help mt-1">Review traveller questions and enquiries, then follow up or close them.</p>
+        </div>
+      </header>
       {!result.status.configured ? <DatabaseSetupNotice configured={false} error={result.status.error} /> : (
         <>
           {result.status.error && <AdminNotice error={result.status.error} />}
