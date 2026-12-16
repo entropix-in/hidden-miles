@@ -42,7 +42,8 @@ export function DepartureCalendar({
   const canGoForward = Boolean(latestMonth && month < latestMonth);
 
   return (
-    <div className="rounded-[16px] border border-sand-300 bg-sand-50 p-3 sm:p-5">
+    <>
+      <div className="rounded-[16px] border border-sand-300 bg-sand-50 p-3 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"
@@ -153,18 +154,21 @@ export function DepartureCalendar({
           );
         })}
       </div>
+      </div>
 
       {selected ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-sand-100 px-3.5 py-2.5 text-[13px]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-sand-100 px-3.5 py-2.5 text-[13px]">
           <span className="font-semibold text-ink">{dateLabel(selected.startDate)}</span>
           <span className={cn("font-medium", selected.bookable ? "text-navy-700" : "text-navy-500")}>
-            {formatINR(selected.price)}
-            {!selected.bookable
-              ? ` · ${selected.availability === "soldout" ? "Waitlist" : selected.availabilityLabel}`
-              : ""}
+            {formatINR(selected.price)} ·{" "}
+            {selected.availability === "soldout"
+              ? "Waitlist"
+              : selected.bookable
+                ? `${selected.seatsLeft} ${selected.seatsLeft === 1 ? "seat" : "seats"} left`
+                : selected.availabilityLabel}
           </span>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
