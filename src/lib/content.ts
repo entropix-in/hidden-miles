@@ -413,6 +413,8 @@ function mapBooking(row: BookingRow): TourBooking {
     travellers: Number(row.travellers),
     amount: Number(row.amount),
     city: row.city ?? undefined,
+    originCity: row.originCity ?? undefined,
+    originState: row.originState ?? undefined,
     addons: row.addons ?? undefined,
     discountName: row.discountName ?? undefined,
     discountCode: row.discountCode ?? undefined,

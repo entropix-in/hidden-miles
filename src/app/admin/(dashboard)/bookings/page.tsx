@@ -35,7 +35,7 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
   const matched = bookingsResult.data.filter((booking) =>
     (!selected || booking.tourSlug === selected.slug) &&
     (!departure || booking.departureId === departure._id) &&
-    (!search || `${booking.name} ${booking.email} ${booking.phone} ${booking.tourTitle}`.toLowerCase().includes(search)));
+    (!search || `${booking.name} ${booking.email} ${booking.phone} ${booking.tourTitle} ${booking.originCity ?? ""} ${booking.originState ?? ""}`.toLowerCase().includes(search)));
   const [key, requestedOrder] = typeof params.sort === "string" ? params.sort.split("-") : [];
   const sortColumn = columns.find(([column]) => column === key)?.[0] ?? "received";
   const order = requestedOrder === "asc" || requestedOrder === "desc" ? requestedOrder : "desc";
@@ -91,7 +91,7 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
               <div className="admin-list-filters admin-booking-filters">
                 <label><span className="field-label">Search requests</span>
                   <span className="admin-search-field"><Search size={16} aria-hidden />
-                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email or phone" />
+                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
                   </span>
                 </label>
                 <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="All packages" />
@@ -162,6 +162,9 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                             <div className="admin-request-lines">
                               <Link className="admin-booking-detail-link admin-row-link" href={detailHref}>{booking.name}</Link>
                               <p title={booking.email}>{booking.email}</p>
+                              {(booking.originCity || booking.originState) && (
+                                <p>{[booking.originCity, booking.originState].filter(Boolean).join(", ")}</p>
+                              )}
                             </div>
                           </td>
                           <td role="cell" className="admin-booking-package">

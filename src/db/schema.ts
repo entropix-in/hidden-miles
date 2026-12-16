@@ -349,6 +349,9 @@ export const bookings = mysqlTable(
     travellers: int("travellers", { unsigned: true }).notNull().default(1),
     amount: int("amount", { unsigned: true }).notNull().default(0),
     city: varchar("city", { length: 120 }),
+    /** Where the lead traveller is travelling from (customer origin). */
+    originCity: varchar("origin_city", { length: 120 }),
+    originState: varchar("origin_state", { length: 120 }),
     addons: json("addons").$type<BookingAddon[]>(),
     discountId: bigint("discount_id", { mode: "number", unsigned: true }),
     discountName: varchar("discount_name", { length: 120 }),

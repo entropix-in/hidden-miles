@@ -61,7 +61,8 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
     officeEmail: site.email,
     bookings: confirmed.map((item) => ({
       id: item._id, name: item.name, phone: item.phone, email: item.email, travellers: item.travellers,
-      city: item.city, addons: item.addons, notes: item.notes,
+      city: item.city, originCity: item.originCity, originState: item.originState,
+      addons: item.addons, notes: item.notes,
     })),
   };
   const requestsUrl = `/admin/bookings?tour=${encodeURIComponent(departure.tourSlug)}&departure=${id}`;
@@ -136,7 +137,10 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
                 {visibleBookings.map((booking) => (
                   <tr key={booking._id} role="row">
                     <td role="cell" className="admin-departure-guest"><span>{booking.name}</span>
-                      <p><a className="admin-data-link" href={`mailto:${booking.email}`}>{booking.email}</a></p></td>
+                      <p><a className="admin-data-link" href={`mailto:${booking.email}`}>{booking.email}</a></p>
+                      {(booking.originCity || booking.originState) && (
+                        <p>{[booking.originCity, booking.originState].filter(Boolean).join(", ")}</p>
+                      )}</td>
                     <td role="cell" data-mobile-label="Guests">{booking.travellers}</td>
                     <td role="cell" data-mobile-label="Amount">{booking.amount ? formatINR(booking.amount) : "On request"}</td>
                     <td role="cell"><span className="admin-departure-status" data-status={booking.status}>{bookingStatusLabels[booking.status]}</span></td>

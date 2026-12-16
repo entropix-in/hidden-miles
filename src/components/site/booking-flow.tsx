@@ -120,6 +120,8 @@ export function BookingFlow({
     name: account.name,
     email: account.email,
     phone: account.phone,
+    originCity: "",
+    originState: "",
     nationality: "Indian",
     requests: "",
     updates: true,
@@ -217,6 +219,8 @@ export function BookingFlow({
           name: lead.name,
           email: lead.email,
           phone: lead.phone,
+          originCity: lead.originCity,
+          originState: lead.originState,
           notes: lead.requests,
           city,
           addons: quote.addons.map((addon) => addon.id),
@@ -584,6 +588,38 @@ export function BookingFlow({
                         />
                       </div>
                     </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="lead-origin-city" className="field-label">
+                          Origin city
+                        </label>
+                        <input
+                          id="lead-origin-city"
+                          value={lead.originCity}
+                          onChange={(event) =>
+                            setLead((current) => ({ ...current, originCity: event.target.value }))
+                          }
+                          placeholder="e.g. Jaipur"
+                          autoComplete="address-level2"
+                          className="field"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="lead-origin-state" className="field-label">
+                          Origin state
+                        </label>
+                        <input
+                          id="lead-origin-state"
+                          value={lead.originState}
+                          onChange={(event) =>
+                            setLead((current) => ({ ...current, originState: event.target.value }))
+                          }
+                          placeholder="e.g. Rajasthan"
+                          autoComplete="address-level1"
+                          className="field"
+                        />
+                      </div>
+                    </div>
                     <div>
                       <p className="field-label">Nationality</p>
                       <div className="grid gap-2 sm:grid-cols-2">
@@ -665,10 +701,12 @@ export function BookingFlow({
                     if (
                       !lead.name.trim() ||
                       !lead.email.trim() ||
-                      !lead.phone.trim()
+                      !lead.phone.trim() ||
+                      !lead.originCity.trim() ||
+                      !lead.originState.trim()
                     ) {
                       setLeadError(
-                        "Add your name, email and phone so we can confirm your seats.",
+                        "Add your name, email, phone and the city and state you are travelling from so we can confirm your seats.",
                       );
                       return;
                     }
