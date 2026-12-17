@@ -32,6 +32,9 @@ import {
   loadTours,
 } from "@/lib/content";
 import { resolveTourCities } from "@/lib/tour-cities";
+import { earliestPrivateDate, isPrivateTour, leadDays, resolveTier, resolveTiers } from "@/lib/tour-tiers";
+import { loadSiteOptions } from "@/lib/site-options";
+import { TourTierTabs } from "@/components/site/tour-tier-tabs";
 import { imageUrl } from "@/lib/utils";
 import { TourHeroGallery } from "@/components/site/tour-hero-gallery";
 
@@ -59,20 +62,28 @@ export async function generateMetadata({
 
 export default async function TourDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const tour = await loadTour(slug);
   if (!tour) notFound();
   if (tour.slug !== slug) redirect(`/tours/${tour.slug}`);
+  const isPrivate = isPrivateTour(tour);
+  const tiers = resolveTiers(tour);
+  const tier = resolveTier(tour, typeof query.tier === "string" ? query.tier : undefined);
+  const itinerary = tier.itinerary;
+  const hotels = tier.hotels;
 
-  const [allTours, { departures, hasHidden }, destination, testimonials, automaticDiscounts] = await Promise.all([
+  const [allTours, { departures, hasHidden }, destination, testimonials, automaticDiscounts, options] = await Promise.all([
     loadTours(),
-    loadDepartures(tour.slug),
+    isPrivate ? Promise.resolve({ departures: [], hasHidden: false }) : loadDepartures(tour.slug),
     loadDestination(tour.destinationSlug),
     loadTestimonials(),
     loadAutomaticDiscounts(tour.slug),
+    loadSiteOptions(),
   ]);
 
   const related = allTours
@@ -110,7 +121,7 @@ export default async function TourDetailPage({
   const tabs = [
     { label: "Overview", href: "#overview" },
     { label: "Itinerary", href: "#itinerary" },
-    ...(tour.hotels?.length ? [{ label: "Stays", href: "#stays" }] : []),
+    ...(hotels.length ? [{ label: "Stays", href: "#stays" }] : []),
     { label: "Inclusions", href: "#inclusions" },
     { label: "Reviews", href: "#reviews" },
     { label: "FAQs", href: "#faqs" },
@@ -122,7 +133,7 @@ export default async function TourDetailPage({
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            { label: "Group Tours", href: "/tours" },
+            isPrivate ? { label: "Private Tours", href: "/tours?type=private" } : { label: "Group Tours", href: "/tours" },
             {
               label: tour.destinationName,
               href: `/destinations/${tour.destinationSlug}`,
@@ -137,7 +148,7 @@ export default async function TourDetailPage({
               {tour.badge ? (
                 <span className="badge badge-gold">{tour.badge}</span>
               ) : null}
-              <span className="badge badge-blue">{tour.region} group tour</span>
+              <span className="badge badge-blue">{tour.region} {isPrivate ? "private tour" : "group tour"}</span>
               <span className="badge badge-success">Family friendly</span>
             </div>
             <h1 className="type-h1 mt-4 text-ink">{tour.title}</h1>
@@ -170,7 +181,16 @@ export default async function TourDetailPage({
             </button>
             <DownloadItineraryButton tour={{
               slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
-              nights: tour.nights, image: tour.image, itinerary: tour.itinerary, hotels: tour.hotels,
+              nights: tour.nights, image: tour.image, itinerary, hotels,
+              summary: tour.summary, contentBlocks: tour.contentBlocks, highlights: tour.highlights, inclusions: tour.inclusions, exclusions: tour.exclusions,
+              region: tour.region, groupSize: tour.groupSize, tourType: tour.tourType ?? "group",
+              tierLabel: isPrivate ? tier.label : undefined,
+              pricing: isPrivate
+                ? tiers.map((item) => ({ label: item.label, price: item.price, childPrice: item.childPrice ?? Math.round(item.price * 0.75), selected: item.key === tier.key }))
+                : [{ label: "Group tour", price: tour.price, childPrice: tour.childPrice ?? Math.round(tour.price * 0.75), selected: true,
+                    dates: departures.filter((date) => date.bookable).slice(0, 6).map((date) => ({ date: date.startDate, price: date.price })) }],
+              cover: tour.pdfCover, backImage: tour.pdfBackImage, terms: options.itineraryTerms,
+              contact: { phone: options.expertPhone, whatsapp: options.whatsappNumber },
             }} />
           </div>
         </div>
@@ -257,14 +277,20 @@ export default async function TourDetailPage({
             </section>
 
             <section id="itinerary" className="scroll-mt-40 pt-12">
-              <h2 className="type-h3 text-ink">Day by day</h2>
-              <ItineraryTimeline days={tour.itinerary} hotels={tour.hotels} />
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 className="type-h3 text-ink">Day by day</h2>
+                {isPrivate && tiers.length > 1 ? <TourTierTabs tiers={tiers.map(({ key, label }) => ({ key, label }))} selected={tier.key} /> : null}
+              </div>
+              <ItineraryTimeline days={itinerary} hotels={hotels} />
             </section>
 
-            {!!tour.hotels?.length && (
+            {!!hotels.length && (
               <section id="stays" className="scroll-mt-40 pt-12">
-                <h2 className="type-h3 text-ink">Where you&apos;ll stay</h2>
-                <TourHotels hotels={tour.hotels} />
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <h2 className="type-h3 text-ink">Where you&apos;ll stay</h2>
+                  {isPrivate && tiers.length > 1 ? <TourTierTabs tiers={tiers.map(({ key, label }) => ({ key, label }))} selected={tier.key} /> : null}
+                </div>
+                <TourHotels hotels={hotels} />
               </section>
             )}
 
@@ -346,12 +372,14 @@ export default async function TourDetailPage({
                   {
                     question: "Can you customise this itinerary?",
                     answer:
-                      "Yes. We run private departures for groups of six or more — any date, any route, and we can add or remove days.",
+                      isPrivate
+                        ? "Yes. This is a private tour, so we can add or remove days, change hotels within your category or adjust the pace. Ask us on WhatsApp."
+                        : "Yes. We run private departures for groups of six or more — any date, any route, and we can add or remove days.",
                   },
                   {
                     question: "How do payments work?",
                     answer:
-                      "Reserve with 25% today and pay the balance 30 days before departure. EMI options are available on major cards.",
+                      "Pay 25% or 50% today and the balance 30 days before you travel, or pay in full and save 2%. UPI, cards and net banking are accepted.",
                   },
                 ].map((faq, index) => (
                   <details
@@ -383,6 +411,11 @@ export default async function TourDetailPage({
                 tourSlug={tour.slug}
                 basePrice={tour.price}
                 oldPrice={tour.oldPrice}
+                tourType={tour.tourType ?? "group"}
+                tiers={tiers.map(({ key, label, price, childPrice, oldPrice }) => ({ key, label, price, childPrice, oldPrice }))}
+                selectedTier={tier.key}
+                minDate={isPrivate ? earliestPrivateDate(leadDays(tour)) : undefined}
+                contact={{ phone: options.expertPhone, whatsapp: options.whatsappNumber }}
                 childPrice={tour.childPrice}
                 departures={departures}
                 sampleDates={!hasHidden}
