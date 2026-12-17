@@ -379,6 +379,63 @@ export const bookings = mysqlTable(
   ],
 );
 
+/** One row per Razorpay order / payment attempt, kept up to date by webhooks and bookings. */
+export const paymentTransactions = mysqlTable(
+  "payment_transactions",
+  {
+    id: bigint("id", { mode: "number", unsigned: true })
+      .autoincrement()
+      .primaryKey(),
+    provider: varchar("provider", { length: 32 }).notNull().default("razorpay"),
+    orderId: varchar("order_id", { length: 120 }),
+    paymentId: varchar("payment_id", { length: 120 }),
+    bookingId: bigint("booking_id", { mode: "number", unsigned: true }),
+    status: varchar("status", { length: 40 }).notNull().default("created"),
+    /** Amount in paise, as Razorpay reports it. */
+    amount: int("amount", { unsigned: true }).notNull().default(0),
+    refundedAmount: int("refunded_amount", { unsigned: true }).notNull().default(0),
+    currency: varchar("currency", { length: 8 }).notNull().default("INR"),
+    method: varchar("method", { length: 40 }),
+    email: varchar("email", { length: 190 }),
+    phone: varchar("phone", { length: 40 }),
+    description: varchar("description", { length: 255 }),
+    notes: json("notes").$type<Record<string, string>>(),
+    lastEvent: varchar("last_event", { length: 80 }),
+    refundId: varchar("refund_id", { length: 120 }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (table) => [
+    uniqueIndex("uniq_payment_transactions_payment").on(table.paymentId),
+    index("idx_payment_transactions_order").on(table.orderId),
+    index("idx_payment_transactions_status").on(table.status),
+    index("idx_payment_transactions_created").on(table.createdAt),
+  ],
+);
+
+/** Every verified Razorpay webhook event, with the raw payload for auditing. */
+export const paymentEvents = mysqlTable(
+  "payment_events",
+  {
+    id: bigint("id", { mode: "number", unsigned: true })
+      .autoincrement()
+      .primaryKey(),
+    eventId: varchar("event_id", { length: 190 }),
+    eventType: varchar("event_type", { length: 80 }).notNull(),
+    paymentId: varchar("payment_id", { length: 120 }),
+    orderId: varchar("order_id", { length: 120 }),
+    signatureVerified: boolean("signature_verified").notNull().default(true),
+    payload: json("payload").$type<unknown>(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("uniq_payment_events_event").on(table.eventId),
+    index("idx_payment_events_payment").on(table.paymentId),
+    index("idx_payment_events_order").on(table.orderId),
+    index("idx_payment_events_created").on(table.createdAt),
+  ],
+);
+
 export const discounts = mysqlTable(
   "discounts",
   {
@@ -448,6 +505,8 @@ export type TestimonialRow = typeof testimonials.$inferSelect;
 export type EnquiryRow = typeof enquiries.$inferSelect;
 export type DepartureRow = typeof tourDepartures.$inferSelect;
 export type BookingRow = typeof bookings.$inferSelect;
+export type PaymentTransactionRow = typeof paymentTransactions.$inferSelect;
+export type PaymentEventRow = typeof paymentEvents.$inferSelect;
 export type DiscountRow = typeof discounts.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type AuthSessionRow = typeof authSessions.$inferSelect;

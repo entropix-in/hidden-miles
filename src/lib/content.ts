@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, asc, desc, eq, gte, ne, sum } from "drizzle-orm";
+import { and, asc, desc, eq, gte, ne, or, sum } from "drizzle-orm";
 import { dbErrorMessage, getDb, type AppDb } from "@/db";
 import {
   bookings as bookingsTable,
@@ -8,6 +8,8 @@ import {
   discountTours as discountToursTable,
   enquiries as enquiriesTable,
   experiences as experiencesTable,
+  paymentEvents as paymentEventsTable,
+  paymentTransactions as paymentTransactionsTable,
   settings,
   testimonials as testimonialsTable,
   tourDepartures as tourDeparturesTable,
@@ -17,6 +19,8 @@ import {
   type DestinationRow,
   type EnquiryRow,
   type ExperienceRow,
+  type PaymentEventRow,
+  type PaymentTransactionRow,
   type TestimonialRow,
   type TourRow,
 } from "@/db/schema";
@@ -28,6 +32,8 @@ import type {
   AdminDestination,
   AdminEnquiry,
   AdminExperience,
+  AdminPaymentEvent,
+  AdminPaymentTransaction,
   AdminTestimonial,
   AdminTour,
   ContentStatus,
@@ -640,6 +646,88 @@ export function loadAdminBooking(id: string): Promise<AdminResult<TourBooking>> 
       : Promise.resolve([]),
     mapBooking,
   );
+}
+
+function mapPaymentTransaction(row: PaymentTransactionRow): AdminPaymentTransaction {
+  return {
+    _id: String(row.id),
+    provider: row.provider,
+    orderId: row.orderId ?? undefined,
+    paymentId: row.paymentId ?? undefined,
+    bookingId: row.bookingId === null ? undefined : String(row.bookingId),
+    status: row.status,
+    amount: Number(row.amount),
+    refundedAmount: Number(row.refundedAmount ?? 0),
+    currency: row.currency,
+    method: row.method ?? undefined,
+    email: row.email ?? undefined,
+    phone: row.phone ?? undefined,
+    description: row.description ?? undefined,
+    notes: row.notes ?? undefined,
+    lastEvent: row.lastEvent ?? undefined,
+    refundId: row.refundId ?? undefined,
+    createdAt: row.createdAt.getTime(),
+    updatedAt: row.updatedAt.getTime(),
+  };
+}
+
+function mapPaymentEvent(row: PaymentEventRow): AdminPaymentEvent {
+  return {
+    _id: String(row.id),
+    eventId: row.eventId ?? undefined,
+    eventType: row.eventType,
+    paymentId: row.paymentId ?? undefined,
+    orderId: row.orderId ?? undefined,
+    signatureVerified: Boolean(row.signatureVerified),
+    payload: row.payload ?? undefined,
+    createdAt: row.createdAt.getTime(),
+  };
+}
+
+export async function loadAdminPayments(): Promise<AdminResult<AdminPaymentTransaction>> {
+  return adminResult(
+    (db) =>
+      db
+        .select()
+        .from(paymentTransactionsTable)
+        .orderBy(desc(paymentTransactionsTable.createdAt))
+        .limit(200),
+    mapPaymentTransaction,
+  );
+}
+
+export function loadAdminPayment(id: string): Promise<AdminResult<AdminPaymentTransaction>> {
+  const numericId = Number(id);
+  return adminResult(
+    (db) => /^\d+$/.test(id) && Number.isSafeInteger(numericId) && numericId > 0
+      ? db.select().from(paymentTransactionsTable)
+          .where(eq(paymentTransactionsTable.id, numericId))
+          .limit(1)
+      : Promise.resolve([]),
+    mapPaymentTransaction,
+  );
+}
+
+export async function loadPaymentEvents(paymentId?: string, orderId?: string): Promise<AdminPaymentEvent[]> {
+  if (!paymentId && !orderId) return [];
+  const db = getDb();
+  if (!db) return [];
+  try {
+    const conditions = [
+      ...(paymentId ? [eq(paymentEventsTable.paymentId, paymentId)] : []),
+      ...(orderId ? [eq(paymentEventsTable.orderId, orderId)] : []),
+    ];
+    const rows = await db
+      .select()
+      .from(paymentEventsTable)
+      .where(or(...conditions))
+      .orderBy(desc(paymentEventsTable.createdAt))
+      .limit(200);
+    return rows.map(mapPaymentEvent);
+  } catch (error) {
+    console.error("[hidden-miles] failed to load payment events", error instanceof Error ? error.message : error);
+    return [];
+  }
 }
 
 export async function loadAdminDiscounts(): Promise<AdminResult<AdminDiscount>> {

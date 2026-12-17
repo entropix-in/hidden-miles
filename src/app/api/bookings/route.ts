@@ -10,6 +10,7 @@ import {
   verifyOrderAmountToken,
   verifyRazorpaySignature,
 } from "@/lib/razorpay";
+import { recordBookingPayment } from "@/lib/payments";
 
 export const runtime = "nodejs";
 
@@ -151,11 +152,36 @@ export async function POST(request: Request) {
       status: "confirmed",
     });
 
+    const bookingId = Number(inserted.insertId);
+    try {
+      await recordBookingPayment(db, {
+        bookingId,
+        orderId,
+        paymentId,
+        amount: expectedPaise,
+        currency: "INR",
+        method: paymentMethod,
+        email: booking.email,
+        phone: booking.phone,
+        description: `${booking.tourTitle} · ${booking.plan === "full" ? "Full payment" : booking.plan === "emi" ? "EMI" : "25% deposit"}`,
+        notes: {
+          tour: booking.tourSlug.slice(0, 190),
+          plan: booking.plan,
+          travellers: String(booking.travellers),
+        },
+      });
+    } catch (error) {
+      console.error(
+        "[hidden-miles] failed to log payment transaction",
+        error instanceof Error ? error.message : error,
+      );
+    }
+
     return NextResponse.json({
       ok: true,
       amount: booking.total,
       paidAmount: booking.payNow,
-      bookingId: Number(inserted.insertId),
+      bookingId,
     });
   } catch (error) {
     console.error(

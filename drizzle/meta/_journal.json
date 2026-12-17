@@ -169,6 +169,13 @@
       "when": 1797506782123,
       "tag": "0023_razorpay_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1797507553712,
+      "tag": "0024_payment_transactions_log",
+      "breakpoints": true
     }
   ]
 }

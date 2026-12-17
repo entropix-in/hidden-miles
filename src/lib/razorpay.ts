@@ -33,6 +33,19 @@ export function razorpayKeyId() {
   return process.env.RAZORPAY_KEY_ID?.trim() ?? "";
 }
 
+export function razorpayWebhookConfigured() {
+  return Boolean(process.env.RAZORPAY_WEBHOOK_SECRET?.trim());
+}
+
+export function verifyRazorpayWebhookSignature(rawBody: string, signature: string) {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? "";
+  if (!secret) return false;
+  const expected = createHmac("sha256", secret).update(rawBody).digest("hex");
+  const actual = Buffer.from(signature);
+  const expectedBuffer = Buffer.from(expected);
+  return actual.length === expectedBuffer.length && timingSafeEqual(actual, expectedBuffer);
+}
+
 async function razorpayRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const { keyId, keySecret } = credentials();
   const response = await fetch(`https://api.razorpay.com/v1${path}`, {
