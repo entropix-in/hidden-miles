@@ -23,12 +23,14 @@ function pageItems(page: number, lastPage: number): Array<number | "gap"> {
   return items;
 }
 
-export function AdminListPagination({ path, filters, page, total, pageSize }: {
+export function AdminListPagination({ path, filters, page, total, pageSize, pageParam = "page" }: {
   path: string;
   filters: URLSearchParams;
   page: number;
   total: number;
   pageSize: number;
+  /** Query parameter used for the page number. Defaults to "page". */
+  pageParam?: string;
 }) {
   if (!total) return null;
 
@@ -38,7 +40,7 @@ export function AdminListPagination({ path, filters, page, total, pageSize }: {
 
   function href(target: number) {
     const params = new URLSearchParams(filters);
-    if (target > 1) params.set("page", String(target));
+    if (target > 1) params.set(pageParam, String(target));
     const query = params.toString();
     return query ? `${path}?${query}` : path;
   }
