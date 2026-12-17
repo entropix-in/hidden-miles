@@ -66,7 +66,7 @@ function TierPanel({ tier, initial, nights, library, destinationName }: {
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
             <label htmlFor={`${prefix}price`} className="field-label">Adult price (INR)</label>
-            <input id={`${prefix}price`} name={`${prefix}price`} type="number" min="0" required={enabled}
+            <input id={`${prefix}price`} name={`${prefix}price`} type="number" min="0" 
               defaultValue={initial?.price || ""} className="field" />
           </div>
           <div>

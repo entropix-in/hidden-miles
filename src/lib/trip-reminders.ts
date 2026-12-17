@@ -1,5 +1,5 @@
 import "server-only";
-import { and, between, eq, isNull, ne } from "drizzle-orm";
+import { and, between, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { bookings } from "@/db/schema";
 import { sendTripReminderEmail } from "@/lib/booking-mail";
@@ -20,7 +20,7 @@ export async function sendDueTripReminders() {
   const { reminderDays } = await loadSiteOptions();
   const today = indiaDate();
   const rows = await db.select().from(bookings).where(and(
-    ne(bookings.status, "cancelled"),
+    eq(bookings.status, "confirmed"),
     isNull(bookings.reminderSentAt),
     between(bookings.startDate, indiaDate(1), indiaDate(reminderDays)),
   ));
@@ -29,13 +29,18 @@ export async function sendDueTripReminders() {
   for (const row of rows) {
     if (!row.startDate) continue;
     const daysBefore = Math.round((Date.parse(`${row.startDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
+    // Claim the row first so concurrent runs never email the same traveller twice.
+    const [claim] = await db.update(bookings).set({ reminderSentAt: new Date() })
+      .where(and(isNull(bookings.reminderSentAt), eq(bookings.id, row.id)));
+    if (!claim.affectedRows) continue;
     const ok = await sendTripReminderEmail({
       ...row, id: Number(row.id), travellers: Number(row.travellers), amount: Number(row.amount), paidAmount: Number(row.paidAmount),
     }, daysBefore);
-    if (ok) {
-      sent += 1;
-      await db.update(bookings).set({ reminderSentAt: new Date() }).where(and(isNull(bookings.reminderSentAt), eq(bookings.id, row.id)));
-    } else failed += 1;
+    if (ok) sent += 1;
+    else {
+      failed += 1;
+      await db.update(bookings).set({ reminderSentAt: null }).where(eq(bookings.id, row.id));
+    }
   }
   return { sent, failed };
 }

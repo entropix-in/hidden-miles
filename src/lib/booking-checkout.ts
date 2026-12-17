@@ -165,6 +165,9 @@ export async function prepareBooking(
       if (travelDate < earliest) {
         return fail(409, `Private tours need at least ${leadDays(privateTour) || 1} days' notice. The earliest date you can book is ${earliest}.`);
       }
+      if (travelDate > earliestPrivateDate(730)) {
+        return fail(400, "Private tours can be booked up to two years ahead.");
+      }
       startDate = travelDate;
       tier = chosen.key;
       adultFare = chosen.price;

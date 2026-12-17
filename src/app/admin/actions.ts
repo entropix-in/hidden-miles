@@ -371,7 +371,8 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   };
   const pdfCover = optionalPhoto("pdfCover");
   const pdfBackImage = optionalPhoto("pdfBackImage");
-  const tiers = tourType === "private" ? await readTiers(db, formData, strict) : [];
+  // Kept for group tours too, so switching a package to Group never wipes its tiers.
+  const tiers = await readTiers(db, formData, strict && tourType === "private");
 
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
