@@ -43,6 +43,7 @@ import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
 import { parseItineraryDayFields } from "@/lib/itinerary-day";
 import { tierLabels, type TourTier } from "@/lib/tour-tiers";
+import { sendBookingStatusEmail } from "@/lib/booking-mail";
 import {
   ensureContentSeeded,
   markContentSeeded,
@@ -1191,12 +1192,16 @@ export async function updateBookingStatusAction(formData: FormData) {
     }
 
     const numericId = parseId(getString(formData, "id"));
-    const [result] = await db
+    const [before] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, numericId)).limit(1);
+    if (!before) throw new Error("Booking not found.");
+    await db
       .update(bookingsTable)
       .set({ status })
       .where(eq(bookingsTable.id, numericId));
-
-    if (!result.affectedRows) throw new Error("Booking not found.");
+    if (before.status !== status) {
+      await sendBookingStatusEmail({ ...before, id: Number(before.id), status, travellers: Number(before.travellers),
+        amount: Number(before.amount), paidAmount: Number(before.paidAmount) }).catch(() => false);
+    }
   } catch (error) {
     fail(backPath, error);
   }

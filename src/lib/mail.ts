@@ -110,16 +110,27 @@ ${site.phone} · ${site.email}`;
  * Without it the link is logged server-side (useful in local dev).
  */
 async function sendAccountEmail(to: string, name: string, content: MailContent) {
-  const apiKey = zohoApiKey();
-  const sender = process.env.EMAIL_FROM?.trim();
-  if (!apiKey || !sender) {
+  if (!mailConfigured()) {
     console.info(
       `[hidden-miles] ${content.subject} — link for ${to}: ${content.url} (set ZOHO_EMAIL_API_KEY and EMAIL_FROM to email it)`,
     );
     return false;
   }
-
   const { text, html } = render(content, name);
+  // Tracking rewrites links; account links must reach us untouched.
+  return deliverMail({ to, name, subject: content.subject, text, html, reference: `account-${content.kind}` });
+}
+
+/** Sends one email through Zoho. Without Zoho configured it only logs, so local dev keeps working. */
+export async function deliverMail({ to, name, subject, text, html, reference }: {
+  to: string; name: string; subject: string; text: string; html: string; reference: string;
+}) {
+  const apiKey = zohoApiKey();
+  const sender = process.env.EMAIL_FROM?.trim();
+  if (!apiKey || !sender) {
+    console.info(`[hidden-miles] email "${subject}" to ${to} not sent (set ZOHO_EMAIL_API_KEY and EMAIL_FROM)`);
+    return false;
+  }
   const bounceAddress = process.env.ZOHO_BOUNCE_ADDRESS?.trim();
   const replyTo = process.env.EMAIL_REPLY_TO?.trim();
 
@@ -136,32 +147,28 @@ async function sendAccountEmail(to: string, name: string, content: MailContent) 
         to: [{ email_address: { address: to, name } }],
         ...(replyTo ? { reply_to: [parseSender(replyTo)] } : {}),
         ...(bounceAddress ? { bounce_address: bounceAddress } : {}),
-        subject: content.subject,
+        subject,
         textbody: text,
         htmlbody: html,
-        // Tracking rewrites links; account links must reach us untouched.
         track_clicks: false,
         track_opens: false,
-        client_reference: `account-${content.kind}`,
+        client_reference: reference.slice(0, 60),
       }),
     });
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
-      console.error(
-        `[hidden-miles] Zoho rejected "${content.subject}" (${response.status}): ${detail.slice(0, 300)}`,
-      );
+      console.error(`[hidden-miles] Zoho rejected "${subject}" (${response.status}): ${detail.slice(0, 300)}`);
       return false;
     }
     return true;
   } catch (error) {
-    console.error(
-      `[hidden-miles] failed to send "${content.subject}"`,
-      error instanceof Error ? error.message : error,
-    );
+    console.error(`[hidden-miles] failed to send "${subject}"`, error instanceof Error ? error.message : error);
     return false;
   }
 }
+
+export { escapeHtml };
 
 type Recipient = { to: string; name: string; url: string };
 

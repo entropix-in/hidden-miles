@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { dbErrorMessage, getDb } from "@/db";
 import { bookings } from "@/db/schema";
-import { cleanField, prepareBooking, type BookingPayload } from "@/lib/booking-checkout";
+import { cleanField, planLabel, prepareBooking, type BookingPayload } from "@/lib/booking-checkout";
 import { getSessionUser } from "@/lib/user-auth";
 import {
   fetchRazorpayPayment,
@@ -11,6 +11,7 @@ import {
   verifyRazorpaySignature,
 } from "@/lib/razorpay";
 import { recordBookingPayment } from "@/lib/payments";
+import { sendAdminNewBookingEmail, sendBookingReceivedEmail } from "@/lib/booking-mail";
 
 export const runtime = "nodejs";
 
@@ -148,8 +149,10 @@ export async function POST(request: Request) {
       paymentMethod,
       paymentPlan: booking.plan,
       paidAmount: booking.payNow,
+      tier: booking.tier,
       notes: booking.notes || null,
-      status: "confirmed",
+      // Private tours wait for the team to reserve hotels; group seats are confirmed at once.
+      status: booking.tier ? "pending" : "confirmed",
     });
 
     const bookingId = Number(inserted.insertId);
@@ -163,7 +166,7 @@ export async function POST(request: Request) {
         method: paymentMethod,
         email: booking.email,
         phone: booking.phone,
-        description: `${booking.tourTitle} · ${booking.plan === "full" ? "Full payment" : booking.plan === "emi" ? "EMI" : "25% deposit"}`,
+        description: `${booking.tourTitle} · ${planLabel(booking.plan)}`,
         notes: {
           tour: booking.tourSlug.slice(0, 190),
           plan: booking.plan,
@@ -177,8 +180,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const mailBooking = {
+      id: bookingId, tourSlug: booking.tourSlug, tourTitle: booking.tourTitle, startDate: booking.startDate,
+      name: booking.name, email: booking.email, phone: booking.phone, travellers: booking.travellers,
+      amount: booking.total, paidAmount: booking.payNow, paymentPlan: booking.plan, tier: booking.tier,
+      city: booking.cityName, status: booking.tier ? "pending" as const : "confirmed" as const,
+    };
+    // Email never blocks or fails the booking.
+    await Promise.allSettled([sendBookingReceivedEmail(mailBooking), sendAdminNewBookingEmail(mailBooking)]);
+
     return NextResponse.json({
       ok: true,
+      status: mailBooking.status,
       amount: booking.total,
       paidAmount: booking.payNow,
       bookingId,

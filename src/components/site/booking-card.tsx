@@ -118,7 +118,7 @@ export function BookingCard({
     <div className="rounded-[20px] border border-sand-300 bg-paper p-6 shadow-[0_24px_56px_-36px_rgba(11,39,53,0.28)] sm:p-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {isPrivate ? <span className="badge badge-blue">Private tour</span> : null}
-        {shownOldPrice ? (
+        {shownOldPrice && shownOldPrice > adultPrice ? (
           <span className="text-sm font-medium text-navy-500 line-through">
             {formatINR(shownOldPrice)}
           </span>
@@ -170,11 +170,10 @@ export function BookingCard({
       {isPrivate ? (
         <>
           <label htmlFor="private-travel-date" className="sr-only">Travel date</label>
-          <div className="relative mt-3">
-            <CalendarDays aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-navy-500" />
+          <div className="mt-3">
             <input id="private-travel-date" type="date" min={minDate} value={travelDate}
               onChange={(event) => setTravelDate(event.target.value && minDate && event.target.value < minDate ? minDate : event.target.value)}
-              className="field cursor-pointer pl-11 font-medium" aria-describedby="private-date-hint" />
+              className="field cursor-pointer font-medium" aria-describedby="private-date-hint" />
           </div>
           <p id="private-date-hint" className="mt-2 text-xs font-medium text-navy-500">
             {travelDate
