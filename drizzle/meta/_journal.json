@@ -162,6 +162,13 @@
       "when": 1797408081655,
       "tag": "0022_booking_origin",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "5",
+      "when": 1797506782123,
+      "tag": "0023_razorpay_payments",
+      "breakpoints": true
     }
   ]
 }

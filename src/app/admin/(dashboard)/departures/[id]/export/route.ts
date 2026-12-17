@@ -22,7 +22,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/departure
     .filter((item) => item.departureId === id && item.status !== "cancelled");
 
   const header = ["Booking ID", "Status", "Lead traveller", "Phone", "Email", "Travellers", "Departure city",
-    "Origin city", "Origin state", "Add-ons", "Discount", "Discount amount", "Amount", "Notes", "Booked on"];
+    "Origin city", "Origin state", "Add-ons", "Discount", "Discount amount", "Amount", "Paid now", "Payment ID",
+    "Payment method", "Notes", "Booked on"];
   const rows = bookings.map((booking) => [
     booking._id,
     bookingStatusLabels[booking.status],
@@ -37,6 +38,9 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/departure
     booking.discountCode ? `${booking.discountName ?? ""} (${booking.discountCode})` : booking.discountName ?? "",
     booking.discountAmount || "",
     booking.amount,
+    booking.paidAmount || "",
+    booking.paymentId ?? "",
+    booking.paymentMethod ?? "",
     booking.notes ?? "",
     new Date(booking.createdAt).toISOString().slice(0, 10),
   ]);

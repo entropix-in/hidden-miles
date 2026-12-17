@@ -98,6 +98,11 @@ export type TourBooking = {
   discountName?: string;
   discountCode?: string;
   discountAmount: number;
+  paymentOrderId?: string;
+  paymentId?: string;
+  paymentMethod?: string;
+  paymentPlan?: "25" | "full" | "emi";
+  paidAmount?: number;
   notes?: string;
   status: BookingStatus;
   createdAt: number;

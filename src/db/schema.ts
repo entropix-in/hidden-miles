@@ -357,6 +357,12 @@ export const bookings = mysqlTable(
     discountName: varchar("discount_name", { length: 120 }),
     discountCode: varchar("discount_code", { length: 40 }),
     discountAmount: int("discount_amount", { unsigned: true }).notNull().default(0),
+    /** Razorpay order and payment references for paid bookings. */
+    paymentOrderId: varchar("payment_order_id", { length: 120 }),
+    paymentId: varchar("payment_id", { length: 120 }),
+    paymentMethod: varchar("payment_method", { length: 40 }),
+    paymentPlan: varchar("payment_plan", { length: 20 }),
+    paidAmount: int("paid_amount", { unsigned: true }).notNull().default(0),
     notes: text("notes"),
     status: mysqlEnum("status", ["pending", "confirmed", "cancelled"])
       .notNull()
@@ -369,6 +375,7 @@ export const bookings = mysqlTable(
     index("idx_bookings_user").on(table.userId),
     index("idx_bookings_status").on(table.status),
     index("idx_bookings_discount").on(table.discountId),
+    uniqueIndex("uniq_bookings_payment_id").on(table.paymentId),
   ],
 );
 
