@@ -42,6 +42,27 @@ export type NavLink = {
 
 export const navLinks: NavLink[] = [
   {
+    // Mega menu: group departures, speciality tours and private tours side by side.
+    label: "Tours",
+    href: "/tours",
+    children: [
+      { group: "Group Tours", label: "All Group Tours", href: "/tours?type=group", description: "Fixed departures with a tour leader" },
+      { group: "Group Tours", label: "Indian Group Tours", href: "/tours?type=group&region=India", description: "Himalayas, backwaters, deserts and islands" },
+      { group: "Group Tours", label: "International Group Tours", href: "/tours?type=group&region=International", description: "Europe, Asia and the Indian Ocean" },
+      { group: "Group Tours", label: "Women's Special", href: "/tours?experience=women", description: "Women-led groups, designed for women" },
+      { group: "Speciality Tours", label: "Honeymoons & Celebrations", href: "/speciality-tours/honeymoon", description: "Private villas and romantic escapes" },
+      { group: "Speciality Tours", label: "Spiritual Journeys", href: "/speciality-tours/spiritual", description: "Temple trails and meaningful yatras" },
+      { group: "Speciality Tours", label: "Family Holidays", href: "/speciality-tours/family", description: "Easy pacing for every generation" },
+      { group: "Speciality Tours", label: "Himalayan Adventures", href: "/speciality-tours/adventure", description: "High passes and small groups" },
+      { group: "Speciality Tours", label: "Luxury Escapes", href: "/speciality-tours/luxury", description: "Five-star stays and private guides" },
+      { group: "Speciality Tours", label: "View all Speciality Tours", href: "/speciality-tours" },
+      { group: "Private Tours", label: "All Private Tours", href: "/tours?type=private", description: "Any day, just your group" },
+      { group: "Private Tours", label: "Indian Private Tours", href: "/tours?type=private&region=India", description: "Standard, Deluxe and Premium" },
+      { group: "Private Tours", label: "International Private Tours", href: "/tours?type=private&region=International", description: "Your own car, guide and pace" },
+    ],
+  },
+  { label: "Private Tours", href: "/tours?type=private" },
+  {
     label: "Group Tours",
     href: "/tours",
     children: [

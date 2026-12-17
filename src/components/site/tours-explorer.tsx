@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -180,7 +181,10 @@ export function ToursExplorer({
   initialRegion = "All",
   initialQuery = "",
   initialPriceMax = 300000,
+  tourType = "all",
 }: {
+  /** Group / private filter; lives in ?type= so the page heading follows it. */
+  tourType?: "all" | "group" | "private";
   tours: Tour[];
   destinations: Destination[];
   experiences: Experience[];
@@ -207,6 +211,15 @@ export function ToursExplorer({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [view, setView] = useState<"grid" | "list">("grid");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  function setTourType(next: "all" | "group" | "private") {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "all") params.delete("type");
+    else params.set("type", next);
+    const qs = params.toString();
+    router.replace(qs ? `?${qs}` : "?", { scroll: false });
+  }
   const [pagination, setPagination] = useState<{
     key: string;
     page: number;
@@ -232,12 +245,17 @@ export function ToursExplorer({
     if (region !== "All") {
       list = list.filter((tour) => tour.region === region);
     }
+    if (tourType !== "all") {
+      list = list.filter((tour) => (tour.tourType ?? "group") === tourType);
+    }
     if (experience) {
       list = list.filter((tour) => tour.experiences.includes(experience));
     }
     if (month !== "Any month") {
       list = list.filter(
         (tour) => {
+          // Private tours run any day.
+          if (tour.tourType === "private") return true;
           if (tour.departureDates) {
             const index = months.indexOf(month);
             return tour.departureDates.some((date) => Number(date.slice(5, 7)) === index);
@@ -289,6 +307,7 @@ export function ToursExplorer({
     query,
     region,
     sort,
+    tourType,
     tours,
   ]);
 
@@ -304,6 +323,7 @@ export function ToursExplorer({
     sort,
     query,
     view,
+    tourType,
   ].join("|");
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(
@@ -583,7 +603,7 @@ export function ToursExplorer({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <h2 className="type-title text-ink">
-              {filtered.length} tours
+              {filtered.length} {tourType === "private" ? "private " : tourType === "group" ? "group " : ""}{filtered.length === 1 ? "tour" : "tours"}
               {region !== "All" ? ` in ${region}` : ""}
             </h2>
 
@@ -622,6 +642,27 @@ export function ToursExplorer({
                     </option>
                   ))}
                 </Select>
+              </div>
+
+              <div className="flex items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Tour type">
+                {([
+                  ["all", "All"],
+                  ["group", "Group"],
+                  ["private", "Private"],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setTourType(value)}
+                    aria-pressed={tourType === value}
+                    className={cn(
+                      "rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
+                      tourType === value ? "bg-ink text-paper" : "text-navy-700 hover:text-ink",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
 
               <div className="flex items-center gap-1 rounded-full bg-sand-200 p-1">
