@@ -90,6 +90,7 @@ export function ResetPasswordForm({ token, next }: { token: string; next: string
           <PasswordInput
             id="password"
             name="password"
+            required
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={password}
@@ -111,6 +112,7 @@ export function ResetPasswordForm({ token, next }: { token: string; next: string
           <PasswordInput
             id="confirm-password"
             name="confirmPassword"
+            required
             autoComplete="new-password"
             placeholder="Type it once more"
             value={confirm}

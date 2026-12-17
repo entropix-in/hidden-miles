@@ -255,7 +255,7 @@ export function PersonalisedPlanner() {
         <form onSubmit={submit} noValidate className="mt-6 space-y-4">
           <div>
             <label htmlFor="planner-name" className="field-label">
-              Your name <span className="text-danger" aria-hidden>*</span>
+              Your name
             </label>
             <input
               id="planner-name"
@@ -294,7 +294,7 @@ export function PersonalisedPlanner() {
             </div>
             <div>
               <label htmlFor="planner-phone" className="field-label">
-                WhatsApp number <span className="text-danger" aria-hidden>*</span>
+                WhatsApp number
               </label>
               <input
                 id="planner-phone"

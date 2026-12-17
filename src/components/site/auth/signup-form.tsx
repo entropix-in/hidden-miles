@@ -131,6 +131,7 @@ export function SignupForm({
           </label>
           <input
             {...bind("name")}
+            required
             autoComplete="name"
             placeholder="As on government ID"
             className="field"
@@ -145,6 +146,7 @@ export function SignupForm({
             </label>
             <input
               {...bind("email")}
+              required
               type="email"
               autoComplete="email"
               inputMode="email"
@@ -175,6 +177,7 @@ export function SignupForm({
           </label>
           <PasswordInput
             {...bind("password")}
+            required
             autoComplete="new-password"
             placeholder="At least 8 characters"
             aria-describedby="password-strength"
@@ -192,6 +195,7 @@ export function SignupForm({
           </label>
           <PasswordInput
             {...bind("confirmPassword")}
+            required
             autoComplete="new-password"
             placeholder="Type it once more"
           />

@@ -101,7 +101,7 @@ export function LoginForm({
         </div>
         <div>
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="password" className="field-label">
+            <label htmlFor="password" className="field-label" data-required>
               Password
             </label>
             <Link

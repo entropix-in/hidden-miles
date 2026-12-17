@@ -43,18 +43,18 @@ export function DepartureCalendar({
 
   return (
     <>
-      <div className="rounded-[16px] border border-sand-300 bg-sand-50 p-3 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="rounded-[12px] border border-sand-300 bg-sand-50 p-2 sm:p-3">
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setMonth((current) => shiftMonth(current, -1))}
           disabled={!canGoBack}
           aria-label="Previous month"
-          className="grid h-9 w-9 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 disabled:cursor-not-allowed disabled:opacity-35"
+          className="grid h-7 w-7 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 disabled:cursor-not-allowed disabled:opacity-35"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-3 w-3" />
         </button>
-        <p className="type-title text-center text-ink" aria-live="polite">
+        <p className="text-center text-xs font-semibold leading-4 text-ink sm:text-[13px]" aria-live="polite">
           {monthLabel(month)}
         </p>
         <button
@@ -62,15 +62,15 @@ export function DepartureCalendar({
           onClick={() => setMonth((current) => shiftMonth(current, 1))}
           disabled={!canGoForward}
           aria-label="Next month"
-          className="grid h-9 w-9 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 disabled:cursor-not-allowed disabled:opacity-35"
+          className="grid h-7 w-7 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 disabled:cursor-not-allowed disabled:opacity-35"
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-3 w-3" />
         </button>
       </div>
 
-      <div className="mt-4 grid grid-cols-7 gap-1 sm:gap-1.5" role="grid" aria-label={monthLabel(month)}>
+      <div className="mt-2 grid grid-cols-7 gap-0.5 sm:gap-1" role="grid" aria-label={monthLabel(month)}>
         {weekdays.map((weekday) => (
-          <span key={weekday} className="pb-1 text-center text-[11px] font-semibold uppercase tracking-wide text-navy-500">
+          <span key={weekday} className="text-center text-[9px] font-semibold uppercase tracking-wide text-navy-500">
             {weekday}
           </span>
         ))}
@@ -82,7 +82,7 @@ export function DepartureCalendar({
             return (
               <span
                 key={date}
-                className="flex min-h-[54px] items-center justify-center rounded-[10px] text-[13px] font-medium text-navy-300 sm:min-h-[82px]"
+                className="flex h-[36px] items-center justify-center rounded-[7px] text-[11px] font-medium text-navy-300 sm:h-[46px] sm:text-xs"
               >
                 {dayNumber}
               </span>
@@ -94,6 +94,7 @@ export function DepartureCalendar({
           const active = selectedId === departure._id;
           const offer = offerIds.has(departure._id);
           const status = full ? "Waitlist" : sold ? departure.availabilityLabel : "";
+          const subline = sold ? status : formatINR(departure.price);
 
           return (
             <button
@@ -106,7 +107,7 @@ export function DepartureCalendar({
                 status ? `, ${status}` : ""
               }`}
               className={cn(
-                "relative flex min-h-[54px] flex-col items-center justify-center rounded-[10px] border-[1.5px] px-1 py-1.5 text-center transition sm:min-h-[82px] sm:px-2",
+                "relative flex h-[36px] flex-col items-center justify-center rounded-[7px] border-[1.5px] px-0.5 py-0.5 text-center transition sm:h-[46px] sm:px-1",
                 active
                   ? "border-ink bg-ink text-paper shadow-[0_10px_24px_-16px_rgba(11,39,53,0.6)]"
                   : sold
@@ -117,36 +118,26 @@ export function DepartureCalendar({
               {offer ? (
                 <span
                   className={cn(
-                    "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
+                    "absolute right-1 top-1 h-1 w-1 rounded-full",
                     active ? "bg-gold-400" : "bg-gold-500",
                   )}
                   aria-hidden="true"
                 />
               ) : null}
-              <span className={cn("text-[13px] font-semibold leading-4 sm:text-sm", sold && "line-through")}>
+              <span className={cn("text-[11px] font-semibold leading-3.5 sm:text-xs", sold && "line-through")}>
                 {dayNumber}
               </span>
               <span
                 className={cn(
-                  "mt-1 hidden text-[10px] font-medium leading-3 sm:block",
+                  "mt-0.5 hidden text-[8px] font-medium leading-[10px] sm:block",
                   active ? "text-navy-100" : "text-navy-500",
                 )}
               >
-                {full ? "Sold out" : formatINR(departure.price)}
+                {sold ? (full ? "Sold out" : status) : subline}
               </span>
-              {status ? (
-                <span
-                  className={cn(
-                    "mt-0.5 hidden text-[10px] font-semibold leading-3 sm:block",
-                    active ? "text-gold-400" : "text-navy-500",
-                  )}
-                >
-                  {status}
-                </span>
-              ) : null}
               {sold ? (
                 <span
-                  className={cn("mt-1.5 h-1.5 w-1.5 rounded-full sm:hidden", active ? "bg-gold-400" : "bg-sand-300")}
+                  className={cn("mt-0.5 h-1 w-1 rounded-full sm:hidden", active ? "bg-gold-400" : "bg-sand-300")}
                   aria-hidden="true"
                 />
               ) : null}
@@ -157,7 +148,7 @@ export function DepartureCalendar({
       </div>
 
       {selected ? (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[12px] bg-sand-100 px-3.5 py-2.5 text-[13px]">
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-sand-100 px-2.5 py-1.5 text-[11px] sm:text-xs">
           <span className="font-semibold text-ink">{dateLabel(selected.startDate)}</span>
           <span className={cn("font-medium", selected.bookable ? "text-navy-700" : "text-navy-500")}>
             {formatINR(selected.price)} ·{" "}

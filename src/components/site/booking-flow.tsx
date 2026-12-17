@@ -4,9 +4,12 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Dialog } from "@base-ui/react/dialog";
 import {
   ArrowLeft,
+  CalendarDays,
   Check,
+  ChevronDown,
   Clock,
   Loader2,
   Lock,
@@ -14,6 +17,7 @@ import {
   Plus,
   ShieldCheck,
   UserRound,
+  X,
 } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import { Stamp } from "@/components/site/stamp";
@@ -29,6 +33,21 @@ import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule }
 
 const STEPS = ["Trip details", "Lead traveller", "Add-ons", "Payment"];
 
+const shortDateFormatter = new Intl.DateTimeFormat("en-IN", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+function departureStatus(departure: TourDeparture) {
+  if (departure.bookable) {
+    if (departure.seatsLeft <= 0) return "Sold out";
+    if (departure.seatsLeft <= 5) return `Only ${departure.seatsLeft} left`;
+    return `${departure.seatsLeft} seats left`;
+  }
+  return departure.availability === "soldout" ? "Sold out" : departure.availabilityLabel;
+}
 
 const longDateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -84,6 +103,7 @@ export function BookingFlow({
 
   const dates = departures.length || !sampleDates ? departures : fallback;
   const [step, setStep] = useState(0);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const initialSelectedDate = initialDate
     ? dates.find(
         (date) => date.startDate === initialDate && date.bookable,
@@ -405,12 +425,66 @@ export function BookingFlow({
                   title="1. Choose a departure date"
                   subtitle="Every departure is an escorted group of up to 26 travellers."
                 >
-                  <DepartureCalendar
-                    dates={dates}
-                    selectedId={dateId}
-                    onSelect={setDateId}
-                    offerIds={offerDates}
-                  />
+                  {selectedDate ? (
+                    <button
+                      type="button"
+                      onClick={() => setDatePickerOpen(true)}
+                      aria-labelledby="booking-date-label booking-date-value"
+                      aria-haspopup="dialog"
+                      className="field flex cursor-pointer items-center gap-3 text-left hover:border-navy-300"
+                    >
+                      <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-navy-500" />
+                      <span id="booking-date-value" className="min-w-0 flex-1 truncate font-medium">
+                        {shortDateFormatter.format(new Date(`${selectedDate.startDate}T00:00:00Z`))}
+                      </span>
+                      <span className="shrink-0 text-[13px] font-medium tabular-nums text-navy-500">
+                        {departureStatus(selectedDate)}
+                      </span>
+                      <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-navy-500" />
+                    </button>
+                  ) : (
+                    <p className="rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-navy-700">
+                      New dates are being finalised. Ask us for the next departure.
+                    </p>
+                  )}
+                  <span id="booking-date-label" className="sr-only">Departure date</span>
+
+                  {selectedDate ? (
+                    <Dialog.Root open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                      <Dialog.Portal>
+                        <Dialog.Backdrop className="fixed inset-0 z-[80] bg-ink/45 backdrop-blur-[2px]" />
+                        <Dialog.Popup className="fixed left-1/2 top-1/2 z-[81] max-h-[85dvh] w-[min(94vw,560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_40px_80px_-40px_rgba(11,39,53,0.55)] sm:p-6">
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              <Dialog.Title className="type-title text-ink">
+                                Choose a departure
+                              </Dialog.Title>
+                              <Dialog.Description className="mt-1 text-[13px] font-medium text-navy-500">
+                                {dates.length} departure{dates.length === 1 ? "" : "s"} · prices per person
+                              </Dialog.Description>
+                            </div>
+                            <Dialog.Close
+                              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 hover:bg-sand-100"
+                              aria-label="Close date picker"
+                            >
+                              <X className="h-4 w-4" aria-hidden="true" />
+                            </Dialog.Close>
+                          </div>
+                          <div className="mt-4">
+                            <DepartureCalendar
+                              dates={dates}
+                              selectedId={dateId}
+                              onSelect={(id) => {
+                                setDateId(id);
+                                setDatePickerOpen(false);
+                              }}
+                              offerIds={offerDates}
+                            />
+                          </div>
+                        </Dialog.Popup>
+                      </Dialog.Portal>
+                    </Dialog.Root>
+                  ) : null}
                 </SectionCard>
 
                 <SectionCard
@@ -497,6 +571,7 @@ export function BookingFlow({
                       </label>
                       <input
                         id="lead-name"
+                        required
                         value={lead.name}
                         onChange={(event) =>
                           setLead((current) => ({ ...current, name: event.target.value }))
@@ -514,6 +589,7 @@ export function BookingFlow({
                         <input
                           id="lead-email"
                           type="email"
+                          required
                           value={lead.email}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, email: event.target.value }))
@@ -529,6 +605,7 @@ export function BookingFlow({
                         </label>
                         <input
                           id="lead-phone"
+                          required
                           value={lead.phone}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, phone: event.target.value }))
@@ -546,6 +623,7 @@ export function BookingFlow({
                         </label>
                         <input
                           id="lead-origin-city"
+                          required
                           value={lead.originCity}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, originCity: event.target.value }))
@@ -561,6 +639,7 @@ export function BookingFlow({
                         </label>
                         <input
                           id="lead-origin-state"
+                          required
                           value={lead.originState}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, originState: event.target.value }))
