@@ -497,6 +497,7 @@ export function BookingFlow({
                       </label>
                       <input
                         id="lead-name"
+                        required
                         value={lead.name}
                         onChange={(event) =>
                           setLead((current) => ({ ...current, name: event.target.value }))
@@ -514,6 +515,7 @@ export function BookingFlow({
                         <input
                           id="lead-email"
                           type="email"
+                          required
                           value={lead.email}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, email: event.target.value }))
@@ -529,6 +531,7 @@ export function BookingFlow({
                         </label>
                         <input
                           id="lead-phone"
+                          required
                           value={lead.phone}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, phone: event.target.value }))
@@ -546,6 +549,7 @@ export function BookingFlow({
                         </label>
                         <input
                           id="lead-origin-city"
+                          required
                           value={lead.originCity}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, originCity: event.target.value }))
@@ -561,6 +565,7 @@ export function BookingFlow({
                         </label>
                         <input
                           id="lead-origin-state"
+                          required
                           value={lead.originState}
                           onChange={(event) =>
                             setLead((current) => ({ ...current, originState: event.target.value }))

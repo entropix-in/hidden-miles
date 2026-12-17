@@ -60,6 +60,7 @@ export function ResendVerification({
           <input
             id="email"
             type="email"
+            required
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}

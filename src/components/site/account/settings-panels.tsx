@@ -113,6 +113,7 @@ export function ProfilePanel({ name, phone }: { name: string; phone: string }) {
           </label>
           <input
             id="profile-name"
+            required
             autoComplete="name"
             maxLength={120}
             value={values.name}
@@ -227,6 +228,7 @@ export function EmailPanel({
           <input
             id="new-email"
             type="email"
+            required
             autoComplete="email"
             placeholder="you@email.com"
             value={newEmail}
@@ -371,6 +373,7 @@ function ChangePasswordPanel() {
           </label>
           <PasswordInput
             id="current-password"
+            required
             autoComplete="current-password"
             placeholder="Your current password"
             value={current}
@@ -383,6 +386,7 @@ function ChangePasswordPanel() {
           </label>
           <PasswordInput
             id="new-password"
+            required
             autoComplete="new-password"
             placeholder="At least 8 characters"
             value={password}
@@ -397,6 +401,7 @@ function ChangePasswordPanel() {
           </label>
           <PasswordInput
             id="confirm-password"
+            required
             autoComplete="new-password"
             placeholder="Type it once more"
             value={confirm}
@@ -576,6 +581,7 @@ export function DeleteAccountPanel({
               </label>
               <PasswordInput
                 id="delete-password"
+                required
                 autoComplete="current-password"
                 placeholder="Your password"
                 value={password}
