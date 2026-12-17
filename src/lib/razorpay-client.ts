@@ -73,6 +73,9 @@ export async function openRazorpayCheckout({
       prefill,
       notes,
       theme: { color: "#0b2735" },
+      // Hidden Miles offers 25%, 50% or full payment only, so EMI and pay-later are switched off.
+      method: { emi: false, cardless_emi: false, paylater: false },
+      config: { display: { hide: [{ method: "emi" }, { method: "cardless_emi" }, { method: "paylater" }] } },
       modal: {
         confirm_close: true,
         ondismiss: () => {
