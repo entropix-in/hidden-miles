@@ -121,3 +121,20 @@ export function MobileCoverPhotoField({ initialValue }: { initialValue?: string 
     </div>
   );
 }
+
+/** Optional photo saved under `name`, with a hint and a Remove action. */
+export function OptionalPhotoField({ name, label, hint, initialValue }: {
+  name: string; label: string; hint: string; initialValue?: string;
+}) {
+  const [value, setValue] = useState(initialValue ?? "");
+  return (
+    <div data-field={name}>
+      <input type="hidden" name={name} value={value} />
+      <AdminPhotoUpload label={label} value={value} onUpload={([url]) => setValue(url)} />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="admin-editor-help">{hint}</p>
+        {value && <button type="button" className="admin-text-action admin-button-danger" onClick={() => setValue("")}>Remove</button>}
+      </div>
+    </div>
+  );
+}

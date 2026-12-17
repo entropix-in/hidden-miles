@@ -7,7 +7,9 @@ import { AdminAuthoringForm } from "./admin-authoring-form";
 import { AdminContentEditor } from "./admin-content-editor";
 import { DestinationPicker, type DestinationOption } from "./admin-destination-picker";
 import { AdminPageUrl } from "./admin-page-url";
-import { CoverPhotoField, MobileCoverPhotoField } from "./admin-photo-upload";
+import { CoverPhotoField, MobileCoverPhotoField, OptionalPhotoField } from "./admin-photo-upload";
+import { AdminTourTiers } from "./admin-tour-tiers";
+import { DEFAULT_PRIVATE_LEAD_DAYS, type TourType } from "@/lib/tour-tiers";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
@@ -120,6 +122,8 @@ export function AdminTourForm({
   destinationOptions: DestinationOption[];
 }) {
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
+  const [tourType, setTourType] = useState<TourType>(tour?.tourType ?? "group");
+  const isPrivate = tourType === "private";
   const status = tour?.status ?? "draft";
   return (
     <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
@@ -154,6 +158,31 @@ export function AdminTourForm({
                 className="field"
               />
             </div>
+
+            <fieldset className="sm:col-span-2">
+              <legend className="field-label">Package type</legend>
+              <input type="hidden" name="tourType" value={tourType} />
+              <div className="grid gap-2 sm:grid-cols-2">
+                {([
+                  ["group", "Group tour", "Fixed departure dates with limited seats."],
+                  ["private", "Private tour", "Any day, in Standard, Deluxe and Premium categories."],
+                ] as const).map(([value, label, hint]) => (
+                  <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${tourType === value ? "border-(--studio-text) bg-sand-50" : "border-stone-200 hover:border-stone-300"}`}>
+                    <input type="radio" name="tourTypeChoice" value={value} checked={tourType === value}
+                      onChange={() => {
+                        setTourType(value);
+                        const cutoff = document.getElementById("bookingCutoffDays");
+                        if (cutoff instanceof HTMLInputElement && value === "private" && cutoff.value === "0") cutoff.value = String(DEFAULT_PRIVATE_LEAD_DAYS);
+                      }}
+                      className="mt-1 h-4 w-4 accent-(--studio-pine)" />
+                    <span>
+                      <span className="block text-sm font-medium text-(--studio-text)">{label}</span>
+                      <span className="block text-[13px] text-stone-600">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <div className="sm:col-span-2">
               <AdminPageUrl prefix="/tours/" title={pageTitle} savedSlug={tour?.slug} />
@@ -211,15 +240,15 @@ export function AdminTourForm({
                   defaultValue={tour?.days ?? 6} className="field" />
               </div>
               <div>
-                <label htmlFor="groupSize" className="field-label">Group size</label>
+                <label htmlFor="groupSize" className="field-label">{isPrivate ? "Ideal for" : "Group size"}</label>
                 <input id="groupSize" name="groupSize" defaultValue={tour?.groupSize ?? ""}
-                  placeholder="16–26 guests" className="field" />
+                  placeholder={isPrivate ? "2–6 guests" : "16–26 guests"} className="field" />
               </div>
               <div>
-                <label htmlFor="bookingCutoffDays" className="field-label">Close bookings (days before)</label>
+                <label htmlFor="bookingCutoffDays" className="field-label">{isPrivate ? "Book at least (days ahead)" : "Close bookings (days before)"}</label>
                 <input id="bookingCutoffDays" name="bookingCutoffDays" type="number" min="0" max="365"
                   defaultValue={tour?.bookingCutoffDays ?? 0} className="field" aria-describedby="bookingCutoffDays-hint" />
-                <p id="bookingCutoffDays-hint" className="admin-field-hint">0 keeps a date open until the day it departs.</p>
+                <p id="bookingCutoffDays-hint" className="admin-field-hint">{isPrivate ? "Earliest travel date is this many days from today." : "0 keeps a date open until the day it departs."}</p>
               </div>
             </div>
           </div>
@@ -227,7 +256,7 @@ export function AdminTourForm({
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label htmlFor="price" className="field-label">Adult price (INR)</label>
+                <label htmlFor="price" className="field-label">{isPrivate ? "Standard adult price (INR)" : "Adult price (INR)"}</label>
                 <input id="price" name="price" type="number" min="0" required
                   defaultValue={tour?.price ?? 0} className="field" />
                 <p className="admin-field-hint">10 years and up.</p>
@@ -307,8 +336,27 @@ export function AdminTourForm({
       </section>
 
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
-      <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName} />
-      <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary} />
+      <AdminTourTiers isPrivate={isPrivate} tiers={tour?.tiers} nights={tour?.nights ?? 5} library={hotelLibrary}
+        destinationName={tour?.destinationName ?? ""}
+        standard={<>
+          <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName}
+            title={isPrivate ? "Standard itinerary" : "Itinerary"} />
+          <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary}
+            title={isPrivate ? "Standard hotels & stays" : "Hotels & stays"} />
+        </>} />
+
+      <section className="admin-form-panel">
+        <h2 className="text-base font-medium text-(--studio-text)">Itinerary PDF</h2>
+        <p className="mt-1 text-sm text-stone-600">
+          Optional photos for the downloadable itinerary. Without them the PDF uses the standard Hidden Miles artwork.
+        </p>
+        <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <OptionalPhotoField name="pdfCover" label="Cover page" initialValue={tour?.pdfCover}
+            hint="Fills the whole first page (A4 portrait). Use a tall photo or a finished cover design, 1240 × 1754 px or larger." />
+          <OptionalPhotoField name="pdfBackImage" label="Last page photo" initialValue={tour?.pdfBackImage}
+            hint="Shown on the closing page, behind the contact details." />
+        </div>
+      </section>
 
     </AdminAuthoringForm>
   );

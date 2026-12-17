@@ -16,6 +16,7 @@ import {
   MessageSquareQuote,
   Package,
   Percent,
+  Settings,
   Sparkles,
   Ticket,
   TrendingUp,
@@ -60,6 +61,7 @@ const sections: NavSection[] = [
       { href: "/admin/pages", label: "Pages", icon: FileText },
       { href: "/admin/blocks", label: "Block library", icon: Library },
       { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
 ];

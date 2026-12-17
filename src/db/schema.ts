@@ -3,6 +3,7 @@ import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
 import type { TourHotel } from "@/lib/tour-hotels";
 import type { BookingAddon } from "@/lib/pricing";
+import type { TourTier } from "@/lib/tour-tiers";
 import {
   bigint,
   boolean,
@@ -67,6 +68,13 @@ export const tours = mysqlTable(
     groupSize: varchar("group_size", { length: 80 }).notNull().default(""),
     /** Online booking for a date closes this many days before it departs (0 = open until the day). */
     bookingCutoffDays: int("booking_cutoff_days", { unsigned: true }).notNull().default(0),
+    /** Group tours run on fixed departures; private tours are bookable any day in Standard/Deluxe/Premium tiers. */
+    tourType: mysqlEnum("tour_type", ["group", "private"]).notNull().default("group"),
+    /** Private tours: the Deluxe and Premium tiers. Standard uses the package's own price, itinerary and hotels. */
+    tiers: json("tiers").$type<TourTier[]>(),
+    /** Itinerary PDF: full-page cover photo and closing-page photo. */
+    pdfCover: varchar("pdf_cover", { length: 1000 }),
+    pdfBackImage: varchar("pdf_back_image", { length: 1000 }),
     summary: text("summary").notNull(),
     highlights: json("highlights").$type<string[]>().notNull(),
     inclusions: json("inclusions").$type<string[]>().notNull(),
@@ -305,6 +313,13 @@ export const settings = mysqlTable("settings", {
     .onUpdateNow(),
 });
 
+/** Editable site-wide values, e.g. the itinerary terms and notification settings. */
+export const siteOptions = mysqlTable("site_options", {
+  optionKey: varchar("option_key", { length: 64 }).primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+});
+
 export const tourDepartures = mysqlTable(
   "tour_departures",
   {
@@ -363,6 +378,10 @@ export const bookings = mysqlTable(
     paymentMethod: varchar("payment_method", { length: 40 }),
     paymentPlan: varchar("payment_plan", { length: 20 }),
     paidAmount: int("paid_amount", { unsigned: true }).notNull().default(0),
+    /** Private tours: standard, deluxe or premium. */
+    tier: varchar("tier", { length: 20 }),
+    /** When the pre-trip reminder email went out. */
+    reminderSentAt: timestamp("reminder_sent_at"),
     notes: text("notes"),
     status: mysqlEnum("status", ["pending", "confirmed", "cancelled"])
       .notNull()

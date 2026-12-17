@@ -42,6 +42,7 @@ import { parseTourHotels, withLibraryFields, type TourHotel } from "@/lib/tour-h
 import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
 import { parseItineraryDayFields } from "@/lib/itinerary-day";
+import { tierLabels, type TourTier } from "@/lib/tour-tiers";
 import {
   ensureContentSeeded,
   markContentSeeded,
@@ -287,25 +288,18 @@ export async function logoutAction() {
 
 type TourSaveMode = "publish" | "draft";
 
-/** Read the package form. Drafts may leave out the destination, cover photo and departure cities. */
-async function readTourForm(db: AppDb, formData: FormData, id: string, mode: TourSaveMode) {
-  const strict = mode === "publish";
-  const title = getString(formData, "title");
-  if (!title) throw new FieldError("title", strict ? "Package title is required." : "Give the package a title to save a draft.");
-  const destinationSlug = getString(formData, "destinationSlug");
-  if (strict && !destinationSlug) throw new FieldError("destinationSlug", "Choose a destination.");
-
-  const days = formData.getAll("itineraryDay").map(String);
-  const itineraryTitles = formData.getAll("itineraryTitle").map(String);
-  const itineraryBadges = formData.getAll("itineraryBadges").map(String);
-  const itineraryFields = formData.getAll("itineraryFields").map(String);
-  const itinerary = itineraryTitles.flatMap((rawTitle, index) => {
+function readItinerary(formData: FormData, prefix: string, strict: boolean) {
+  const days = formData.getAll(`${prefix}itineraryDay`).map(String);
+  const itineraryTitles = formData.getAll(`${prefix}itineraryTitle`).map(String);
+  const itineraryBadges = formData.getAll(`${prefix}itineraryBadges`).map(String);
+  const itineraryFields = formData.getAll(`${prefix}itineraryFields`).map(String);
+  return itineraryTitles.flatMap((rawTitle, index) => {
     const title = rawTitle.trim();
     const fields = parseItineraryDayFields(itineraryFields[index] ?? "");
     const badges = parseItineraryBadges(itineraryBadges[index] ?? "");
     if (!title) {
       const hasContent = Object.values(fields).some((value) => Array.isArray(value) ? value.length : Boolean(value));
-      if (strict && (hasContent || badges.length)) throw new FieldError("itineraryTitle", `Add a title for itinerary day ${index + 1}.`);
+      if (strict && (hasContent || badges.length)) throw new FieldError(`${prefix}itineraryTitle`, `Add a title for itinerary day ${index + 1}.`);
       return [];
     }
     return [{
@@ -316,6 +310,42 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
       manualBadges: itineraryBadges[index] !== "",
     }];
   });
+}
+
+/** Private tours: Deluxe and Premium from the `tier_<key>_` fields. */
+async function readTiers(db: AppDb, formData: FormData, strict: boolean): Promise<TourTier[]> {
+  const tiers: TourTier[] = [];
+  for (const key of ["deluxe", "premium"] as const) {
+    const prefix = `tier_${key}_`;
+    const enabled = getBoolean(formData, `${prefix}enabled`);
+    const price = Math.max(0, Math.round(getNumber(formData, `${prefix}price`)));
+    if (strict && enabled && !price) throw new FieldError(`${prefix}price`, `Add a price for the ${tierLabels[key]} tier, or switch it off.`);
+    const optional = (name: string) => {
+      const raw = getString(formData, `${prefix}${name}`);
+      const value = raw ? Number(raw) : NaN;
+      return Number.isFinite(value) ? Math.max(0, Math.round(value)) : undefined;
+    };
+    tiers.push({
+      key, enabled, price,
+      childPrice: optional("childPrice"),
+      oldPrice: optional("oldPrice"),
+      itinerary: readItinerary(formData, prefix, strict && enabled),
+      hotels: await withCurrentLibraryHotels(db, parseTourHotels(getString(formData, `${prefix}hotels`))),
+    });
+  }
+  return tiers;
+}
+
+/** Read the package form. Drafts may leave out the destination, cover photo and departure cities. */
+async function readTourForm(db: AppDb, formData: FormData, id: string, mode: TourSaveMode) {
+  const strict = mode === "publish";
+  const title = getString(formData, "title");
+  if (!title) throw new FieldError("title", strict ? "Package title is required." : "Give the package a title to save a draft.");
+  const destinationSlug = getString(formData, "destinationSlug");
+  if (strict && !destinationSlug) throw new FieldError("destinationSlug", "Choose a destination.");
+
+  const itinerary = readItinerary(formData, "", strict);
+  const tourType = getString(formData, "tourType") === "private" ? "private" : "group";
 
   const oldPriceRaw = getString(formData, "oldPrice");
   const oldPrice = oldPriceRaw ? Number(oldPriceRaw) : undefined;
@@ -334,6 +364,13 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   const gallery = parseGallery(getString(formData, "gallery"));
   const mobileImageInput = getString(formData, "mobileImage");
   const mobileImage = mediaPathPattern.test(mobileImageInput) ? mobileImageInput : undefined;
+  const optionalPhoto = (name: string) => {
+    const value = getString(formData, name);
+    return mediaPathPattern.test(value) ? value : undefined;
+  };
+  const pdfCover = optionalPhoto("pdfCover");
+  const pdfBackImage = optionalPhoto("pdfBackImage");
+  const tiers = tourType === "private" ? await readTiers(db, formData, strict) : [];
 
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
@@ -371,6 +408,10 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     departure: "", // Shown on cards from departure dates (see loadTours), not edited here.
     groupSize: getString(formData, "groupSize"),
     bookingCutoffDays: Math.min(365, Math.max(0, Math.floor(getNumber(formData, "bookingCutoffDays")) || 0)),
+    tourType,
+    tiers,
+    pdfCover,
+    pdfBackImage,
     summary: summary.text,
     highlights: highlights.text,
     inclusions: inclusions.text,
@@ -386,7 +427,9 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   };
 
   await requireSavedPhotos(data.image, data.contentBlocks ?? [],
-    [...hotels.flatMap((hotel) => hotel.photos), ...itinerary.flatMap((day) => day.photos ?? []), ...gallery, ...(mobileImage ? [mobileImage] : [])]);
+    [...hotels.flatMap((hotel) => hotel.photos), ...itinerary.flatMap((day) => day.photos ?? []), ...gallery, ...(mobileImage ? [mobileImage] : []),
+      ...tiers.flatMap((tier) => [...tier.hotels.flatMap((hotel) => hotel.photos), ...tier.itinerary.flatMap((day) => day.photos ?? [])]),
+      ...(pdfCover ? [pdfCover] : []), ...(pdfBackImage ? [pdfBackImage] : [])]);
   return { data, status: existing?.status };
 }
 

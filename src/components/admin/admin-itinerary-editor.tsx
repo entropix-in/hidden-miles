@@ -16,7 +16,8 @@ function fieldsOf(day: ItineraryDay): ItineraryDayFields {
   return { layout, description, morning, afternoon, evening, timeLine, bullets, sightseeing, stat, overnight, photos };
 }
 
-function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
+function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove, prefix }: {
+  prefix: string;
   day: DayDraft;
   open: boolean;
   onToggle: () => void;
@@ -29,10 +30,10 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
 
   return (
     <li className="admin-itinerary-day" data-open={open || undefined}>
-      <input type="hidden" name="itineraryDay" value={day.day} />
-      <input type="hidden" name="itineraryTitle" value={day.title} />
-      <input type="hidden" name="itineraryFields" value={JSON.stringify(fieldsOf(day))} />
-      <input type="hidden" name="itineraryBadges" value={automatic ? "" : JSON.stringify(badges)} />
+      <input type="hidden" name={`${prefix}itineraryDay`} value={day.day} />
+      <input type="hidden" name={`${prefix}itineraryTitle`} value={day.title} />
+      <input type="hidden" name={`${prefix}itineraryFields`} value={JSON.stringify(fieldsOf(day))} />
+      <input type="hidden" name={`${prefix}itineraryBadges`} value={automatic ? "" : JSON.stringify(badges)} />
       <h3>
         <button type="button" className="admin-day-toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}>
           <span className="admin-day-number">Day {day.day}</span>
@@ -70,7 +71,11 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove }: {
   );
 }
 
-export function AdminItineraryEditor({ initialDays = [], destinationName = "" }: { initialDays?: ItineraryDay[]; destinationName?: string }) {
+export function AdminItineraryEditor({ initialDays = [], destinationName = "", prefix = "", title = "Itinerary", help = "The same days appear on the website and in the downloadable PDF." }: {
+  initialDays?: ItineraryDay[]; destinationName?: string;
+  /** Field-name prefix, for a private tour's Deluxe and Premium itineraries. */
+  prefix?: string; title?: string; help?: string;
+}) {
   const id = useId();
   const nextId = useRef(Math.max(initialDays.length, 1));
   const [days, setDays] = useState<DayDraft[]>(() =>
@@ -84,15 +89,15 @@ export function AdminItineraryEditor({ initialDays = [], destinationName = "" }:
     setDays((current) => [...current, { key, day: (current.at(-1)?.day ?? 0) + 1, title: "", description: "" }]);
     setOpen(key);
     requestAnimationFrame(() =>
-      document.querySelector<HTMLInputElement>("[data-itinerary] [data-open] input:not([type=hidden])")?.focus());
+      document.querySelector<HTMLInputElement>(`[data-itinerary="${prefix}"] [data-open] input:not([type=hidden])`)?.focus());
   }
 
   return (
-    <section className="admin-form-panel" data-itinerary>
+    <section className="admin-form-panel" data-itinerary={prefix}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-medium">Itinerary</h2>
-          <p className="admin-editor-help">The same days appear on the website and in the downloadable PDF.</p>
+          <h2 className="text-base font-medium">{title}</h2>
+          <p className="admin-editor-help">{help}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <AdminItineraryPdfPreview days={days} destinationName={destinationName} />
@@ -104,7 +109,7 @@ export function AdminItineraryEditor({ initialDays = [], destinationName = "" }:
       {days.length ? (
         <ol className="admin-itinerary-days">
           {days.map((day) => (
-            <ItineraryDayCard key={day.key} day={day} open={open === day.key}
+            <ItineraryDayCard key={day.key} prefix={prefix} day={day} open={open === day.key}
               onToggle={() => setOpen(open === day.key ? null : day.key)}
               onUpdate={(update) => setDays((current) => current.map((item) => item.key === day.key ? update(item) : item))}
               onRemove={() => {
