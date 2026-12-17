@@ -79,7 +79,9 @@ export function leadDays(tour: Pick<Tour, "bookingCutoffDays">) {
 
 /** First bookable date (YYYY-MM-DD, UTC calendar) for a private tour. */
 export function earliestPrivateDate(minDays: number, today = new Date()) {
-  const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+  // Calendar day in India (the business's timezone), not the server's.
+  const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(today);
+  const date = new Date(`${indiaDay}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + Math.max(1, minDays));
   return date.toISOString().slice(0, 10);
 }
