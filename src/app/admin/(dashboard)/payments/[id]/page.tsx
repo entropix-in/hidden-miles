@@ -148,7 +148,7 @@ export default async function AdminPaymentDetailPage({ params, searchParams }: {
             ) : (
               <p className="admin-editor-help mt-2">
                 No webhook events recorded for this transaction yet. Add the Razorpay webhook URL
-                <code className="mx-1 font-medium">/api/payments/razorpay/webhook</code>
+                <code className="mx-1 font-medium">https://thehiddenmiles.com/webhook/razorpay</code>
                 to receive payment, refund and failure events here.
               </p>
             )}
