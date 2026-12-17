@@ -6,6 +6,7 @@ import {
   BedDouble,
   CalendarCheck,
   ChevronDown,
+  CreditCard,
   FileText,
   Handshake,
   Inbox,
@@ -17,6 +18,7 @@ import {
   Percent,
   Sparkles,
   Ticket,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -33,6 +35,8 @@ const sections: NavSection[] = [
     label: "Sales",
     links: [
       { href: "/admin/bookings", label: "Booking requests", icon: Ticket },
+      { href: "/admin/payments", label: "Payments", icon: CreditCard },
+      { href: "/admin/reports", label: "Reports", icon: TrendingUp },
       { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
       { href: "/admin/departures", label: "Departures", icon: CalendarCheck },
       { href: "/admin/discounts", label: "Discounts", icon: Percent },

@@ -98,8 +98,45 @@ export type TourBooking = {
   discountName?: string;
   discountCode?: string;
   discountAmount: number;
+  paymentOrderId?: string;
+  paymentId?: string;
+  paymentMethod?: string;
+  paymentPlan?: "25" | "full" | "emi";
+  paidAmount?: number;
   notes?: string;
   status: BookingStatus;
+  createdAt: number;
+};
+
+export type AdminPaymentTransaction = {
+  _id: string;
+  provider: string;
+  orderId?: string;
+  paymentId?: string;
+  bookingId?: string;
+  status: string;
+  amount: number;
+  refundedAmount: number;
+  currency: string;
+  method?: string;
+  email?: string;
+  phone?: string;
+  description?: string;
+  notes?: Record<string, string>;
+  lastEvent?: string;
+  refundId?: string;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type AdminPaymentEvent = {
+  _id: string;
+  eventId?: string;
+  eventType: string;
+  paymentId?: string;
+  orderId?: string;
+  signatureVerified: boolean;
+  payload?: unknown;
   createdAt: number;
 };
 

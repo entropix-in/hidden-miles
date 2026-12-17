@@ -28,6 +28,7 @@ import { fallbackDepartures } from "@/lib/tour-departures";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
 import { AddonIconView } from "@/components/site/addon-icon";
 import { DepartureCalendar } from "@/components/site/departure-calendar";
+import { openRazorpayCheckout } from "@/lib/razorpay-client";
 import type { TourAddon } from "@/lib/addons";
 import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
 
@@ -148,7 +149,6 @@ export function BookingFlow({
   const [promoStatus, setPromoStatus] = useState<"idle" | "checking" | "error">("idle");
   const [promoError, setPromoError] = useState("");
   const [plan, setPlan] = useState("25");
-  const [method, setMethod] = useState("UPI");
   const [agree, setAgree] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -225,28 +225,90 @@ export function BookingFlow({
   async function submitBooking() {
     setStatus("sending");
     setErrorMessage("");
+    const bookingPayload = {
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone,
+      originCity: lead.originCity,
+      originState: lead.originState,
+      notes: lead.requests,
+      city,
+      addons: quote.addons.map((addon) => addon.id),
+      promoCode: promoWrongDate ? "" : promoRule?.code ?? "",
+      tourSlug: tour.slug,
+      tourTitle: tour.title,
+      departureId: selectedDate?._id?.startsWith("fallback")
+        ? ""
+        : selectedDate?._id,
+      travellers,
+      adults,
+      children,
+      plan,
+    };
+
     try {
+      const orderResponse = await fetch("/api/payments/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bookingPayload),
+      });
+      const orderData = (await orderResponse.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        requiresAuth?: boolean;
+        keyId?: string;
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        orderToken?: string;
+      };
+
+      if (orderResponse.status === 401 || orderData.requiresAuth) {
+        setStatus("idle");
+        router.push(
+          `/login?next=${encodeURIComponent(
+            window.location.pathname + window.location.search,
+          )}`,
+        );
+        return;
+      }
+
+      if (
+        !orderResponse.ok ||
+        !orderData.ok ||
+        !orderData.keyId ||
+        !orderData.orderId ||
+        !orderData.amount ||
+        !orderData.currency ||
+        !orderData.orderToken
+      ) {
+        throw new Error(orderData.error || "We could not start the payment. Please try again.");
+      }
+
+      const payment = await openRazorpayCheckout({
+        keyId: orderData.keyId,
+        orderId: orderData.orderId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "Hidden Miles",
+        description: `${tour.title} · ${travellerSummary}`,
+        prefill: {
+          name: lead.name,
+          email: lead.email,
+          contact: lead.phone,
+        },
+        notes: { tour: tour.slug, plan },
+      });
+
       const response = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: lead.name,
-          email: lead.email,
-          phone: lead.phone,
-          originCity: lead.originCity,
-          originState: lead.originState,
-          notes: lead.requests,
-          city,
-          addons: quote.addons.map((addon) => addon.id),
-          promoCode: promoWrongDate ? "" : promoRule?.code ?? "",
-          tourSlug: tour.slug,
-          tourTitle: tour.title,
-          departureId: selectedDate?._id?.startsWith("fallback")
-            ? ""
-            : selectedDate?._id,
-          travellers,
-          adults,
-          children,
+          ...bookingPayload,
+          razorpayOrderId: payment.razorpay_order_id,
+          razorpayPaymentId: payment.razorpay_payment_id,
+          razorpaySignature: payment.razorpay_signature,
+          razorpayOrderToken: orderData.orderToken,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -257,6 +319,7 @@ export function BookingFlow({
       };
 
       if (response.status === 401 || data.requiresAuth) {
+        setStatus("idle");
         router.push(
           `/login?next=${encodeURIComponent(
             window.location.pathname + window.location.search,
@@ -957,67 +1020,6 @@ export function BookingFlow({
                   </div>
                 </SectionCard>
 
-                <SectionCard title="Payment method">
-                  <div className="flex flex-wrap gap-2">
-                    {["UPI", "Card", "Net banking", "Wallet"].map((item) => (
-                      <button
-                        key={item}
-                        type="button"
-                        onClick={() => setMethod(item)}
-                        className={cn(
-                          "rounded-[14px] border-[1.5px] px-5 py-3 text-sm font-semibold transition",
-                          method === item
-                            ? "border-ink bg-ink text-paper"
-                            : "border-sand-300 bg-paper text-ink",
-                        )}
-                      >
-                        {item}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="mt-4 flex flex-col items-center gap-5 rounded-[20px] bg-sand-100 p-5 sm:flex-row">
-                    <div className="grid h-[148px] w-[148px] shrink-0 grid-cols-7 gap-0.5 rounded-[14px] border border-sand-300 bg-paper p-4">
-                      {Array.from({ length: 49 }).map((_, index) => (
-                        <span
-                          key={index}
-                          className={cn(
-                            "rounded-[2px]",
-                            (index * 7 + index) % 3 === 0 ||
-                              [0, 1, 2, 7, 14, 6, 13, 20, 42, 43, 44, 35, 28].includes(
-                                index,
-                              )
-                              ? "bg-ink"
-                              : "bg-transparent",
-                          )}
-                        />
-                      ))}
-                    </div>
-                    <div>
-                      <p className="type-title text-ink">Scan with any UPI app</p>
-                      <p className="type-small mt-2 text-navy-700">
-                        GPay, PhonePe, Paytm or your bank app. The page updates as
-                        soon as the payment goes through.
-                      </p>
-                      <div className="mt-4 flex flex-wrap items-end gap-2">
-                        <div className="min-w-[180px] flex-1">
-                          <label htmlFor="upi-id" className="field-label">
-                            Or enter your UPI ID
-                          </label>
-                          <input
-                            id="upi-id"
-                            placeholder="you@okhdfc"
-                            className="field"
-                          />
-                        </div>
-                        <button type="button" className="btn btn-outline">
-                          Verify
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </SectionCard>
-
                 <SectionCard
                   title="Billing & GST"
                   subtitle="Optional — add your GSTIN to claim input credit."
@@ -1064,7 +1066,7 @@ export function BookingFlow({
                     {status === "sending" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : null}
-                    Pay {formatINR(payNow)} securely
+                    Pay {formatINR(payNow)} now
                     <span className="btn-dot">→</span>
                   </button>
                 </div>

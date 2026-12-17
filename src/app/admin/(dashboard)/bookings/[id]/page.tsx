@@ -56,6 +56,26 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
                 <div><dt>Guests</dt><dd>{booking.travellers}</dd></div>
                 {booking.city && <div><dt>Joining from</dt><dd>{booking.city}</dd></div>}
                 <div><dt>Amount</dt><dd>{booking.amount ? formatINR(booking.amount) : "On request"}</dd></div>
+                {booking.paidAmount ? (
+                  <div>
+                    <dt>Paid now</dt>
+                    <dd>
+                      {formatINR(booking.paidAmount)}
+                      {booking.paymentPlan
+                        ? ` · ${{ "25": "25% deposit", full: "Full payment", emi: "6-month EMI" }[booking.paymentPlan]}`
+                        : ""}
+                    </dd>
+                  </div>
+                ) : null}
+                {booking.paymentId ? (
+                  <div>
+                    <dt>Payment</dt>
+                    <dd>
+                      {booking.paymentMethod ? `${booking.paymentMethod.toUpperCase()} · ` : ""}
+                      <span className="wrap-anywhere">{booking.paymentId}</span>
+                    </dd>
+                  </div>
+                ) : null}
               </dl>
             </section>
 

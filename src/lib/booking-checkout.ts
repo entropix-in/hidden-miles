@@ -1,0 +1,242 @@
+import "server-only";
+import { and, eq, ne, sum } from "drizzle-orm";
+import type { AppDb } from "@/db";
+import { bookings, tourDepartures, tours } from "@/db/schema";
+import { dbErrorMessage } from "@/db";
+import { departureAvailability } from "@/lib/departure-availability";
+import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discounts";
+import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pricing";
+import { resolveTourCities } from "@/lib/tour-cities";
+import type { SessionUser } from "@/lib/user-auth";
+
+export type BookingPlan = "25" | "full" | "emi";
+
+export type BookingPayload = {
+  tourSlug?: string;
+  tourTitle?: string;
+  departureId?: string | number;
+  name?: string;
+  email?: string;
+  phone?: string;
+  travellers?: string | number;
+  adults?: string | number;
+  children?: string | number;
+  notes?: string;
+  city?: string;
+  originCity?: string;
+  originState?: string;
+  addons?: unknown;
+  promoCode?: string;
+  plan?: string;
+  company?: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  razorpaySignature?: string;
+  razorpayOrderToken?: string;
+};
+
+export type PreparedBooking = {
+  tourSlug: string;
+  tourTitle: string;
+  departureId: number | null;
+  startDate: string | null;
+  name: string;
+  email: string;
+  phone: string;
+  notes: string;
+  cityName: string | null;
+  originCity: string;
+  originState: string;
+  travellers: number;
+  adults: number;
+  children: number;
+  addons: BookingAddon[];
+  discountId: number | null;
+  discountName: string | null;
+  discountCode: string | null;
+  discountAmount: number;
+  total: number;
+  plan: BookingPlan;
+  payNow: number;
+};
+
+export type PrepareBookingResult =
+  | { ok: true; booking: PreparedBooking }
+  | { ok: false; status: number; error: string };
+
+export function cleanField(value: unknown, max = 500) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+export function paymentSchedule(total: number, rawPlan?: unknown) {
+  const plan: BookingPlan = rawPlan === "full" || rawPlan === "emi" ? rawPlan : "25";
+  const due = Math.round(total * 0.25);
+  const fullPayment = Math.round(total * 0.98);
+  const emi = Math.round(total / 6);
+  const payNow = plan === "full" ? fullPayment : plan === "emi" ? emi : due;
+  return { plan, due, fullPayment, emi, payNow: Math.max(0, payNow) };
+}
+
+export async function prepareBooking(
+  db: AppDb,
+  payload: BookingPayload,
+  user: SessionUser,
+): Promise<PrepareBookingResult> {
+  const fail = (status: number, error: string): PrepareBookingResult => ({ ok: false, status, error });
+
+  const name = cleanField(payload.name, 120);
+  const email = cleanField(payload.email, 190).toLowerCase();
+  const phone = cleanField(payload.phone, 40);
+  const notes = cleanField(payload.notes, 2000);
+  const tourSlug = cleanField(payload.tourSlug, 190);
+  const tourTitle = cleanField(payload.tourTitle, 190);
+  const originCity = cleanField(payload.originCity, 120);
+  const originState = cleanField(payload.originState, 120);
+  const rawTravellers = Math.min(20, Math.max(1, Number(payload.travellers) || 1));
+  const hasTravellerBreakdown = payload.adults !== undefined || payload.children !== undefined;
+  const adults = hasTravellerBreakdown ? Math.min(20, Math.max(1, Number(payload.adults) || 1)) : rawTravellers;
+  const children = hasTravellerBreakdown ? Math.min(20, Math.max(0, Number(payload.children) || 0)) : 0;
+  const travellers = hasTravellerBreakdown ? Math.min(60, adults + children) : rawTravellers;
+
+  const leadName = name || user.name;
+  const leadEmail = email || user.email;
+  const leadPhone = phone || user.phone;
+
+  if (!tourSlug) return fail(400, "Tour package is missing.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail)) return fail(400, "Please enter a valid email address.");
+  if (!leadName || leadPhone.replace(/\D/g, "").length < 8) {
+    return fail(400, "Please share your name and a valid phone number.");
+  }
+  if (!originCity || !originState) {
+    return fail(400, "Please share the city and state you are travelling from.");
+  }
+
+  try {
+    const [tour] = await db
+      .select({
+        title: tours.title,
+        price: tours.price,
+        childPrice: tours.childPrice,
+        addons: tours.addons,
+        departureCities: tours.departureCities,
+        bookingCutoffDays: tours.bookingCutoffDays,
+      })
+      .from(tours)
+      .where(eq(tours.slug, tourSlug))
+      .limit(1);
+    if (!tour) return fail(404, "That tour package is no longer available.");
+
+    const promoCode = normalizeCode(payload.promoCode);
+    const discountRows = await availableDiscounts(db, tourSlug, promoCode || undefined);
+    if (promoCode && !discountRows.some((row) => row.code === promoCode)) {
+      return fail(409, `The code ${promoCode} is no longer valid for this tour. Remove it and try again.`);
+    }
+
+    let departureId: number | null = null;
+    let startDate: string | null = null;
+    let adultFare = Number(tour.price ?? 0);
+    const rawDepartureId = Number(payload.departureId);
+    if (Number.isInteger(rawDepartureId) && rawDepartureId > 0) {
+      const [departure] = await db
+        .select()
+        .from(tourDepartures)
+        .where(and(eq(tourDepartures.id, rawDepartureId), eq(tourDepartures.tourSlug, tourSlug)))
+        .limit(1);
+      if (!departure) return fail(404, "That departure is no longer available.");
+
+      const [booked] = await db
+        .select({ travellers: sum(bookings.travellers) })
+        .from(bookings)
+        .where(and(eq(bookings.departureId, rawDepartureId), ne(bookings.status, "cancelled")));
+
+      const seatsLeft = Number(departure.capacity) - Number(booked?.travellers ?? 0);
+      const availability = departureAvailability({
+        startDate: String(departure.startDate),
+        seatsLeft,
+        bookingOpensOn: departure.bookingOpensOn,
+        bookingPaused: departure.bookingPaused,
+      }, Number(tour.bookingCutoffDays), new Date().toISOString().slice(0, 10));
+      if (!availability.bookable && availability.availability !== "soldout") {
+        return fail(
+          409,
+          availability.availability === "upcoming"
+            ? `${availability.availabilityLabel} for this date. Please pick another date or call us.`
+            : "This date is not taking online bookings. Please pick another date or call us.",
+        );
+      }
+      if (seatsLeft < travellers) {
+        return fail(
+          409,
+          seatsLeft > 0
+            ? `Only ${seatsLeft} ${seatsLeft === 1 ? "seat is" : "seats are"} left on this date.`
+            : "This departure is sold out. Please pick another date.",
+        );
+      }
+      departureId = Number(departure.id);
+      startDate = String(departure.startDate);
+      adultFare = Number(departure.price);
+    }
+
+    const discountRules = discountsForDeparture(
+      await toDiscountRules(db, discountRows),
+      departureId ? String(departureId) : undefined,
+    );
+    if (promoCode && !discountRules.some((rule) => rule.code === promoCode)) {
+      return fail(409, `The code ${promoCode} is not valid on this date. Remove it or pick another date.`);
+    }
+
+    const requestedCity = cleanField(payload.city, 120);
+    const city = resolveTourCities(tour.departureCities).find((item) => item.name === requestedCity);
+    if (requestedCity && !city) {
+      return fail(400, "That departure city is not offered for this tour.");
+    }
+
+    const childFare = tour.childPrice === null ? Math.round(adultFare * 0.75) : Number(tour.childPrice);
+    const selectedAddonIds = Array.isArray(payload.addons)
+      ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
+      : [];
+    const quote = quoteBooking({
+      adultFare,
+      childFare,
+      adults,
+      children,
+      addons: tour.addons ?? [],
+      selectedAddonIds,
+      discounts: discountRules,
+    });
+    const total = Math.max(0, quote.total);
+    const discount = quote.discount;
+    const schedule = paymentSchedule(total, payload.plan);
+
+    return {
+      ok: true,
+      booking: {
+        tourSlug,
+        tourTitle: tourTitle || tour.title || tourSlug,
+        departureId,
+        startDate,
+        name: leadName,
+        email: leadEmail,
+        phone: leadPhone,
+        notes,
+        cityName: city?.name ?? null,
+        originCity,
+        originState,
+        travellers,
+        adults,
+        children,
+        addons: quote.addons,
+        discountId: discount ? Number(discount.rule.id) : null,
+        discountName: discount?.rule.name ?? null,
+        discountCode: discount?.rule.code ?? null,
+        discountAmount: discount?.amount ?? 0,
+        total,
+        plan: schedule.plan,
+        payNow: schedule.payNow,
+      },
+    };
+  } catch (error) {
+    console.error("[hidden-miles] failed to prepare booking quote", error instanceof Error ? error.message : error);
+    return fail(500, dbErrorMessage(error));
+  }
+}
