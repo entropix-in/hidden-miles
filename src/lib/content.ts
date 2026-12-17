@@ -434,6 +434,7 @@ function mapBooking(row: BookingRow): TourBooking {
     paymentMethod: row.paymentMethod ?? undefined,
     paymentPlan: (row.paymentPlan as TourBooking["paymentPlan"]) ?? undefined,
     paidAmount: Number(row.paidAmount ?? 0),
+    tier: row.tier ?? undefined,
     notes: row.notes ?? undefined,
     status: row.status,
     createdAt: row.createdAt.getTime(),

@@ -46,7 +46,8 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
                 <AdminDeparturePackage tour={{ ...departurePackage(source), title: booking.tourTitle || source.title }} details />
               ) : <p>{booking.tourTitle || booking.tourSlug}</p>}
               <dl className="admin-booking-facts">
-                <div><dt>Departure</dt><dd>
+                {booking.tier ? <div><dt>Private tour</dt><dd className="capitalize">{booking.tier}</dd></div> : null}
+                <div><dt>{booking.tier ? "Travel date" : "Departure"}</dt><dd>
                   {booking.departureId ? (
                     <Link href={`/admin/departures/${booking.departureId}`} className="admin-data-link">
                       {booking.startDate ? dateLabel(booking.startDate) : "View date"} <ArrowRight size={14} aria-hidden />
@@ -62,7 +63,7 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
                     <dd>
                       {formatINR(booking.paidAmount)}
                       {booking.paymentPlan
-                        ? ` · ${{ "25": "25% deposit", full: "Full payment", emi: "6-month EMI" }[booking.paymentPlan]}`
+                        ? ` · ${({ "25": "25% deposit", "50": "50% deposit", full: "Full payment", emi: "6-month EMI" } as Record<string, string>)[booking.paymentPlan] ?? booking.paymentPlan}`
                         : ""}
                     </dd>
                   </div>

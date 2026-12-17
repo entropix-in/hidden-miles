@@ -344,7 +344,7 @@ export function sitePageTemplates({ destinations, experiences }: Photos): PageTe
             faq("Can you customise an existing tour?", "Yes. Every itinerary can be made private, extended or slowed down. Tell us what you'd change and we'll rework it within 24 hours."),
             faq("Do you handle visas and travel insurance?", "We guide visa documentation for every international destination and can arrange travel insurance as part of your booking."),
             faq("What if my plans change after booking?", "You can change your departure date free up to 30 days before travel. Inside 30 days, we'll always try to find a solution."),
-            faq("Is there an EMI option?", "Yes — no-cost EMI for 3 to 6 months is available on major credit cards, and longer tenures on request."),
+            faq("How can I pay?", "Reserve with 25% or 50% of the tour price, or pay in full and save 2%. UPI, cards and net banking are accepted."),
           ],
         }),
       ],
