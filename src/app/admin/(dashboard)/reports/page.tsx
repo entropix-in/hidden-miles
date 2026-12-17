@@ -244,14 +244,7 @@ export default async function AdminReportsPage({ searchParams }: {
       </div>
 
       <nav className="mt-4 rounded-xl border border-stone-200 bg-white p-4" aria-label="Report directory">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Report names · click to open</p>
-          {activeReport ? (
-            <Link href={reportsHref(rangeValue)} className="admin-text-action text-sm">
-              All reports
-            </Link>
-          ) : null}
-        </div>
+        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Report names</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link
             href={reportsHref(rangeValue)}
