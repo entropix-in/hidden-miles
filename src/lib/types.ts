@@ -92,6 +92,8 @@ export type TourBooking = {
   travellers: number;
   amount: number;
   city?: string;
+  originCity?: string;
+  originState?: string;
   addons?: BookingAddon[];
   discountName?: string;
   discountCode?: string;

@@ -22,7 +22,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/departure
     .filter((item) => item.departureId === id && item.status !== "cancelled");
 
   const header = ["Booking ID", "Status", "Lead traveller", "Phone", "Email", "Travellers", "Departure city",
-    "Add-ons", "Discount", "Discount amount", "Amount", "Notes", "Booked on"];
+    "Origin city", "Origin state", "Add-ons", "Discount", "Discount amount", "Amount", "Notes", "Booked on"];
   const rows = bookings.map((booking) => [
     booking._id,
     bookingStatusLabels[booking.status],
@@ -31,6 +31,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/departure
     booking.email,
     booking.travellers,
     booking.city ?? "",
+    booking.originCity ?? "",
+    booking.originState ?? "",
     (booking.addons ?? []).map((addon) => `${addon.title} × ${addon.quantity}`).join("; "),
     booking.discountCode ? `${booking.discountName ?? ""} (${booking.discountCode})` : booking.discountName ?? "",
     booking.discountAmount || "",

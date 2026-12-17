@@ -85,6 +85,13 @@
     text-rendering: optimizeLegibility;
   }
 
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-stone-500);
+    opacity: 0.85;
+    font-style: italic;
+  }
+
   ::selection {
     background: var(--color-gold-200);
     color: var(--color-ink);
@@ -611,7 +618,9 @@
   }
 
   .field::placeholder {
-    color: var(--color-navy-500);
+    color: var(--color-stone-500);
+    opacity: 0.85;
+    font-style: italic;
   }
 
   .field:focus {

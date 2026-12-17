@@ -502,7 +502,7 @@ export function SiteHeader({
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search tours, destinations or a feeling…"
-                  className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-ink outline-none placeholder:text-navy-500"
+                  className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-ink outline-none"
                 />
                 <button type="submit" className="btn btn-primary btn-sm h-9">
                   Search
@@ -547,7 +547,7 @@ export function SiteHeader({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search tours & destinations"
-                className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-navy-500"
+                className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
               />
             </form>
           </div>

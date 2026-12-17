@@ -84,10 +84,12 @@ export function AdminNotice({
 
 export function AdminPageHeader({
   title,
+  description,
   actionHref,
   actionLabel,
 }: {
   title: string;
+  description?: string;
   actionHref?: string;
   actionLabel?: string;
 }) {
@@ -97,6 +99,7 @@ export function AdminPageHeader({
         <h1 className="admin-page-title">
           {title}
         </h1>
+        {description ? <p className="admin-editor-help mt-1">{description}</p> : null}
       </div>
       {actionHref && actionLabel ? (
         <Link href={actionHref} className="btn-primary shrink-0">

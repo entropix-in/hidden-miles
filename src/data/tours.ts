@@ -64,7 +64,7 @@ export type Tour = {
   nights: number;
   days: number;
   price: number;
-  /** Per-child price (children aged 10 and under). Falls back to 75% of the adult price when unset. */
+  /** Per-child price (children below 10). Falls back to 75% of the adult price when unset. */
   childPrice?: number;
   oldPrice?: number;
   rating: number;

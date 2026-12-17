@@ -122,7 +122,7 @@ export default async function DestinationsPage({
             defaultValue={query}
             placeholder="Search a destination…"
             aria-label="Search a destination"
-            className="h-10 min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none placeholder:text-navy-500"
+            className="h-10 min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none"
           />
           <button type="submit" className="inline-flex h-9 items-center px-3 text-sm font-semibold text-blue-700">
             Search

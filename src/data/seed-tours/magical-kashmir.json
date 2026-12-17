@@ -1185,29 +1185,16 @@
   ],
   "departureCities": [
     {
-      "name": "Mumbai",
-      "note": "Flight included",
-      "priceDelta": 0
+      "name": "Mumbai"
     },
     {
-      "name": "Delhi",
-      "note": "Flight included",
-      "priceDelta": -2400
+      "name": "Delhi"
     },
     {
-      "name": "Bengaluru",
-      "note": "Flight included",
-      "priceDelta": 3800
+      "name": "Bengaluru"
     },
     {
-      "name": "Pune",
-      "note": "Flight via Mumbai",
-      "priceDelta": 1900
-    },
-    {
-      "name": "Join at destination",
-      "note": "Tour only · book your own flights",
-      "priceDelta": -9500
+      "name": "Pune"
     }
   ],
   "addons": [

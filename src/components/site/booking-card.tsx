@@ -19,6 +19,7 @@ import { cn, formatINR } from "@/lib/utils";
 import { useScrollingSticky } from "@/lib/use-scrolling-sticky";
 import type { TourCity } from "@/lib/tour-cities";
 import { Select } from "@/components/ui/select";
+import { DepartureCalendar } from "@/components/site/departure-calendar";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -70,20 +71,11 @@ export function BookingCard({
   const [children, setChildren] = useState(1);
 
   const selected = allDates.find((date) => date._id === selectedId) ?? allDates[0];
-  const cityOption =
-    cities.find((item) => item.name === city) ??
-    cities[0] ?? { name: "", note: "", priceDelta: 0 };
-  const adultPrice = (selected?.price ?? basePrice) + cityOption.priceDelta;
+  const cityOption = cities.find((item) => item.name === city) ?? cities[0];
+  const adultPrice = selected?.price ?? basePrice;
   const childPrice = childPriceSetting ?? Math.round(adultPrice * 0.75);
   const travellers = adults + children;
   const total = adultPrice * adults + childPrice * children;
-
-  const landOnly = /tour only|no flight|land-only/i.test(cityOption.note);
-  const cityHint = landOnly
-    ? "Land-only package · no flights included"
-    : cityOption.priceDelta === 0
-      ? null
-      : `${cityOption.priceDelta > 0 ? "Add" : "Less"} ${formatINR(Math.abs(cityOption.priceDelta))} · return flights included`;
 
   const bookingParams = new URLSearchParams();
   if (selected) bookingParams.set("date", selected.startDate);
@@ -168,76 +160,16 @@ export function BookingCard({
               </Dialog.Close>
             </div>
 
-            <div
-              role="radiogroup"
-              aria-label="Departure date"
-              className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
-            >
-              {allDates.map((date) => {
-                const sold = !date.bookable;
-                const full = date.availability === "soldout";
-                const low = !sold && date.seatsLeft <= 5;
-                const active = selected?._id === date._id;
-
-                return (
-                  <button
-                    key={date._id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    disabled={sold}
-                    onClick={() => {
-                      setSelectedId(date._id);
-                      setPickerOpen(false);
-                    }}
-                    className={cn(
-                      "rounded-[12px] border-[1.5px] px-3 py-2.5 text-left transition",
-                      active
-                        ? "border-ink bg-ink text-paper"
-                        : sold
-                          ? "border-sand-300 bg-sand-100 text-navy-500"
-                          : "border-sand-300 bg-paper text-ink hover:border-navy-300",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "block text-[13px] font-semibold",
-                        sold && "line-through",
-                      )}
-                    >
-                      {dateFormatter.format(
-                        new Date(`${date.startDate}T00:00:00Z`),
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-0.5 block text-[12px] font-medium",
-                        active ? "text-navy-200" : "text-navy-500",
-                      )}
-                    >
-                      {full ? "Sold out" : formatINR(date.price)}
-                      {!sold && offerDepartureIds.includes(date._id) && (
-                        <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
-                          active ? "bg-gold-400 text-ink" : "bg-gold-100 text-gold-700")}>Offer</span>
-                      )}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-1 block text-xs font-semibold",
-                        active
-                          ? "text-gold-400"
-                          : sold
-                            ? "text-navy-500"
-                            : low
-                              ? "text-danger"
-                              : "text-success",
-                      )}
-                    >
-                      {full ? "Waitlist" : sold ? date.availabilityLabel : seatLabel(date.seatsLeft)}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="mt-4">
+              <DepartureCalendar
+                dates={allDates}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  setPickerOpen(false);
+                }}
+                offerIds={new Set(offerDepartureIds)}
+              />
             </div>
           </Dialog.Popup>
         </Dialog.Portal>
@@ -258,21 +190,18 @@ export function BookingCard({
         >
           {cities.map((item) => (
             <option key={item.name} value={item.name}>
-              {item.name} · {item.note}
+              {item.name}
             </option>
           ))}
         </Select>
-        {cityHint ? (
-          <p className="mt-1.5 text-xs font-medium text-navy-500">{cityHint}</p>
-        ) : null}
       </div>
 
       <div className="mt-6">
         <p className="type-label text-navy-500">Travellers</p>
         <div className="mt-2 grid gap-2">
           {[
-            { label: "Adults", sub: `11+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
-            { label: "Children", sub: `10 & under · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
+            { label: "Adults", sub: `10+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
+            { label: "Children", sub: `Under 10 years · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
           ].map((traveller) => (
             <div
               key={traveller.label}

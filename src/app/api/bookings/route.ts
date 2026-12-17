@@ -22,6 +22,8 @@ type BookingPayload = {
   children?: string | number;
   notes?: string;
   city?: string;
+  originCity?: string;
+  originState?: string;
   addons?: unknown;
   promoCode?: string;
   company?: string;
@@ -49,6 +51,8 @@ export async function POST(request: Request) {
   const notes = clean(payload.notes, 2000);
   const tourSlug = clean(payload.tourSlug, 190);
   const tourTitle = clean(payload.tourTitle, 190);
+  const originCity = clean(payload.originCity, 120);
+  const originState = clean(payload.originState, 120);
   const rawTravellers = Math.min(
     20,
     Math.max(1, Number(payload.travellers) || 1),
@@ -104,6 +108,13 @@ export async function POST(request: Request) {
   if (!leadName || leadPhone.replace(/\D/g, "").length < 8) {
     return NextResponse.json(
       { ok: false, error: "Please share your name and a valid phone number." },
+      { status: 400 },
+    );
+  }
+
+  if (!originCity || !originState) {
+    return NextResponse.json(
+      { ok: false, error: "Please share the city and state you are travelling from." },
       { status: 400 },
     );
   }
@@ -245,8 +256,6 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    adultFare = Math.max(0, adultFare + (city?.priceDelta ?? 0));
-
     const childFare =
       tour.childPrice === null
         ? Math.round(adultFare * 0.75)
@@ -278,6 +287,8 @@ export async function POST(request: Request) {
       travellers,
       amount,
       city: city?.name ?? null,
+      originCity,
+      originState,
       addons: quote.addons.length ? quote.addons : null,
       discountId: discount ? Number(discount.rule.id) : null,
       discountName: discount?.rule.name ?? null,

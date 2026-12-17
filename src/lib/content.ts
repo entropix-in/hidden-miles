@@ -413,6 +413,8 @@ function mapBooking(row: BookingRow): TourBooking {
     travellers: Number(row.travellers),
     amount: Number(row.amount),
     city: row.city ?? undefined,
+    originCity: row.originCity ?? undefined,
+    originState: row.originState ?? undefined,
     addons: row.addons ?? undefined,
     discountName: row.discountName ?? undefined,
     discountCode: row.discountCode ?? undefined,
@@ -579,7 +581,9 @@ export async function loadAdminEnquiry(id: string): Promise<AdminResult<AdminEnq
   const numericId = Number(id);
   return adminResult(
     (db) => /^\d+$/.test(id) && Number.isSafeInteger(numericId) && numericId > 0
-      ? db.select().from(enquiriesTable).where(eq(enquiriesTable.id, numericId)).limit(1)
+      ? db.select().from(enquiriesTable)
+          .where(and(eq(enquiriesTable.id, numericId), ne(enquiriesTable.type, "collaboration")))
+          .limit(1)
       : Promise.resolve([]),
     mapEnquiry,
   );
@@ -591,8 +595,34 @@ export async function loadAdminEnquiries(): Promise<AdminResult<AdminEnquiry>> {
       db
         .select()
         .from(enquiriesTable)
+        .where(ne(enquiriesTable.type, "collaboration"))
         .orderBy(desc(enquiriesTable.createdAt))
         .limit(200),
+    mapEnquiry,
+  );
+}
+
+export async function loadAdminCollaborations(): Promise<AdminResult<AdminEnquiry>> {
+  return adminResult(
+    (db) =>
+      db
+        .select()
+        .from(enquiriesTable)
+        .where(eq(enquiriesTable.type, "collaboration"))
+        .orderBy(desc(enquiriesTable.createdAt))
+        .limit(200),
+    mapEnquiry,
+  );
+}
+
+export async function loadAdminCollaboration(id: string): Promise<AdminResult<AdminEnquiry>> {
+  const numericId = Number(id);
+  return adminResult(
+    (db) => /^\d+$/.test(id) && Number.isSafeInteger(numericId) && numericId > 0
+      ? db.select().from(enquiriesTable)
+          .where(and(eq(enquiriesTable.id, numericId), eq(enquiriesTable.type, "collaboration")))
+          .limit(1)
+      : Promise.resolve([]),
     mapEnquiry,
   );
 }

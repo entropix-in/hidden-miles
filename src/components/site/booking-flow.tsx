@@ -23,18 +23,12 @@ import type { TourCity } from "@/lib/tour-cities";
 import { fallbackDepartures } from "@/lib/tour-departures";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
 import { AddonIconView } from "@/components/site/addon-icon";
+import { DepartureCalendar } from "@/components/site/departure-calendar";
 import type { TourAddon } from "@/lib/addons";
 import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
 
 const STEPS = ["Trip details", "Lead traveller", "Add-ons", "Payment"];
 
-
-const dateFormatter = new Intl.DateTimeFormat("en-IN", {
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
 
 const longDateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -120,6 +114,8 @@ export function BookingFlow({
     name: account.name,
     email: account.email,
     phone: account.phone,
+    originCity: "",
+    originState: "",
     nationality: "Indian",
     requests: "",
     updates: true,
@@ -140,12 +136,8 @@ export function BookingFlow({
   const [bookingRef, setBookingRef] = useState("");
 
   const selectedDate = dates.find((date) => date._id === dateId) ?? dates[0];
-  const cityOption =
-    cities.find((item) => item.name === city) ??
-    cities[0] ?? { name: "", note: "", priceDelta: 0 };
   const travellers = adults + children;
-  const adultPrice =
-    (selectedDate?.price ?? tour.price) + cityOption.priceDelta;
+  const adultPrice = selectedDate?.price ?? tour.price;
   const childPrice = tour.childPrice ?? Math.round(adultPrice * 0.75);
   const quote = quoteBooking({
     adultFare: adultPrice,
@@ -221,6 +213,8 @@ export function BookingFlow({
           name: lead.name,
           email: lead.email,
           phone: lead.phone,
+          originCity: lead.originCity,
+          originState: lead.originState,
           notes: lead.requests,
           city,
           addons: quote.addons.map((addon) => addon.id),
@@ -411,60 +405,17 @@ export function BookingFlow({
                   title="1. Choose a departure date"
                   subtitle="Every departure is an escorted group of up to 26 travellers."
                 >
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-                    {dates.slice(0, 18).map((date) => {
-                      const sold = !date.bookable;
-                      const full = date.availability === "soldout";
-                      const low = !sold && date.seatsLeft <= 5;
-                      const active = dateId === date._id;
-                      return (
-                        <button
-                          key={date._id}
-                          type="button"
-                          disabled={sold}
-                          onClick={() => setDateId(date._id)}
-                          className={cn(
-                            "rounded-[12px] border-[1.5px] px-3 py-2.5 text-left transition",
-                            active
-                              ? "border-ink bg-ink text-paper"
-                              : sold
-                                ? "border-sand-300 bg-sand-100 text-navy-500"
-                                : "border-sand-300 bg-paper text-ink hover:border-navy-300",
-                          )}
-                        >
-                          <span className={cn("block text-[13px] font-semibold", sold && "line-through")}>
-                            {dateFormatter.format(new Date(`${date.startDate}T00:00:00Z`))}
-                          </span>
-                          <span className={cn("mt-0.5 block text-[12px] font-medium", active ? "text-navy-200" : "text-navy-500")}>
-                            {full ? "Sold out" : formatINR(date.price)}
-                            {!sold && offerDates.has(date._id) && (
-                              <span className={cn("ml-1.5 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
-                                active ? "bg-gold-400 text-ink" : "bg-gold-100 text-gold-700")}>Offer</span>
-                            )}
-                          </span>
-                          <span
-                            className={cn(
-                              "mt-1 block text-xs font-semibold",
-                              active
-                                ? "text-gold-400"
-                                : sold
-                                  ? "text-navy-500"
-                                  : low
-                                    ? "text-danger"
-                                    : "text-success",
-                            )}
-                          >
-                            {full ? "Waitlist" : sold ? date.availabilityLabel : `${date.seatsLeft} seats left`}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <DepartureCalendar
+                    dates={dates}
+                    selectedId={dateId}
+                    onSelect={setDateId}
+                    offerIds={offerDates}
+                  />
                 </SectionCard>
 
                 <SectionCard
                   title="2. Departure city"
-                  subtitle="Where will you start? Fares adjust for flights or land-only options."
+                  subtitle="Where will you start your tour?"
                 >
                   <div className="grid gap-2.5">
                     {cities.map((option) => (
@@ -491,23 +442,8 @@ export function BookingFlow({
                             <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
                           ) : null}
                         </span>
-                        <span className="flex-1">
-                          <span className="block text-sm font-semibold text-ink">
-                            {option.name}
-                          </span>
-                          <span className="block text-[13px] font-medium leading-5 text-navy-500">
-                            {option.note}
-                          </span>
-                        </span>
-                        <span
-                          className={cn(
-                            "text-sm font-semibold",
-                            option.priceDelta < 0 ? "text-success" : "text-ink",
-                          )}
-                        >
-                          {option.priceDelta === 0
-                            ? "Included"
-                            : `${option.priceDelta > 0 ? "+" : "–"} ${formatINR(Math.abs(option.priceDelta))}`}
+                        <span className="block text-sm font-semibold text-ink">
+                          {option.name}
                         </span>
                       </button>
                     ))}
@@ -516,19 +452,19 @@ export function BookingFlow({
 
                 <SectionCard
                   title="3. Who's travelling?"
-                  subtitle={`Adults are 11+. Children are 10 or under at ${formatINR(childPrice)}.`}
+                  subtitle={`Adults are 10+. Children below 10 are ${formatINR(childPrice)}.`}
                 >
                   <div className="grid gap-3">
                     <Counter
                       label="Adults"
-                      sub={`11+ yrs · ${formatINR(adultPrice)}`}
+                      sub={`10+ yrs · ${formatINR(adultPrice)}`}
                       value={adults}
                       min={1}
                       onChange={setAdults}
                     />
                     <Counter
                       label="Children"
-                      sub={`10 & under · ${formatINR(childPrice)}`}
+                      sub={`Under 10 yrs · ${formatINR(childPrice)}`}
                       value={children}
                       min={0}
                       onChange={setChildren}
@@ -599,6 +535,38 @@ export function BookingFlow({
                           }
                           placeholder="+91"
                           autoComplete="tel"
+                          className="field"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="lead-origin-city" className="field-label">
+                          Origin city
+                        </label>
+                        <input
+                          id="lead-origin-city"
+                          value={lead.originCity}
+                          onChange={(event) =>
+                            setLead((current) => ({ ...current, originCity: event.target.value }))
+                          }
+                          placeholder="e.g. Jaipur"
+                          autoComplete="address-level2"
+                          className="field"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="lead-origin-state" className="field-label">
+                          Origin state
+                        </label>
+                        <input
+                          id="lead-origin-state"
+                          value={lead.originState}
+                          onChange={(event) =>
+                            setLead((current) => ({ ...current, originState: event.target.value }))
+                          }
+                          placeholder="e.g. Rajasthan"
+                          autoComplete="address-level1"
                           className="field"
                         />
                       </div>
@@ -684,10 +652,12 @@ export function BookingFlow({
                     if (
                       !lead.name.trim() ||
                       !lead.email.trim() ||
-                      !lead.phone.trim()
+                      !lead.phone.trim() ||
+                      !lead.originCity.trim() ||
+                      !lead.originState.trim()
                     ) {
                       setLeadError(
-                        "Add your name, email and phone so we can confirm your seats.",
+                        "Add your name, email, phone and the city and state you are travelling from so we can confirm your seats.",
                       );
                       return;
                     }

@@ -8,6 +8,8 @@ export type ChecklistBooking = {
   email: string;
   travellers: number;
   city?: string;
+  originCity?: string;
+  originState?: string;
   addons?: BookingAddon[];
   notes?: string;
 };
@@ -151,6 +153,12 @@ export function DepartureChecklistDocument({ data }: { data: ChecklistData }) {
             <View style={s.row}>
               <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Travellers</Text><Text>{booking.travellers} booked · on board: ____ / {booking.travellers}</Text></View>
               <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Pickup city</Text><Text>{booking.city || "—"}</Text></View>
+            </View>
+            <View style={s.row}>
+              <View style={[s.field, { flex: 1 }]}>
+                <Text style={s.fieldLabel}>Travelling from</Text>
+                <Text>{[booking.originCity, booking.originState].filter(Boolean).join(", ") || "—"}</Text>
+              </View>
             </View>
             {!!booking.addons?.length && (
               <View style={s.field}><Text style={s.fieldLabel}>Add-ons</Text>
