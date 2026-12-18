@@ -1,0 +1,70 @@
+[
+  {
+    "id": 1,
+    "name": "Footer CTA — Monsoon offer",
+    "type": "cta",
+    "data": {
+      "image": "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e",
+      "heading": {
+        "root": {
+          "type": "root",
+          "format": "",
+          "indent": 0,
+          "version": 1,
+          "children": [
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "Reusable blocks",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 0,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 0
+            },
+            {
+              "type": "paragraph",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "mode": "normal",
+                  "text": "stay in sync.",
+                  "type": "text",
+                  "style": "",
+                  "detail": 0,
+                  "format": 128,
+                  "version": 1
+                }
+              ],
+              "direction": null,
+              "textStyle": "",
+              "textFormat": 128
+            }
+          ],
+          "direction": null
+        }
+      },
+      "primary": {
+        "href": "/tours",
+        "label": "See monsoon tours"
+      },
+      "secondary": {
+        "href": "",
+        "label": ""
+      },
+      "description": "This band lives in the block library. Edit it once and every page using it updates."
+    }
+  }
+]
