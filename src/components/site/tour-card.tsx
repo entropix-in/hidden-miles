@@ -38,7 +38,6 @@ function TourCardContent({
 }) {
   const route = `${tour.destinationName} · ${tour.region}`;
   const isPrivate = tour.tourType === "private";
-  const seatsLow = !isPrivate && (!tour.departure || /left|filling|sold/i.test(tour.departure));
 
   return (
     <article
@@ -65,11 +64,16 @@ function TourCardContent({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/5 to-ink/20" />
 
-        {tour.badge ? (
-          <span className={cn("badge absolute left-4 top-4", badgeClass(tour.badge))}>
-            {tour.badge}
+        <div className="absolute left-4 top-4 flex flex-col items-start gap-1.5">
+          {tour.badge ? (
+            <span className={cn("badge", badgeClass(tour.badge))}>
+              {tour.badge}
+            </span>
+          ) : null}
+          <span className={cn("badge", isPrivate ? "badge-ink" : "badge-blue")}>
+            {isPrivate ? "Private tour" : "Group tour"}
           </span>
-        ) : null}
+        </div>
 
         <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink backdrop-blur transition hover:bg-white">
           <Heart className="h-4 w-4" />
@@ -97,16 +101,6 @@ function TourCardContent({
           </h3>
           <p className="type-small mt-1.5 text-navy-500">{route}</p>
         </div>
-
-        <p className="inline-flex w-fit items-center gap-2 rounded-[10px] bg-sand-100 px-3 py-2 text-[13px] font-medium text-navy-700">
-          <span
-            className={cn(
-              "h-2 w-2 rounded-full",
-              seatsLow ? "bg-danger" : "bg-success",
-            )}
-          />
-          {isPrivate ? "Private tour · any day" : !tour.departure ? "Dates on request" : tour.departure === "Sold out" ? "Sold out" : `Next: ${tour.departure}`}
-        </p>
 
         <div className="route-line mt-auto" />
 
@@ -145,7 +139,6 @@ export function TourListCard({
 }) {
   const route = `${tour.destinationName} · ${tour.region}`;
   const isPrivate = tour.tourType === "private";
-  const seatsLow = !isPrivate && (!tour.departure || /left|filling|sold/i.test(tour.departure));
 
   return (
     <article className="card-lift group @container overflow-hidden rounded-[20px] border border-sand-300 bg-paper">
@@ -164,11 +157,16 @@ export function TourListCard({
           className="object-cover transition duration-700 group-hover:scale-[1.04]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-ink/10" />
-        {tour.badge ? (
-          <span className={cn("badge absolute left-4 top-4", badgeClass(tour.badge))}>
-            {tour.badge}
+        <div className="absolute left-4 top-4 flex flex-col items-start gap-1.5">
+          {tour.badge ? (
+            <span className={cn("badge", badgeClass(tour.badge))}>
+              {tour.badge}
+            </span>
+          ) : null}
+          <span className={cn("badge", isPrivate ? "badge-ink" : "badge-blue")}>
+            {isPrivate ? "Private tour" : "Group tour"}
           </span>
-        ) : null}
+        </div>
         {/* Same save control as the grid card, so both card types match. */}
         <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink backdrop-blur transition hover:bg-white">
           <Heart className="h-4 w-4" />
@@ -197,12 +195,6 @@ export function TourListCard({
             </p>
           ) : null}
         </div>
-        <p className="inline-flex w-fit items-center gap-2 rounded-[10px] bg-sand-100 px-3 py-2 text-[13px] font-medium text-navy-700">
-          <span
-            className={cn("h-2 w-2 rounded-full", seatsLow ? "bg-danger" : "bg-success")}
-          />
-          {isPrivate ? "Private tour · any day" : !tour.departure ? "Dates on request" : tour.departure === "Sold out" ? "Sold out" : `Next: ${tour.departure}`}
-        </p>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-sand-300 pt-3">
           <div>
             <p className="text-[13px] font-medium text-navy-500">
