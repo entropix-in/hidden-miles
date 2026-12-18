@@ -360,13 +360,6 @@ export function ToursExplorer({
   }, [filterKey, pageTours.length]);
 
   const activeFilters: Array<{ key: string; label: string; clear: () => void }> = [];
-  if (query) {
-    activeFilters.push({
-      key: "query",
-      label: `“${query}”`,
-      clear: () => setQuery(""),
-    });
-  }
   if (region !== "All") {
     activeFilters.push({
       key: "region",
@@ -604,7 +597,7 @@ export function ToursExplorer({
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="relative w-full min-w-0 sm:max-w-xs">
+            <div className="relative w-full min-w-0 sm:max-w-md">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-500"
                 aria-hidden
@@ -732,13 +725,6 @@ export function ToursExplorer({
                   <X className="h-3 w-3" />
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex min-h-8 items-center text-[13px] font-semibold text-navy-500 transition hover:text-ink"
-              >
-                Clear all
-              </button>
             </div>
           ) : null}
 

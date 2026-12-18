@@ -162,7 +162,7 @@ export function SiteHeader({
     featured;
 
   const navItems: NavLink[] = [
-    ...["Tours", "Private Tours", "Destinations", "Business", "More"]
+    ...["Tours", "Destinations", "Business", "More"]
       .map((label) => navLinks.find((link) => link.label === label))
       .filter((link): link is NavLink => Boolean(link)),
   ].map((link) =>
@@ -626,7 +626,6 @@ export function SiteHeader({
             {[
               { label: "Home", href: "/" },
               { label: "Group Tours", href: "/tours?type=group" },
-              { label: "Private Tours", href: "/tours?type=private" },
               { label: "Speciality Tours", href: "/speciality-tours" },
               { label: "Destinations", href: "/destinations" },
               { label: "Corporate Travel", href: "/corporate" },

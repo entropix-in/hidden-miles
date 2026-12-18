@@ -59,7 +59,6 @@ export const navLinks: NavLink[] = [
       { group: "Private Tours", label: "International Private Tours", href: "/tours?type=private&region=International", description: "Your own car, guide and pace" },
     ],
   },
-  { label: "Private Tours", href: "/tours?type=private" },
   {
     label: "Group Tours",
     href: "/tours",
