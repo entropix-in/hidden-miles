@@ -127,7 +127,6 @@ export const navLinks: NavLink[] = [
     ],
   },
   { label: "Destinations", href: "/destinations" },
-  { label: "Personalised", href: "/personalised" },
   {
     label: "Business",
     href: "/corporate",

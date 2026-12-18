@@ -103,6 +103,8 @@ export type SelectProps = {
   menuClassName?: string;
   /** Minimum menu width in pixels. Defaults to 220. */
   menuMinWidth?: number;
+  /** Optional custom trigger content (e.g. icon-only sort trigger). */
+  triggerContent?: ReactNode;
   disabled?: boolean;
   "aria-label"?: string;
   "aria-describedby"?: string;
@@ -118,6 +120,7 @@ export function Select({
   className,
   wrapperClassName,
   triggerClassName,
+  triggerContent,
   menuClassName,
   menuMinWidth = 220,
   disabled = false,
@@ -312,16 +315,20 @@ export function Select({
         )}
         {...ariaProps}
       >
-        <span className="min-w-0 truncate">
-          {selectedOption?.label ?? ""}
-        </span>
-        <ChevronDown
-          className={cn(
-            "h-4 w-4 shrink-0 text-navy-500 transition duration-200",
-            open && "rotate-180",
-          )}
-          aria-hidden="true"
-        />
+        {triggerContent ?? (
+          <>
+            <span className="min-w-0 truncate">
+              {selectedOption?.label ?? ""}
+            </span>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 shrink-0 text-navy-500 transition duration-200",
+                open && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </>
+        )}
       </button>
 
       {open

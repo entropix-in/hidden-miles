@@ -6,9 +6,11 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpDown,
   Headset,
   LayoutGrid,
   List,
+  Search,
   SearchX,
   SlidersHorizontal,
   X,
@@ -602,10 +604,30 @@ export function ToursExplorer({
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="type-title text-ink">
-              {filtered.length} {tourType === "private" ? "private " : tourType === "group" ? "group " : ""}{filtered.length === 1 ? "tour" : "tours"}
-              {region !== "All" ? ` in ${region}` : ""}
-            </h2>
+            <div className="relative w-full min-w-0 sm:max-w-xs">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-500"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search tours..."
+                aria-label="Search tours"
+                className="h-10 w-full rounded-full border border-sand-300 bg-paper pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-navy-500 focus:border-ink [&::-webkit-search-cancel-button]:appearance-none"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-navy-500 transition hover:bg-sand-100 hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
               <button
@@ -622,38 +644,31 @@ export function ToursExplorer({
                 ) : null}
               </button>
 
-              <div className="relative flex h-9 items-center gap-1.5 rounded-full border border-sand-300 bg-paper pl-4 pr-3">
-                <label
-                  htmlFor="tour-sort"
-                  className="text-[13px] font-medium text-navy-500"
-                >
-                  Sort by
-                </label>
-                <Select
-                  id="tour-sort"
-                  value={sort}
-                  onValueChange={setSort}
-                  triggerClassName="flex min-h-9 cursor-pointer items-center gap-1.5 bg-transparent px-1 text-sm font-semibold text-ink outline-none"
-                  menuMinWidth={190}
-                >
-                  {sortOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </div>
+              <Select
+                id="tour-sort"
+                value={sort}
+                onValueChange={setSort}
+                aria-label={`Sort by: ${sortOptions.find((option) => option.value === sort)?.label ?? "Recommended"}`}
+                triggerContent={<ArrowUpDown className="h-4 w-4" aria-hidden />}
+                triggerClassName="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-sand-300 bg-paper text-ink outline-none transition hover:border-ink focus-visible:border-ink"
+                menuMinWidth={190}
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
 
               <div className="flex items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Tour type">
                 {([
-                  ["all", "All"],
                   ["group", "Group"],
                   ["private", "Private"],
                 ] as const).map(([value, label]) => (
                   <button
                     key={value}
                     type="button"
-                    onClick={() => setTourType(value)}
+                    onClick={() => setTourType(tourType === value ? "all" : value)}
                     aria-pressed={tourType === value}
                     className={cn(
                       "rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
