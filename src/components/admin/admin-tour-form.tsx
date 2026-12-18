@@ -10,9 +10,12 @@ import { AdminPageUrl } from "./admin-page-url";
 import { CoverPhotoField, MobileCoverPhotoField, OptionalPhotoField } from "./admin-photo-upload";
 import { AdminTourCategories, AdminTourItinerary } from "./admin-tour-tiers";
 import { DEFAULT_PRIVATE_LEAD_DAYS, type TierKey, type TourType } from "@/lib/tour-tiers";
-import { useState } from "react";
+import { useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { Plus, Trash2 } from "lucide-react";
+import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
@@ -24,88 +27,98 @@ import type { LibraryHotel } from "@/lib/tour-hotels";
 import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
 
-function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
-  const [cities, setCities] = useState<TourCity[]>(
-    initial.length ? initial : defaultTourCities,
-  );
+type CityDraft = TourCity & { id: number };
 
-  function update(index: number, value: string) {
-    setCities((current) =>
-      current.map((city, cityIndex) =>
-        cityIndex === index ? { name: value } : city,
-      ),
-    );
-  }
-
-  function addCity() {
-    if (cities.length >= 12) return;
-    setCities((current) => [...current, { name: "" }]);
-  }
-
-  function removeCity(index: number) {
-    if (cities.length <= 1) return;
-    setCities((current) =>
-      current.filter((_, cityIndex) => cityIndex !== index),
-    );
-  }
+function SortableCityRow({ city, index, focusIdRef, onChange, onRemove }: {
+  city: CityDraft;
+  index: number;
+  focusIdRef: RefObject<number | null>;
+  onChange: (name: string) => void;
+  onRemove: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: city.id });
 
   return (
-    <div>
+    <li ref={setNodeRef} className="admin-highlight-row" data-dragging={isDragging || undefined}
+      style={{ transform: CSS.Translate.toString(transform), transition }}>
+      <button type="button" ref={setActivatorNodeRef} className="admin-icon-button admin-drag-handle"
+        {...attributes} {...listeners} title="Drag to reorder"
+        aria-label={`Drag departure city ${index + 1} to reorder`}><GripVertical size={15} aria-hidden /></button>
+      <label className="admin-highlight-input">
+        <span className="sr-only">Departure city {index + 1}</span>
+        <input value={city.name} maxLength={120} className="field"
+          ref={(input) => {
+            if (input && focusIdRef.current === city.id) {
+              focusIdRef.current = null;
+              input.focus();
+            }
+          }}
+          onChange={(event) => onChange(event.target.value)} />
+      </label>
+      <div className="admin-highlight-actions">
+        <button type="button" className="admin-icon-button admin-button-danger" title="Remove city"
+          aria-label={`Remove departure city ${index + 1}`} onClick={onRemove}><Trash2 size={15} aria-hidden /></button>
+      </div>
+    </li>
+  );
+}
+
+function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
+  const dndId = useId();
+  const start = initial.length ? initial : defaultTourCities;
+  const [cities, setCities] = useState<CityDraft[]>(() =>
+    start.map((city, id) => ({ id, name: city.name })),
+  );
+  const nextId = useRef(start.length);
+  const focusIdRef = useRef<number | null>(null);
+  const add = useRef<HTMLButtonElement>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  return (
+    <div className="admin-rich-list admin-highlights-field">
       <input
         type="hidden"
         name="departureCities"
-        value={JSON.stringify(cities)}
+        value={JSON.stringify(cities.map(({ name }) => ({ name })))}
       />
-
-      <div className="mt-4 space-y-3">
-        {cities.map((city, index) => (
-          <div
-            key={index}
-            className="rounded-2xl border border-stone-200 bg-sand-50 p-5"
-          >
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-              <div>
-                <label htmlFor={`city-name-${index}`} className="field-label">
-                  City
-                </label>
-                <input
-                  id={`city-name-${index}`}
-                  value={city.name}
-                  onChange={(event) => update(index, event.target.value)}
-                  placeholder="Mumbai"
-                  maxLength={120}
-                  className="field h-10"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => removeCity(index)}
-                disabled={cities.length <= 1}
-                aria-label={`Remove ${city.name || "departure city"}`}
-                className="btn-outline admin-icon-button admin-button-danger"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+      <div className="admin-rich-list-heading">
+        <span className="field-label">Departure cities</span>
+        <button ref={add} type="button" className="btn-outline" disabled={cities.length >= 12}
+          onClick={() => {
+            const id = nextId.current++;
+            focusIdRef.current = id;
+            setCities((current) => (current.length >= 12 ? current : [...current, { id, name: "" }]));
+          }}><Plus size={15} aria-hidden /> Add city</button>
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm text-stone-600">
-          Cities travellers can start their tour from. All cities share the
-          same per-person package price.
-        </p>
-        <button
-          type="button"
-          onClick={addCity}
-          disabled={cities.length >= 12}
-          className="btn-outline"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add city
-        </button>
-      </div>
+      {cities.length ? (
+        <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter}
+          onDragEnd={({ active, over }) => {
+            if (!over || active.id === over.id) return;
+            setCities((current) => arrayMove(
+              current,
+              current.findIndex((city) => city.id === active.id),
+              current.findIndex((city) => city.id === over.id),
+            ));
+          }}>
+          <SortableContext items={cities.map((city) => city.id)} strategy={verticalListSortingStrategy}>
+            <ol className="admin-highlight-list">
+              {cities.map((city, index) => (
+                <SortableCityRow key={city.id} city={city} index={index} focusIdRef={focusIdRef}
+                  onChange={(name) => setCities((current) => current.map((entry) =>
+                    entry.id === city.id ? { ...entry, name } : entry))}
+                  onRemove={() => {
+                    setCities((current) => current.filter((entry) => entry.id !== city.id));
+                    add.current?.focus();
+                  }} />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      ) : <p className="admin-editor-help">No departure cities yet.</p>}
     </div>
   );
 }
