@@ -318,19 +318,16 @@ export function SiteHeader({
                         panelState,
                       )}
                     >
-                      <div className="grid grid-cols-3 gap-6 rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
-                        {["Group Tours", "Speciality Tours", "Private Tours"].map((group) => (
-                          <div key={group} className={cn("flex flex-col", group === "Private Tours" && "rounded-[14px] bg-sand-100 p-3 -m-1")}>
-                            <p className="type-label px-3 text-gold-600">{group}</p>
+                      <div className="rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
+                        <div className="grid grid-cols-[1.05fr_1fr] gap-6">
+                          <div className="flex flex-col">
+                            <p className="type-label px-3 text-gold-600">Speciality Tours</p>
                             <div className="mt-2.5 grid gap-0.5">
-                              {link.children?.filter((child) => child.group === group).map((child) => (
+                              {link.children?.filter((child) => child.group === "Speciality Tours").map((child) => (
                                 <Link
                                   key={child.label}
                                   href={child.href}
-                                  className={cn(
-                                    "block rounded-[10px] px-3 py-2 transition",
-                                    group === "Private Tours" ? "hover:bg-paper" : "hover:bg-sand-100",
-                                  )}
+                                  className="block rounded-[10px] px-3 py-2 transition hover:bg-sand-100"
                                 >
                                   <span className="block text-sm font-semibold text-ink">{child.label}</span>
                                   {child.description ? (
@@ -340,7 +337,40 @@ export function SiteHeader({
                               ))}
                             </div>
                           </div>
-                        ))}
+
+                          <div className="flex flex-col gap-5 border-l border-sand-200 pl-6">
+                            {["Group Tours", "Private Tours"].map((group, index) => (
+                              <div
+                                key={group}
+                                className={cn("flex flex-col", index > 0 && "border-t border-sand-200 pt-5")}
+                              >
+                                <p className="type-label px-3 text-gold-600">{group}</p>
+                                <div className="mt-2.5 grid gap-0.5">
+                                  {link.children?.filter((child) => child.group === group).map((child) => (
+                                    <Link
+                                      key={child.label}
+                                      href={child.href}
+                                      className="block rounded-[10px] px-3 py-2 transition hover:bg-sand-100"
+                                    >
+                                      <span className="block text-sm font-semibold text-ink">{child.label}</span>
+                                      {child.description ? (
+                                        <span className="block text-[13px] font-medium text-navy-500">{child.description}</span>
+                                      ) : null}
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <Link
+                          href="/personalised"
+                          className="mt-5 flex items-center justify-between rounded-[14px] bg-sand-100 px-4 py-3 transition hover:bg-sand-200"
+                        >
+                          <span className="text-sm font-semibold text-ink">Personalised Your Tour</span>
+                          <span aria-hidden className="text-base font-semibold text-gold-600">→</span>
+                        </Link>
                       </div>
                     </div>
                   ) : null}

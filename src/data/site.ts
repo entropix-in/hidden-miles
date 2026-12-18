@@ -46,7 +46,6 @@ export const navLinks: NavLink[] = [
     label: "Tours",
     href: "/tours",
     children: [
-      { group: "Group Tours", label: "All Group Tours", href: "/tours?type=group", description: "Fixed departures with a tour leader" },
       { group: "Group Tours", label: "Indian Group Tours", href: "/tours?type=group&region=India", description: "Himalayas, backwaters, deserts and islands" },
       { group: "Group Tours", label: "International Group Tours", href: "/tours?type=group&region=International", description: "Europe, Asia and the Indian Ocean" },
       { group: "Group Tours", label: "Women's Special", href: "/tours?experience=women", description: "Women-led groups, designed for women" },
@@ -56,7 +55,6 @@ export const navLinks: NavLink[] = [
       { group: "Speciality Tours", label: "Himalayan Adventures", href: "/speciality-tours/adventure", description: "High passes and small groups" },
       { group: "Speciality Tours", label: "Luxury Escapes", href: "/speciality-tours/luxury", description: "Five-star stays and private guides" },
       { group: "Speciality Tours", label: "View all Speciality Tours", href: "/speciality-tours" },
-      { group: "Private Tours", label: "All Private Tours", href: "/tours?type=private", description: "Any day, just your group" },
       { group: "Private Tours", label: "Indian Private Tours", href: "/tours?type=private&region=India", description: "Standard, Deluxe and Premium" },
       { group: "Private Tours", label: "International Private Tours", href: "/tours?type=private&region=International", description: "Your own car, guide and pace" },
     ],
