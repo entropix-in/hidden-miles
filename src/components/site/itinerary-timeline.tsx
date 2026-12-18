@@ -54,7 +54,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                 </span>
               </summary>
 
-              <div className="mt-3">
+              <div className="mt-4">
                 <DayBody day={day} />
                 {stay && <DayStay hotel={stay} />}
                 {badges.length ? (
@@ -90,7 +90,7 @@ function DayBody({ day }: { day: ItineraryDay }) {
   const legacyText = !slots.length && !glance && day.contentBlocks?.some((block) => block.type === "text");
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       {glance && day.timeLine ? (
         <p className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Clock className="h-4 w-4 text-gold-700" aria-hidden /> {day.timeLine}
@@ -99,20 +99,20 @@ function DayBody({ day }: { day: ItineraryDay }) {
       {legacyText ? (
         <PageContentBlocks blocks={day.contentBlocks?.filter((block) => block.type === "text")} />
       ) : day.description ? (
-        <p className="type-body text-navy-950">{day.description}</p>
+        <p className="type-body leading-[1.8] text-navy-950">{day.description}</p>
       ) : null}
       {slots.length ? (
-        <dl className="grid gap-3">
+        <dl className="grid gap-4">
           {slots.map((slot) => (
-            <div key={slot.label} className="grid gap-1 sm:grid-cols-[96px_1fr] sm:gap-4">
+            <div key={slot.label} className="grid gap-1 sm:grid-cols-[96px_1fr] sm:gap-5">
               <dt className="type-label pt-0.5 text-gold-700">{slot.label}</dt>
-              <dd className="type-body text-navy-950">{slot.text}</dd>
+              <dd className="type-body leading-[1.8] text-navy-950">{slot.text}</dd>
             </div>
           ))}
         </dl>
       ) : null}
       {glance && day.bullets?.length ? (
-        <ul className="grid list-disc gap-1.5 pl-5 type-body text-navy-950 marker:text-gold-600">
+        <ul className="grid list-disc gap-2.5 pl-5 type-body leading-[1.8] text-navy-950 marker:text-gold-600">
           {day.bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}
         </ul>
       ) : null}

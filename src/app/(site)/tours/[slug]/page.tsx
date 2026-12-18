@@ -259,10 +259,10 @@ export default async function TourDetailPage({
 
             <section id="overview" className="scroll-mt-40 pt-12">
               <h2 className="type-h3 text-ink">Why you&apos;ll love it</h2>
-              <p className="type-body mt-3 text-navy-700"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
+              <p className="type-body mt-4 leading-[1.8] text-navy-700"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
               <PageContentBlocks blocks={tour.contentBlocks} />
 
-              <div className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+              <div className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
                 {tour.highlights.map((highlight, index) => (
                   <div key={index} className="flex items-center gap-3.5">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-600">

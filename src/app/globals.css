@@ -1467,8 +1467,17 @@
 }
 
 /* Public page rhythm: headings open a new section, everything else sits close. */
+.page-rich-text {
+  line-height: 1.8;
+}
+
+/* Keep line breaks typed inside a paragraph or list item. */
+.page-rich-text :is(p, li, h3, h4, blockquote) {
+  white-space: pre-line;
+}
+
 .page-rich-text > * + * {
-  margin-top: 0.875rem;
+  margin-top: 1.125rem;
 }
 
 .page-rich-text > * + :is(h3, h4) {
@@ -1476,7 +1485,7 @@
 }
 
 .page-rich-text > :is(h3, h4) + * {
-  margin-top: 0.625rem;
+  margin-top: 0.75rem;
 }
 
 .page-rich-text :is(h3, h4) {
@@ -1511,7 +1520,7 @@
 }
 
 .page-rich-text li + li {
-  margin-top: 0.375rem;
+  margin-top: 0.625rem;
 }
 
 .page-content-blocks > .page-rich-text + :is(.page-content-gallery, .page-gallery-carousel) {
