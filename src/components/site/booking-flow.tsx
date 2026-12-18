@@ -70,7 +70,17 @@ export function BookingFlow({
   initialAdults,
   initialChildren,
   account,
+  tourType = "group",
+  tiers = [],
+  initialTier,
+  minDate,
 }: {
+  tourType?: "group" | "private";
+  /** Private tours: bookable categories with their prices. */
+  tiers?: Array<{ key: string; label: string; price: number; childPrice?: number }>;
+  initialTier?: string;
+  /** Private tours: earliest travel date (YYYY-MM-DD). */
+  minDate?: string;
   tour: {
     slug: string;
     title: string;
@@ -102,7 +112,14 @@ export function BookingFlow({
     [tour.price, tour.slug],
   );
 
-  const dates = departures.length || !sampleDates ? departures : fallback;
+  const isPrivate = tourType === "private";
+  const dates = isPrivate ? [] : departures.length || !sampleDates ? departures : fallback;
+  const [tierKey, setTierKey] = useState(tiers.find((item) => item.key === initialTier)?.key ?? tiers[0]?.key ?? "standard");
+  const tier = tiers.find((item) => item.key === tierKey) ?? tiers[0];
+  const [travelDate, setTravelDate] = useState(
+    isPrivate && initialDate && (!minDate || initialDate >= minDate) && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : "",
+  );
+  const [dateError, setDateError] = useState("");
   const [step, setStep] = useState(0);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const initialSelectedDate = initialDate
@@ -154,11 +171,13 @@ export function BookingFlow({
   const [errorMessage, setErrorMessage] = useState("");
   const [leadError, setLeadError] = useState("");
   const [bookingRef, setBookingRef] = useState("");
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
 
   const selectedDate = dates.find((date) => date._id === dateId) ?? dates[0];
   const travellers = adults + children;
-  const adultPrice = selectedDate?.price ?? tour.price;
-  const childPrice = tour.childPrice ?? Math.round(adultPrice * 0.75);
+  const adultPrice = isPrivate ? tier?.price ?? tour.price : selectedDate?.price ?? tour.price;
+  const childPrice = (isPrivate ? tier?.childPrice : tour.childPrice) ?? Math.round(adultPrice * 0.75);
+  const startDate = isPrivate ? travelDate : selectedDate?.startDate;
   const quote = quoteBooking({
     adultFare: adultPrice,
     childFare: childPrice,
@@ -175,11 +194,10 @@ export function BookingFlow({
   const promoWrongDate = Boolean(promoRule && !discountsForDeparture([promoRule], selectedDate?._id).length);
   const offerDates = new Set(automaticDiscounts.flatMap((rule) => rule.departureIds ?? []));
   const due = Math.round(total * 0.25);
+  const half = Math.round(total * 0.5);
   const fullPayment = Math.round(total * 0.98);
-  const emi = Math.round(total / 6);
-  const payNow =
-    plan === "full" ? fullPayment : plan === "emi" ? emi : due;
-  const balance = total - due;
+  const payNow = plan === "full" ? fullPayment : plan === "50" ? half : due;
+  const planName = plan === "full" ? "Full payment" : plan === "50" ? "50%" : "25%";
   const travellerSummary = [
     `${adults} ${adults === 1 ? "adult" : "adults"}`,
     children ? `${children} ${children === 1 ? "child" : "children"}` : "",
@@ -237,9 +255,11 @@ export function BookingFlow({
       promoCode: promoWrongDate ? "" : promoRule?.code ?? "",
       tourSlug: tour.slug,
       tourTitle: tour.title,
-      departureId: selectedDate?._id?.startsWith("fallback")
+      departureId: isPrivate || selectedDate?._id?.startsWith("fallback")
         ? ""
         : selectedDate?._id,
+      tier: isPrivate ? tierKey : undefined,
+      travelDate: isPrivate ? travelDate : undefined,
       travellers,
       adults,
       children,
@@ -291,7 +311,7 @@ export function BookingFlow({
         amount: orderData.amount,
         currency: orderData.currency,
         name: "Hidden Miles",
-        description: `${tour.title} · ${travellerSummary}`,
+        description: `${tour.title}${isPrivate && tier ? ` (${tier.label})` : ""} · ${travellerSummary}`,
         prefill: {
           name: lead.name,
           email: lead.email,
@@ -316,6 +336,7 @@ export function BookingFlow({
         error?: string;
         requiresAuth?: boolean;
         bookingId?: number;
+        status?: string;
       };
 
       if (response.status === 401 || data.requiresAuth) {
@@ -333,6 +354,7 @@ export function BookingFlow({
       }
 
       setBookingRef(`HM-${String(data.bookingId ?? "").padStart(5, "0")}`);
+      setAwaitingConfirmation(data.status === "pending");
       setStep(4);
       setStatus("idle");
     } catch (error) {
@@ -355,9 +377,11 @@ export function BookingFlow({
               You&apos;re going to {tour.destinationName}
             </h1>
             <p className="type-lead max-w-2xl text-navy-200">
-              Booking {bookingRef} is confirmed for {travellers}{" "}
+              {awaitingConfirmation
+                ? <>Booking {bookingRef} is received for {travellers} {travellers === 1 ? "traveller" : "travellers"} and is waiting for confirmation. We&apos;re reserving your hotels and will email {lead.email || "you"} within 24 hours.</>
+                : <>Booking {bookingRef} is confirmed for {travellers}{" "}
               {travellers === 1 ? "traveller" : "travellers"}. Tickets and a
-              welcome pack are on their way to {lead.email || "your inbox"}.
+              welcome pack are on their way to {lead.email || "your inbox"}.</>}
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/" className="btn btn-primary btn-lg">
@@ -377,11 +401,13 @@ export function BookingFlow({
             <h2 className="type-h3 mt-2 text-ink">Your countdown to departure</h2>
             <div className="mt-6 space-y-0">
               {[
-                ["Today", "Payment received", "Confirmation and invoice sent to your email.", true],
-                ["Within 48 hours", "Meet your tour leader", "They will add you to the group's WhatsApp and say hello.", false],
-                ["30 days before", "Balance due", `Plus ID details for all ${travellers} travellers.`, false],
-                ["7 days before", "Final trip pack", "Tickets, hotel list, packing guide and emergency contacts.", false],
-                ["Departure day", "Group meets at the airport", "Look for the Hidden Miles flag. We'll be there.", false],
+                ["Today", "Payment received", "A receipt with your booking details is in your email.", true],
+                ...(isPrivate
+                  ? [["Within 24 hours", "Booking confirmed", "We reserve your hotels and transport, then email your confirmation.", false]]
+                  : [["Within 48 hours", "Meet your tour leader", "They will add you to the group's WhatsApp and say hello.", false]]),
+                [plan === "full" ? "30 days before" : "30 days before", plan === "full" ? "Traveller details" : "Balance due", plan === "full" ? `ID details for all ${travellers} travellers.` : `Plus ID details for all ${travellers} travellers.`, false],
+                ["2 days before", "Trip reminder", "A reminder email with your date, pickup and what to carry.", false],
+                [isPrivate ? "Travel day" : "Departure day", isPrivate ? "Your private tour begins" : "Group meets at the airport", isPrivate ? "Your driver meets you at the starting point." : "Look for the Hidden Miles flag. We'll be there.", false],
               ].map(([when, title, description, done], index) => (
                 <div key={title as string} className="grid grid-cols-[40px_1fr] gap-5">
                   <div className="flex flex-col items-center">
@@ -423,7 +449,8 @@ export function BookingFlow({
             <dl className="mt-4 space-y-3">
               {[
                 ["Booking ref", bookingRef],
-                ["Departure", selectedDate ? longDateFormatter.format(new Date(`${selectedDate.startDate}T00:00:00Z`)) : "—"],
+                [isPrivate ? "Travel date" : "Departure", startDate ? longDateFormatter.format(new Date(`${startDate}T00:00:00Z`)) : "—"],
+                ...(isPrivate && tier ? [["Category", tier.label]] : []),
                 ["From", city],
                 ["Travellers", travellerSummary],
                 ["Paid", `${formatINR(payNow)} of ${formatINR(total)}`],
@@ -452,7 +479,7 @@ export function BookingFlow({
         <div>
           <h1 className="type-h1 text-ink">
             {step === 0
-              ? "Plan your group departure."
+              ? isPrivate ? "Plan your private tour." : "Plan your group departure."
               : step === 1
                 ? "Who's leading the group?"
                 : step === 2
@@ -461,15 +488,17 @@ export function BookingFlow({
           </h1>
           <p className="type-body mt-3 max-w-xl text-navy-700">
             {step === 0
-              ? "Pick a date, a starting city and who's coming."
+              ? isPrivate ? "Pick a category, your travel date, a starting city and who's coming." : "Pick a date, a starting city and who's coming."
               : step === 1
                 ? "We only need the lead traveller's details now. We'll collect ID details for everyone 30 days before departure."
                 : step === 2
                   ? "Optional extras for this tour. Switch on anything you want and we will add it to your booking."
-                  : `Pay ${formatINR(due)} now to confirm your seats. The balance is due 30 days before departure.`}
+                  : isPrivate
+                    ? "Pay 25%, 50% or the full amount now. Any balance is due 30 days before you travel."
+                    : "Pay 25%, 50% or the full amount now to confirm your seats. Any balance is due 30 days before departure."}
           </p>
 
-          {step === 3 ? (
+          {step === 3 && !isPrivate ? (
             <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[14px] border border-sand-300 bg-paper px-5 py-3.5">
               <Clock className="h-4 w-4 text-gold-600" />
               <span className="text-sm font-semibold text-ink">
@@ -484,6 +513,37 @@ export function BookingFlow({
           <div className="mt-6 space-y-5">
             {step === 0 ? (
               <>
+                {isPrivate ? (
+                  <SectionCard title="1. Choose your category and date" subtitle="A private tour runs just for your group, on any day you like.">
+                    {tiers.length > 1 ? (
+                      <div className="grid gap-2.5 sm:grid-cols-3" role="radiogroup" aria-label="Tour category">
+                        {tiers.map((option) => (
+                          <button key={option.key} type="button" role="radio" aria-checked={tierKey === option.key}
+                            onClick={() => setTierKey(option.key)}
+                            className={cn(
+                              "rounded-[14px] border-[1.5px] px-4 py-3 text-left transition",
+                              tierKey === option.key ? "border-blue-500 bg-blue-50" : "border-sand-300 bg-paper hover:border-navy-300",
+                            )}>
+                            <span className="block text-sm font-semibold text-ink">{option.label}</span>
+                            <span className="block text-[13px] font-medium text-navy-500">{formatINR(option.price)} per adult</span>
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                    <label htmlFor="booking-travel-date" className="type-label mt-5 block text-navy-500">Travel date</label>
+                    <input id="booking-travel-date" type="date" min={minDate} value={travelDate} required
+                      aria-invalid={Boolean(dateError) || undefined} aria-describedby="booking-travel-date-hint"
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        setDateError("");
+                        setTravelDate(value && minDate && value < minDate ? minDate : value);
+                      }}
+                      className="field mt-2 max-w-xs cursor-pointer font-medium" />
+                    <p id="booking-travel-date-hint" className={cn("mt-2 text-[13px] font-medium", dateError ? "text-danger" : "text-navy-500")}>
+                      {dateError || (minDate ? `Bookings need at least a week's notice. The earliest date is ${longDateFormatter.format(new Date(`${minDate}T00:00:00Z`))}.` : "Any day works.")}
+                    </p>
+                  </SectionCard>
+                ) : (
                 <SectionCard
                   title="1. Choose a departure date"
                   subtitle="Every departure is an escorted group of up to 26 travellers."
@@ -549,9 +609,10 @@ export function BookingFlow({
                     </Dialog.Root>
                   ) : null}
                 </SectionCard>
+                )}
 
                 <SectionCard
-                  title="2. Departure city"
+                  title={isPrivate ? "2. Starting city" : "2. Departure city"}
                   subtitle="Where will you start your tour?"
                 >
                   <div className="grid gap-2.5">
@@ -616,7 +677,14 @@ export function BookingFlow({
                 <StepActions
                   backHref={`/tours/${tour.slug}`}
                   backLabel="Back to tour"
-                  next={() => setStep(1)}
+                  next={() => {
+                    if (isPrivate && !travelDate) {
+                      setDateError("Choose your travel date to continue.");
+                      document.getElementById("booking-travel-date")?.focus();
+                      return;
+                    }
+                    setStep(1);
+                  }}
                 />
               </>
             ) : null}
@@ -967,20 +1035,20 @@ export function BookingFlow({
                       {
                         id: "25",
                         title: "Reserve with 25%",
-                        description: `${formatINR(due)} today · ${formatINR(balance)} later`,
+                        description: `${formatINR(due)} today · ${formatINR(total - due)} later`,
                         price: due,
+                      },
+                      {
+                        id: "50",
+                        title: "Reserve with 50%",
+                        description: `${formatINR(half)} today · ${formatINR(total - half)} later`,
+                        price: half,
                       },
                       {
                         id: "full",
                         title: "Pay in full",
                         description: "One payment, nothing to remember — and 2% off.",
                         price: fullPayment,
-                      },
-                      {
-                        id: "emi",
-                        title: "No-cost EMI",
-                        description: "6 months on major credit cards.",
-                        price: emi,
                       },
                     ].map((option) => (
                       <button
@@ -1097,7 +1165,7 @@ export function BookingFlow({
               <div>
                 <p className="type-h4 text-ink">{tour.title}</p>
                 <p className="type-small mt-1 text-navy-500">
-                  {tour.days} days · Group tour
+                  {tour.days} days · {isPrivate ? `Private tour${tier ? ` · ${tier.label}` : ""}` : "Group tour"}
                 </p>
                 <Rating score={tour.rating.toFixed(1)} count={tour.reviews} className="mt-1" />
               </div>
@@ -1107,7 +1175,8 @@ export function BookingFlow({
 
             <dl className="space-y-2.5">
               {[
-                ["Departure", selectedDate ? longDateFormatter.format(new Date(`${selectedDate.startDate}T00:00:00Z`)) : "—"],
+                [isPrivate ? "Travel date" : "Departure", startDate ? longDateFormatter.format(new Date(`${startDate}T00:00:00Z`)) : "—"],
+                ...(isPrivate && tier ? [["Category", tier.label]] : []),
                 ["From", city],
                 ["Travellers", travellerSummary],
               ].map(([key, value]) => (
@@ -1173,7 +1242,7 @@ export function BookingFlow({
 
             {step === 3 ? (
               <div className="mt-4 flex items-center justify-between gap-4 rounded-[14px] bg-gold-100 px-4 py-3">
-                <span className="text-sm font-semibold text-ink">Due today (25%)</span>
+                <span className="text-sm font-semibold text-ink">Due today ({planName})</span>
                 <span className="type-title text-ink">{formatINR(payNow)}</span>
               </div>
             ) : null}
@@ -1182,7 +1251,7 @@ export function BookingFlow({
               {[
                 "Free date change up to 30 days before travel",
                 "Full refund if we cancel — no questions",
-                "Your seats are held for 20 minutes",
+                isPrivate ? "Just your group, with your own vehicle" : "Your seats are held for 20 minutes",
               ].map((point) => (
                 <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-navy-700">
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />

@@ -37,7 +37,8 @@ function TourCardContent({
   compact: boolean;
 }) {
   const route = `${tour.destinationName} · ${tour.region}`;
-  const seatsLow = !tour.departure || /left|filling|sold/i.test(tour.departure);
+  const isPrivate = tour.tourType === "private";
+  const seatsLow = !isPrivate && (!tour.departure || /left|filling|sold/i.test(tour.departure));
 
   return (
     <article
@@ -104,7 +105,7 @@ function TourCardContent({
               seatsLow ? "bg-danger" : "bg-success",
             )}
           />
-          {!tour.departure ? "Dates on request" : tour.departure === "Sold out" ? "Sold out" : `Next: ${tour.departure}`}
+          {isPrivate ? "Private tour · any day" : !tour.departure ? "Dates on request" : tour.departure === "Sold out" ? "Sold out" : `Next: ${tour.departure}`}
         </p>
 
         <div className="route-line mt-auto" />
@@ -112,7 +113,7 @@ function TourCardContent({
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-[13px] font-medium text-navy-500">
-              {tour.oldPrice ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
+              {tour.oldPrice && tour.oldPrice > tour.price ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
             </p>
             <p className="mt-0.5 flex items-baseline gap-1.5">
               <span className="type-price text-ink">{formatINR(tour.price)}</span>
@@ -143,7 +144,8 @@ export function TourListCard({
   priority?: boolean;
 }) {
   const route = `${tour.destinationName} · ${tour.region}`;
-  const seatsLow = !tour.departure || /left|filling|sold/i.test(tour.departure);
+  const isPrivate = tour.tourType === "private";
+  const seatsLow = !isPrivate && (!tour.departure || /left|filling|sold/i.test(tour.departure));
 
   return (
     <article className="card-lift group @container overflow-hidden rounded-[20px] border border-sand-300 bg-paper">
@@ -199,12 +201,12 @@ export function TourListCard({
           <span
             className={cn("h-2 w-2 rounded-full", seatsLow ? "bg-danger" : "bg-success")}
           />
-          {!tour.departure ? "Dates on request" : tour.departure === "Sold out" ? "Sold out" : `Next: ${tour.departure}`}
+          {isPrivate ? "Private tour · any day" : !tour.departure ? "Dates on request" : tour.departure === "Sold out" ? "Sold out" : `Next: ${tour.departure}`}
         </p>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-sand-300 pt-3">
           <div>
             <p className="text-[13px] font-medium text-navy-500">
-              {tour.oldPrice ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
+              {tour.oldPrice && tour.oldPrice > tour.price ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
             </p>
             <p className="mt-0.5 flex items-baseline gap-1.5">
               <span className="type-price text-ink">{formatINR(tour.price)}</span>

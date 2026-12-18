@@ -3,13 +3,23 @@ import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ToursExplorer } from "@/components/site/tours-explorer";
 import { loadDestinations, loadExperiences, loadTours } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Group Tours",
-  description:
-    "Browse Hidden Miles group tours, family holidays, honeymoons and adventure journeys across India and the world. Transparent pricing, expert tour leaders and thoughtfully planned itineraries.",
-};
-
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const typeTitles = { all: "Tours", group: "Group Tours", private: "Private Tours" } as const;
+
+function readType(value: unknown): keyof typeof typeTitles {
+  return value === "group" || value === "private" ? value : "all";
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const type = readType((await searchParams).type);
+  return {
+    title: typeTitles[type],
+    description: type === "private"
+      ? "Private tours by Hidden Miles: any day you like, just your group, in Standard, Deluxe and Premium categories."
+      : "Browse Hidden Miles group and private tours, family holidays, honeymoons and adventure journeys across India and the world. Transparent pricing, expert tour leaders and thoughtfully planned itineraries.",
+  };
+}
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +29,7 @@ export default async function ToursPage({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
+  const type = readType(params.type);
   const destination =
     typeof params.destination === "string" ? params.destination : "";
   const experience =
@@ -53,8 +64,11 @@ export default async function ToursPage({
   return (
     <>
       <section className="container-page pt-6 md:pt-8">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Group Tours" }]} />
-        <h1 className="type-h1 mt-3 text-ink">Group Tours</h1>
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: typeTitles[type] }]} />
+        <h1 className="type-h1 mt-3 text-ink">{typeTitles[type]}</h1>
+        {type === "private" ? (
+          <p className="type-body mt-2 max-w-2xl text-navy-700">Any day you like, just your group. Choose Standard, Deluxe or Premium stays.</p>
+        ) : null}
       </section>
 
       <ToursExplorer
@@ -67,6 +81,7 @@ export default async function ToursPage({
         initialRegion={initialRegion}
         initialQuery={query}
         initialPriceMax={initialPriceMax}
+        tourType={type}
       />
     </>
   );

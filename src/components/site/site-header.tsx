@@ -162,7 +162,7 @@ export function SiteHeader({
     featured;
 
   const navItems: NavLink[] = [
-    ...["Group Tours", "Destinations", "Speciality Tours", "Personalised", "Business", "More"]
+    ...["Tours", "Private Tours", "Destinations", "Personalised", "Business", "More"]
       .map((label) => navLinks.find((link) => link.label === label))
       .filter((link): link is NavLink => Boolean(link)),
   ].map((link) =>
@@ -248,7 +248,11 @@ export function SiteHeader({
                   ? Boolean(
                       link.children?.some((child) => isActive(child.href)),
                     )
-                  : isActive(link.href);
+                  : link.label === "Tours"
+                    ? isActive("/tours") || isActive("/speciality-tours")
+                    : link.label === "Private Tours"
+                      ? false
+                      : isActive(link.href);
               const menuOpen = hasChildren && desktopMenu === link.label;
               const panelState = menuOpen
                 ? "visible translate-y-0 opacity-100 duration-200"
@@ -305,7 +309,43 @@ export function SiteHeader({
                     </span>
                   </Link>
 
-                  {hasChildren && link.label !== "Destinations" ? (
+                  {link.label === "Tours" ? (
+                    <div
+                      data-menu-panel
+                      onClick={closeOnLinkClick}
+                      className={cn(
+                        "fixed left-1/2 top-[50px] w-[min(1040px,calc(100vw-40px))] -translate-x-1/2 pt-3 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                        panelState,
+                      )}
+                    >
+                      <div className="grid grid-cols-3 gap-6 rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
+                        {["Group Tours", "Speciality Tours", "Private Tours"].map((group) => (
+                          <div key={group} className={cn("flex flex-col", group === "Private Tours" && "rounded-[14px] bg-sand-100 p-3 -m-1")}>
+                            <p className="type-label px-3 text-gold-600">{group}</p>
+                            <div className="mt-2.5 grid gap-0.5">
+                              {link.children?.filter((child) => child.group === group).map((child) => (
+                                <Link
+                                  key={child.label}
+                                  href={child.href}
+                                  className={cn(
+                                    "block rounded-[10px] px-3 py-2 transition",
+                                    group === "Private Tours" ? "hover:bg-paper" : "hover:bg-sand-100",
+                                  )}
+                                >
+                                  <span className="block text-sm font-semibold text-ink">{child.label}</span>
+                                  {child.description ? (
+                                    <span className="block text-[13px] font-medium text-navy-500">{child.description}</span>
+                                  ) : null}
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {hasChildren && link.label !== "Destinations" && link.label !== "Tours" ? (
                     <div
                       data-menu-panel
                       onClick={closeOnLinkClick}
@@ -555,9 +595,10 @@ export function SiteHeader({
           <nav className="px-5 py-4" aria-label="Mobile">
             {[
               { label: "Home", href: "/" },
-              { label: "Group Tours", href: "/tours" },
-              { label: "Destinations", href: "/destinations" },
+              { label: "Group Tours", href: "/tours?type=group" },
+              { label: "Private Tours", href: "/tours?type=private" },
               { label: "Speciality Tours", href: "/speciality-tours" },
+              { label: "Destinations", href: "/destinations" },
               { label: "Personalised", href: "/personalised" },
               { label: "Corporate Travel", href: "/corporate" },
               { label: "MICE", href: "/mice" },

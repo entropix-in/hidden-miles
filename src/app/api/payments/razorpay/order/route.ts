@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { prepareBooking, cleanField, type BookingPayload } from "@/lib/booking-checkout";
+import { planLabel, prepareBooking, cleanField, type BookingPayload } from "@/lib/booking-checkout";
 import { createRazorpayOrder, razorpayConfigured, razorpayKeyId, signOrderAmount } from "@/lib/razorpay";
 import { recordOrderCreated } from "@/lib/payments";
 import { getSessionUser } from "@/lib/user-auth";
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         currency: order.currency,
         email: prepared.booking.email,
         phone: prepared.booking.phone,
-        description: `${prepared.booking.tourTitle} · ${prepared.booking.plan === "full" ? "Full payment" : prepared.booking.plan === "emi" ? "EMI" : "25% deposit"}`,
+        description: `${prepared.booking.tourTitle} · ${planLabel(prepared.booking.plan)}`,
         notes: paymentNotes,
       });
     } catch (error) {

@@ -5,6 +5,7 @@ import type { TourCity } from "@/lib/tour-cities";
 import type { TourAddon } from "@/lib/addons";
 import type { TourHotel } from "@/lib/tour-hotels";
 import type { ItineraryLayout } from "@/lib/itinerary-day";
+import type { TourTier, TourType } from "@/lib/tour-tiers";
 import magicalKashmir from "./seed-tours/magical-kashmir.json";
 
 export type ItineraryBadgeKind =
@@ -75,8 +76,15 @@ export type Tour = {
   /** Upcoming departure dates (YYYY-MM-DD) that still have seats. Set when loaded from the database. */
   departureDates?: string[];
   groupSize: string;
-  /** Online booking closes this many days before each departure. */
+  /** Group: online booking closes this many days before each departure. Private: minimum days ahead a travel date must be. */
   bookingCutoffDays?: number;
+  /** Unset means "group". */
+  tourType?: TourType;
+  /** Private tours: Deluxe and Premium tiers (Standard is the package's own fields). */
+  tiers?: TourTier[];
+  /** Itinerary PDF cover and closing-page photos. Fall back to the built-in artwork. */
+  pdfCover?: string;
+  pdfBackImage?: string;
   summary: string;
   highlights: string[];
   inclusions: string[];

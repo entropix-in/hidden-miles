@@ -2,6 +2,8 @@ import type { Tour } from "@/data/tours";
 import { PDF_PHOTO_LIMIT, dayPhotos, filledSlots, type ItineraryLayout } from "@/lib/itinerary-day";
 import { hotelForNight } from "@/lib/tour-hotels";
 import { mediaPathPattern } from "@/lib/media-path";
+import type { ContentBlock } from "@/lib/content-blocks";
+import { termsSections } from "@/lib/site-text";
 
 /** A photo URL react-pdf can embed: JPEG, resized, absolute. */
 export function pdfImageUrl(src: string, origin: string, width = 1200) {
@@ -37,6 +39,32 @@ export type PdfDay = {
   photos: string[];
 };
 
+export type PdfPriceRow = { label: string; price: number; childPrice: number; selected?: boolean; dates?: { date: string; price: number }[] };
+
+/** Everything beyond the days that the PDF can show. All optional, so the admin preview works from the form alone. */
+export type PdfExtras = {
+  summary?: string;
+  highlights?: string[];
+  /** Rich description blocks of the package page. */
+  contentBlocks?: ContentBlock[];
+  inclusions?: string[];
+  exclusions?: string[];
+  region?: string;
+  groupSize?: string;
+  tourType?: "group" | "private";
+  /** Private tours: the category this PDF was made for. */
+  tierLabel?: string;
+  pricing?: PdfPriceRow[];
+  /** Full-page cover image and closing-page photo, uploaded per package. */
+  cover?: string;
+  backImage?: string;
+  /** Site-wide terms & conditions text. */
+  terms?: string;
+  contact?: { phone: string; whatsapp: string };
+};
+
+export type PdfStoryBlock = { kind: "heading" | "paragraph" | "bullet"; text: string };
+
 export type PdfTour = {
   title: string;
   destination: string;
@@ -46,7 +74,51 @@ export type PdfTour = {
   cover: string;
   stops: string[];
   itinerary: PdfDay[];
+  /** Custom full-page cover; replaces the designed cover page. */
+  customCover?: string;
+  /** Closing-page photo. */
+  backImage?: string;
+  summary: string;
+  story: PdfStoryBlock[];
+  highlights: string[];
+  inclusions: string[];
+  exclusions: string[];
+  facts: { label: string; value: string }[];
+  tierLabel?: string;
+  tourType: "group" | "private";
+  pricing: PdfPriceRow[];
+  terms: { title: string; body: string }[];
+  contact?: { phone: string; whatsapp: string };
 };
+
+type LexicalNode = { type?: string; tag?: string; text?: string; listType?: string; children?: LexicalNode[] };
+
+function nodeText(node: LexicalNode): string {
+  if (node.type === "linebreak") return "\n";
+  if (typeof node.text === "string") return node.text;
+  return (node.children ?? []).map(nodeText).join("");
+}
+
+/** Headings, paragraphs and list items of the package's rich description, as plain text. */
+export function storyBlocks(blocks: ContentBlock[] = []): PdfStoryBlock[] {
+  const out: PdfStoryBlock[] = [];
+  for (const block of blocks) {
+    if (block.type !== "text") continue;
+    for (const node of ((block.editor as { root?: LexicalNode }).root?.children ?? []) as LexicalNode[]) {
+      if (node.type === "list") {
+        for (const item of node.children ?? []) {
+          const text = nodeText(item).trim();
+          if (text) out.push({ kind: "bullet", text });
+        }
+        continue;
+      }
+      const text = nodeText(node).trim();
+      if (!text) continue;
+      out.push({ kind: node.type === "heading" ? "heading" : "paragraph", text });
+    }
+  }
+  return out;
+}
 
 /** The day's photos, else the hotel it ends at, else the one it left. */
 function pagePhotos(day: Tour["itinerary"][number], hotels: Tour["hotels"]) {
@@ -57,7 +129,7 @@ function pagePhotos(day: Tour["itinerary"][number], hotels: Tour["hotels"]) {
 }
 
 /** Resolves a tour into everything the PDF draws, filling unset fields from existing tour data. */
-export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "days" | "nights" | "image" | "itinerary" | "hotels">, origin: string): PdfTour {
+export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "days" | "nights" | "image" | "itinerary" | "hotels"> & PdfExtras, origin: string): PdfTour {
   const days = [...tour.itinerary].sort((a, b) => a.day - b.day);
   const lastDay = days.at(-1)?.day;
   const itinerary = days.map((day): PdfDay => {
@@ -89,5 +161,23 @@ export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "day
     cover: pdfImageUrl(tour.image, origin, 1400),
     stops,
     itinerary,
+    customCover: tour.cover ? pdfImageUrl(tour.cover, origin, 1800) : undefined,
+    backImage: tour.backImage ? pdfImageUrl(tour.backImage, origin, 900) : undefined,
+    summary: tour.summary ?? "",
+    story: storyBlocks(tour.contentBlocks),
+    highlights: tour.highlights ?? [],
+    inclusions: tour.inclusions ?? [],
+    exclusions: tour.exclusions ?? [],
+    facts: [
+      { label: "Duration", value: `${tour.days} days / ${tour.nights} nights` },
+      { label: "Destination", value: tour.destinationName },
+      { label: "Tour type", value: tour.tourType === "private" ? `Private${tour.tierLabel ? ` · ${tour.tierLabel}` : ""}` : "Group tour" },
+      ...(tour.groupSize ? [{ label: tour.tourType === "private" ? "Ideal for" : "Group size", value: tour.groupSize }] : []),
+    ],
+    tierLabel: tour.tierLabel,
+    tourType: tour.tourType ?? "group",
+    pricing: tour.pricing ?? [],
+    terms: tour.terms ? termsSections(tour.terms) : [],
+    contact: tour.contact,
   };
 }

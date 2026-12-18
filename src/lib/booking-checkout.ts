@@ -8,8 +8,9 @@ import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discou
 import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pricing";
 import { resolveTourCities } from "@/lib/tour-cities";
 import type { SessionUser } from "@/lib/user-auth";
+import { earliestPrivateDate, leadDays, resolveTiers } from "@/lib/tour-tiers";
 
-export type BookingPlan = "25" | "full" | "emi";
+export type BookingPlan = "25" | "50" | "full";
 
 export type BookingPayload = {
   tourSlug?: string;
@@ -28,6 +29,9 @@ export type BookingPayload = {
   addons?: unknown;
   promoCode?: string;
   plan?: string;
+  /** Private tours: chosen category and travel date. */
+  tier?: string;
+  travelDate?: string;
   company?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
@@ -58,6 +62,7 @@ export type PreparedBooking = {
   total: number;
   plan: BookingPlan;
   payNow: number;
+  tier: string | null;
 };
 
 export type PrepareBookingResult =
@@ -69,12 +74,16 @@ export function cleanField(value: unknown, max = 500) {
 }
 
 export function paymentSchedule(total: number, rawPlan?: unknown) {
-  const plan: BookingPlan = rawPlan === "full" || rawPlan === "emi" ? rawPlan : "25";
+  const plan: BookingPlan = rawPlan === "full" || rawPlan === "50" ? rawPlan : "25";
   const due = Math.round(total * 0.25);
+  const half = Math.round(total * 0.5);
   const fullPayment = Math.round(total * 0.98);
-  const emi = Math.round(total / 6);
-  const payNow = plan === "full" ? fullPayment : plan === "emi" ? emi : due;
-  return { plan, due, fullPayment, emi, payNow: Math.max(0, payNow) };
+  const payNow = plan === "full" ? fullPayment : plan === "50" ? half : due;
+  return { plan, due, half, fullPayment, payNow: Math.max(0, payNow) };
+}
+
+export function planLabel(plan: string | null | undefined) {
+  return plan === "full" ? "Full payment" : plan === "50" ? "50% deposit" : plan === "emi" ? "EMI" : "25% deposit";
 }
 
 export async function prepareBooking(
@@ -120,6 +129,11 @@ export async function prepareBooking(
         addons: tours.addons,
         departureCities: tours.departureCities,
         bookingCutoffDays: tours.bookingCutoffDays,
+        tourType: tours.tourType,
+        tiers: tours.tiers,
+        oldPrice: tours.oldPrice,
+        itinerary: tours.itinerary,
+        hotels: tours.hotels,
       })
       .from(tours)
       .where(eq(tours.slug, tourSlug))
@@ -135,8 +149,30 @@ export async function prepareBooking(
     let departureId: number | null = null;
     let startDate: string | null = null;
     let adultFare = Number(tour.price ?? 0);
+    let childFareSetting: number | null = tour.childPrice === null ? null : Number(tour.childPrice);
+    let tier: string | null = null;
     const rawDepartureId = Number(payload.departureId);
-    if (Number.isInteger(rawDepartureId) && rawDepartureId > 0) {
+    if (tour.tourType === "private") {
+      const privateTour = { ...tour, tourType: "private" as const, tiers: tour.tiers ?? [], hotels: tour.hotels ?? [], childPrice: tour.childPrice ?? undefined, oldPrice: tour.oldPrice ?? undefined };
+      const requestedTier = cleanField(payload.tier, 20) || "standard";
+      const chosen = resolveTiers(privateTour).find((item) => item.key === requestedTier);
+      if (!chosen) return fail(409, "That tour category is no longer offered. Please pick another one.");
+      const travelDate = cleanField(payload.travelDate, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(travelDate) || Number.isNaN(Date.parse(`${travelDate}T00:00:00Z`))) {
+        return fail(400, "Please choose your travel date.");
+      }
+      const earliest = earliestPrivateDate(leadDays(privateTour));
+      if (travelDate < earliest) {
+        return fail(409, `Private tours need at least ${leadDays(privateTour) || 1} days' notice. The earliest date you can book is ${earliest}.`);
+      }
+      if (travelDate > earliestPrivateDate(730)) {
+        return fail(400, "Private tours can be booked up to two years ahead.");
+      }
+      startDate = travelDate;
+      tier = chosen.key;
+      adultFare = chosen.price;
+      childFareSetting = chosen.childPrice ?? null;
+    } else if (Number.isInteger(rawDepartureId) && rawDepartureId > 0) {
       const [departure] = await db
         .select()
         .from(tourDepartures)
@@ -191,7 +227,7 @@ export async function prepareBooking(
       return fail(400, "That departure city is not offered for this tour.");
     }
 
-    const childFare = tour.childPrice === null ? Math.round(adultFare * 0.75) : Number(tour.childPrice);
+    const childFare = childFareSetting === null ? Math.round(adultFare * 0.75) : childFareSetting;
     const selectedAddonIds = Array.isArray(payload.addons)
       ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
       : [];
@@ -233,6 +269,7 @@ export async function prepareBooking(
         total,
         plan: schedule.plan,
         payNow: schedule.payNow,
+        tier,
       },
     };
   } catch (error) {

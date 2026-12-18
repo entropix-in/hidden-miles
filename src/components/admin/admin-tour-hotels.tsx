@@ -31,8 +31,10 @@ function useNightCount(initial: number) {
  * multi-stop trip can change hotel along the way. The stay plan strip shows every night at a
  * glance, including nights that still need a hotel.
  */
-export function AdminTourHotels({ initial = [], initialNights, library: initialLibrary = [] }: {
+export function AdminTourHotels({ initial = [], initialNights, library: initialLibrary = [], prefix = "", title = "Hotels & stays" }: {
   initial?: TourHotel[]; initialNights: number; library?: LibraryHotel[];
+  /** Field-name prefix, for a private tour's Deluxe and Premium hotels. */
+  prefix?: string; title?: string;
 }) {
   const [hotels, setHotels] = useState<TourHotel[]>(initial);
   const [library, setLibrary] = useState(initialLibrary);
@@ -107,12 +109,12 @@ export function AdminTourHotels({ initial = [], initialNights, library: initialL
   }
 
   return (
-    <section className="admin-form-panel" data-field="hotels">
-      <h2 className="text-base font-medium text-(--studio-text)">Hotels & stays</h2>
+    <section className="admin-form-panel" data-field={`${prefix}hotels`}>
+      <h2 className="text-base font-medium text-(--studio-text)">{title}</h2>
       <p className="mt-1 text-sm text-stone-600">
         Add each hotel, then pick the nights the group sleeps there. Night 1 is the night after day 1.
       </p>
-      <input type="hidden" name="hotels" value={JSON.stringify(hotels.map((hotel) => ({
+      <input type="hidden" name={`${prefix}hotels`} value={JSON.stringify(hotels.map((hotel) => ({
         ...hotel, nights: hotel.nights.filter((night) => night <= nightCount),
       })))} />
 

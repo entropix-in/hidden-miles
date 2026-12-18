@@ -1,0 +1,155 @@
+[
+  {
+    "tourSlug": "andaman-swaraj-dweep",
+    "startDate": "2027-01-18",
+    "price": 75990,
+    "capacity": 20,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "bali-bliss-honeymoon",
+    "startDate": "2027-01-11",
+    "price": 89990,
+    "capacity": 20,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "best-of-europe",
+    "startDate": "2027-05-15",
+    "price": 375790,
+    "capacity": 28,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "dubai-abu-dhabi",
+    "startDate": "2027-02-14",
+    "price": 133740,
+    "capacity": 24,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "japan-cherry-blossom",
+    "startDate": "2027-03-27",
+    "price": 229990,
+    "capacity": 18,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "kerala-backwaters-kanyakumari",
+    "startDate": "2027-01-16",
+    "price": 63990,
+    "capacity": 24,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "keralam-womens-special",
+    "startDate": "2027-01-24",
+    "price": 63990,
+    "capacity": 20,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "leh-ladakh-winter-wonderland",
+    "startDate": "2027-02-06",
+    "price": 107990,
+    "capacity": 16,
+    "note": "Snow leopard season",
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "magical-kashmir",
+    "startDate": "2027-01-09",
+    "price": 36990,
+    "capacity": 26,
+    "note": "Winter houseboat special",
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "magical-kashmir",
+    "startDate": "2027-02-13",
+    "price": 36990,
+    "capacity": 26,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "maldives-overwater-escape",
+    "startDate": "2027-01-18",
+    "price": 149990,
+    "capacity": 12,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "northern-lights-iceland",
+    "startDate": "2027-02-10",
+    "price": 279990,
+    "capacity": 16,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "royal-rajasthan",
+    "startDate": "2027-01-23",
+    "price": 46990,
+    "capacity": 22,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "sri-lanka-ramayana-trail",
+    "startDate": "2027-02-07",
+    "price": 119190,
+    "capacity": 20,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "swiss-paris-amsterdam",
+    "startDate": "2027-04-18",
+    "price": 247690,
+    "capacity": 24,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "vietnam-8n-9d",
+    "startDate": "2027-01-09",
+    "price": 36990,
+    "capacity": 26,
+    "note": "Winter houseboat special",
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  },
+  {
+    "tourSlug": "vietnam-8n-9d",
+    "startDate": "2027-02-13",
+    "price": 36990,
+    "capacity": 26,
+    "note": null,
+    "bookingOpensOn": null,
+    "bookingPaused": false
+  }
+]

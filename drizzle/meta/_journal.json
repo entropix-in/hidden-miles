@@ -176,6 +176,13 @@
       "when": 1797507553712,
       "tag": "0024_payment_transactions_log",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1797539623585,
+      "tag": "0025_private_tours",
+      "breakpoints": true
     }
   ]
 }
