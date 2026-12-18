@@ -8,8 +8,8 @@ import { AdminContentEditor } from "./admin-content-editor";
 import { DestinationPicker, type DestinationOption } from "./admin-destination-picker";
 import { AdminPageUrl } from "./admin-page-url";
 import { CoverPhotoField, MobileCoverPhotoField, OptionalPhotoField } from "./admin-photo-upload";
-import { AdminTourTiers } from "./admin-tour-tiers";
-import { DEFAULT_PRIVATE_LEAD_DAYS, type TourType } from "@/lib/tour-tiers";
+import { AdminTourCategories, AdminTourItinerary } from "./admin-tour-tiers";
+import { DEFAULT_PRIVATE_LEAD_DAYS, type TierKey, type TourType } from "@/lib/tour-tiers";
 import { useState } from "react";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
@@ -124,6 +124,7 @@ export function AdminTourForm({
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
   const [tourType, setTourType] = useState<TourType>(tour?.tourType ?? "group");
   const isPrivate = tourType === "private";
+  const [activeTier, setActiveTier] = useState<TierKey>("standard");
   const status = tour?.status ?? "draft";
   return (
     <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
@@ -221,6 +222,56 @@ export function AdminTourForm({
 
       <AdminContentEditor initialBlocks={tour?.contentBlocks} />
 
+      {isPrivate ? (
+        <AdminTourCategories
+          active={activeTier}
+          onActiveChange={setActiveTier}
+          tiers={tour?.tiers}
+          standardPrice={{
+            price: tour?.price ?? 0,
+            childPrice: tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : undefined),
+            oldPrice: tour?.oldPrice,
+          }}
+        />
+      ) : null}
+
+      <section className="admin-form-panel">
+        <h2 className="text-base font-medium text-(--studio-text)">
+          Highlights & inclusions
+        </h2>
+
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="lg:col-span-2">
+            <AdminHighlightsField initial={tour?.highlights} />
+          </div>
+          <div>
+            <AdminHighlightsField name="inclusions" label="Inclusions" itemLabel="inclusion"
+              initial={tour?.inclusions} />
+          </div>
+          <div>
+            <AdminHighlightsField name="exclusions" label="Exclusions" itemLabel="exclusion"
+              initial={tour?.exclusions} />
+          </div>
+        </div>
+      </section>
+
+      <AdminTourItinerary
+        isPrivate={isPrivate}
+        active={activeTier}
+        tiers={tour?.tiers}
+        nights={tour?.nights ?? 5}
+        library={hotelLibrary}
+        destinationName={tour?.destinationName ?? ""}
+        standard={<>
+          <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName}
+            title={isPrivate ? "Standard itinerary" : "Itinerary"} />
+          <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary}
+            title={isPrivate ? "Standard hotels & stays" : "Hotels & stays"} />
+        </>}
+      />
+
+      <AdminTourAddons initial={tour?.addons} />
+
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">
           Trip details & pricing
@@ -253,29 +304,31 @@ export function AdminTourForm({
             </div>
           </div>
 
-          <div className="admin-detail-group">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label htmlFor="price" className="field-label">{isPrivate ? "Standard adult price (INR)" : "Adult price (INR)"}</label>
-                <input id="price" name="price" type="number" min="0" required
-                  defaultValue={tour?.price ?? 0} className="field" />
-                <p className="admin-field-hint">10 years and up.</p>
-              </div>
-              <div>
-                <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
-                <input id="childPrice" name="childPrice" type="number" min="0"
-                  defaultValue={tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : "")}
-                  className="field" />
-                <p className="admin-field-hint">Below 10 years. Blank uses 75% of adult.</p>
-              </div>
-              <div>
-                <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>
-                <input id="oldPrice" name="oldPrice" type="number" min="0"
-                  defaultValue={tour?.oldPrice ?? ""} className="field" />
-                <p className="admin-field-hint">Shown struck through. Optional.</p>
+          {!isPrivate ? (
+            <div className="admin-detail-group">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div>
+                  <label htmlFor="price" className="field-label">Adult price (INR)</label>
+                  <input id="price" name="price" type="number" min="0" required
+                    defaultValue={tour?.price ?? 0} className="field" />
+                  <p className="admin-field-hint">10 years and up.</p>
+                </div>
+                <div>
+                  <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
+                  <input id="childPrice" name="childPrice" type="number" min="0"
+                    defaultValue={tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : "")}
+                    className="field" />
+                  <p className="admin-field-hint">Below 10 years. Blank uses 75% of adult.</p>
+                </div>
+                <div>
+                  <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>
+                  <input id="oldPrice" name="oldPrice" type="number" min="0"
+                    defaultValue={tour?.oldPrice ?? ""} className="field" />
+                  <p className="admin-field-hint">Shown struck through. Optional.</p>
+                </div>
               </div>
             </div>
-          </div>
+          ) : null}
 
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-3">
@@ -313,37 +366,7 @@ export function AdminTourForm({
         />
       </section>
 
-      <AdminTourAddons initial={tour?.addons} />
-
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Highlights & inclusions
-        </h2>
-
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="lg:col-span-2">
-            <AdminHighlightsField initial={tour?.highlights} />
-          </div>
-          <div>
-            <AdminHighlightsField name="inclusions" label="Inclusions" itemLabel="inclusion"
-              initial={tour?.inclusions} />
-          </div>
-          <div>
-            <AdminHighlightsField name="exclusions" label="Exclusions" itemLabel="exclusion"
-              initial={tour?.exclusions} />
-          </div>
-        </div>
-      </section>
-
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
-      <AdminTourTiers isPrivate={isPrivate} tiers={tour?.tiers} nights={tour?.nights ?? 5} library={hotelLibrary}
-        destinationName={tour?.destinationName ?? ""}
-        standard={<>
-          <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName}
-            title={isPrivate ? "Standard itinerary" : "Itinerary"} />
-          <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary}
-            title={isPrivate ? "Standard hotels & stays" : "Hotels & stays"} />
-        </>} />
 
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">Itinerary PDF</h2>
