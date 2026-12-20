@@ -17,6 +17,7 @@
     "db:seed:users": "tsx scripts/seed.ts --users",
     "db:seed:demo": "tsx scripts/seed.ts --demo",
     "db:snapshot": "tsx scripts/snapshot.ts",
+    "db:clean-orphans": "tsx scripts/clean-orphans.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {

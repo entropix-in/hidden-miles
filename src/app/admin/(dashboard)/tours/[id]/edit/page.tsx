@@ -49,7 +49,7 @@ export default async function EditTourPage({
           <AdminDeleteButton
             action={deleteTourAction}
             id={tour._id}
-            confirmText={`Delete "${tour.title}"? If it has bookings it is kept read-only for those travellers, otherwise it is removed for good.`}
+            confirmText={`Delete "${tour.title}"? It moves to the deleted list and can be restored. Unbooked dates are removed; booked dates are kept for those travellers.`}
           />
         </div>
       </div>

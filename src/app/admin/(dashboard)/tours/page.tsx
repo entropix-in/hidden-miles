@@ -21,7 +21,7 @@ import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-l
 const pageSize = 10;
 
 function deleteConfirm(title: string) {
-  return `Delete "${title}"? If it has bookings it is kept read-only for those travellers, otherwise it is removed for good.`;
+  return `Delete "${title}"? It moves to the deleted list and can be restored. Unbooked dates are removed; booked dates are kept for those travellers.`;
 }
 
 export default async function AdminToursPage({ searchParams }: {
