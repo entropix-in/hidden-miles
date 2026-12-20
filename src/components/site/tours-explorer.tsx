@@ -14,11 +14,10 @@ import {
   Search,
   SearchX,
   SlidersHorizontal,
-  UserRound,
-  UsersRound,
   X,
 } from "lucide-react";
 import { TourCard, TourListCard } from "@/components/site/tour-card";
+import { TourTypeToggle } from "@/components/site/tour-type-toggle";
 import { Select } from "@/components/ui/select";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
@@ -773,28 +772,7 @@ export function ToursExplorer({
                 ))}
               </Select>
 
-              <div className="flex h-10 items-center gap-0.5 rounded-full bg-sand-200 p-1 sm:gap-1" role="group" aria-label="Tour type">
-                {([
-                  ["group", "Group", UsersRound],
-                  ["private", "Private", UserRound],
-                ] as const).map(([value, label, Icon]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setTourType(tourType === value ? "all" : value)}
-                    aria-pressed={tourType === value}
-                    aria-label={label}
-                    title={label}
-                    className={cn(
-                      "grid h-8 w-8 place-items-center rounded-full text-[13px] font-semibold transition sm:flex sm:w-auto sm:gap-1.5 sm:px-3.5",
-                      tourType === value ? "bg-ink text-paper" : "text-stone-600 hover:text-ink",
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden />
-                    <span className="hidden sm:inline">{label}</span>
-                  </button>
-                ))}
-              </div>
+              <TourTypeToggle value={tourType} onChange={setTourType} />
 
               <div className="hidden h-10 items-center gap-1 rounded-full bg-sand-200 p-1 lg:flex" role="group" aria-label="Layout">
                 <button
