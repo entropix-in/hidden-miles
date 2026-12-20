@@ -71,13 +71,15 @@ type BookingMail = {
   subject: string;
   heading: string;
   intro: string[];
-  booking: MailBooking;
+  booking?: MailBooking;
+  /** Overrides the booking summary rows, for emails without a saved booking. */
+  rows?: [string, string][];
   cta?: { label: string; url: string };
   footnote?: string;
 };
 
-function render({ heading, intro, booking, cta, footnote }: BookingMail, greeting: string, phone: string) {
-  const rows = detailRows(booking);
+function render({ heading, intro, booking, rows: customRows, cta, footnote }: BookingMail, greeting: string, phone: string) {
+  const rows = customRows ?? (booking ? detailRows(booking) : []);
   const text = [
     `${greeting},`, "", ...intro.flatMap((line) => [line, ""]),
     ...rows.map(([label, value]) => `${label}: ${value}`), "",
@@ -123,7 +125,7 @@ function render({ heading, intro, booking, cta, footnote }: BookingMail, greetin
   return { text, html };
 }
 
-async function sendToTraveller(mail: BookingMail, reference: string) {
+async function sendToTraveller(mail: BookingMail & { booking: MailBooking }, reference: string) {
   const { expertPhone } = await loadSiteOptions();
   const first = mail.booking.name.split(" ")[0] || "traveller";
   const { text, html } = render(mail, `Hi ${first}`, expertPhone);
@@ -131,6 +133,11 @@ async function sendToTraveller(mail: BookingMail, reference: string) {
 }
 
 const accountUrl = () => `${site.url.replace(/\/$/, "")}/account`;
+
+/** True when a part-payment plan still owes a balance (a full payment can be discounted). */
+export function hasOutstandingBalance(booking: Pick<MailBooking, "paymentPlan" | "amount" | "paidAmount">) {
+  return booking.paymentPlan !== "full" && booking.amount > booking.paidAmount;
+}
 
 /** Right after payment: what we received and what happens next. */
 export function sendBookingReceivedEmail(booking: MailBooking) {
@@ -201,6 +208,105 @@ export function sendTripReminderEmail(booking: MailBooking, daysBefore: number) 
     cta: { label: "View my booking", url: accountUrl() },
     footnote: "Need to reach us on the way? Call or WhatsApp the number below.",
   }, `booking-reminder-${booking.id}`);
+}
+
+/** A receipt for a payment captured after the booking was created, e.g. a balance payment. */
+export function sendBookingPaymentReceivedEmail(
+  booking: MailBooking,
+  payment: { amount: number; paymentId?: string | null; method?: string | null },
+) {
+  const owed = balance(booking);
+  const settled = booking.paymentPlan === "full" || owed <= 0;
+  const due = balanceDueDate(booking.startDate);
+  const method = payment.method ? ` (${payment.method.toUpperCase()})` : "";
+  return sendToTraveller({
+    subject: `Payment received: ${booking.tourTitle} (#${booking.id})`,
+    heading: "Payment received",
+    intro: [
+      `We have received your payment of ${inr.format(payment.amount)}${method} for ${booking.tourTitle}.`,
+      settled
+        ? "Your tour is now fully paid. We will share travel documents closer to the date."
+        : `Your remaining balance is ${inr.format(owed)}${due ? `, due by ${formatTravelDate(due)}` : ""}.`,
+    ],
+    booking,
+    cta: { label: "View my booking", url: accountUrl() },
+    footnote: payment.paymentId
+      ? `Payment reference: ${payment.paymentId}. Questions? Reply to this email or call us.`
+      : "Questions? Reply to this email or call us.",
+  }, `booking-payment-received-${booking.id}-${payment.paymentId ?? "payment"}`);
+}
+
+/** A saved booking whose payment failed or whose balance is still waiting to be paid. */
+export function sendBookingAwaitingPaymentEmail(
+  booking: MailBooking,
+  details: { attemptedAmount?: number; paymentId?: string | null } = {},
+) {
+  const owed = balance(booking);
+  const due = balanceDueDate(booking.startDate);
+  const attempted = details.attemptedAmount && details.attemptedAmount > 0
+    ? `We could not complete your recent payment of ${inr.format(details.attemptedAmount)} for ${booking.tourTitle}.`
+    : `Your booking for ${booking.tourTitle} is awaiting payment.`;
+  return sendToTraveller({
+    subject: `Payment pending: ${booking.tourTitle} (#${booking.id})`,
+    heading: "Your payment is pending",
+    intro: [
+      attempted,
+      owed > 0
+        ? `${inr.format(owed)} is still due${due ? ` by ${formatTravelDate(due)}` : ""}. You can pay it from your account, or reply to this email and we will send a payment link.`
+        : "Please check your account for the latest payment details, or reply to this email if you have already paid.",
+      "If money was debited and the payment did not go through, your bank will reverse it within 5–7 working days.",
+    ],
+    booking,
+    cta: { label: "View my booking", url: accountUrl() },
+    footnote: "Questions? Reply to this email or call us and we will help you complete the payment.",
+  }, `booking-awaiting-payment-${booking.id}-${details.paymentId ?? "pending"}`);
+}
+
+/** A checkout payment failed before a booking row was saved. */
+export async function sendOrderAwaitingPaymentEmail(order: {
+  email: string;
+  name?: string | null;
+  tourTitle: string;
+  tourSlug?: string | null;
+  plan: string;
+  travellers: number;
+  amount: number;
+  orderId?: string | null;
+}) {
+  const { expertPhone } = await loadSiteOptions();
+  const subject = `Payment pending: ${order.tourTitle}`;
+  const base = site.url.replace(/\/$/, "");
+  const url = order.tourSlug
+    ? `${base}/tours/${encodeURIComponent(order.tourSlug)}/book`
+    : `${base}/tours`;
+  const name = order.name?.trim() ?? "";
+  const greeting = name ? `Hi ${name.split(" ")[0] || "traveller"}` : "Hi there";
+  const mail: BookingMail = {
+    subject,
+    heading: "Your booking is awaiting payment",
+    intro: [
+      `We could not complete your payment of ${inr.format(order.amount)} for ${order.tourTitle}.`,
+      "No seats are held until payment is received. You can try the payment again below — if money was debited, your bank will reverse it within 5–7 working days.",
+    ],
+    rows: [
+      ["Tour", order.tourTitle],
+      ["Plan", planLabel(order.plan)],
+      ["Travellers", String(order.travellers)],
+      ["Amount due", inr.format(order.amount)],
+      ["Status", "Awaiting payment"],
+    ],
+    cta: { label: "Complete payment", url },
+    footnote: "Questions? Reply to this email or call us and we will help you complete the booking.",
+  };
+  const { text, html } = render(mail, greeting, expertPhone);
+  return deliverMail({
+    to: order.email,
+    name: name || "traveller",
+    subject,
+    text,
+    html,
+    reference: `order-awaiting-payment-${order.orderId ?? order.email}`,
+  });
 }
 
 /** Alert for the team on every new booking. */

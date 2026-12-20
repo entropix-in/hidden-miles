@@ -79,7 +79,7 @@ export function ReportPdfDocument({
         ))}
 
         <View style={s.footer} fixed>
-          <Text>Hidden Miles Holidays Pvt. Ltd. · {report.name}</Text>
+          <Text>Hidden Miles travel Agency · {report.name}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>
       </Page>

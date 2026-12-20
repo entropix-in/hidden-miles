@@ -3,6 +3,7 @@ import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { applyRazorpayWebhook, type RazorpayWebhookBody } from "@/lib/payments";
+import { notifyBookingPaymentWebhook } from "@/lib/booking-payment-notifications";
 import { razorpayWebhookConfigured, verifyRazorpayWebhookSignature } from "@/lib/razorpay";
 
 export async function handleRazorpayWebhook(request: Request) {
@@ -38,6 +39,18 @@ export async function handleRazorpayWebhook(request: Request) {
 
   try {
     const result = await applyRazorpayWebhook(db, { eventId, body });
+    if (!result.duplicate) {
+      const eventType = typeof body.event === "string" && body.event.trim()
+        ? body.event.trim().slice(0, 80)
+        : "unknown";
+      // Customer emails are best-effort and must never fail the webhook.
+      await notifyBookingPaymentWebhook(db, { eventId, eventType, body }).catch((error) => {
+        console.error(
+          "[hidden-miles] booking payment notification failed",
+          error instanceof Error ? error.message : error,
+        );
+      });
+    }
     return NextResponse.json({ ok: true, duplicate: result.duplicate });
   } catch (error) {
     console.error(

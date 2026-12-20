@@ -1,7 +1,7 @@
 import type { RichFields } from "@/lib/rich-fields";
 export const site = {
   name: "Hidden Miles",
-  legalName: "Hidden Miles Holidays Pvt. Ltd.",
+  legalName: "Hidden Miles travel Agency",
   tagline: "Offbeat journeys, thoughtfully planned",
   description:
     "Thoughtfully crafted group tours, family holidays, honeymoons and bespoke escapes across India and the world. Travel with experts who treat you like family.",

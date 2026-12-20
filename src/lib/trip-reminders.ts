@@ -31,7 +31,7 @@ export async function sendDueTripReminders() {
     const daysBefore = Math.round((Date.parse(`${row.startDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
     // Claim the row first so concurrent runs never email the same traveller twice.
     const [claim] = await db.update(bookings).set({ reminderSentAt: new Date() })
-      .where(and(isNull(bookings.reminderSentAt), eq(bookings.id, row.id)));
+      .where(and(isNull(bookings.reminderSentAt), eq(bookings.id, row.id), eq(bookings.status, "confirmed")));
     if (!claim.affectedRows) continue;
     const ok = await sendTripReminderEmail({
       ...row, id: Number(row.id), travellers: Number(row.travellers), amount: Number(row.amount), paidAmount: Number(row.paidAmount),

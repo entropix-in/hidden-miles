@@ -95,7 +95,7 @@ ${site.phone} · ${site.email}`;
       </tr>
       <tr>
         <td style="padding:18px 32px;background:#faf8f3;border-top:1px solid #eae2cf;font-size:12px;line-height:1.6;color:#265a6d;">
-          Hidden Miles Holidays Pvt. Ltd. · ${site.phone} · ${site.email}
+          Hidden Miles travel Agency · ${site.phone} · ${site.email}
         </td>
       </tr>
     </table>
