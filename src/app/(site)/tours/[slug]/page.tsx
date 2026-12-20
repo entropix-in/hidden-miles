@@ -404,7 +404,7 @@ export default async function TourDetailPage({
                       <Minus className="hidden h-4 w-4 group-open:block" />
                       </span>
                     </summary>
-                    <p className="type-small mt-3 max-w-2xl text-stone-600">
+                    <p className="type-body mt-3 max-w-2xl text-stone-600">
                       {faq.answer}
                     </p>
                   </details>
