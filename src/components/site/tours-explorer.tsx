@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpDown,
+  Check,
   Headset,
   LayoutGrid,
   List,
@@ -466,6 +467,7 @@ export function ToursExplorer({
                   <button
                     key={item.slug}
                     type="button"
+                    aria-pressed={checked}
                     onClick={() =>
                       setExperience(checked ? "" : item.slug)
                     }
@@ -473,13 +475,14 @@ export function ToursExplorer({
                   >
                     <span
                       className={cn(
-                        "grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border-[1.5px] text-[11px] font-semibold",
+                        "grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border-[1.5px] transition-colors",
                         checked
                           ? "border-ink bg-ink text-gold-400"
                           : "border-sand-300 bg-paper text-transparent",
                       )}
+                      aria-hidden
                     >
-                      ✓
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
                     <span className="flex-1 text-sm font-medium text-ink">
                       {item.shortTitle}
