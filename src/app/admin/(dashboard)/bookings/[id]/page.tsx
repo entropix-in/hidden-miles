@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { AdminBookingEditor } from "@/components/admin/admin-booking-form";
+import { resolveTiers, tierLabels } from "@/lib/tour-tiers";
 import { deleteBookingAction } from "@/app/admin/actions";
 import { AdminBookingStatus } from "@/components/admin/admin-booking-status";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
-import { loadAdminBooking, loadAdminTours } from "@/lib/content";
-import { dateLabel } from "@/lib/departure-dates";
+import { loadAdminBooking, loadAdminDepartures, loadAdminTours, loadBookingNotes } from "@/lib/content";
+import { AdminBookingNotes } from "@/components/admin/admin-booking-notes";
+import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { formatINR } from "@/lib/utils";
 
 const receivedDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -16,12 +19,26 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const [result, tours] = await Promise.all([loadAdminBooking(id), loadAdminTours()]);
+  const [result, tours, departuresResult, notesResult] = await Promise.all([loadAdminBooking(id), loadAdminTours(), loadAdminDepartures(), loadBookingNotes(id)]);
   const booking = result.data[0];
   const back = typeof query.from === "string" && (query.from === "/admin/bookings" || query.from.startsWith("/admin/bookings?"))
     ? query.from : "/admin/bookings";
   const returnTo = `/admin/bookings/${id}?from=${encodeURIComponent(back)}`;
   const source = tours.data.find((tour) => tour.slug === booking?.tourSlug);
+
+  const today = calendarToday();
+  // Editor choices: upcoming dates (plus the booking's own), and the categories on offer.
+  const departures = booking ? departuresResult.data
+    .filter((item) => item.tourSlug === booking.tourSlug && (item.startDate >= today || item._id === booking.departureId))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .map((item) => {
+      const left = item.seatsLeft + (item._id === booking.departureId && booking.status !== "cancelled" ? booking.travellers : 0);
+      return { id: item._id, label: `${dateLabel(item.startDate)} · ${left} ${left === 1 ? "seat" : "seats"} left` };
+    }) : [];
+  const tiers = source ? resolveTiers(source).map(({ key, label }) => ({ key, label })) : [{ key: "standard", label: tierLabels.standard }];
+  if (booking?.tier && !tiers.some((tier) => tier.key === booking.tier)) {
+    tiers.push({ key: booking.tier, label: tierLabels[booking.tier as keyof typeof tierLabels] ?? booking.tier });
+  }
 
   if (!result.status.configured) return <DatabaseSetupNotice configured={false} error={result.status.error} />;
 
@@ -36,7 +53,10 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
               <h1 className="admin-page-title">{booking.name}</h1>
               <p className="admin-departure-meta mt-1">Request #{booking._id} · Received {receivedDate.format(new Date(booking.createdAt))}</p>
             </div>
-            <AdminBookingStatus key={booking.status} id={booking._id} name={booking.name} status={booking.status} returnTo={returnTo} />
+            <div className="flex flex-wrap items-center gap-2">
+              <AdminBookingEditor key={String(query.flash ?? "")} booking={booking} today={today} departures={departures} tiers={tiers} />
+              <AdminBookingStatus key={booking.status} id={booking._id} name={booking.name} status={booking.status} returnTo={returnTo} />
+            </div>
           </header>
 
           <div className="admin-booking-detail-panels">
@@ -120,6 +140,8 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
               <p className="whitespace-pre-wrap wrap-anywhere">{booking.notes}</p>
             </section>
           )}
+
+          <AdminBookingNotes key={String(query.flash ?? "")} bookingId={booking._id} notes={notesResult.data} receivedAt={booking.createdAt} />
 
           <footer className="flex justify-end">
             <AdminDeleteButton action={deleteBookingAction} id={booking._id} fields={{ returnTo: back }}

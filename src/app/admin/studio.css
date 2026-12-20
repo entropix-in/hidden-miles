@@ -2013,3 +2013,19 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 .admin-tour-tier-name > span[aria-hidden] { width: 0.5rem; height: 0.5rem; border-radius: 999px; }
 .admin-tour-tiers strong { display: block; margin-top: 0.375rem; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--studio-text); }
 .admin-tour-tiers p { margin-top: 0.125rem; color: var(--studio-muted); font-size: 0.8125rem; }
+
+/* Booking notes: composer, then a vertical timeline. */
+.admin-note-composer { display: grid; gap: 0.5rem; }
+.admin-note-timeline { position: relative; display: grid; gap: 1rem; margin-top: 1.25rem; padding-left: 1.25rem; }
+.admin-note-timeline::before { content: ""; position: absolute; left: 0.3125rem; top: 0.4rem; bottom: 0.4rem; width: 1px; background: var(--studio-rule); }
+.admin-note-timeline li { position: relative; min-width: 0; }
+.admin-note-timeline li::before { content: ""; position: absolute; left: -1.25rem; top: 0.4rem; width: 0.6875rem; height: 0.6875rem; border-radius: 999px; background: var(--studio-pine); box-shadow: 0 0 0 3px var(--studio-paper); }
+.admin-note-timeline li[data-event]::before { background: var(--studio-paper); border: 1.5px solid var(--studio-rule); }
+.admin-note-timeline li[data-event] p { color: var(--studio-muted); }
+.admin-note-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 1.5rem; }
+.admin-note-head time { color: var(--studio-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.admin-note-timeline p { margin-top: 0.125rem; color: var(--studio-text); font-size: 0.875rem; line-height: 1.55; }
+.admin-note-head .admin-icon-button.admin-button-danger { width: 1.75rem; height: 1.75rem; min-height: 0; padding: 0; border-color: transparent; background: transparent; color: var(--studio-muted); opacity: 0; transition: opacity 0.15s; }
+.admin-note-timeline li:is(:hover, :focus-within) .admin-note-head .admin-icon-button { opacity: 1; }
+.admin-note-head .admin-icon-button.admin-button-danger:hover { color: var(--color-red-700, #b91c1c); background: var(--studio-inset); }
+@media (hover: none) { .admin-note-head .admin-icon-button.admin-button-danger { opacity: 1; } }

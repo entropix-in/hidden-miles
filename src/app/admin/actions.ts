@@ -11,9 +11,10 @@ import {
   requireAdmin,
 } from "@/lib/admin-auth";
 import { dbErrorMessage, getDb, type AppDb } from "@/db";
-import { FieldError, fieldOf } from "@/lib/field-error";
+import { FieldError, fieldOf, type ActionResult } from "@/lib/field-error";
 import {
   bookings as bookingsTable,
+  bookingNotes as bookingNotesTable,
   destinations as destinationsTable,
   discounts as discountsTable,
   discountTours as discountToursTable,
@@ -42,7 +43,7 @@ import { parseTourHotels, withLibraryFields, type TourHotel } from "@/lib/tour-h
 import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
 import { parseItineraryDayFields } from "@/lib/itinerary-day";
-import { tierLabels, type TourTier } from "@/lib/tour-tiers";
+import { isTierKey, tierLabels, type TourTier } from "@/lib/tour-tiers";
 import { sendBookingStatusEmail } from "@/lib/booking-mail";
 import {
   ensureContentSeeded,
@@ -1231,6 +1232,7 @@ export async function deleteBookingAction(formData: FormData) {
     await db
       .delete(bookingsTable)
       .where(eq(bookingsTable.id, parseId(getString(formData, "id"))));
+    await db.delete(bookingNotesTable).where(eq(bookingNotesTable.bookingId, parseId(getString(formData, "id"))));
 
     revalidatePath(`/tours/${booking.tourSlug}`);
   } catch (error) {
@@ -1240,6 +1242,101 @@ export async function deleteBookingAction(formData: FormData) {
   revalidatePath("/admin/bookings");
   revalidatePath("/admin/departures");
   succeed(backPath, "Booking deleted.");
+}
+
+/** Adds a note to a booking request's timeline. Returns it, so the page can show it without reloading. */
+export async function addBookingNoteAction(bookingId: string, text: string):
+  Promise<{ error: string; note?: { _id: string; body: string; createdAt: number } }> {
+  await requireAdmin();
+  try {
+    const body = text.trim().slice(0, 5000);
+    if (!body) throw new Error("Write a note first.");
+    const db = requireDb();
+    const [booking] = await db.select({ id: bookingsTable.id }).from(bookingsTable).where(eq(bookingsTable.id, parseId(bookingId))).limit(1);
+    if (!booking) throw new Error("Booking not found.");
+    const [result] = await db.insert(bookingNotesTable).values({ bookingId: booking.id, body });
+    return { error: "", note: { _id: String(result.insertId), body, createdAt: Date.now() } };
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+}
+
+export async function deleteBookingNoteAction(bookingId: string, id: string): Promise<{ error: string }> {
+  await requireAdmin();
+  try {
+    await requireDb().delete(bookingNotesTable).where(and(
+      eq(bookingNotesTable.id, parseId(id)), eq(bookingNotesTable.bookingId, parseId(bookingId))));
+    return { error: "" };
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+}
+
+/** Admin edits to a booking request. Seats follow automatically, since they are counted from bookings. */
+export async function saveBookingAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const id = getString(formData, "id");
+  try {
+    const db = requireDb();
+    const numericId = parseId(id);
+    const [before] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, numericId)).limit(1);
+    if (!before) throw new Error("Booking not found.");
+
+    const name = getString(formData, "name");
+    if (!name) throw new FieldError("name", "Add the traveller's name.");
+    const email = getString(formData, "email");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new FieldError("email", "Enter a valid email address.");
+    const travellers = optionalWhole(formData, "travellers", "Guests", 1);
+    if (travellers === null) throw new FieldError("travellers", "Add the number of guests.");
+    const amount = optionalWhole(formData, "amount", "Amount") ?? 0;
+    const optional = (key: string, max: number) => getString(formData, key).slice(0, max) || null;
+
+    let departureId = before.departureId;
+    let startDate = before.startDate;
+    let tier = before.tier;
+    if (before.tier) {
+      startDate = optionalDate(formData, "startDate");
+      if (!startDate) throw new FieldError("startDate", "Pick a travel date.");
+      const picked = getString(formData, "tier");
+      if (!isTierKey(picked)) throw new FieldError("tier", "Choose a category.");
+      tier = picked;
+    } else if (formData.has("departureId")) {
+      const raw = getString(formData, "departureId");
+      if (!raw) {
+        departureId = null;
+        startDate = null;
+      } else {
+        const [departure] = await db.select().from(tourDeparturesTable)
+          .where(and(eq(tourDeparturesTable.id, parseId(raw)), eq(tourDeparturesTable.tourSlug, before.tourSlug))).limit(1);
+        if (!departure) throw new FieldError("departureId", "Choose a departure of this package.");
+        const status = before.status;
+        if (status !== "cancelled") {
+          const [taken] = await db.select({ seats: sql<number>`coalesce(sum(${bookingsTable.travellers}), 0)` }).from(bookingsTable)
+            .where(and(eq(bookingsTable.departureId, departure.id), ne(bookingsTable.status, "cancelled"), ne(bookingsTable.id, numericId)));
+          const left = Number(departure.capacity) - Number(taken?.seats ?? 0);
+          if (travellers > left) {
+            throw new FieldError(raw === String(before.departureId) ? "travellers" : "departureId",
+              `Only ${Math.max(0, left)} ${left === 1 ? "seat is" : "seats are"} left on that date.`);
+          }
+        }
+        departureId = departure.id;
+        startDate = departure.startDate;
+      }
+    }
+
+    await db.update(bookingsTable).set({
+      name: name.slice(0, 120), email: email.slice(0, 190), phone: getString(formData, "phone").slice(0, 40),
+      originCity: optional("originCity", 120), originState: optional("originState", 120), city: optional("city", 120),
+      travellers, amount, departureId, startDate, tier, notes: getString(formData, "notes") || null,
+    }).where(eq(bookingsTable.id, numericId));
+    revalidatePath(`/tours/${before.tourSlug}`);
+  } catch (error) {
+    return { error: messageFor(error), field: fieldOf(error) };
+  }
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin/departures");
+  // The form navigates back itself; an empty error means saved.
+  return { error: "" };
 }
 
 function optionalWhole(formData: FormData, key: string, label: string, min = 0) {

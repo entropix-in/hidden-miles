@@ -550,6 +550,18 @@ export const pages = mysqlTable(
   (table) => [uniqueIndex("uniq_pages_slug").on(table.slug)],
 );
 
+/** Admin notes on a booking request, shown as a timeline. */
+export const bookingNotes = mysqlTable(
+  "booking_notes",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    bookingId: bigint("booking_id", { mode: "number", unsigned: true }).notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("idx_booking_notes_booking").on(table.bookingId)],
+);
+
 /**
  * Hotel library: hotels reused across packages. Packages keep a copy of the shared fields
  * (with libraryId); saving a library hotel rewrites those copies so every package stays in sync.

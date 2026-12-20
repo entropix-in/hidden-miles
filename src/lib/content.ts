@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, ne, or, sum } from "drizzle-orm";
 import { dbErrorMessage, getDb, type AppDb } from "@/db";
 import {
   bookings as bookingsTable,
+  bookingNotes as bookingNotesTable,
   destinations as destinationsTable,
   discounts as discountsTable,
   discountTours as discountToursTable,
@@ -640,6 +641,20 @@ export async function loadAdminCollaboration(id: string): Promise<AdminResult<Ad
           .limit(1)
       : Promise.resolve([]),
     mapEnquiry,
+  );
+}
+
+export type BookingNote = { _id: string; body: string; createdAt: number };
+
+/** A booking request's admin notes, newest first. */
+export function loadBookingNotes(id: string): Promise<AdminResult<BookingNote>> {
+  const numericId = Number(id);
+  return adminResult(
+    (db) => /^\d+$/.test(id) && Number.isSafeInteger(numericId) && numericId > 0
+      ? db.select().from(bookingNotesTable).where(eq(bookingNotesTable.bookingId, numericId))
+        .orderBy(desc(bookingNotesTable.createdAt), desc(bookingNotesTable.id))
+      : Promise.resolve([]),
+    (row) => ({ _id: String(row.id), body: row.body, createdAt: row.createdAt.getTime() }),
   );
 }
 
