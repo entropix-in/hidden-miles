@@ -45,7 +45,7 @@ export function PageHero({
             ) : null}
           </h1>
           {description ? (
-            <p className="type-lead mt-4 max-w-[480px] text-navy-700">
+            <p className="type-lead mt-4 max-w-[480px] text-stone-600">
               {description}
             </p>
           ) : null}

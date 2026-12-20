@@ -100,7 +100,7 @@ export function TestimonialsExplorer({
         <div className="flex shrink-0 items-center gap-2">
           <label
             htmlFor="testimonial-sort"
-            className="text-sm font-semibold text-navy-500"
+            className="text-sm font-semibold text-stone-500"
           >
             Sort by
           </label>
@@ -121,7 +121,7 @@ export function TestimonialsExplorer({
         </div>
       </div>
 
-      <p className="mt-5 text-sm font-semibold text-navy-500">
+      <p className="mt-5 text-sm font-semibold text-stone-500">
         Showing {shown.length} of {filtered.length}{" "}
         {filtered.length === 1 ? "story" : "stories"}
       </p>
@@ -161,12 +161,12 @@ export function TestimonialsExplorer({
                 <p className="truncate text-sm font-semibold text-navy-950">
                   {testimonial.name}
                 </p>
-                <p className="truncate text-sm font-semibold text-navy-500">
+                <p className="truncate text-sm font-semibold text-stone-500">
                   {testimonial.city || "Traveller"}
                 </p>
               </div>
               {testimonial.createdAt ? (
-                <span className="ml-auto shrink-0 text-sm font-semibold text-navy-500">
+                <span className="ml-auto shrink-0 text-sm font-semibold text-stone-500">
                   {new Intl.DateTimeFormat("en-IN", {
                     dateStyle: "medium",
                   }).format(new Date(testimonial.createdAt))}

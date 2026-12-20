@@ -40,7 +40,7 @@ export function AgentRegistrationForm() {
     return (
       <div>
         <label htmlFor={`agent-${name}`} className="field-label">
-          {label}{optional ? <span className="font-normal text-navy-500"> (optional)</span> : null}
+          {label}{optional ? <span className="font-normal text-stone-500"> (optional)</span> : null}
         </label>
         <input id={`agent-${name}`} name={name} required={!optional} value={form[name]} className="field"
           onChange={(event) => update(name, event.target.value)}
@@ -99,7 +99,7 @@ export function AgentRegistrationForm() {
     <div className="w-full max-w-[520px] rounded-[20px] border border-sand-300 bg-paper p-7 shadow-[0_24px_56px_-32px_rgba(11,39,53,0.25)] md:p-8">
       <div className="flex items-center justify-between gap-3">
         <h2 className="type-h3 text-ink">{done ? "Registration sent" : steps[step].title}</h2>
-        {!done ? <span className="text-sm font-semibold text-navy-500">Step {step + 1} of {steps.length}</span> : null}
+        {!done ? <span className="text-sm font-semibold text-stone-500">Step {step + 1} of {steps.length}</span> : null}
       </div>
       <div className="mt-6 flex gap-2" aria-hidden>
         {steps.map((_, bar) => (
@@ -113,7 +113,7 @@ export function AgentRegistrationForm() {
             <CheckCircle2 className="h-7 w-7" />
           </span>
           <h3 className="type-h3 mt-5 text-ink">Thanks, {form.contactName.split(" ")[0]}.</h3>
-          <p className="type-small mt-2 text-navy-700">
+          <p className="type-small mt-2 text-stone-600">
             Our partnerships desk will verify {form.agency} and email your agent login and rate sheet to {form.email} within two working days.
           </p>
         </div>
@@ -147,7 +147,7 @@ export function AgentRegistrationForm() {
               {input("website", "Website or Instagram", { placeholder: "www.youragency.com", autoComplete: "url", optional: true })}
               <div>
                 <label htmlFor="agent-message" className="field-label">
-                  What do you mostly sell? <span className="font-normal text-navy-500">(optional)</span>
+                  What do you mostly sell? <span className="font-normal text-stone-500">(optional)</span>
                 </label>
                 <textarea id="agent-message" rows={3} value={form.message} onChange={(event) => update("message", event.target.value)}
                   placeholder="Family holidays in Kashmir and Kerala, ~40 travellers a month…" className="field resize-none" />
@@ -168,7 +168,7 @@ export function AgentRegistrationForm() {
               <span className="btn-dot">→</span>
             </button>
           </div>
-          {step === 0 ? <p className="text-center text-[13px] font-medium text-navy-500">Takes 2 minutes · no joining fee</p> : null}
+          {step === 0 ? <p className="text-center text-[13px] font-medium text-stone-500">Takes 2 minutes · no joining fee</p> : null}
         </form>
       )}
     </div>

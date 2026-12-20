@@ -51,7 +51,7 @@ export default async function ToursPage({
       <section className="container-page pt-6 md:pt-8">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: typeTitles[type] }]} />
         <h1 className="type-h1 mt-3 text-ink">{typeTitles[type]}</h1>
-        <p className="type-body mt-2 max-w-2xl text-navy-700">{typeIntros[type]}</p>
+        <p className="type-body mt-2 max-w-2xl text-stone-600">{typeIntros[type]}</p>
       </section>
 
       <ToursExplorer

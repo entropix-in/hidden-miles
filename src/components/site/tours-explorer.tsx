@@ -594,7 +594,7 @@ export function ToursExplorer({
                     <span className="flex-1 text-sm font-medium text-ink">
                       {item.shortTitle}
                     </span>
-                    <span className="text-[13px] font-medium text-navy-500">
+                    <span className="text-[13px] font-medium text-stone-500">
                       {count}
                     </span>
                   </button>
@@ -659,7 +659,7 @@ export function ToursExplorer({
               minLabel="Minimum budget"
               maxLabel="Maximum budget"
             />
-            <div className="mt-1 flex justify-between text-[13px] font-medium text-navy-500">
+            <div className="mt-1 flex justify-between text-[13px] font-medium text-stone-500">
               <span>{formatINR(priceMin)}</span>
               <span>{formatINR(priceMax)}</span>
             </div>
@@ -679,7 +679,7 @@ export function ToursExplorer({
               minLabel="Minimum duration"
               maxLabel="Maximum duration"
             />
-            <div className="mt-1 flex justify-between text-[13px] font-medium text-navy-500">
+            <div className="mt-1 flex justify-between text-[13px] font-medium text-stone-500">
               <span>{durationMin} days</span>
               <span>{durationMax} days</span>
             </div>
@@ -709,7 +709,7 @@ export function ToursExplorer({
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[240px] flex-1 basis-[240px] sm:max-w-md">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-500"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
                 aria-hidden
               />
               <input
@@ -718,14 +718,14 @@ export function ToursExplorer({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search tours..."
                 aria-label="Search tours"
-                className="h-10 w-full rounded-full border border-sand-300 bg-paper pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-navy-500 focus:border-ink [&::-webkit-search-cancel-button]:appearance-none"
+                className="h-10 w-full rounded-full border border-sand-300 bg-paper pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-stone-500 focus:border-ink [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-navy-500 transition hover:bg-sand-100 hover:text-ink"
+                  className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-stone-500 transition hover:bg-sand-100 hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -775,7 +775,7 @@ export function ToursExplorer({
                     aria-pressed={tourType === value}
                     className={cn(
                       "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition",
-                      tourType === value ? "bg-ink text-paper" : "text-navy-700 hover:text-ink",
+                      tourType === value ? "bg-ink text-paper" : "text-stone-600 hover:text-ink",
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
@@ -795,7 +795,7 @@ export function ToursExplorer({
                     "grid h-8 w-8 place-items-center rounded-full transition",
                     view === "grid"
                       ? "bg-ink text-paper"
-                      : "text-navy-700 hover:text-ink",
+                      : "text-stone-600 hover:text-ink",
                   )}
                 >
                   <LayoutGrid className="h-4 w-4" aria-hidden />
@@ -810,7 +810,7 @@ export function ToursExplorer({
                     "grid h-8 w-8 place-items-center rounded-full transition",
                     view === "list"
                       ? "bg-ink text-paper"
-                      : "text-navy-700 hover:text-ink",
+                      : "text-stone-600 hover:text-ink",
                   )}
                 >
                   <List className="h-4 w-4" aria-hidden />
@@ -869,13 +869,13 @@ export function ToursExplorer({
             </>
           ) : (
             <div className="mt-6 rounded-[20px] border border-dashed border-sand-300 bg-paper px-6 py-12 text-center">
-              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-200 text-navy-500">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-200 text-stone-500">
                 <SearchX className="h-6 w-6" />
               </span>
               <h3 className="type-h3 mt-5 text-ink">
                 Nothing matches those filters — yet.
               </h3>
-              <p className="type-small mx-auto mt-2 max-w-md text-navy-500">
+              <p className="type-small mx-auto mt-2 max-w-md text-stone-500">
                 Try a different budget, duration or month, or let our team build
                 something entirely around you.
               </p>
@@ -899,7 +899,7 @@ export function ToursExplorer({
                 </span>
                 <div className="flex-1">
                   <p className="type-title text-ink">Can&apos;t find the right dates?</p>
-                  <p className="type-small mt-1 text-navy-700">
+                  <p className="type-small mt-1 text-stone-600">
                     We run private departures for groups of 6 or more — any date, any
                     route.
                   </p>

@@ -79,7 +79,7 @@ function TourCardContent({
       </Link>
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-4 pt-5">
-        <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-navy-500">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-stone-500">
           <span>
             {tour.days}D / {tour.nights}N
           </span>
@@ -92,24 +92,24 @@ function TourCardContent({
           <h3 className="type-h4 text-ink">
             <Link
               href={`/tours/${tour.slug}`}
-              className="transition hover:text-navy-700"
+              className="transition hover:text-stone-600"
             >
               {tour.title}
             </Link>
           </h3>
-          <p className="type-small mt-1.5 text-navy-500">{route}</p>
+          <p className="type-small mt-1.5 text-stone-500">{route}</p>
         </div>
 
         <div className="route-line mt-auto" />
 
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[13px] font-medium text-navy-500">
+            <p className="text-[13px] font-medium text-stone-500">
               {tour.oldPrice && tour.oldPrice > tour.price ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
             </p>
             <p className="mt-0.5 flex items-baseline gap-1.5">
               <span className="type-price text-ink">{formatINR(tour.price)}</span>
-              <span className="text-[13px] font-medium text-navy-500">
+              <span className="text-[13px] font-medium text-stone-500">
                 / person
               </span>
             </p>
@@ -170,7 +170,7 @@ export function TourListCard({
       </Link>
 
       <div className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-5 sm:p-5">
-        <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-navy-500">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-stone-500">
           <span>
             {tour.days}D / {tour.nights}N
           </span>
@@ -180,25 +180,25 @@ export function TourListCard({
         </div>
         <div>
           <h3 className="type-h4 text-ink">
-            <Link href={`/tours/${tour.slug}`} className="transition hover:text-navy-700">
+            <Link href={`/tours/${tour.slug}`} className="transition hover:text-stone-600">
               {tour.title}
             </Link>
           </h3>
-          <p className="type-small mt-1 text-navy-500">{route}</p>
+          <p className="type-small mt-1 text-stone-500">{route}</p>
           {tour.summary ? (
-            <p className="type-body mt-3 hidden max-w-[60ch] text-navy-700 @3xl:line-clamp-2">
+            <p className="type-body mt-3 hidden max-w-[60ch] text-stone-600 @3xl:line-clamp-2">
               {tour.summary}
             </p>
           ) : null}
         </div>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-sand-300 pt-3">
           <div>
-            <p className="text-[13px] font-medium text-navy-500">
+            <p className="text-[13px] font-medium text-stone-500">
               {tour.oldPrice && tour.oldPrice > tour.price ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
             </p>
             <p className="mt-0.5 flex items-baseline gap-1.5">
               <span className="type-price text-ink">{formatINR(tour.price)}</span>
-              <span className="text-[13px] font-medium text-navy-500">/ person</span>
+              <span className="text-[13px] font-medium text-stone-500">/ person</span>
             </p>
           </div>
           <Link
@@ -219,7 +219,7 @@ export function TourListCard({
 function TourTypeLabel({ isPrivate }: { isPrivate: boolean }) {
   const Icon = isPrivate ? UserRound : UsersRound;
   return (
-    <span className="ml-auto inline-flex items-center gap-1.5 text-navy-700">
+    <span className="ml-auto inline-flex items-center gap-1.5 text-stone-600">
       <Icon className="h-4 w-4" aria-hidden />
       {isPrivate ? "Private" : "Group"}
       <span className="sr-only"> tour</span>

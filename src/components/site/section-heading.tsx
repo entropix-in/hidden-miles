@@ -81,7 +81,7 @@ export function SectionHeading({
           <p
             className={cn(
               "type-body mt-2.5 max-w-xl",
-              dark ? "text-navy-200" : "text-navy-700",
+              dark ? "text-navy-200" : "text-stone-600",
             )}
           >
             {description}

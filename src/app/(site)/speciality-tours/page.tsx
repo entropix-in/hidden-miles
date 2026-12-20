@@ -74,10 +74,10 @@ export default async function SpecialityToursPage() {
                     {count} {count === 1 ? "trip" : "trips"}
                   </span>
                 </div>
-                <h2 className="type-h4 mt-4 text-ink transition group-hover:text-navy-700">
+                <h2 className="type-h4 mt-4 text-ink transition group-hover:text-stone-600">
                   {experience.title}
                 </h2>
-                <p className="type-small mt-1.5 line-clamp-2 text-navy-500">
+                <p className="type-small mt-1.5 line-clamp-2 text-stone-500">
                   {experience.description}
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700">

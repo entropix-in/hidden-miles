@@ -157,7 +157,7 @@ export function SignupForm({
           </div>
           <div>
             <label htmlFor="phone" className="field-label">
-              Phone <span className="font-medium text-navy-500">(optional)</span>
+              Phone <span className="font-medium text-stone-500">(optional)</span>
             </label>
             <input
               {...bind("phone")}
@@ -208,7 +208,7 @@ export function SignupForm({
         </SubmitButton>
       </form>
 
-      <p className="mt-4 text-center text-[12px] font-medium leading-5 text-navy-600">
+      <p className="mt-4 text-center text-[12px] font-medium leading-5 text-stone-500">
         By continuing you agree to our booking terms and privacy policy. We only
         use your details to plan your trip.
       </p>

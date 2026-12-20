@@ -70,7 +70,7 @@ export function DepartureCalendar({
 
       <div className="mt-2 grid grid-cols-7 gap-0.5 sm:gap-1" role="grid" aria-label={monthLabel(month)}>
         {weekdays.map((weekday) => (
-          <span key={weekday} className="text-center text-[9px] font-semibold uppercase tracking-wide text-navy-500">
+          <span key={weekday} className="text-center text-[9px] font-semibold uppercase tracking-wide text-stone-500">
             {weekday}
           </span>
         ))}
@@ -130,7 +130,7 @@ export function DepartureCalendar({
               <span
                 className={cn(
                   "mt-0.5 hidden text-[8px] font-medium leading-[10px] sm:block",
-                  active ? "text-navy-100" : "text-navy-500",
+                  active ? "text-navy-100" : "text-stone-500",
                 )}
               >
                 {sold ? (full ? "Sold out" : status) : subline}
@@ -150,7 +150,7 @@ export function DepartureCalendar({
       {selected ? (
         <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-sand-100 px-2.5 py-1.5 text-[11px] sm:text-xs">
           <span className="font-semibold text-ink">{dateLabel(selected.startDate)}</span>
-          <span className={cn("font-medium", selected.bookable ? "text-navy-700" : "text-navy-500")}>
+          <span className={cn("font-medium", selected.bookable ? "text-stone-600" : "text-stone-500")}>
             {formatINR(selected.price)} ·{" "}
             {selected.availability === "soldout"
               ? "Waitlist"

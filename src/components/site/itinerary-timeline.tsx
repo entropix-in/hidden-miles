@@ -30,7 +30,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                   "grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-semibold",
                   index === 0
                     ? "bg-ink text-gold-400"
-                    : "border-[1.5px] border-sand-300 bg-paper text-navy-700",
+                    : "border-[1.5px] border-sand-300 bg-paper text-stone-600",
                 )}
               >
                 {String(day.day).padStart(2, "0")}
@@ -64,7 +64,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                       return (
                         <span
                           key={`${badge.kind}-${badge.label}`}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-xs font-semibold text-navy-700"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-xs font-semibold text-stone-600"
                         >
                           {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-gold-700" aria-hidden />}
                           {badge.label}

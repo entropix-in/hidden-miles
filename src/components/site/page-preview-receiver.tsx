@@ -97,8 +97,8 @@ export function PreviewReceiver({ catalog }: { catalog: BlockCatalog }) {
       {device === "mobile" ? <FloatingScrollbar /> : null}
       {page ? (
         page.blocks.length ? <PageBlocks blocks={page.blocks} catalog={catalog} title={page.title} />
-          : <div className="container-page py-24 text-center text-navy-500">Add a block on the left to start building this page.</div>
-      ) : <div className="container-page py-24 text-center text-navy-500">Loading preview…</div>}
+          : <div className="container-page py-24 text-center text-stone-500">Add a block on the left to start building this page.</div>
+      ) : <div className="container-page py-24 text-center text-stone-500">Loading preview…</div>}
     </div>
   );
 }

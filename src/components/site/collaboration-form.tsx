@@ -63,7 +63,7 @@ export function CollaborationForm() {
           <CheckCircle2 className="h-7 w-7" />
         </span>
         <h2 className="type-h3 mt-5 text-ink">Request received.</h2>
-        <p className="type-small mx-auto mt-2 max-w-md text-navy-700">
+        <p className="type-small mx-auto mt-2 max-w-md text-stone-600">
           Thank you, {form.name.split(" ")[0] || "there"}. Our partnerships team will get in touch
           within two working days.
         </p>
@@ -77,7 +77,7 @@ export function CollaborationForm() {
       className="w-full max-w-[520px] rounded-[20px] border border-sand-300 bg-paper p-7 shadow-[0_24px_56px_-32px_rgba(11,39,53,0.25)] md:p-8"
     >
       <h2 className="type-h3 text-ink">Start a collaboration</h2>
-      <p className="type-small mt-2 text-navy-500">
+      <p className="type-small mt-2 text-stone-500">
         Tell us a little about yourself and your idea.
       </p>
 
@@ -114,7 +114,7 @@ export function CollaborationForm() {
         </div>
         <div>
           <label htmlFor="collab-email" className="field-label">
-            Email <span className="font-normal text-navy-500">(optional)</span>
+            Email <span className="font-normal text-stone-500">(optional)</span>
           </label>
           <input
             id="collab-email"
@@ -128,7 +128,7 @@ export function CollaborationForm() {
         </div>
         <div>
           <label htmlFor="collab-organisation" className="field-label">
-            Organisation / brand <span className="font-normal text-navy-500">(optional)</span>
+            Organisation / brand <span className="font-normal text-stone-500">(optional)</span>
           </label>
           <input
             id="collab-organisation"
@@ -200,7 +200,7 @@ export function CollaborationForm() {
         Send request
         <span className="btn-dot">→</span>
       </button>
-      <p className="mt-3 text-center text-[13px] font-medium text-navy-500">
+      <p className="mt-3 text-center text-[13px] font-medium text-stone-500">
         We usually reply within two working days.
       </p>
     </form>

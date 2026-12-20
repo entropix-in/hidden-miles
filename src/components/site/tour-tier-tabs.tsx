@@ -20,7 +20,7 @@ export function TourTierTabs({ tiers, selected }: { tiers: Array<{ key: string; 
               router.replace(`?${params.toString()}`, { scroll: false });
             }}
             className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition",
-              active ? "bg-ink text-gold-400" : "text-navy-700 hover:text-ink")}>
+              active ? "bg-ink text-gold-400" : "text-stone-600 hover:text-ink")}>
             {tier.label}
           </button>
         );

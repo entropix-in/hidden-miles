@@ -116,7 +116,7 @@ export default async function DestinationsPage({
           action="/destinations"
           className="flex w-full max-w-[460px] items-center gap-3 rounded-full border-[1.5px] border-sand-300 bg-paper py-1 pl-5 pr-1.5"
         >
-          <Search className="h-5 w-5 text-navy-500" />
+          <Search className="h-5 w-5 text-stone-500" />
           <input
             name="q"
             defaultValue={query}
@@ -147,7 +147,7 @@ export default async function DestinationsPage({
           ))}
         </div>
         {!india.length ? (
-          <p className="type-body mt-6 rounded-[20px] border border-dashed border-sand-300 p-7 text-center text-navy-500">
+          <p className="type-body mt-6 rounded-[20px] border border-dashed border-sand-300 p-7 text-center text-stone-500">
             No Indian destinations match “{query}”. Try another name.
           </p>
         ) : null}
@@ -171,7 +171,7 @@ export default async function DestinationsPage({
             ))}
           </div>
           {!international.length ? (
-            <p className="type-body mt-6 rounded-[20px] border border-dashed border-sand-300 p-7 text-center text-navy-500">
+            <p className="type-body mt-6 rounded-[20px] border border-dashed border-sand-300 p-7 text-center text-stone-500">
               No international destinations match “{query}”. Try another name.
             </p>
           ) : null}

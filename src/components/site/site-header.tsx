@@ -322,7 +322,7 @@ export function SiteHeader({
                       {hasChildren ? (
                         <ChevronDown
                           className={cn(
-                            "h-3.5 w-3.5 text-navy-500 transition-transform duration-200",
+                            "h-3.5 w-3.5 text-stone-500 transition-transform duration-200",
                             menuOpen && "rotate-180",
                           )}
                         />
@@ -575,7 +575,7 @@ export function SiteHeader({
                 onSubmit={submitSearch}
                 className="container-page flex items-center gap-3 py-4"
               >
-                <Search className="h-5 w-5 text-navy-500" />
+                <Search className="h-5 w-5 text-stone-500" />
                 <input
                   ref={searchInputRef}
                   value={query}
@@ -673,7 +673,7 @@ export function SiteHeader({
                   >
                     {section.label}
                     <ChevronDown
-                      className={cn("h-4 w-4 text-navy-500 transition duration-200", isOpen && "rotate-180")}
+                      className={cn("h-4 w-4 text-stone-500 transition duration-200", isOpen && "rotate-180")}
                       aria-hidden
                     />
                   </button>

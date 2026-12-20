@@ -152,13 +152,13 @@ export default async function TourDetailPage({
               <span className="badge badge-success">Family friendly</span>
             </div>
             <h1 className="type-h1 mt-4 text-ink">{tour.title}</h1>
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-navy-700">
+            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-stone-600">
               <span className="inline-flex items-center gap-1.5">
                 <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-400" />
                 <span className="font-semibold text-ink">
                   {tour.rating.toFixed(1)}
                 </span>
-                <span className="text-navy-500">({tour.reviews} reviews)</span>
+                <span className="text-stone-500">({tour.reviews} reviews)</span>
               </span>
               <span className="hidden text-sand-300 sm:inline">·</span>
               <span>
@@ -166,7 +166,7 @@ export default async function TourDetailPage({
               </span>
               <span className="hidden text-sand-300 sm:inline">·</span>
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-navy-500" />
+                <MapPin className="h-3.5 w-3.5 text-stone-500" />
                 {tour.destinationName} · {tour.groupSize}
               </span>
             </div>

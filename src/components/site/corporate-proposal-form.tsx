@@ -51,7 +51,7 @@ export function CorporateProposalForm() {
           <CheckCircle2 className="h-7 w-7" />
         </span>
         <h3 className="type-h3 mt-5 text-ink">Request received.</h3>
-        <p className="type-small mt-2 text-navy-700">
+        <p className="type-small mt-2 text-stone-600">
           Our corporate team will reply within one working day with a proposal.
         </p>
       </div>
@@ -64,7 +64,7 @@ export function CorporateProposalForm() {
       className="w-full rounded-[20px] border border-sand-300 bg-sand-100 p-7 md:p-8"
     >
       <h3 className="type-h3 text-ink">Request a proposal</h3>
-      <p className="type-small mt-2 text-navy-500">
+      <p className="type-small mt-2 text-stone-500">
         We reply within one working day.
       </p>
 

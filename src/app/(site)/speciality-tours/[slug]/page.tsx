@@ -87,7 +87,7 @@ export default async function SpecialityTourPage({
           {experience.highlights.map((highlight, index) => (
             <span
               key={index}
-              className="inline-flex items-center gap-2 rounded-full border border-sand-300 px-3.5 py-2 text-[13px] font-semibold text-navy-700"
+              className="inline-flex items-center gap-2 rounded-full border border-sand-300 px-3.5 py-2 text-[13px] font-semibold text-stone-600"
             >
               <Check className="h-3.5 w-3.5 text-success" />
               <RichFieldText editor={experience.richFields?.highlights?.[index]} fallback={highlight} />
@@ -122,11 +122,11 @@ export default async function SpecialityTourPage({
           </div>
         ) : (
           <div className="mt-8 rounded-[20px] border border-dashed border-sand-300 px-6 py-12 text-center">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-200 text-navy-500">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-200 text-stone-500">
               <Compass className="h-6 w-6" />
             </span>
             <h3 className="type-h3 mt-5 text-ink">New journeys are on the way.</h3>
-            <p className="type-small mx-auto mt-2 max-w-md text-navy-500">
+            <p className="type-small mx-auto mt-2 max-w-md text-stone-500">
               Share your dates and travel companions, and our team will design a{" "}
               {experience.shortTitle.toLowerCase()} journey around you.
             </p>

@@ -416,7 +416,7 @@ export function BookingFlow({
                         "grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-semibold",
                         done
                           ? "bg-gold-400 text-ink"
-                          : "border border-sand-300 bg-paper text-navy-500",
+                          : "border border-sand-300 bg-paper text-stone-500",
                       )}
                     >
                       {done ? <Check className="h-4 w-4" /> : index + 1}
@@ -428,7 +428,7 @@ export function BookingFlow({
                   <div className={index < 4 ? "pb-8" : ""}>
                     <p className="type-label text-gold-600">{when}</p>
                     <p className="type-title mt-1 text-ink">{title}</p>
-                    <p className="type-small mt-1 text-navy-700">{description}</p>
+                    <p className="type-small mt-1 text-stone-600">{description}</p>
                   </div>
                 </div>
               ))}
@@ -456,7 +456,7 @@ export function BookingFlow({
                 ["Paid", `${formatINR(payNow)} of ${formatINR(total)}`],
               ].map(([key, value]) => (
                 <div key={key} className="flex items-center justify-between gap-4">
-                  <dt className="text-[13px] font-medium text-navy-500">{key}</dt>
+                  <dt className="text-[13px] font-medium text-stone-500">{key}</dt>
                   <dd className="text-[13px] font-semibold text-ink">{value}</dd>
                 </div>
               ))}
@@ -486,7 +486,7 @@ export function BookingFlow({
                   ? "Make it even easier."
                   : "Almost there."}
           </h1>
-          <p className="type-body mt-3 max-w-xl text-navy-700">
+          <p className="type-body mt-3 max-w-xl text-stone-600">
             {step === 0
               ? isPrivate ? "Pick a category, your travel date, a starting city and who's coming." : "Pick a date, a starting city and who's coming."
               : step === 1
@@ -525,7 +525,7 @@ export function BookingFlow({
                               tierKey === option.key ? "border-blue-500 bg-blue-50" : "border-sand-300 bg-paper hover:border-navy-300",
                             )}>
                             <span className="block text-sm font-semibold text-ink">{option.label}</span>
-                            <span className="block text-[13px] font-medium text-navy-500">{formatINR(option.price)} per adult</span>
+                            <span className="block text-[13px] font-medium text-stone-500">{formatINR(option.price)} per adult</span>
                           </button>
                         ))}
                       </div>
@@ -539,7 +539,7 @@ export function BookingFlow({
                         setTravelDate(value && minDate && value < minDate ? minDate : value);
                       }}
                       className="field mt-2 max-w-xs cursor-pointer font-medium" />
-                    <p id="booking-travel-date-hint" className={cn("mt-2 text-[13px] font-medium", dateError ? "text-danger" : "text-navy-500")}>
+                    <p id="booking-travel-date-hint" className={cn("mt-2 text-[13px] font-medium", dateError ? "text-danger" : "text-stone-500")}>
                       {dateError || (minDate ? `Bookings need at least a week's notice. The earliest date is ${longDateFormatter.format(new Date(`${minDate}T00:00:00Z`))}.` : "Any day works.")}
                     </p>
                   </SectionCard>
@@ -556,17 +556,17 @@ export function BookingFlow({
                       aria-haspopup="dialog"
                       className="field flex cursor-pointer items-center gap-3 text-left hover:border-navy-300"
                     >
-                      <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-navy-500" />
+                      <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-stone-500" />
                       <span id="booking-date-value" className="min-w-0 flex-1 truncate font-medium">
                         {shortDateFormatter.format(new Date(`${selectedDate.startDate}T00:00:00Z`))}
                       </span>
-                      <span className="shrink-0 text-[13px] font-medium tabular-nums text-navy-500">
+                      <span className="shrink-0 text-[13px] font-medium tabular-nums text-stone-500">
                         {departureStatus(selectedDate)}
                       </span>
-                      <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-navy-500" />
+                      <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-500" />
                     </button>
                   ) : (
-                    <p className="rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-navy-700">
+                    <p className="rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-stone-600">
                       New dates are being finalised. Ask us for the next departure.
                     </p>
                   )}
@@ -582,7 +582,7 @@ export function BookingFlow({
                               <Dialog.Title className="type-title text-ink">
                                 Choose a departure
                               </Dialog.Title>
-                              <Dialog.Description className="mt-1 text-[13px] font-medium text-navy-500">
+                              <Dialog.Description className="mt-1 text-[13px] font-medium text-stone-500">
                                 {dates.length} departure{dates.length === 1 ? "" : "s"} · prices per person
                               </Dialog.Description>
                             </div>
@@ -795,7 +795,7 @@ export function BookingFlow({
                               "flex items-center gap-3 rounded-[14px] border-[1.5px] px-4 py-3.5 text-left text-sm font-semibold",
                               lead.nationality === option
                                 ? "border-blue-500 bg-blue-50 text-ink"
-                                : "border-sand-300 bg-paper text-navy-700",
+                                : "border-sand-300 bg-paper text-stone-600",
                             )}
                           >
                             <span
@@ -837,7 +837,7 @@ export function BookingFlow({
                   />
                 </SectionCard>
 
-                <label className="flex items-center gap-3 text-[13px] font-medium text-navy-700">
+                <label className="flex items-center gap-3 text-[13px] font-medium text-stone-600">
                   <input
                     type="checkbox"
                     checked={lead.updates}
@@ -916,7 +916,7 @@ export function BookingFlow({
                               {addon.title}
                             </span>
                             {addon.description ? (
-                              <span className="mt-1 block text-[13px] font-medium text-navy-500">
+                              <span className="mt-1 block text-[13px] font-medium text-stone-500">
                                 {addon.description}
                               </span>
                             ) : null}
@@ -925,7 +925,7 @@ export function BookingFlow({
                             <span className="block text-sm font-semibold text-ink">
                               {addon.price ? formatINR(addon.price) : "Free"}
                             </span>
-                            <span className="block text-xs font-medium text-navy-500">
+                            <span className="block text-xs font-medium text-stone-500">
                               {addon.unit === "booking" ? "per booking" : `per person${quantity > 1 ? ` × ${quantity}` : ""}`}
                             </span>
                           </span>
@@ -949,7 +949,7 @@ export function BookingFlow({
                 </SectionCard>
                 ) : (
                   <SectionCard title="No extras needed">
-                    <p className="type-small text-navy-700">
+                    <p className="type-small text-stone-600">
                       Everything for this tour is already included. Add a promo code below if you have one.
                     </p>
                   </SectionCard>
@@ -967,7 +967,7 @@ export function BookingFlow({
                             ? `${promoRule.code} applied, but ${appliedDiscount?.rule.name} saves you more.`
                             : `✓ ${promoRule.code} applied. You save ${formatINR(appliedDiscount?.amount ?? 0)}.`}
                       </p>
-                      <button type="button" onClick={removePromo} className="text-sm font-semibold text-navy-700 underline">
+                      <button type="button" onClick={removePromo} className="text-sm font-semibold text-stone-600 underline">
                         Remove
                       </button>
                     </div>
@@ -1076,7 +1076,7 @@ export function BookingFlow({
                           <span className="block text-sm font-semibold text-ink">
                             {option.title}
                           </span>
-                          <span className="block text-[13px] font-medium text-navy-500">
+                          <span className="block text-[13px] font-medium text-stone-500">
                             {option.description}
                           </span>
                         </span>
@@ -1099,7 +1099,7 @@ export function BookingFlow({
                   />
                 </SectionCard>
 
-                <label className="flex items-start gap-3 text-[13px] font-medium text-navy-700">
+                <label className="flex items-start gap-3 text-[13px] font-medium text-stone-600">
                   <input
                     type="checkbox"
                     checked={agree}
@@ -1121,7 +1121,7 @@ export function BookingFlow({
                   <button
                     type="button"
                     onClick={() => setStep(2)}
-                    className="text-sm font-semibold text-navy-700"
+                    className="text-sm font-semibold text-stone-600"
                   >
                     ← Back to add-ons
                   </button>
@@ -1139,7 +1139,7 @@ export function BookingFlow({
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center gap-5 pb-4 text-[13px] font-semibold text-navy-500">
+                <div className="flex flex-wrap items-center justify-center gap-5 pb-4 text-[13px] font-semibold text-stone-500">
                   <span>🔒 256-bit SSL</span>
                   <span>PCI-DSS compliant</span>
                   <span>Razorpay secured</span>
@@ -1164,7 +1164,7 @@ export function BookingFlow({
               </div>
               <div>
                 <p className="type-h4 text-ink">{tour.title}</p>
-                <p className="type-small mt-1 text-navy-500">
+                <p className="type-small mt-1 text-stone-500">
                   {tour.days} days · {isPrivate ? `Private tour${tier ? ` · ${tier.label}` : ""}` : "Group tour"}
                 </p>
                 <Rating score={tour.rating.toFixed(1)} count={tour.reviews} className="mt-1" />
@@ -1181,7 +1181,7 @@ export function BookingFlow({
                 ["Travellers", travellerSummary],
               ].map(([key, value]) => (
                 <div key={key} className="flex items-center justify-between gap-4">
-                  <dt className="text-[13px] font-medium text-navy-500">{key}</dt>
+                  <dt className="text-[13px] font-medium text-stone-500">{key}</dt>
                   <dd className="text-[13px] font-semibold text-ink">{value}</dd>
                 </div>
               ))}
@@ -1191,14 +1191,14 @@ export function BookingFlow({
 
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-4 text-[13px]">
-                <span className="text-navy-700">
+                <span className="text-stone-600">
                   Adults · {formatINR(adultPrice)} × {adults}
                 </span>
                 <span className="font-semibold text-ink">{formatINR(adultPrice * adults)}</span>
               </div>
               {children ? (
                 <div className="flex items-center justify-between gap-4 text-[13px]">
-                  <span className="text-navy-700">
+                  <span className="text-stone-600">
                     Children · {formatINR(childPrice)} × {children}
                   </span>
                   <span className="font-semibold text-ink">{formatINR(childPrice * children)}</span>
@@ -1206,7 +1206,7 @@ export function BookingFlow({
               ) : null}
               {quote.addons.map((addon) => (
                 <div key={addon.id} className="flex items-center justify-between gap-4 text-[13px]">
-                  <span className="text-navy-700">
+                  <span className="text-stone-600">
                     {addon.title}{addon.quantity > 1 ? ` × ${addon.quantity}` : ""}
                   </span>
                   <span className="font-semibold text-ink">{addon.total ? formatINR(addon.total) : "Free"}</span>
@@ -1223,7 +1223,7 @@ export function BookingFlow({
                 </div>
               ) : null}
               <div className="flex items-center justify-between gap-4 text-[13px]">
-                <span className="text-navy-700">GST (5%)</span>
+                <span className="text-stone-600">GST (5%)</span>
                 <span className="font-semibold text-ink">{formatINR(gst)}</span>
               </div>
             </div>
@@ -1231,7 +1231,7 @@ export function BookingFlow({
             <div className="mt-5 flex items-end justify-between gap-4 border-t border-sand-300 pt-5">
               <div>
                 <p className="type-title text-ink">Total</p>
-                <p className="text-xs font-medium text-navy-500">
+                <p className="text-xs font-medium text-stone-500">
                   {travellers} travellers · incl. taxes
                 </p>
               </div>
@@ -1253,7 +1253,7 @@ export function BookingFlow({
                 "Full refund if we cancel — no questions",
                 isPrivate ? "Just your group, with your own vehicle" : "Your seats are held for 20 minutes",
               ].map((point) => (
-                <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-navy-700">
+                <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-stone-600">
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
                   {point}
                 </p>
@@ -1291,7 +1291,7 @@ function CheckoutHeader({ step, email }: { step: number; email: string }) {
                       ? "bg-gold-400 text-ink"
                       : current
                         ? "bg-ink text-gold-400"
-                        : "border border-sand-300 bg-paper text-navy-500",
+                        : "border border-sand-300 bg-paper text-stone-500",
                   )}
                 >
                   {done ? <Check className="h-3.5 w-3.5" /> : index + 1}
@@ -1300,7 +1300,7 @@ function CheckoutHeader({ step, email }: { step: number; email: string }) {
                   className={cn(
                     "text-[13px] font-semibold sm:block",
                     !current && "hidden",
-                    done || current ? "text-ink" : "text-navy-500",
+                    done || current ? "text-ink" : "text-stone-500",
                   )}
                 >
                   {label}
@@ -1312,7 +1312,7 @@ function CheckoutHeader({ step, email }: { step: number; email: string }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <Link
             href="/account"
-            className="flex items-center gap-1.5 text-[13px] font-semibold text-navy-600 transition hover:text-ink"
+            className="flex items-center gap-1.5 text-[13px] font-semibold text-stone-500 transition hover:text-ink"
           >
             <UserRound className="h-3.5 w-3.5" />
             <span className="max-w-[210px] truncate">{email}</span>
@@ -1339,7 +1339,7 @@ function SectionCard({
     <section className="rounded-[20px] border border-sand-300 bg-paper p-6 md:p-8">
       <h2 className="type-h4 text-ink">{title}</h2>
       {subtitle ? (
-        <p className="type-small mt-1.5 text-navy-500">{subtitle}</p>
+        <p className="type-small mt-1.5 text-stone-500">{subtitle}</p>
       ) : null}
       <div className="mt-4">{children}</div>
     </section>
@@ -1363,7 +1363,7 @@ function Counter({
     <div className="flex items-center justify-between gap-3 rounded-[14px] border border-sand-300 bg-paper px-4 py-3 sm:px-4 sm:py-3">
       <div>
         <p className="text-sm font-semibold text-ink">{label}</p>
-        <p className="mt-0.5 text-[13px] font-medium leading-5 text-navy-500">{sub}</p>
+        <p className="mt-0.5 text-[13px] font-medium leading-5 text-stone-500">{sub}</p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <button
@@ -1404,7 +1404,7 @@ function StepActions({
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       {backHref ? (
-        <Link href={backHref} className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-navy-700">
+        <Link href={backHref} className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-stone-600">
           <ArrowLeft className="h-4 w-4" />
           {backLabel}
         </Link>
@@ -1412,7 +1412,7 @@ function StepActions({
         <button
           type="button"
           onClick={back}
-          className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-navy-700"
+          className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-stone-600"
         >
           <ArrowLeft className="h-4 w-4" />
           {backLabel}

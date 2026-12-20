@@ -99,7 +99,7 @@ export function PersonalisedPlanner() {
       <div className="flex items-center justify-between gap-3">
         <h2 className="type-h3 text-ink">Start planning</h2>
         {step < 3 ? (
-          <span className="text-sm font-semibold text-navy-500">
+          <span className="text-sm font-semibold text-stone-500">
             Step {step + 1} of 3
           </span>
         ) : null}
@@ -123,28 +123,28 @@ export function PersonalisedPlanner() {
             <CheckCircle2 className="h-7 w-7" />
           </span>
           <h3 className="type-h3 mt-5 text-ink">Your brief is with us{contact.name ? `, ${contact.name.split(" ")[0]}` : ""}</h3>
-          <p className="type-small mx-auto mt-1.5 max-w-xs text-navy-600">
+          <p className="type-small mx-auto mt-1.5 max-w-xs text-stone-500">
             We&apos;ve received it and a travel specialist will get back to you shortly.
           </p>
           <div className="mt-6 overflow-hidden rounded-2xl border border-sand-300 bg-sand-50 text-left">
             <div className="flex items-baseline justify-between gap-3 border-b border-sand-300 px-4 py-3">
-              <span className="text-[13px] font-medium text-navy-500">Your brief</span>
+              <span className="text-[13px] font-medium text-stone-500">Your brief</span>
               <span className="truncate font-semibold text-ink">{trip.destination.trim() || "Open to ideas"}</span>
             </div>
             <dl className="grid grid-cols-3 divide-x divide-sand-300 border-b border-sand-300">
               {[["When", trip.when], ["Length", trip.duration], ["Style", trip.style]].map(([label, value]) => (
                 <div key={label} className="flex flex-col-reverse px-4 py-3">
-                  <dt className="mt-0.5 text-xs text-navy-500">{label}</dt>
+                  <dt className="mt-0.5 text-xs text-stone-500">{label}</dt>
                   <dd className="truncate text-sm font-semibold text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
             {contact.message.trim() && (
-              <p className="line-clamp-3 border-b border-sand-300 px-4 py-3 text-sm italic text-navy-700">
+              <p className="line-clamp-3 border-b border-sand-300 px-4 py-3 text-sm italic text-stone-600">
                 &ldquo;{contact.message.trim()}&rdquo;
               </p>
             )}
-            <div className="flex items-center gap-2.5 px-4 py-3 text-sm text-navy-700">
+            <div className="flex items-center gap-2.5 px-4 py-3 text-sm text-stone-600">
               <Clock3 className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
               <span className="min-w-0 truncate">
                 Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
@@ -247,7 +247,7 @@ export function PersonalisedPlanner() {
             Continue
             <span className="btn-dot">→</span>
           </button>
-          <p className="text-center text-[13px] font-medium text-navy-500">
+          <p className="text-center text-[13px] font-medium text-stone-500">
             Takes 2 minutes · no payment needed
           </p>
         </form>
@@ -360,7 +360,7 @@ export function PersonalisedPlanner() {
       )}
 
       <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-sand-200 pt-5 text-center sm:flex-row sm:text-left">
-        <p className="type-small text-navy-700">
+        <p className="type-small text-stone-600">
           <span className="block font-semibold text-ink">{step === 3 ? "Need something sooner?" : "Want to connect directly?"}</span>
           {step === 3 && <span className="block">Chat with us now.</span>}
         </p>

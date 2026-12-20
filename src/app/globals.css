@@ -500,7 +500,7 @@
     border: 1px solid var(--color-sand-300);
     background: var(--color-paper);
     padding: 7px 15px;
-    color: var(--color-navy-700);
+    color: var(--color-stone-600);
     font-size: 13px;
     line-height: 18px;
     font-weight: 600;
@@ -656,7 +656,7 @@
 
   .field-hint {
     margin-top: 6px;
-    color: var(--color-navy-500);
+    color: var(--color-stone-500);
     font-size: 13px;
     line-height: 18px;
   }
@@ -741,7 +741,7 @@
   }
 
   .coord {
-    color: var(--color-navy-500);
+    color: var(--color-stone-500);
     font-size: 11px;
     line-height: 14px;
     font-weight: 600;
@@ -765,7 +765,7 @@
   }
 
   .prose-narrow p {
-    color: var(--color-navy-700);
+    color: var(--color-stone-600);
     font-size: 15px;
     line-height: 24px;
   }

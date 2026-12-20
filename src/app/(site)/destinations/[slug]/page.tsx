@@ -131,7 +131,7 @@ export default async function DestinationDetailPage({
                 <fact.icon className="h-5 w-5" />
               </span>
               <span>
-                <span className="block text-xs font-medium text-navy-500">
+                <span className="block text-xs font-medium text-stone-500">
                   {fact.label}
                 </span>
                 <span className="mt-0.5 block text-sm font-semibold text-ink">
@@ -147,7 +147,7 @@ export default async function DestinationDetailPage({
         <div className="grid gap-8 lg:grid-cols-[1fr_440px] lg:gap-14">
           <div>
             <h2 className="type-h2 text-ink">About {destination.name}</h2>
-            <p className="type-lead mt-4 text-navy-700"><RichFieldText editor={destination.richFields?.description} fallback={destination.description} /></p>
+            <p className="type-lead mt-4 text-stone-600"><RichFieldText editor={destination.richFields?.description} fallback={destination.description} /></p>
             <PageContentBlocks blocks={destination.contentBlocks} />
             <Link href="/contact" className="btn btn-outline mt-6">
               Plan a private {destination.name} trip

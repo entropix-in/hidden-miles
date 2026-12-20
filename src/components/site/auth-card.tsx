@@ -72,7 +72,7 @@ export function AuthCard({
 
       <div className="flex flex-col justify-center p-6 sm:p-8 md:p-9">
         <h1 className="type-h2 text-ink">{title}</h1>
-        <p className="type-small mt-2 max-w-md text-navy-600">{subtitle}</p>
+        <p className="type-small mt-2 max-w-md text-stone-500">{subtitle}</p>
         <div className="mt-6">{children}</div>
       </div>
     </div>
@@ -107,7 +107,7 @@ export function AuthNotice({ message }: { message?: string | null }) {
 
 export function AccountsUnavailable() {
   return (
-    <div className="mb-5 rounded-[14px] border border-sand-300 bg-sand-100 px-4 py-3 text-sm font-medium text-navy-700">
+    <div className="mb-5 rounded-[14px] border border-sand-300 bg-sand-100 px-4 py-3 text-sm font-medium text-stone-600">
       Accounts need the MySQL database. Start it with{" "}
       <code className="font-semibold">docker compose up -d</code>, then try again.
     </div>

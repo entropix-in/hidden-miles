@@ -110,7 +110,7 @@ export function TourBooking({
           <CheckCircle2 className="h-6 w-6" />
         </span>
         <h2 className="type-h3 mt-4 text-ink">Booking request received.</h2>
-        <p className="type-body mx-auto mt-2 max-w-lg text-navy-700">
+        <p className="type-body mx-auto mt-2 max-w-lg text-stone-600">
           Thank you, {form.name.split(" ")[0] || "traveller"}. We have reserved
           your seats on <strong>{tourTitle}</strong>
           {selected ? ` for ${formatDate(selected.startDate)}` : ""} for{" "}
@@ -139,7 +139,7 @@ export function TourBooking({
     >
       <p className="type-label text-gold-600">Complete your booking</p>
       <h2 className="type-h3 mt-2 text-ink">Choose your departure</h2>
-      <p className="type-small mt-2 text-navy-500">
+      <p className="type-small mt-2 text-stone-500">
         Pick a date and tell us who&apos;s coming. We&apos;ll hold the seats while
         we confirm.
       </p>
@@ -183,7 +183,7 @@ export function TourBooking({
                       <span className="block text-sm font-semibold text-ink">
                         {formatRange(departure.startDate, nights)}
                       </span>
-                      <span className="mt-0.5 block text-[13px] font-medium text-navy-500">
+                      <span className="mt-0.5 block text-[13px] font-medium text-stone-500">
                         {formatINR(departure.price)} per person
                         {departure.note ? ` · ${departure.note}` : ""}
                       </span>
@@ -212,7 +212,7 @@ export function TourBooking({
           ) : (
             <div className="rounded-[14px] border border-dashed border-sand-300 bg-sand-100 p-6">
               <p className="type-title text-ink">New dates are being finalised.</p>
-              <p className="type-small mt-2 text-navy-700">
+              <p className="type-small mt-2 text-stone-600">
                 Send a booking request and our team will share the next available
                 departures and a personalised quote.
               </p>
@@ -260,7 +260,7 @@ export function TourBooking({
                   +
                 </button>
               </div>
-              <span className="text-[13px] font-medium text-navy-500">
+              <span className="text-[13px] font-medium text-stone-500">
                 {selected ? `${selected.seatsLeft} seats left` : "Group size on request"}
               </span>
             </div>
@@ -343,11 +343,11 @@ export function TourBooking({
 
           <div className="mt-5 flex items-end justify-between gap-3 border-t border-dashed border-sand-300 pt-4">
             <div>
-              <p className="text-[13px] font-medium text-navy-500">Total</p>
+              <p className="text-[13px] font-medium text-stone-500">Total</p>
               <p className="type-title text-ink">
                 {selected ? formatINR(total) : `From ${formatINR(basePrice)}`}
               </p>
-              <p className="text-xs font-medium text-navy-500">
+              <p className="text-xs font-medium text-stone-500">
                 {selected
                   ? `${formatINR(selected.price)} × ${effectiveTravellers}`
                   : "per person · final quote on request"}
@@ -372,7 +372,7 @@ export function TourBooking({
             </p>
           ) : null}
 
-          <p className="mt-3 text-xs leading-5 text-navy-500">
+          <p className="mt-3 text-xs leading-5 text-stone-500">
             No payment now. Our team confirms availability within one working day.
           </p>
         </form>

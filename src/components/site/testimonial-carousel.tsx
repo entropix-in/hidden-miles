@@ -61,7 +61,7 @@ export function TestimonialCarousel({
             <span className="block text-[15px] font-semibold text-ink">
               {active.name}
             </span>
-            <span className="block text-sm font-medium text-navy-500">
+            <span className="block text-sm font-medium text-stone-500">
               {[active.tour, active.city].filter(Boolean).join(" · ")}
             </span>
           </span>

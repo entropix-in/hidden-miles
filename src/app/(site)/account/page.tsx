@@ -118,7 +118,7 @@ export default async function AccountPage() {
             <h2 id="my-trips" className="type-h3 text-ink">
               My trips
             </h2>
-            <span className="text-[13px] font-semibold text-navy-500">
+            <span className="text-[13px] font-semibold text-stone-500">
               {bookings.length} {bookings.length === 1 ? "booking" : "bookings"}
             </span>
           </div>
@@ -129,7 +129,7 @@ export default async function AccountPage() {
                 <Ticket className="h-6 w-6" />
               </span>
               <h3 className="type-h4 mt-4 text-ink">No trips yet</h3>
-              <p className="type-small mx-auto mt-2 max-w-md text-navy-600">
+              <p className="type-small mx-auto mt-2 max-w-md text-stone-500">
                 Pick a departure, reserve your seats and your booking will show
                 up right here.
               </p>
@@ -166,20 +166,20 @@ export default async function AccountPage() {
                           <span className={statusStyles[booking.status]}>
                             {bookingStatusLabels[booking.status]}
                           </span>
-                          <span className="text-[12px] font-semibold text-navy-500">
+                          <span className="text-[12px] font-semibold text-stone-500">
                             Ref HM-{booking._id.padStart(5, "0")}
                           </span>
                         </div>
                         <h3 className="type-h4 mt-2 truncate text-ink">
                           {booking.tourTitle || tour?.title || booking.tourSlug}
                         </h3>
-                        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-medium text-navy-700">
+                        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-medium text-stone-600">
                           <span className="inline-flex items-center gap-1.5">
-                            <CalendarDays className="h-3.5 w-3.5 text-navy-500" />
+                            <CalendarDays className="h-3.5 w-3.5 text-stone-500" />
                             {formatDate(booking.startDate)}
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <UserRound className="h-3.5 w-3.5 text-navy-500" />
+                            <UserRound className="h-3.5 w-3.5 text-stone-500" />
                             {booking.travellers}{" "}
                             {booking.travellers === 1 ? "traveller" : "travellers"}
                           </span>
@@ -214,7 +214,7 @@ export default async function AccountPage() {
               </span>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
-                <p className="text-[12px] font-medium text-navy-500">
+                <p className="text-[12px] font-medium text-stone-500">
                   Member since {monthFormatter.format(user.createdAt)}
                 </p>
               </div>
@@ -222,9 +222,9 @@ export default async function AccountPage() {
 
             <dl className="mt-5 space-y-3 border-t border-sand-300 pt-5">
               <div className="flex items-start gap-2.5">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-navy-500" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-stone-500" />
                 <div className="min-w-0">
-                  <dt className="text-[11px] font-semibold text-navy-500">
+                  <dt className="text-[11px] font-semibold text-stone-500">
                     Email
                   </dt>
                   <dd className="break-all text-sm font-semibold text-ink">
@@ -233,9 +233,9 @@ export default async function AccountPage() {
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-navy-500" />
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-stone-500" />
                 <div>
-                  <dt className="text-[11px] font-semibold text-navy-500">
+                  <dt className="text-[11px] font-semibold text-stone-500">
                     Phone
                   </dt>
                   <dd className="text-sm font-semibold text-ink">
@@ -256,7 +256,7 @@ export default async function AccountPage() {
 
           <div className="rounded-[20px] border border-sand-300 bg-paper p-6">
             <p className="type-label text-gold-600">Need a hand?</p>
-            <p className="type-small mt-2 text-navy-700">
+            <p className="type-small mt-2 text-stone-600">
               Plans changed or have a question about a booking? Talk to a real
               traveller, not a bot.
             </p>
