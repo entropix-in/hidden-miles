@@ -679,7 +679,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -712,6 +712,13 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": [
       {
         "id": "hmxc8enf4wi0h",
@@ -756,7 +763,8 @@
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "kerala-backwaters-kanyakumari",
@@ -847,7 +855,7 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Kochi, Fort Kochi Walk",
+        "title": "Arrive Kochi · Fort Kochi Walk",
         "badges": [],
         "description": "Arrive in Kochi and explore Fort Kochi's colonial lanes, Chinese fishing nets and spice markets before an evening Kathakali performance.",
         "manualBadges": false,
@@ -933,7 +941,7 @@
       },
       {
         "day": 3,
-        "title": "Munnar, Tea Country",
+        "title": "Munnar · Tea Country",
         "badges": [],
         "description": "Visit Mattupetty Dam, Echo Point and the Eravikulam National Park, home to the endangered Nilgiri tahr.",
         "manualBadges": false,
@@ -1213,7 +1221,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -1246,6 +1254,13 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": [],
     "mobileImage": null,
     "gallery": [
@@ -1261,7 +1276,8 @@
       "/api/media/338765a3872a81a8156eb38644ad83a8fc884abd30fb59625f4bac737bf5a101"
     ],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "royal-rajasthan",
@@ -1325,7 +1341,7 @@
       },
       {
         "day": 2,
-        "title": "Jaipur, Forts & Palaces",
+        "title": "Jaipur · Forts & Palaces",
         "description": "Explore Amber Fort, Hawa Mahal and the City Palace with a local historian, followed by a block-printing workshop."
       },
       {
@@ -1335,7 +1351,7 @@
       },
       {
         "day": 4,
-        "title": "Jodhpur, Mehrangarh",
+        "title": "Jodhpur · Mehrangarh",
         "description": "Tour Mehrangarh Fort and Jaswant Thada, then wander the blue lanes of the old town with time for shopping."
       },
       {
@@ -1345,7 +1361,7 @@
       },
       {
         "day": 6,
-        "title": "Udaipur, Lake City",
+        "title": "Udaipur · Lake City",
         "description": "Visit the City Palace, Saheliyon Ki Bari and Jagdish Temple, then take a sunset boat ride on Lake Pichola."
       },
       {
@@ -1377,7 +1393,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -1410,11 +1426,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "leh-ladakh-winter-wonderland",
@@ -1438,7 +1462,7 @@
     "rating": "4.9",
     "reviews": 98,
     "badge": "Limited Seats",
-    "departure": "06 Feb, 20 Feb",
+    "departure": "06 Feb · 20 Feb",
     "groupSize": "10–16 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -1471,12 +1495,12 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Leh, Rest & Acclimatise",
+        "title": "Arrive Leh · Rest & Acclimatise",
         "description": "Arrive in Leh and spend the day resting at altitude. A gentle evening walk through the old town and a briefing from your tour leader."
       },
       {
         "day": 2,
-        "title": "Leh, Monasteries",
+        "title": "Leh · Monasteries",
         "description": "Visit Thiksey, Hemis and Shey monasteries, with a slow afternoon back in Leh for cafés and local markets."
       },
       {
@@ -1501,7 +1525,7 @@
       },
       {
         "day": 7,
-        "title": "Leh, Free Day",
+        "title": "Leh · Free Day",
         "description": "A flexible day for optional walks, souvenir shopping or simply resting before the farewell dinner."
       },
       {
@@ -1533,7 +1557,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -1566,11 +1590,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "shimla-manali-kasauli",
@@ -1629,7 +1661,7 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Chandigarh, Kasauli",
+        "title": "Arrive Chandigarh · Kasauli",
         "description": "Arrive in Chandigarh and drive to the quiet hill town of Kasauli for a relaxed evening among the pines."
       },
       {
@@ -1639,7 +1671,7 @@
       },
       {
         "day": 3,
-        "title": "Shimla, Toy Train & Town",
+        "title": "Shimla · Toy Train & Town",
         "description": "Ride the scenic toy train to Kalka and back, then explore Christ Church, Jakhoo Temple and the colonial heritage walk."
       },
       {
@@ -1649,17 +1681,17 @@
       },
       {
         "day": 5,
-        "title": "Manali, Solang Valley",
+        "title": "Manali · Solang Valley",
         "description": "A day in Solang Valley with optional paragliding and zorbing, returning via the Atal Tunnel for a glimpse of Sissu."
       },
       {
         "day": 6,
-        "title": "Manali, Old Town",
+        "title": "Manali · Old Town",
         "description": "Visit Hadimba Temple, Vashisht hot springs and the Tibetan monastery, with a free afternoon in Old Manali's cafés."
       },
       {
         "day": 7,
-        "title": "Manali, Free Day",
+        "title": "Manali · Free Day",
         "description": "Choose between a river rafting session, a hike to Jogini Falls or a slow day of shopping on Mall Road."
       },
       {
@@ -1696,7 +1728,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -1729,11 +1761,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "meghalaya-assam-explorer",
@@ -1757,7 +1797,7 @@
     "rating": "4.8",
     "reviews": 121,
     "badge": null,
-    "departure": "12 Dec, 16 Jan, 13 Feb",
+    "departure": "12 Dec · 16 Jan · 13 Feb",
     "groupSize": "12–20 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -1790,22 +1830,22 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Guwahati, Shillong",
+        "title": "Arrive Guwahati · Shillong",
         "description": "Arrive in Guwahati and drive to Shillong, stopping at Umiam Lake. Evening walk around Police Bazaar."
       },
       {
         "day": 2,
-        "title": "Shillong, Waterfalls",
+        "title": "Shillong · Waterfalls",
         "description": "Visit Elephant Falls, Shillong Peak and the Don Bosco Museum, with a local Khasi lunch in the afternoon."
       },
       {
         "day": 3,
-        "title": "Cherrapunji, Root Bridges",
+        "title": "Cherrapunji · Root Bridges",
         "description": "Drive to Cherrapunji for Nohkalikai Falls and a guided trek to the double-decker living root bridge at Nongriat."
       },
       {
         "day": 4,
-        "title": "Cherrapunji, Caves & Falls",
+        "title": "Cherrapunji · Caves & Falls",
         "description": "Explore Mawsmai Cave, Seven Sisters Falls and the Bangladesh plains viewpoint before returning to Shillong."
       },
       {
@@ -1815,7 +1855,7 @@
       },
       {
         "day": 6,
-        "title": "Kaziranga Safari, Guwahati",
+        "title": "Kaziranga Safari · Guwahati",
         "description": "Early morning jeep safari for rhinos and wild elephants, then drive to Guwahati for a sunset Brahmaputra cruise."
       },
       {
@@ -1847,7 +1887,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -1880,11 +1920,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "andaman-swaraj-dweep",
@@ -2406,7 +2454,7 @@
       },
       {
         "day": 3,
-        "title": "Elephant Beach, Snorkelling",
+        "title": "Elephant Beach · Snorkelling",
         "badges": [],
         "description": "Boat ride to Elephant Beach for snorkelling and optional sea walking, with the rest of the day free by the sea.",
         "manualBadges": false,
@@ -2449,7 +2497,7 @@
       },
       {
         "day": 4,
-        "title": "Kalapathar, Port Blair",
+        "title": "Kalapathar · Port Blair",
         "badges": [],
         "description": "A quiet morning at Kalapathar Beach before the ferry back to Port Blair. Evening at the Aberdeen Bazaar.",
         "manualBadges": false,
@@ -2557,7 +2605,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -2590,11 +2638,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "best-of-europe",
@@ -2618,7 +2674,7 @@
     "rating": "4.8",
     "reviews": 172,
     "badge": "Best Seller",
-    "departure": "18 Apr, 16 May, 12 Sep",
+    "departure": "18 Apr · 16 May · 12 Sep",
     "groupSize": "20–34 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -2656,7 +2712,7 @@
       },
       {
         "day": 2,
-        "title": "Paris, City of Light",
+        "title": "Paris · City of Light",
         "description": "Guided tour of the Eiffel Tower, Arc de Triomphe and Champs-Élysées, with an afternoon at the Louvre."
       },
       {
@@ -2681,7 +2737,7 @@
       },
       {
         "day": 7,
-        "title": "Venice, Islands",
+        "title": "Venice · Islands",
         "description": "St Mark's Basilica, Doge's Palace and a gondola ride, followed by a boat trip to Murano and Burano."
       },
       {
@@ -2696,7 +2752,7 @@
       },
       {
         "day": 10,
-        "title": "Rome, Ancient City",
+        "title": "Rome · Ancient City",
         "description": "Colosseum, Roman Forum and Vatican Museums with a local guide. Farewell dinner in Trastevere."
       },
       {
@@ -2733,7 +2789,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -2766,11 +2822,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "swiss-paris-amsterdam",
@@ -2794,7 +2858,7 @@
     "rating": "4.8",
     "reviews": 144,
     "badge": null,
-    "departure": "09 May, 20 Jun, 05 Sep",
+    "departure": "09 May · 20 Jun · 05 Sep",
     "groupSize": "18–28 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -2827,7 +2891,7 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Zurich, Lucerne",
+        "title": "Arrive Zurich · Lucerne",
         "description": "Arrive in Zurich and transfer to Lucerne for a lakeside evening and welcome dinner."
       },
       {
@@ -2847,7 +2911,7 @@
       },
       {
         "day": 5,
-        "title": "Paris, Icons",
+        "title": "Paris · Icons",
         "description": "Eiffel Tower, Arc de Triomphe and a guided walk through Montmartre, with free time for shopping."
       },
       {
@@ -2857,7 +2921,7 @@
       },
       {
         "day": 7,
-        "title": "Amsterdam, Countryside",
+        "title": "Amsterdam · Countryside",
         "description": "Day trip to Zaanse Schans windmills and Volendam fishing village, with a cheese and stroopwafel tasting."
       },
       {
@@ -2889,7 +2953,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -2922,11 +2986,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "dubai-abu-dhabi",
@@ -2988,7 +3060,7 @@
       },
       {
         "day": 2,
-        "title": "Dubai City, Burj Khalifa",
+        "title": "Dubai City · Burj Khalifa",
         "description": "Visit the Burj Khalifa, Dubai Mall and Dubai Frame, with an evening dhow cruise along the creek."
       },
       {
@@ -3030,7 +3102,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3063,11 +3135,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "bali-bliss-honeymoon",
@@ -3094,7 +3174,7 @@
     "reviews": 156,
     "badge": "New",
     "departure": "Every Monday",
-    "groupSize": "Private, 2 guests",
+    "groupSize": "Private · 2 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
     "tiers": null,
@@ -3126,12 +3206,12 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Bali, Ubud",
+        "title": "Arrive Bali · Ubud",
         "description": "Arrive in Denpasar and transfer to your private pool villa in Ubud. Evening at leisure with a welcome dinner."
       },
       {
         "day": 2,
-        "title": "Ubud, Rice Terraces",
+        "title": "Ubud · Rice Terraces",
         "description": "Visit the Tegallalang rice terraces, Sacred Monkey Forest and a coffee plantation, with a floating breakfast at the villa."
       },
       {
@@ -3146,7 +3226,7 @@
       },
       {
         "day": 5,
-        "title": "Seminyak, Free Day",
+        "title": "Seminyak · Free Day",
         "description": "A day to yourselves: surf lessons, shopping or simply the pool. Farewell seafood dinner by the sea."
       },
       {
@@ -3178,7 +3258,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3211,11 +3291,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "japan-cherry-blossom",
@@ -3239,7 +3327,7 @@
     "rating": "4.9",
     "reviews": 87,
     "badge": "New",
-    "departure": "28 Mar, 04 Apr",
+    "departure": "28 Mar · 04 Apr",
     "groupSize": "14–22 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -3277,12 +3365,12 @@
       },
       {
         "day": 2,
-        "title": "Tokyo, Blossoms & Neighbourhoods",
+        "title": "Tokyo · Blossoms & Neighbourhoods",
         "description": "Visit Ueno Park, Senso-ji temple and Meiji Shrine, with an afternoon in Harajuku and Shibuya."
       },
       {
         "day": 3,
-        "title": "Hakone, Mount Fuji",
+        "title": "Hakone · Mount Fuji",
         "description": "Day trip to Hakone for Mount Fuji views, a lake cruise and a ride on the ropeway. Return to Tokyo."
       },
       {
@@ -3292,7 +3380,7 @@
       },
       {
         "day": 5,
-        "title": "Kyoto, Temples",
+        "title": "Kyoto · Temples",
         "description": "Visit Kinkaku-ji, Arashiyama bamboo grove and Maruyama Park, followed by a tea ceremony."
       },
       {
@@ -3334,7 +3422,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3367,11 +3455,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "maldives-overwater-escape",
@@ -3397,7 +3493,7 @@
     "reviews": 134,
     "badge": null,
     "departure": "Daily departures",
-    "groupSize": "Private, 2 guests",
+    "groupSize": "Private · 2 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
     "tiers": null,
@@ -3429,12 +3525,12 @@
     "itinerary": [
       {
         "day": 1,
-        "title": "Arrive Malé, Resort",
+        "title": "Arrive Malé · Resort",
         "description": "Arrive in Malé and take a speedboat to your resort. Settle into your overwater villa with a sunset dinner."
       },
       {
         "day": 2,
-        "title": "House Reef, Spa",
+        "title": "House Reef · Spa",
         "description": "Morning snorkelling on the house reef and an afternoon couples spa treatment over the lagoon."
       },
       {
@@ -3444,7 +3540,7 @@
       },
       {
         "day": 4,
-        "title": "Dolphins, Sunset",
+        "title": "Dolphins · Sunset",
         "description": "A slow morning, an optional dive and a sunset dolphin cruise to close the day."
       },
       {
@@ -3476,7 +3572,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3509,11 +3605,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "northern-lights-iceland",
@@ -3537,7 +3641,7 @@
     "rating": "4.9",
     "reviews": 64,
     "badge": "New",
-    "departure": "12 Feb, 05 Mar",
+    "departure": "12 Feb · 05 Mar",
     "groupSize": "12–18 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -3590,12 +3694,12 @@
       },
       {
         "day": 5,
-        "title": "Blue Lagoon, Aurora",
+        "title": "Blue Lagoon · Aurora",
         "description": "A relaxing morning at the Blue Lagoon, then a dedicated northern-lights hunt after dark."
       },
       {
         "day": 6,
-        "title": "Reykjavik, Free Day",
+        "title": "Reykjavik · Free Day",
         "description": "A free day for the National Museum, harbour walks and cafés. Farewell dinner in the old town."
       },
       {
@@ -3627,7 +3731,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3660,11 +3764,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "keralam-womens-special",
@@ -3687,7 +3799,7 @@
     "rating": "4.8",
     "reviews": 176,
     "badge": "Women's Special",
-    "departure": "08 Mar, 12 Apr",
+    "departure": "08 Mar · 12 Apr",
     "groupSize": "14–20 women",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -3730,7 +3842,7 @@
       },
       {
         "day": 3,
-        "title": "Munnar, Tea Country",
+        "title": "Munnar · Tea Country",
         "description": "Explore Mattupetty and Eravikulam National Park, with an afternoon at leisure and an Ayurvedic massage."
       },
       {
@@ -3782,7 +3894,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3815,11 +3927,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "sri-lanka-ramayana-trail",
@@ -3844,7 +3964,7 @@
     "rating": "4.8",
     "reviews": 92,
     "badge": null,
-    "departure": "16 Jan, 13 Feb, 13 Mar",
+    "departure": "16 Jan · 13 Feb · 13 Mar",
     "groupSize": "18–28 guests",
     "bookingCutoffDays": 0,
     "tourType": "group",
@@ -3887,7 +4007,7 @@
       },
       {
         "day": 3,
-        "title": "Sigiriya, Dambulla",
+        "title": "Sigiriya · Dambulla",
         "description": "Climb Sigiriya rock fortress in the morning and explore the Dambulla cave temples in the afternoon."
       },
       {
@@ -3934,7 +4054,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -3967,11 +4087,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "magical-kashmir-copy",
@@ -4855,7 +4983,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -4888,11 +5016,19 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "draft"
+    "status": "draft",
+    "deletedAt": null
   },
   {
     "slug": "magical-kashmir-copy-2",
@@ -5934,6 +6070,13 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": [
       {
         "id": "hmxc8enf4wi0h",
@@ -5978,7 +6121,8 @@
     "mobileImage": null,
     "gallery": [],
     "featured": 0,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   },
   {
     "slug": "vietnam-8n-9d",
@@ -6401,7 +6545,7 @@
       },
       {
         "name": "Join at destination",
-        "note": "Tour only, book your own flights",
+        "note": "Tour only · book your own flights",
         "priceDelta": -9500
       }
     ],
@@ -6434,10 +6578,18 @@
         "preselected": false
       }
     ],
+    "paymentPlans": {
+      "deposits": [
+        25,
+        50
+      ],
+      "fullDiscount": 2
+    },
     "hotels": null,
     "mobileImage": null,
     "gallery": [],
     "featured": 1,
-    "status": "published"
+    "status": "published",
+    "deletedAt": null
   }
 ]
