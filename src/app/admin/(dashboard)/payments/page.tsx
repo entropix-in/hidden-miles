@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, CreditCard, Search } from "lucide-react";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
+import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminPageHeader, AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { loadAdminPayments } from "@/lib/content";
 import type { AdminPaymentTransaction } from "@/lib/types";
@@ -60,16 +62,20 @@ export default async function AdminPaymentsPage({ searchParams }: {
 }) {
   const [result, params] = await Promise.all([loadAdminPayments(), searchParams]);
   const query = typeof params.q === "string" ? params.q.trim() : "";
-  const status = typeof params.status === "string" ? params.status : "";
+  const statuses = [...new Set(result.data.map((payment) => payment.status))].sort();
+  const status = typeof params.status === "string" && statuses.includes(params.status) ? params.status : "";
   const term = query.toLowerCase();
   const matched = result.data.filter((payment) =>
     (!term || paymentSearchText(payment).includes(term)) &&
     (!status || payment.status === status));
-  const statuses = [...new Set(result.data.map((payment) => payment.status))].sort();
+  const filterCount = [query, status].filter(Boolean).length;
+  const hasFilters = filterCount > 0;
+  const showFilters = params.filters === "open";
   const page = adminPageNumber(params.page, Math.max(1, Math.ceil(matched.length / pageSize)));
   const filters = new URLSearchParams();
   if (query) filters.set("q", query);
   if (status) filters.set("status", status);
+  if (showFilters) filters.set("filters", "open");
   const returnTo = `/admin/payments${filters.size ? `?${filters}` : ""}`;
 
   return (
@@ -90,30 +96,33 @@ export default async function AdminPaymentsPage({ searchParams }: {
               <div>
                 <h2 id="payments-list-title">Transactions <span className="admin-count">{matched.length}</span></h2>
               </div>
-              <search>
-                <form method="get" action="/admin/payments" className="admin-enquiry-search">
-                  <label className="admin-search-field">
-                    <span className="sr-only">Search transactions</span>
-                    <Search size={16} aria-hidden />
-                    <input
-                      type="search"
-                      className="field"
-                      name="q"
-                      defaultValue={query}
-                      placeholder="Payment, order, email or phone"
-                    />
-                  </label>
-                  <select name="status" defaultValue={status} className="field w-auto" aria-label="Filter by status">
-                    <option value="">All statuses</option>
-                    {statuses.map((value) => (
-                      <option key={value} value={value}>{statusLabels[value] ?? value}</option>
-                    ))}
-                  </select>
-                  <button className="btn-outline" type="submit">Filter</button>
-                  {query || status ? <Link className="admin-data-link" href="/admin/payments">Clear</Link> : null}
+              <AdminFilterToggle key={String(showFilters)} controls="payment-filters" initialOpen={showFilters} count={filterCount} />
+            </header>
+            <div id="payment-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
+              <search className="admin-filter-panel">
+                <form method="get" action="/admin/payments" key={filters.toString()}>
+                  <div className="admin-list-filters admin-payment-filters">
+                    <label><span className="field-label">Search transactions</span>
+                      <span className="admin-search-field"><Search size={16} aria-hidden />
+                        <input className="field" type="search" name="q" defaultValue={query} placeholder="Payment, order, email or phone" />
+                      </span>
+                    </label>
+                    <label><span className="field-label">Status</span>
+                      <AdminSelect name="status" defaultValue={status}>
+                        <option value="">All statuses</option>
+                        {statuses.map((value) => (
+                          <option key={value} value={value}>{statusLabels[value] ?? value}</option>
+                        ))}
+                      </AdminSelect>
+                    </label>
+                  </div>
+                  <div className="admin-booking-filters-actions">
+                    {hasFilters && <Link className="admin-text-action" href="/admin/payments">Reset</Link>}
+                    <button className="btn-primary" type="submit">Apply filters</button>
+                  </div>
                 </form>
               </search>
-            </header>
+            </div>
 
             {matched.length ? (
               <div className="admin-enquiry-table-wrap" tabIndex={0} role="region" aria-labelledby="payments-list-title">
@@ -185,7 +194,8 @@ export default async function AdminPaymentsPage({ searchParams }: {
             ) : (
               <div className="admin-list-empty">
                 <CreditCard size={24} aria-hidden />
-                <strong>{query || status ? "No transactions match your filters" : "No transactions yet"}</strong>
+                <strong>{hasFilters ? "No transactions match these filters" : "No transactions yet"}</strong>
+                {hasFilters && <Link href="/admin/payments" className="btn-outline mt-2">Reset filters</Link>}
               </div>
             )}
             <AdminListPagination path="/admin/payments" filters={filters} page={page} total={matched.length} pageSize={pageSize} />

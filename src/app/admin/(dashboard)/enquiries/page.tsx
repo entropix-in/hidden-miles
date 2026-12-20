@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { CheckCircle2, Inbox, MessageCircle, Search } from "lucide-react";
+import { Inbox, Search } from "lucide-react";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminBookingSortButton as AdminSortButton } from "@/components/admin/admin-booking-sort-button";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
+import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
 import { deleteEnquiryAction, updateEnquiryStatusAction } from "@/app/admin/actions";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
@@ -12,9 +14,9 @@ import { enquiryStatusLabels as statusLabels } from "@/lib/enquiry-status";
 import type { AdminEnquiry, EnquiryStatus } from "@/lib/types";
 
 const stages = [
-  { status: "new", title: "New", icon: Inbox },
-  { status: "contacted", title: "Contacted", icon: MessageCircle },
-  { status: "closed", title: "Closed", icon: CheckCircle2 },
+  { status: "new", title: "New" },
+  { status: "contacted", title: "Contacted" },
+  { status: "closed", title: "Closed" },
 ] as const;
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 const pageSize = 15;
@@ -40,7 +42,8 @@ export default async function AdminEnquiriesPage({ searchParams }: {
   const interest = typeof params.interest === "string" && interests.includes(params.interest) ? params.interest : "";
   const period = periods.find(([value]) => value === params.received)?.[0] ?? "";
   const since = period ? new Date().getTime() - Number(period) * 86_400_000 : 0;
-  const hasFilters = Boolean(query || kind || interest || period);
+  const filterCount = [query, kind, interest, period].filter(Boolean).length;
+  const hasFilters = filterCount > 0;
   const matched = result.data.filter((item) =>
     (!kind || (kind === "newsletter" ? item.type === "newsletter" : item.type !== "newsletter")) &&
     (!interest || splitEnquiryMessage(item.message).interest === interest) &&
@@ -69,6 +72,8 @@ export default async function AdminEnquiriesPage({ searchParams }: {
   if (interest) filters.set("interest", interest);
   if (period) filters.set("received", period);
   if (sort !== "received-desc") filters.set("sort", sort);
+  const showFilters = params.filters === "open";
+  if (showFilters) filters.set("filters", "open");
 
   function href(status?: EnquiryStatus, targetPage = 1, sorting = sort, search = query) {
     const values = new URLSearchParams();
@@ -79,6 +84,7 @@ export default async function AdminEnquiriesPage({ searchParams }: {
     if (period) values.set("received", period);
     if (sorting !== "received-desc") values.set("sort", sorting);
     if (targetPage > 1) values.set("page", String(targetPage));
+    if (showFilters) values.set("filters", "open");
     return values.size ? `/admin/enquiries?${values}` : "/admin/enquiries";
   }
 
@@ -93,74 +99,74 @@ export default async function AdminEnquiriesPage({ searchParams }: {
       {!result.status.configured ? <DatabaseSetupNotice configured={false} error={result.status.error} /> : (
         <>
           {result.status.error && <AdminNotice error={result.status.error} />}
-          <search className="admin-filter-panel">
-            <form method="get" action="/admin/enquiries" key={filters.toString()}>
-              {active && <input type="hidden" name="status" value={active} />}
-              {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
-              <div className="admin-list-filters admin-enquiry-filters">
-                <label><span className="field-label">Search enquiries</span>
-                  <span className="admin-search-field"><Search size={16} aria-hidden />
-                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, package or message" />
-                  </span>
-                </label>
-                <label><span className="field-label">Type</span>
-                  <select className="field" name="type" defaultValue={kind}>
-                    <option value="">All types</option>
-                    <option value="enquiry">Enquiries</option>
-                    <option value="newsletter">Newsletter signups</option>
-                  </select>
-                </label>
-                {interests.length > 0 && (
-                  <label><span className="field-label">Interested in</span>
-                    <select className="field" name="interest" defaultValue={interest}>
-                      <option value="">Anything</option>
-                      {interests.map((value) => <option key={value} value={value}>{value}</option>)}
-                    </select>
-                  </label>
-                )}
-                <label><span className="field-label">Received</span>
-                  <select className="field" name="received" defaultValue={period}>
-                    <option value="">Any time</option>
-                    {periods.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button className="btn-outline" type="submit">Apply filters</button>
-                  {(hasFilters || active) && <Link className="admin-text-action" href="/admin/enquiries">Clear</Link>}
-                </div>
-              </div>
-            </form>
-          </search>
-
-          <nav className="admin-enquiry-metrics" aria-label="Filter enquiries by status">
-            {stages.map(({ status, title, icon: Icon }) => (
-              <Link key={status} href={href(active === status ? undefined : status)}
-                aria-current={active === status ? "page" : undefined} className="admin-enquiry-metric" data-stage={status}>
-                <span className="admin-enquiry-metric-label"><span className="admin-enquiry-metric-icon"><Icon size={16} aria-hidden /></span>{title}</span>
-                <span className="admin-enquiry-metric-count">{counts[status]}</span>
-                <span className="admin-enquiry-metric-track" aria-hidden><span style={{ width: `${matched.length ? counts[status] / matched.length * 100 : 0}%` }} /></span>
-              </Link>
-            ))}
-          </nav>
-
           <section className="admin-data-panel" aria-labelledby="enquiry-inbox">
             <header className="admin-data-header admin-enquiry-header">
               <div>
                 <h2 id="enquiry-inbox">{active ? `${statusLabels[active]} enquiries` : "Inbox"} <span className="admin-count">{visible.length}</span></h2>
                 {active && <Link className="admin-data-link mt-1" href={href()}>All enquiries</Link>}
               </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <AdminFilterToggle key={String(showFilters)} controls="enquiry-filters" initialOpen={showFilters} count={filterCount} />
+                <nav aria-label="Enquiry status" className="admin-view-options">
+                  <Link href={href()} aria-current={!active ? "page" : undefined}>All <span>{matched.length}</span></Link>
+                  {stages.map(({ status, title }) =>
+                    <Link key={status} href={href(status)} aria-current={active === status ? "page" : undefined}>
+                      {title} <span>{counts[status]}</span>
+                    </Link>)}
+                </nav>
+              </div>
             </header>
+            <div id="enquiry-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
+              <search className="admin-filter-panel">
+                <form method="get" action="/admin/enquiries" key={filters.toString()}>
+                  {active && <input type="hidden" name="status" value={active} />}
+                  {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
+                  <div className="admin-list-filters admin-enquiry-filters">
+                    <label><span className="field-label">Search enquiries</span>
+                      <span className="admin-search-field"><Search size={16} aria-hidden />
+                        <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, package or message" />
+                      </span>
+                    </label>
+                    <label><span className="field-label">Type</span>
+                      <AdminSelect name="type" defaultValue={kind}>
+                        <option value="">All types</option>
+                        <option value="enquiry">Enquiries</option>
+                        <option value="newsletter">Newsletter signups</option>
+                      </AdminSelect>
+                    </label>
+                    {interests.length > 0 && (
+                      <label><span className="field-label">Interested in</span>
+                        <AdminSelect name="interest" defaultValue={interest}>
+                          <option value="">Anything</option>
+                          {interests.map((value) => <option key={value} value={value}>{value}</option>)}
+                        </AdminSelect>
+                      </label>
+                    )}
+                    <label><span className="field-label">Received</span>
+                      <AdminSelect name="received" defaultValue={period}>
+                        <option value="">Any time</option>
+                        {periods.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </AdminSelect>
+                    </label>
+                  </div>
+                  <div className="admin-booking-filters-actions">
+                    {hasFilters && <Link className="admin-text-action" href={active ? `/admin/enquiries?status=${active}` : "/admin/enquiries"}>Clear all</Link>}
+                    <button className="btn-primary" type="submit">Apply filters</button>
+                  </div>
+                </form>
+              </search>
+            </div>
             {visible.length > 0 && (
               <form method="get" action="/admin/enquiries" className="admin-departure-mobile-sort" key={sort}>
                 {[...filters].filter(([name]) => name !== "sort").map(([name, value]) =>
                   <input type="hidden" key={name} name={name} value={value} />)}
                 <label><span className="field-label">Sort by</span>
-                  <select name="sort" className="field" defaultValue={sort}>
+                  <AdminSelect name="sort" defaultValue={sort}>
                     {columns.flatMap(([name, label]) => [
                       <option key={name + "-asc"} value={name + "-asc"}>{label} · {name === "received" ? "Oldest first" : "A to Z"}</option>,
                       <option key={name + "-desc"} value={name + "-desc"}>{label} · {name === "received" ? "Newest first" : "Z to A"}</option>,
                     ])}
-                  </select>
+                  </AdminSelect>
                 </label>
                 <button type="submit" className="btn-outline">Sort</button>
               </form>

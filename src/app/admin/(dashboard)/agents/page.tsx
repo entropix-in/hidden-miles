@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { BadgeCheck, Handshake, Inbox, Search, XCircle } from "lucide-react";
+import { Handshake, Search } from "lucide-react";
 import { deleteAgentAction, updateAgentStatusAction } from "@/app/admin/agent-actions";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
+import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
 import { DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { agencyTypes, agentStatusLabels, type AgentStatus } from "@/lib/agent-registration";
@@ -10,9 +12,9 @@ import { loadAgentRegistrations } from "@/lib/agent-registrations";
 export const dynamic = "force-dynamic";
 
 const stages = [
-  { status: "new", title: "To review", icon: Inbox },
-  { status: "approved", title: "Approved", icon: BadgeCheck },
-  { status: "rejected", title: "Declined", icon: XCircle },
+  { status: "new", title: "To review" },
+  { status: "approved", title: "Approved" },
+  { status: "rejected", title: "Declined" },
 ] as const;
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 
@@ -28,7 +30,9 @@ export default async function AdminAgentsPage({ searchParams }: {
   const type = typeof params.type === "string" && (agencyTypes as readonly string[]).includes(params.type) ? params.type : "";
   const states = [...new Set(result.data.map((item) => item.state.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const state = typeof params.state === "string" && states.includes(params.state) ? params.state : "";
-  const hasFilters = Boolean(query || type || state);
+  const filterCount = [query, type, state].filter(Boolean).length;
+  const hasFilters = filterCount > 0;
+  const showFilters = params.filters === "open";
   const matched = result.data.filter((item) =>
     (!type || item.agencyType === type) && (!state || item.state.trim() === state) &&
     (!term || [item.agency, item.contactName, item.email, item.phone, item.city, item.state, item.gstin, item.licence]
@@ -42,6 +46,7 @@ export default async function AdminAgentsPage({ searchParams }: {
     if (search) values.set("q", search);
     if (type) values.set("type", type);
     if (state) values.set("state", state);
+    if (showFilters) values.set("filters", "open");
     return values.size ? `/admin/agents?${values}` : "/admin/agents";
   };
   const returnTo = href(active);
@@ -55,55 +60,55 @@ export default async function AdminAgentsPage({ searchParams }: {
         </p>
       </header>
 
-      <search className="admin-filter-panel">
-        <form method="get" action="/admin/agents" key={returnTo}>
-          {active && <input type="hidden" name="status" value={active} />}
-          <div className="admin-list-filters admin-enquiry-filters">
-            <label><span className="field-label">Search agents</span>
-              <span className="admin-search-field"><Search size={16} aria-hidden />
-                <input className="field" type="search" name="q" defaultValue={query} placeholder="Agency, contact, city, GSTIN or licence" />
-              </span>
-            </label>
-            <label><span className="field-label">Business type</span>
-              <select className="field" name="type" defaultValue={type}>
-                <option value="">All types</option>
-                {agencyTypes.map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </label>
-            {states.length > 0 && (
-              <label><span className="field-label">State</span>
-                <select className="field" name="state" defaultValue={state}>
-                  <option value="">All states</option>
-                  {states.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
-              </label>
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              <button className="btn-outline" type="submit">Apply filters</button>
-              {(hasFilters || active) && <Link className="admin-text-action" href="/admin/agents">Clear</Link>}
-            </div>
-          </div>
-        </form>
-      </search>
-
-      <nav className="admin-enquiry-metrics" aria-label="Filter registrations by status">
-        {stages.map(({ status, title, icon: Icon }) => (
-          <Link key={status} href={href(active === status ? undefined : status)} aria-current={active === status ? "page" : undefined}
-            className="admin-enquiry-metric" data-stage={status}>
-            <span className="admin-enquiry-metric-label"><span className="admin-enquiry-metric-icon"><Icon size={16} aria-hidden /></span>{title}</span>
-            <span className="admin-enquiry-metric-count">{counts[status]}</span>
-            <span className="admin-enquiry-metric-track" aria-hidden><span style={{ width: `${matched.length ? counts[status] / matched.length * 100 : 0}%` }} /></span>
-          </Link>
-        ))}
-      </nav>
-
       <section className="admin-data-panel" aria-labelledby="agent-inbox">
         <header className="admin-data-header admin-enquiry-header">
           <div>
             <h2 id="agent-inbox">{active ? stages.find((stage) => stage.status === active)?.title : "All registrations"} <span className="admin-count">{visible.length}</span></h2>
             {active && <Link className="admin-data-link mt-1" href={href()}>All registrations</Link>}
           </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <AdminFilterToggle key={String(showFilters)} controls="agent-filters" initialOpen={showFilters} count={filterCount} />
+            <nav aria-label="Registration status" className="admin-view-options">
+              <Link href={href()} aria-current={!active ? "page" : undefined}>All <span>{matched.length}</span></Link>
+              {stages.map(({ status, title }) =>
+                <Link key={status} href={href(status)} aria-current={active === status ? "page" : undefined}>
+                  {title} <span>{counts[status]}</span>
+                </Link>)}
+            </nav>
+          </div>
         </header>
+        <div id="agent-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
+          <search className="admin-filter-panel">
+            <form method="get" action="/admin/agents" key={returnTo}>
+              {active && <input type="hidden" name="status" value={active} />}
+              <div className="admin-list-filters admin-enquiry-filters">
+                <label><span className="field-label">Search agents</span>
+                  <span className="admin-search-field"><Search size={16} aria-hidden />
+                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Agency, contact, city, GSTIN or licence" />
+                  </span>
+                </label>
+                <label><span className="field-label">Business type</span>
+                  <AdminSelect name="type" defaultValue={type}>
+                    <option value="">All types</option>
+                    {agencyTypes.map((value) => <option key={value} value={value}>{value}</option>)}
+                  </AdminSelect>
+                </label>
+                {states.length > 0 && (
+                  <label><span className="field-label">State</span>
+                    <AdminSelect name="state" defaultValue={state}>
+                      <option value="">All states</option>
+                      {states.map((value) => <option key={value} value={value}>{value}</option>)}
+                    </AdminSelect>
+                  </label>
+                )}
+              </div>
+              <div className="admin-booking-filters-actions">
+                {hasFilters && <Link className="admin-text-action" href={active ? `/admin/agents?status=${active}` : "/admin/agents"}>Clear all</Link>}
+                <button className="btn-primary" type="submit">Apply filters</button>
+              </div>
+            </form>
+          </search>
+        </div>
 
         {visible.length ? (
           <div className="admin-enquiry-table-wrap" tabIndex={0} role="region" aria-labelledby="agent-inbox">
