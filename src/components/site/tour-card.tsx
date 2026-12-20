@@ -104,10 +104,7 @@ function TourCardContent({
 
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-[13px] font-medium text-stone-500">
-              {tour.oldPrice && tour.oldPrice > tour.price ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
-            </p>
-            <p className="mt-0.5 flex items-baseline gap-1.5">
+            <p className="flex items-baseline gap-1.5">
               <span className="type-price text-ink">{formatINR(tour.price)}</span>
               <span className="text-[13px] font-medium text-stone-500">
                 / person
@@ -193,10 +190,7 @@ export function TourListCard({
         </div>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-dashed border-sand-300 pt-3">
           <div>
-            <p className="text-[13px] font-medium text-stone-500">
-              {tour.oldPrice && tour.oldPrice > tour.price ? `From · was ${formatINR(tour.oldPrice)}` : "From"}
-            </p>
-            <p className="mt-0.5 flex items-baseline gap-1.5">
+            <p className="flex items-baseline gap-1.5">
               <span className="type-price text-ink">{formatINR(tour.price)}</span>
               <span className="text-[13px] font-medium text-stone-500">/ person</span>
             </p>
