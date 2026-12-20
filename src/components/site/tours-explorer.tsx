@@ -14,6 +14,8 @@ import {
   Search,
   SearchX,
   SlidersHorizontal,
+  UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 import { TourCard, TourListCard } from "@/components/site/tour-card";
@@ -43,6 +45,89 @@ const regions = ["All", "India", "International"] as const;
 type Region = (typeof regions)[number];
 
 const PAGE_SIZE = 6;
+
+const PRICE_FLOOR = 25000;
+const PRICE_CEIL = 300000;
+const DAYS_FLOOR = 5;
+const DAYS_CEIL = 16;
+
+type FilterState = {
+  destination: string;
+  experience: string;
+  region: Region;
+  month: string;
+  priceMin: number;
+  priceMax: number;
+  durationMin: number;
+  durationMax: number;
+  sort: string;
+  query: string;
+  view: "grid" | "list";
+};
+
+const legacyPriceMax: Record<string, number> = {
+  under50: 49999,
+  "50to100": 100000,
+  "100to200": 200000,
+};
+
+function clampInt(value: string | null, min: number, max: number, fallback: number) {
+  const n = Number(value);
+  return value && Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+}
+
+function resolveSlug(options: { slug: string; urlAliases?: string[] }[], value: string) {
+  if (!value || options.some((item) => item.slug === value)) return value;
+  return options.find((item) => item.urlAliases?.includes(value))?.slug ?? value;
+}
+
+/** Reads every filter from the URL; unknown or missing values fall back to defaults. */
+function readFilters(
+  params: URLSearchParams,
+  destinations: Destination[],
+  experiences: Experience[],
+): FilterState {
+  const region = params.get("region");
+  const month = params.get("month") ?? "";
+  const sort = params.get("sort") ?? "";
+  const priceMax = params.has("maxPrice")
+    ? clampInt(params.get("maxPrice"), PRICE_FLOOR, PRICE_CEIL, PRICE_CEIL)
+    : legacyPriceMax[params.get("price") ?? ""] ?? PRICE_CEIL;
+  return {
+    destination: resolveSlug(destinations, params.get("destination") ?? ""),
+    experience: resolveSlug(experiences, params.get("experience") ?? ""),
+    region: region === "India" || region === "International" ? region : "All",
+    month: months.includes(month) ? month : "Any month",
+    priceMin: clampInt(params.get("minPrice"), PRICE_FLOOR, PRICE_CEIL, PRICE_FLOOR),
+    priceMax,
+    durationMin: clampInt(params.get("minDays"), DAYS_FLOOR, DAYS_CEIL, DAYS_FLOOR),
+    durationMax: clampInt(params.get("maxDays"), DAYS_FLOOR, DAYS_CEIL, DAYS_CEIL),
+    sort: sortOptions.some((option) => option.value === sort) ? sort : "recommended",
+    query: params.get("q") ?? "",
+    view: params.get("view") === "list" ? "list" : "grid",
+  };
+}
+
+/** Writes filters into params, dropping defaults so URLs stay short. Leaves other keys (type) alone. */
+function writeFilters(params: URLSearchParams, f: FilterState) {
+  const set = (key: string, value: string, isDefault: boolean) => {
+    if (isDefault) params.delete(key);
+    else params.set(key, value);
+  };
+  params.delete("price");
+  set("q", f.query, !f.query.trim());
+  set("destination", f.destination, !f.destination);
+  set("experience", f.experience, !f.experience);
+  set("region", f.region, f.region === "All");
+  set("month", f.month, f.month === "Any month");
+  set("minPrice", String(f.priceMin), f.priceMin <= PRICE_FLOOR);
+  set("maxPrice", String(f.priceMax), f.priceMax >= PRICE_CEIL);
+  set("minDays", String(f.durationMin), f.durationMin <= DAYS_FLOOR);
+  set("maxDays", String(f.durationMax), f.durationMax >= DAYS_CEIL);
+  set("sort", f.sort, f.sort === "recommended");
+  set("view", f.view, f.view === "grid");
+  return params;
+}
 
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -178,12 +263,6 @@ export function ToursExplorer({
   tours,
   destinations,
   experiences,
-  initialDestination = "",
-  initialExperience = "",
-  initialMonth = "",
-  initialRegion = "All",
-  initialQuery = "",
-  initialPriceMax = 300000,
   tourType = "all",
 }: {
   /** Group / private filter; lives in ?type= so the page heading follows it. */
@@ -191,38 +270,66 @@ export function ToursExplorer({
   tours: Tour[];
   destinations: Destination[];
   experiences: Experience[];
-  initialDestination?: string;
-  initialExperience?: string;
-  initialMonth?: string;
-  initialRegion?: Region;
-  initialQuery?: string;
-  initialPriceMax?: number;
 }) {
   // 96px matches lg:top-24 (clears the fixed header); 24px breathing room below.
   const sidebarRef = useScrollSticky<HTMLElement>(96, 24);
-  const [destination, setDestination] = useState(initialDestination);
-  const [experience, setExperience] = useState(initialExperience);
-  const [region, setRegion] = useState<Region>(initialRegion);
-  const [month, setMonth] = useState(
-    months.includes(initialMonth) ? initialMonth : "Any month",
-  );
-  const [priceMin, setPriceMin] = useState(25000);
-  const [priceMax, setPriceMax] = useState(initialPriceMax);
-  const [durationMin, setDurationMin] = useState(5);
-  const [durationMax, setDurationMax] = useState(16);
-  const [sort, setSort] = useState("recommended");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [query, setQuery] = useState(initialQuery);
-  const [view, setView] = useState<"grid" | "list">("grid");
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [initial] = useState(() =>
+    readFilters(new URLSearchParams(searchParams.toString()), destinations, experiences),
+  );
+  const [destination, setDestination] = useState(initial.destination);
+  const [experience, setExperience] = useState(initial.experience);
+  const [region, setRegion] = useState<Region>(initial.region);
+  const [month, setMonth] = useState(initial.month);
+  const [priceMin, setPriceMin] = useState(initial.priceMin);
+  const [priceMax, setPriceMax] = useState(initial.priceMax);
+  const [durationMin, setDurationMin] = useState(initial.durationMin);
+  const [durationMax, setDurationMax] = useState(initial.durationMax);
+  const [sort, setSort] = useState(initial.sort);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [query, setQuery] = useState(initial.query);
+  const [view, setView] = useState<"grid" | "list">(initial.view);
   function setTourType(next: "all" | "group" | "private") {
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(window.location.search);
     if (next === "all") params.delete("type");
     else params.set("type", next);
     const qs = params.toString();
     router.replace(qs ? `?${qs}` : "?", { scroll: false });
   }
+
+  // URL -> filters: applies params when they change from outside (back/forward, links).
+  const searchString = searchParams.toString();
+  const lastWrittenRef = useRef(searchString);
+  useEffect(() => {
+    if (searchString === lastWrittenRef.current) return;
+    lastWrittenRef.current = searchString;
+    const next = readFilters(new URLSearchParams(searchString), destinations, experiences);
+    setDestination(next.destination);
+    setExperience(next.experience);
+    setRegion(next.region);
+    setMonth(next.month);
+    setPriceMin(next.priceMin);
+    setPriceMax(next.priceMax);
+    setDurationMin(next.durationMin);
+    setDurationMax(next.durationMax);
+    setSort(next.sort);
+    setQuery(next.query);
+    setView(next.view);
+  }, [searchString, destinations, experiences]);
+
+  // Filters -> URL: replaceState keeps it instant (no server round trip, no history spam).
+  useEffect(() => {
+    const params = writeFilters(new URLSearchParams(window.location.search), {
+      destination, experience, region, month, priceMin, priceMax,
+      durationMin, durationMax, sort, query, view,
+    });
+    const qs = params.toString();
+    if (qs === window.location.search.replace(/^\?/, "")) return;
+    lastWrittenRef.current = qs;
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [destination, experience, region, month, priceMin, priceMax, durationMin, durationMax, sort, query, view]);
+
   const [pagination, setPagination] = useState<{
     key: string;
     page: number;
@@ -599,8 +706,8 @@ export function ToursExplorer({
         </aside>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="relative w-full min-w-0 sm:max-w-md">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[240px] flex-1 basis-[240px] sm:max-w-md">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-navy-500"
                 aria-hidden
@@ -625,11 +732,11 @@ export function ToursExplorer({
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setFiltersOpen((open) => !open)}
-                className="btn btn-light btn-sm lg:hidden"
+                className="btn btn-light btn-sm h-10 lg:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -646,7 +753,7 @@ export function ToursExplorer({
                 onValueChange={setSort}
                 aria-label={`Sort by: ${sortOptions.find((option) => option.value === sort)?.label ?? "Recommended"}`}
                 triggerContent={<ArrowUpDown className="h-4 w-4" aria-hidden />}
-                triggerClassName="grid h-9 w-9 cursor-pointer place-items-center rounded-full border border-sand-300 bg-paper text-ink outline-none transition hover:border-ink focus-visible:border-ink"
+                triggerClassName="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-sand-300 bg-paper text-ink outline-none transition hover:border-ink focus-visible:border-ink"
                 menuMinWidth={190}
               >
                 {sortOptions.map((option) => (
@@ -656,54 +763,57 @@ export function ToursExplorer({
                 ))}
               </Select>
 
-              <div className="flex items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Tour type">
+              <div className="flex h-10 items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Tour type">
                 {([
-                  ["group", "Group"],
-                  ["private", "Private"],
-                ] as const).map(([value, label]) => (
+                  ["group", "Group", UsersRound],
+                  ["private", "Private", UserRound],
+                ] as const).map(([value, label, Icon]) => (
                   <button
                     key={value}
                     type="button"
                     onClick={() => setTourType(tourType === value ? "all" : value)}
                     aria-pressed={tourType === value}
                     className={cn(
-                      "rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
+                      "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition",
                       tourType === value ? "bg-ink text-paper" : "text-navy-700 hover:text-ink",
                     )}
                   >
+                    <Icon className="h-4 w-4" aria-hidden />
                     {label}
                   </button>
                 ))}
               </div>
 
-              <div className="flex items-center gap-1 rounded-full bg-sand-200 p-1">
+              <div className="flex h-10 items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Layout">
                 <button
                   type="button"
                   onClick={() => setView("grid")}
                   aria-pressed={view === "grid"}
+                  aria-label="Grid view"
+                  title="Grid view"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
+                    "grid h-8 w-8 place-items-center rounded-full transition",
                     view === "grid"
                       ? "bg-ink text-paper"
                       : "text-navy-700 hover:text-ink",
                   )}
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  Grid
+                  <LayoutGrid className="h-4 w-4" aria-hidden />
                 </button>
                 <button
                   type="button"
                   onClick={() => setView("list")}
                   aria-pressed={view === "list"}
+                  aria-label="List view"
+                  title="List view"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
+                    "grid h-8 w-8 place-items-center rounded-full transition",
                     view === "list"
                       ? "bg-ink text-paper"
                       : "text-navy-700 hover:text-ink",
                   )}
                 >
-                  <List className="h-3.5 w-3.5" />
-                  List
+                  <List className="h-4 w-4" aria-hidden />
                 </button>
               </div>
             </div>

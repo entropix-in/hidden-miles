@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Heart, UserRound, UsersRound } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import type { Tour } from "@/data/tours";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
@@ -70,9 +70,6 @@ function TourCardContent({
               {tour.badge}
             </span>
           ) : null}
-          <span className={cn("badge", isPrivate ? "badge-ink" : "badge-blue")}>
-            {isPrivate ? "Private tour" : "Group tour"}
-          </span>
         </div>
 
         <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink backdrop-blur transition hover:bg-white">
@@ -88,6 +85,7 @@ function TourCardContent({
           </span>
           <span className="text-sand-300">·</span>
           <Rating score={tour.rating.toFixed(1)} count={tour.reviews} />
+          <TourTypeLabel isPrivate={isPrivate} />
         </div>
 
         <div>
@@ -163,9 +161,6 @@ export function TourListCard({
               {tour.badge}
             </span>
           ) : null}
-          <span className={cn("badge", isPrivate ? "badge-ink" : "badge-blue")}>
-            {isPrivate ? "Private tour" : "Group tour"}
-          </span>
         </div>
         {/* Same save control as the grid card, so both card types match. */}
         <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink backdrop-blur transition hover:bg-white">
@@ -181,6 +176,7 @@ export function TourListCard({
           </span>
           <span className="text-sand-300">·</span>
           <Rating score={tour.rating.toFixed(1)} count={tour.reviews} />
+          <TourTypeLabel isPrivate={isPrivate} />
         </div>
         <div>
           <h3 className="type-h4 text-ink">
@@ -217,5 +213,16 @@ export function TourListCard({
       </div>
       </div>
     </article>
+  );
+}
+
+function TourTypeLabel({ isPrivate }: { isPrivate: boolean }) {
+  const Icon = isPrivate ? UserRound : UsersRound;
+  return (
+    <span className="ml-auto inline-flex items-center gap-1.5 text-navy-700">
+      <Icon className="h-4 w-4" aria-hidden />
+      {isPrivate ? "Private" : "Group"}
+      <span className="sr-only"> tour</span>
+    </span>
   );
 }

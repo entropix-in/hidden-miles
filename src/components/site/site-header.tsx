@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowRight,
   ChevronDown,
   Menu,
   Phone,
@@ -321,9 +322,9 @@ export function SiteHeader({
                       <div className="rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
                         <div className="grid grid-cols-[1.05fr_1fr] gap-6">
                           <div className="flex flex-col">
-                            <p className="type-label px-3 text-gold-600">Speciality Tours</p>
+                            <MegaMenuHeading label="Speciality Tours" href="/speciality-tours" />
                             <div className="mt-2.5 grid gap-0.5">
-                              {link.children?.filter((child) => child.group === "Speciality Tours").map((child) => (
+                              {link.children?.filter((child) => child.group === "Speciality Tours" && child.href !== "/speciality-tours").map((child) => (
                                 <Link
                                   key={child.label}
                                   href={child.href}
@@ -339,12 +340,15 @@ export function SiteHeader({
                           </div>
 
                           <div className="flex flex-col gap-5 border-l border-sand-200 pl-6">
-                            {["Group Tours", "Private Tours"].map((group, index) => (
+                            {([
+                              ["Group Tours", "/tours?type=group"],
+                              ["Private Tours", "/tours?type=private"],
+                            ] as const).map(([group, viewAllHref], index) => (
                               <div
                                 key={group}
                                 className={cn("flex flex-col", index > 0 && "border-t border-sand-200 pt-5")}
                               >
-                                <p className="type-label px-3 text-gold-600">{group}</p>
+                                <MegaMenuHeading label={group} href={viewAllHref} />
                                 <div className="mt-2.5 grid gap-0.5">
                                   {link.children?.filter((child) => child.group === group).map((child) => (
                                     <Link
@@ -744,5 +748,21 @@ export function SiteHeader({
         </div>
       ) : null}
     </header>
+  );
+}
+
+function MegaMenuHeading({ label, href }: { label: string; href: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 px-3">
+      <p className="type-label text-gold-600">{label}</p>
+      <Link
+        href={href}
+        aria-label={`View all ${label}`}
+        className="group/viewall inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold text-blue-700 transition hover:bg-sand-100 hover:text-blue-800"
+      >
+        View all
+        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/viewall:translate-x-0.5" aria-hidden />
+      </Link>
+    </div>
   );
 }
