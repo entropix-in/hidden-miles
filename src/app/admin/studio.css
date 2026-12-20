@@ -2029,3 +2029,6 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 .admin-note-timeline li:is(:hover, :focus-within) .admin-note-head .admin-icon-button { opacity: 1; }
 .admin-note-head .admin-icon-button.admin-button-danger:hover { color: var(--color-red-700, #b91c1c); background: var(--studio-inset); }
 @media (hover: none) { .admin-note-head .admin-icon-button.admin-button-danger { opacity: 1; } }
+
+/* Page-header status menu matches the header buttons beside it. */
+.admin-workspace-header .admin-booking-status { box-sizing: border-box; height: 2.5rem; min-height: 0; padding: 0 0.75rem; font-weight: 500; }
