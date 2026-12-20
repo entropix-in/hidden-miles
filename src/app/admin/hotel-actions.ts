@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, isNull } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin-auth";
 import { dbErrorMessage, getDb } from "@/db";
 import { libraryHotels as libraryHotelsTable, tours as toursTable } from "@/db/schema";
@@ -33,7 +33,7 @@ async function requirePhotos(photos: string[]) {
 async function syncPackages(id: number, library: LibraryHotel | null) {
   const db = requireDb();
   const rows = await db.select({ id: toursTable.id, slug: toursTable.slug, hotels: toursTable.hotels, pending: toursTable.pendingChanges })
-    .from(toursTable);
+    .from(toursTable).where(isNull(toursTable.deletedAt)); // deleted packages are read-only
   const update = (hotels: TourHotel[] = []) => hotels.map((hotel) => {
     if (hotel.libraryId !== id) return hotel;
     if (library) return withLibraryFields(hotel, library);

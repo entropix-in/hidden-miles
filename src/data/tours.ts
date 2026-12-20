@@ -106,6 +106,8 @@ export type Tour = {
   featured?: boolean;
   /** Draft and archived packages stay off the website. Static tours are always published. */
   status?: TourStatus;
+  /** Set when the package was deleted but is kept for its bookings. Deleted packages are read-only. */
+  deletedAt?: number;
 };
 
 export type TourStatus = "draft" | "published" | "archived";

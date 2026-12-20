@@ -143,6 +143,8 @@ export default async function AccountPage() {
               {[...upcoming, ...past].map((booking) => {
                 const tour = toursBySlug.get(booking.tourSlug);
                 const image = tour?.image;
+                // Deleted, archived or draft packages have no public page; the booking still shows.
+                const offered = tour?.status === "published" && !tour.deletedAt;
                 return (
                   <article
                     key={booking._id}
@@ -166,6 +168,9 @@ export default async function AccountPage() {
                           <span className={statusStyles[booking.status]}>
                             {bookingStatusLabels[booking.status]}
                           </span>
+                          {!offered ? (
+                            <span className="badge">No longer offered</span>
+                          ) : null}
                           <span className="text-[12px] font-semibold text-stone-500">
                             Ref HM-{booking._id.padStart(5, "0")}
                           </span>
@@ -189,7 +194,7 @@ export default async function AccountPage() {
                         </div>
                       </div>
 
-                      <div className="flex shrink-0 flex-wrap gap-2">
+                      {offered ? <div className="flex shrink-0 flex-wrap gap-2">
                         <Link
                           href={`/tours/${booking.tourSlug}`}
                           className="btn btn-outline btn-sm"
@@ -197,7 +202,7 @@ export default async function AccountPage() {
                           View tour
                           <span className="btn-dot">→</span>
                         </Link>
-                      </div>
+                      </div> : null}
                     </div>
                   </article>
                 );

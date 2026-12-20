@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { and, asc, desc, eq, gte, ne, or, sum } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, ne, or, sum } from "drizzle-orm";
 import { dbErrorMessage, getDb, type AppDb } from "@/db";
 import {
   bookings as bookingsTable,
@@ -100,6 +100,7 @@ function mapTour(row: TourRow): AdminTour {
     featured: Boolean(row.featured),
     status: row.status,
     pendingChanges: row.pendingChanges ?? undefined,
+    deletedAt: row.deletedAt ? row.deletedAt.getTime() : undefined,
   };
 }
 
@@ -189,7 +190,10 @@ export const getContentStatus = cache(async (): Promise<ContentStatus> => {
   }
 });
 
-/** Published packages only, unless `includeUnlisted` (e.g. to show a traveller's past bookings). */
+/**
+ * Published packages only, unless `includeUnlisted` (e.g. to show a traveller's past bookings),
+ * which also returns drafts, archived and deleted packages.
+ */
 export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[]> {
   const status = await getContentStatus();
   if (!status.configured || !status.seeded) return staticTours;
@@ -201,7 +205,7 @@ export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[
     const rows = await db
       .select()
       .from(toursTable)
-      .where(includeUnlisted ? undefined : eq(toursTable.status, "published"))
+      .where(includeUnlisted ? undefined : and(eq(toursTable.status, "published"), isNull(toursTable.deletedAt)))
       .orderBy(
         desc(toursTable.featured),
         desc(toursTable.rating),
@@ -531,6 +535,7 @@ async function adminResult<Row, T>(
   }
 }
 
+/** Every package, deleted ones included (bookings and reports still need them). Pickers should filter `deletedAt`. */
 export async function loadAdminTours(): Promise<AdminResult<AdminTour>> {
   return adminResult(
     (db) => db.select().from(toursTable).orderBy(asc(toursTable.id)),

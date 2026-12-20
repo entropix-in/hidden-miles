@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { count, eq, and, ne, inArray, sql } from "drizzle-orm";
+import { count, eq, and, ne, inArray, isNull, sql } from "drizzle-orm";
 import {
   adminConfigured,
   createAdminSession,
@@ -382,9 +382,10 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
     image: toursTable.image, destinationSlug: toursTable.destinationSlug, destinationName: toursTable.destinationName,
-    region: toursTable.region, status: toursTable.status,
+    region: toursTable.region, status: toursTable.status, deletedAt: toursTable.deletedAt,
   }).from(toursTable).where(eq(toursTable.id, parseId(id))).limit(1) : [];
   if (id && !existing) throw new Error("Package not found.");
+  if (existing?.deletedAt) throw new Error(deletedTourMessage);
   const [destination] = destinationSlug ? await db.select({
     name: destinationsTable.name, region: destinationsTable.region,
   }).from(destinationsTable).where(eq(destinationsTable.slug, destinationSlug)).limit(1) : [];
@@ -439,6 +440,27 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
       ...tiers.flatMap((tier) => [...tier.hotels.flatMap((hotel) => hotel.photos), ...tier.itinerary.flatMap((day) => day.photos ?? [])]),
       ...(pdfCover ? [pdfCover] : []), ...(pdfBackImage ? [pdfBackImage] : [])]);
   return { data, status: existing?.status };
+}
+
+const deletedTourMessage = "This package was deleted and can no longer be edited. Restore it first.";
+
+/** Deleted packages are read-only: every edit path calls this first. */
+async function requireEditableTour(db: AppDb, where: { id: number } | { slug: string }) {
+  const [tour] = await db.select({ id: toursTable.id, slug: toursTable.slug, deletedAt: toursTable.deletedAt }).from(toursTable)
+    .where("id" in where ? eq(toursTable.id, where.id) : eq(toursTable.slug, where.slug)).limit(1);
+  if (!tour) throw new Error("Package not found.");
+  if (tour.deletedAt) throw new Error(deletedTourMessage);
+  return tour;
+}
+
+/** A deleted package gives up its slug so a new package can use it: `kashmir` becomes `kashmir-deleted-17`. */
+function deletedSlug(slug: string, id: number) {
+  const suffix = `-deleted-${id}`;
+  return `${slug.slice(0, 190 - suffix.length)}${suffix}`;
+}
+
+function originalSlug(slug: string, id: number) {
+  return slug.replace(new RegExp(`-deleted-${id}$`), "");
 }
 
 /**
@@ -518,28 +540,87 @@ export async function discardTourDraftAction(formData: FormData) {
   await requireAdmin();
   const id = getString(formData, "id");
   try {
-    await requireDb().update(toursTable).set({ pendingChanges: null }).where(eq(toursTable.id, parseId(id)));
+    const db = requireDb();
+    await requireEditableTour(db, { id: parseId(id) });
+    await db.update(toursTable).set({ pendingChanges: null }).where(eq(toursTable.id, parseId(id)));
   } catch (error) {
     fail(`/admin/tours/${id}/edit`, error);
   }
   succeed(`/admin/tours/${id}/edit`, "Draft changes discarded.");
 }
 
+/**
+ * Delete a package. One with no bookings is removed for good. One with bookings is soft-deleted:
+ * hidden from the website and admin lists, read-only, and its slug freed for reuse, so travellers
+ * still see the trip in their account and admins still see it on the booking.
+ */
 export async function deleteTourAction(formData: FormData) {
   await requireAdmin();
+  let soft = false;
 
   try {
     const db = requireDb();
-    const [result] = await db
-      .delete(toursTable)
-      .where(eq(toursTable.id, parseId(getString(formData, "id"))));
-    if (!result.affectedRows) throw new Error("Package not found.");
+    const numericId = parseId(getString(formData, "id"));
+    await db.transaction(async (tx) => {
+      const [tour] = await tx.select({ slug: toursTable.slug, deletedAt: toursTable.deletedAt }).from(toursTable)
+        .where(eq(toursTable.id, numericId)).for("update");
+      if (!tour) throw new Error("Package not found.");
+      if (tour.deletedAt) throw new Error("This package is already deleted.");
+      const [booked] = await tx.select({ value: count() }).from(bookingsTable).where(eq(bookingsTable.tourSlug, tour.slug));
+      if (!booked?.value) {
+        await tx.delete(toursTable).where(eq(toursTable.id, numericId));
+        return;
+      }
+      soft = true;
+      const slug = deletedSlug(tour.slug, numericId);
+      await tx.update(toursTable).set({ deletedAt: new Date(), status: "archived", featured: 0, pendingChanges: null, slug })
+        .where(eq(toursTable.id, numericId));
+      await tx.update(tourDeparturesTable).set({ tourSlug: slug }).where(eq(tourDeparturesTable.tourSlug, tour.slug));
+      await tx.update(bookingsTable).set({ tourSlug: slug }).where(eq(bookingsTable.tourSlug, tour.slug));
+    });
   } catch (error) {
     fail("/admin/tours", error);
   }
 
   revalidateContent();
-  succeed("/admin/tours", "Package deleted.");
+  succeed("/admin/tours", soft
+    ? "Package deleted. It has bookings, so it is kept read-only for travellers and your records."
+    : "Package deleted.");
+}
+
+/** Bring a soft-deleted package back as an archived draft, taking its old slug back when it is still free. */
+export async function restoreTourAction(formData: FormData) {
+  await requireAdmin();
+  const id = getString(formData, "id");
+  let renamed = false;
+
+  try {
+    const db = requireDb();
+    const numericId = parseId(id);
+    await db.transaction(async (tx) => {
+      const [tour] = await tx.select({ slug: toursTable.slug, deletedAt: toursTable.deletedAt }).from(toursTable)
+        .where(eq(toursTable.id, numericId)).for("update");
+      if (!tour) throw new Error("Package not found.");
+      if (!tour.deletedAt) throw new Error("This package is not deleted.");
+      const wanted = originalSlug(tour.slug, numericId);
+      const [taken] = wanted === tour.slug ? [] : await tx.select({ id: toursTable.id }).from(toursTable)
+        .where(eq(toursTable.slug, wanted)).limit(1);
+      const slug = taken ? tour.slug : wanted;
+      renamed = Boolean(taken);
+      await tx.update(toursTable).set({ deletedAt: null, status: "archived", slug }).where(eq(toursTable.id, numericId));
+      if (slug !== tour.slug) {
+        await tx.update(tourDeparturesTable).set({ tourSlug: slug }).where(eq(tourDeparturesTable.tourSlug, tour.slug));
+        await tx.update(bookingsTable).set({ tourSlug: slug }).where(eq(bookingsTable.tourSlug, tour.slug));
+      }
+    });
+  } catch (error) {
+    fail("/admin/tours?status=deleted", error);
+  }
+
+  revalidateContent();
+  succeed(`/admin/tours/${id}`, renamed
+    ? "Package restored as archived. Its old URL is used by another package, so give it a new one before publishing."
+    : "Package restored as archived. Publish it when it is ready.");
 }
 
 /** Copy a package as a new draft (departures and bookings stay with the original), then open it for editing. */
@@ -552,7 +633,7 @@ export async function duplicateTourAction(formData: FormData) {
     const [source] = await db.select().from(toursTable)
       .where(eq(toursTable.id, parseId(getString(formData, "id")))).limit(1);
     if (!source) throw new Error("Package not found.");
-    const base = `${source.slug.replace(/-copy(?:-\d+)?$/, "")}-copy`.slice(0, 180);
+    const base = `${originalSlug(source.slug, Number(source.id)).replace(/-copy(?:-\d+)?$/, "")}-copy`.slice(0, 180);
     const taken = new Set((await db.select({ slug: toursTable.slug }).from(toursTable)
       .where(sql`${toursTable.slug} LIKE ${`${base}%`}`)).map((row) => row.slug));
     let slug = base;
@@ -590,6 +671,7 @@ export async function setTourStatusAction(formData: FormData) {
     const numericId = parseId(id);
     const [tour] = await db.select().from(toursTable).where(eq(toursTable.id, numericId)).limit(1);
     if (!tour) throw new Error("Package not found.");
+    if (tour.deletedAt) throw new Error(deletedTourMessage);
     if (status === "published") {
       const missing = [
         !tour.destinationSlug && "a destination",
@@ -1017,6 +1099,10 @@ export async function saveDepartureAction(formData: FormData) {
     const note = getString(formData, "note");
     const bookingOpensOn = getString(formData, "bookingOpensOn") || null;
     const bookingPaused = getBoolean(formData, "bookingPaused");
+    if (tourSlug) {
+      const [tour] = await db.select({ deletedAt: toursTable.deletedAt }).from(toursTable).where(eq(toursTable.slug, tourSlug)).limit(1);
+      if (tour?.deletedAt) throw new Error(deletedTourMessage);
+    }
 
     if (!tourSlug) throw new FieldError("tourSlug", "Choose a tour package first.");
     if (bookingOpensOn && (!/^\d{4}-\d{2}-\d{2}$/.test(bookingOpensOn) || bookingOpensOn > dates[dates.length - 1])) {
@@ -1128,6 +1214,7 @@ export async function setDeparturePausedAction(formData: FormData) {
     const [departure] = await db.select({ tourSlug: tourDeparturesTable.tourSlug }).from(tourDeparturesTable)
       .where(eq(tourDeparturesTable.id, numericId)).limit(1);
     if (!departure) throw new Error("Departure not found.");
+    await requireEditableTour(db, { slug: departure.tourSlug });
     tourSlug = departure.tourSlug;
     await db.update(tourDeparturesTable).set({ bookingPaused: paused }).where(eq(tourDeparturesTable.id, numericId));
   } catch (error) {
@@ -1155,6 +1242,7 @@ export async function deleteDepartureAction(formData: FormData) {
       .where(eq(tourDeparturesTable.id, numericId))
       .limit(1);
     if (!departure) throw new Error("Departure not found.");
+    await requireEditableTour(db, { slug: departure.tourSlug });
 
     const [activeBookings] = await db
       .select({ value: count() })
@@ -1429,7 +1517,8 @@ export async function saveDiscountAction(formData: FormData) {
       }
 
       if (scope === "selected") {
-        const found = await tx.select({ id: toursTable.id }).from(toursTable).where(inArray(toursTable.id, tourIds));
+        const found = await tx.select({ id: toursTable.id }).from(toursTable)
+          .where(and(inArray(toursTable.id, tourIds), isNull(toursTable.deletedAt)));
         if (!found.length) throw new FieldError("tourIds", "Choose at least one existing package.");
         await tx.insert(discountToursTable).values(found.map((tour) => ({ discountId, tourId: Number(tour.id) })));
       }

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminTourForm } from "@/components/admin/admin-tour-form";
 import { loadLibraryHotels } from "@/lib/hotel-library";
@@ -27,6 +27,8 @@ export default async function EditTourPage({
   ]);
 
   if (!tour) notFound();
+  // Deleted packages are read-only: send admins to the overview, which offers Restore.
+  if (tour.deletedAt) redirect(`/admin/tours/${tour._id}`);
 
   const draft = tour.pendingChanges;
   const formTour = draft ? { ...tour, ...draft.tour, status: tour.status } : tour;
@@ -47,7 +49,7 @@ export default async function EditTourPage({
           <AdminDeleteButton
             action={deleteTourAction}
             id={tour._id}
-            confirmText={`Delete "${tour.title}"? This cannot be undone.`}
+            confirmText={`Delete "${tour.title}"? If it has bookings it is kept read-only for those travellers, otherwise it is removed for good.`}
           />
         </div>
       </div>

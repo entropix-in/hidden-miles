@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, ne, sum } from "drizzle-orm";
+import { and, eq, isNull, ne, sum } from "drizzle-orm";
 import type { AppDb } from "@/db";
 import { bookings, tourDepartures, tours } from "@/db/schema";
 import { dbErrorMessage } from "@/db";
@@ -129,7 +129,7 @@ export async function prepareBooking(
         hotels: tours.hotels,
       })
       .from(tours)
-      .where(eq(tours.slug, tourSlug))
+      .where(and(eq(tours.slug, tourSlug), isNull(tours.deletedAt)))
       .limit(1);
     if (!tour) return fail(404, "That tour package is no longer available.");
 

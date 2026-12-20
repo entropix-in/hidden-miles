@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ExternalLink, Inbox, Package, Pencil } from "lucide-react";
+import { ArchiveRestore, ArrowLeft, ArrowRight, ExternalLink, Inbox, Package, Pencil } from "lucide-react";
 import { AdminTourSchedule } from "@/components/admin/admin-tour-schedule";
 import { AdminTripCalendar } from "@/components/admin/admin-trip-calendar";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
@@ -13,6 +13,7 @@ import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { formatINR, imageUrl } from "@/lib/utils";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge, AdminTourStatusControls } from "@/components/admin/admin-tour-status";
+import { restoreTourAction } from "@/app/admin/actions";
 import { isPrivateTour, leadDays, resolveTiers, tierLabels, tierKeys, isTierKey } from "@/lib/tour-tiers";
 
 const requestsPageSize = 10;
@@ -61,6 +62,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
   const trips = bookings.filter((item) => item.startDate && item.startDate >= today && item.status !== "cancelled")
     .sort((a, b) => a.startDate!.localeCompare(b.startDate!));
   const notice = leadDays(tour);
+  const deleted = Boolean(tour.deletedAt);
 
   return (
     <div className="admin-departure-workspace admin-departure-detail">
@@ -74,16 +76,24 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
             {tour.destinationName} · {tour.nights} nights / {tour.days} days
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {deleted ? (
+          <form action={restoreTourAction} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="id" value={tour._id} />
+            <button type="submit" className="btn-outline"><ArchiveRestore className="h-3.5 w-3.5" aria-hidden /> Restore package</button>
+          </form>
+        ) : <div className="flex flex-wrap items-center gap-2">
           {tour.status === "published" && <Link href={`/tours/${tour.slug}`} target="_blank" className="btn-outline admin-icon-button"
             aria-label={`View ${tour.title} on the website`}><ExternalLink className="h-3.5 w-3.5" /></Link>}
           <Link href={`${url}/edit`} className="btn-outline"><Pencil className="h-3.5 w-3.5" /> Edit package</Link>
           <AdminTourDuplicateButton id={tour._id} title={tour.title} />
           <AdminTourStatusControls id={tour._id} status={tour.status} returnTo={url} />
-        </div>
+        </div>}
       </header>
 
       {status && <AdminNotice error={status} />}
+      {deleted && <div className="admin-tour-draft-banner" role="status"><p>
+        <strong>This package was deleted.</strong> It is kept read-only because travellers have booked it. Restore it to make changes.
+      </p></div>}
 
       <section className="admin-data-panel admin-tour-hero" aria-label="Package overview">
         <span className="admin-tour-hero-image">
@@ -92,7 +102,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
         </span>
         <div className="admin-tour-hero-body">
           <div className="flex flex-wrap items-center gap-2">
-            <AdminTourStatusBadge status={tour.status} />
+            {deleted ? <span className="admin-tour-status" data-status="archived">Deleted</span> : <AdminTourStatusBadge status={tour.status} />}
             <span className="admin-tour-chip" data-tone={isPrivate ? "pine" : undefined}>{isPrivate ? "Private tour" : "Group tour"}</span>
             <span className="admin-tour-chip">{tour.region}</span>
             {tour.featured && <span className="admin-tour-chip" data-tone="pine">Featured</span>}
@@ -125,7 +135,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
       <section className="admin-data-panel" aria-labelledby="tour-categories-title">
         <header className="admin-data-header admin-departure-list-header">
           <h2 id="tour-categories-title">Categories <span className="admin-count">{tiers.length}</span></h2>
-          <Link className="btn-outline" href={`${url}/edit`}><Pencil className="h-3.5 w-3.5" aria-hidden /> Edit prices</Link>
+          {!deleted && <Link className="btn-outline" href={`${url}/edit`}><Pencil className="h-3.5 w-3.5" aria-hidden /> Edit prices</Link>}
         </header>
         <ul className="admin-tour-tiers">
           {tierKeys.map((key) => {
@@ -166,8 +176,8 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link className="btn-outline" href={`/admin/departures?tour=${encodeURIComponent(tour.slug)}`}>All dates <ArrowRight size={15} aria-hidden /></Link>
-            <AdminDepartureEditor key={String(search.flash ?? "")} packages={[pkg]} selected={pkg} minDate={today}
-              returnTo={url} unavailable={departures.map(({ tourSlug, startDate }) => ({ tourSlug, startDate }))} />
+            {!deleted && <AdminDepartureEditor key={String(search.flash ?? "")} packages={[pkg]} selected={pkg} minDate={today}
+              returnTo={url} unavailable={departures.map(({ tourSlug, startDate }) => ({ tourSlug, startDate }))} />}
           </div>
         </header>
         <AdminTourSchedule today={today} pastHref={`/admin/departures?tour=${encodeURIComponent(tour.slug)}&when=past`}

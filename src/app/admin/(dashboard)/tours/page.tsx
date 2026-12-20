@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, Pencil, Search } from "lucide-react";
+import { ArchiveRestore, ExternalLink, Pencil, Search } from "lucide-react";
 import {
   AdminEmptyState,
   AdminNotice,
@@ -8,7 +8,7 @@ import {
   DatabaseSetupNotice,
 } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
-import { deleteTourAction } from "@/app/admin/actions";
+import { deleteTourAction, restoreTourAction } from "@/app/admin/actions";
 import { loadAdminTours } from "@/lib/content";
 import { formatINR, imageUrl } from "@/lib/utils";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
@@ -18,6 +18,10 @@ import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 
 const pageSize = 10;
+
+function deleteConfirm(title: string) {
+  return `Delete "${title}"? If it has bookings it is kept read-only for those travellers, otherwise it is removed for good.`;
+}
 
 export default async function AdminToursPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -29,10 +33,11 @@ export default async function AdminToursPage({ searchParams }: {
   const region = params.region === "India" || params.region === "International" ? params.region : "";
   const featured = params.featured === "yes" || params.featured === "no" ? params.featured : "";
   const type = params.type === "group" || params.type === "private" ? params.type : "";
-  const status = params.status === "published" || params.status === "draft" || params.status === "archived" ? params.status : "";
+  const status = params.status === "published" || params.status === "draft" || params.status === "archived" || params.status === "deleted" ? params.status : "";
   const search = query.toLowerCase();
   const matched = tours.filter((tour) =>
-    (status ? tour.status === status : tour.status !== "archived") &&
+    (status === "deleted" ? Boolean(tour.deletedAt)
+      : !tour.deletedAt && (status ? tour.status === status : tour.status !== "archived")) &&
     (!region || tour.region === region) &&
     (!type || (tour.tourType === "private" ? "private" : "group") === type) &&
     (!featured || Boolean(tour.featured) === (featured === "yes")) &&
@@ -43,7 +48,7 @@ export default async function AdminToursPage({ searchParams }: {
   if (type) filters.set("type", type);
   if (featured) filters.set("featured", featured);
   if (status) filters.set("status", status);
-  const archivedCount = tours.filter((tour) => tour.status === "archived").length;
+  const archivedCount = tours.filter((tour) => tour.status === "archived" && !tour.deletedAt).length;
   const page = adminPageNumber(params.page, Math.max(1, Math.ceil(matched.length / pageSize)));
 
   if (!result.status.configured) {
@@ -106,6 +111,7 @@ export default async function AdminToursPage({ searchParams }: {
               <AdminSelect name="status" defaultValue={status}><option value="">Active packages</option>
                 <option value="published">Published</option><option value="draft">Drafts</option>
                 <option value="archived">Archived</option>
+                <option value="deleted">Deleted</option>
               </AdminSelect>
             </label>
             <label><span className="field-label">Featured</span>
@@ -148,7 +154,8 @@ export default async function AdminToursPage({ searchParams }: {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  {tour.status !== "published" && <AdminTourStatusBadge status={tour.status} />}
+                  {tour.deletedAt ? <span className="admin-tour-status" data-status="archived">Deleted</span>
+                    : tour.status !== "published" && <AdminTourStatusBadge status={tour.status} />}
                   <span className="rounded-full bg-sand-200 px-2.5 py-1 text-sm font-medium text-(--studio-secondary)">
                     {tour.region}
                   </span>
@@ -169,7 +176,12 @@ export default async function AdminToursPage({ searchParams }: {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              {tour.deletedAt ? (
+                <form action={restoreTourAction} className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <input type="hidden" name="id" value={tour._id} />
+                  <button type="submit" className="btn-outline"><ArchiveRestore className="h-3.5 w-3.5" aria-hidden /> Restore</button>
+                </form>
+              ) : <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                 {tour.status === "published" && <Link
                   href={`/tours/${tour.slug}`}
                   target="_blank"
@@ -190,9 +202,9 @@ export default async function AdminToursPage({ searchParams }: {
                   action={deleteTourAction}
                   id={tour._id}
                   label={`Delete ${tour.title}`} compact
-                  confirmText={`Delete "${tour.title}"? This cannot be undone.`}
+                  confirmText={deleteConfirm(tour.title)}
                 />
-              </div>
+              </div>}
             </article>
           ))}
         </div>

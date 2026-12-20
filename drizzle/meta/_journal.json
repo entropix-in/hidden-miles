@@ -204,6 +204,13 @@
       "when": 1797768885431,
       "tag": "0028_tour_payment_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "5",
+      "when": 1797777426277,
+      "tag": "0029_tour_soft_delete",
+      "breakpoints": true
     }
   ]
 }

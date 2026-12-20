@@ -97,6 +97,8 @@ export const tours = mysqlTable(
       .default("published"),
     /** Unpublished edits to a live package (saved as draft or autosaved). Cleared when changes are saved. */
     pendingChanges: json("pending_changes").$type<{ savedAt: number; tour: Tour }>(),
+    /** Soft delete: set when a package with bookings is deleted. Hidden everywhere except past bookings. */
+    deletedAt: timestamp("deleted_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -108,6 +110,7 @@ export const tours = mysqlTable(
     index("idx_tours_status").on(table.status),
     index("idx_tours_destination").on(table.destinationSlug),
     index("idx_tours_featured").on(table.featured),
+    index("idx_tours_deleted").on(table.deletedAt),
   ],
 );
 

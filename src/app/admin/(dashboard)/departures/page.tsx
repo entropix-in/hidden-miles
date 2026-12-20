@@ -24,7 +24,7 @@ export default async function AdminDeparturesPage({ searchParams }: {
   const [params, toursResult, departuresResult] = await Promise.all([
     searchParams, loadAdminTours(), loadAdminDepartures(),
   ]);
-  const packages = toursResult.data.map(departurePackage);
+  const packages = toursResult.data.filter((tour) => !tour.deletedAt).map(departurePackage);
   const selected = packages.find((tour) => tour.slug === params.tour);
   const today = calendarToday();
   const editing = typeof params.edit === "string" ? departuresResult.data.find((item) => item._id === params.edit) : undefined;
