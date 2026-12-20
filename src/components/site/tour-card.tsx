@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Heart, UserRound, UsersRound } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import type { Tour } from "@/data/tours";
+import { commaJoin } from "@/lib/text";
 import { cn, formatINR, imageUrl } from "@/lib/utils";
 
 function badgeClass(badge?: string) {
@@ -36,7 +37,7 @@ function TourCardContent({
   className?: string;
   compact: boolean;
 }) {
-  const route = `${tour.destinationName} · ${tour.region}`;
+  const route = commaJoin([tour.destinationName, tour.region]);
   const isPrivate = tour.tourType === "private";
 
   return (
@@ -83,7 +84,6 @@ function TourCardContent({
           <span>
             {tour.days}D / {tour.nights}N
           </span>
-          <span className="text-sand-300">·</span>
           <Rating score={tour.rating.toFixed(1)} count={tour.reviews} />
           <TourTypeLabel isPrivate={isPrivate} />
         </div>
@@ -132,7 +132,7 @@ export function TourListCard({
   tour: Tour;
   priority?: boolean;
 }) {
-  const route = `${tour.destinationName} · ${tour.region}`;
+  const route = commaJoin([tour.destinationName, tour.region]);
   const isPrivate = tour.tourType === "private";
 
   return (
@@ -171,7 +171,6 @@ export function TourListCard({
           <span>
             {tour.days}D / {tour.nights}N
           </span>
-          <span className="text-sand-300">·</span>
           <Rating score={tour.rating.toFixed(1)} count={tour.reviews} />
           <TourTypeLabel isPrivate={isPrivate} />
         </div>

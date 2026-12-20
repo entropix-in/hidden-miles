@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Clock3, Loader2, MessageCircle } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, MessageCircle } from "lucide-react";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
@@ -144,12 +144,21 @@ export function PersonalisedPlanner() {
                 &ldquo;{contact.message.trim()}&rdquo;
               </p>
             )}
-            <div className="flex items-center gap-2.5 px-4 py-3 text-sm text-stone-600">
-              <Clock3 className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
-              <span className="min-w-0 truncate">
-                Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
-                {contact.email && <> · {contact.email}</>}
-              </span>
+            <div className="space-y-2 px-4 py-3 text-sm text-stone-600">
+              <p className="flex items-center gap-2.5">
+                <MessageCircle className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                <span className="min-w-0 truncate">
+                  Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
+                </span>
+              </p>
+              {contact.email ? (
+                <p className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                  <a href={`mailto:${contact.email}`} className="min-w-0 truncate hover:text-ink">
+                    {contact.email}
+                  </a>
+                </p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -248,7 +257,7 @@ export function PersonalisedPlanner() {
             <span className="btn-dot">→</span>
           </button>
           <p className="text-center text-[13px] font-medium text-stone-500">
-            Takes 2 minutes · no payment needed
+            Takes 2 minutes, no payment needed
           </p>
         </form>
       ) : (

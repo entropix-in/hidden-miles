@@ -217,7 +217,7 @@ export function BookingFlow({
   const travellerSummary = [
     `${adults} ${adults === 1 ? "adult" : "adults"}`,
     children ? `${children} ${children === 1 ? "child" : "children"}` : "",
-  ].filter(Boolean).join(" · ");
+  ].filter(Boolean).join(", ");
 
   function toggleAddon(id: string) {
     setAddons((current) =>
@@ -327,7 +327,7 @@ export function BookingFlow({
         amount: orderData.amount,
         currency: orderData.currency,
         name: "Hidden Miles",
-        description: `${tour.title}${isPrivate && tier ? ` (${tier.label})` : ""} · ${travellerSummary}`,
+        description: `${tour.title}${isPrivate && tier ? ` (${tier.label})` : ""}, ${travellerSummary}`,
         prefill: {
           name: lead.name,
           email: lead.email,
@@ -388,7 +388,7 @@ export function BookingFlow({
       <>
         <div className="on-ink relative overflow-hidden bg-ink">
           <div className="container-page flex flex-col items-center gap-6 py-12 text-center md:py-16">
-            <Stamp size={140} text="BOOKED · SEE YOU THERE · WANDER WELL · " />
+            <Stamp size={140} text="BOOKED — SEE YOU THERE — WANDER WELL — " />
             <h1 className="type-h1 text-paper">
               You&apos;re going to {tour.destinationName}
             </h1>
@@ -649,14 +649,14 @@ export function BookingFlow({
                   <div className="grid gap-3">
                     <Counter
                       label="Adults"
-                      sub={`10+ yrs · ${formatINR(adultPrice)}`}
+                      sub={`10+ yrs, ${formatINR(adultPrice)}`}
                       value={adults}
                       min={1}
                       onChange={setAdults}
                     />
                     <Counter
                       label="Children"
-                      sub={`Under 10 yrs · ${formatINR(childPrice)}`}
+                      sub={`Under 10 yrs, ${formatINR(childPrice)}`}
                       value={children}
                       min={0}
                       onChange={setChildren}
@@ -969,7 +969,7 @@ export function BookingFlow({
                       title: option.title,
                       description: option.id === "full"
                         ? option.discount ? `One payment, nothing to remember — and ${option.discount} off.` : "One payment, nothing to remember."
-                        : `${formatINR(option.payNow)} today · ${formatINR(option.later)} later`,
+                        : `${formatINR(option.payNow)} today, ${formatINR(option.later)} later`,
                       price: option.payNow,
                     })).map((option) => (
                       <button
@@ -1149,8 +1149,13 @@ export function BookingFlow({
               </div>
               <div>
                 <p className="type-h4 text-ink">{tour.title}</p>
-                <p className="type-small mt-1 text-stone-500">
-                  {tour.days} days · {isPrivate ? `Private tour${tier ? ` · ${tier.label}` : ""}` : "Group tour"}
+                <p className="type-small mt-1 flex flex-wrap items-center gap-2 text-stone-500">
+                  {tour.days} days, {isPrivate ? "Private tour" : "Group tour"}
+                  {isPrivate && tier ? (
+                    <span className="rounded-full border border-sand-300 px-2 py-0.5 text-[11px] font-semibold text-stone-600">
+                      {tier.label}
+                    </span>
+                  ) : null}
                 </p>
                 <Rating score={tour.rating.toFixed(1)} count={tour.reviews} className="mt-1" />
               </div>
@@ -1177,14 +1182,14 @@ export function BookingFlow({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-4 text-[13px]">
                 <span className="text-stone-600">
-                  Adults · {formatINR(adultPrice)} × {adults}
+                  Adults, {formatINR(adultPrice)} × {adults}
                 </span>
                 <span className="font-semibold text-ink">{formatINR(adultPrice * adults)}</span>
               </div>
               {children ? (
                 <div className="flex items-center justify-between gap-4 text-[13px]">
                   <span className="text-stone-600">
-                    Children · {formatINR(childPrice)} × {children}
+                    Children, {formatINR(childPrice)} × {children}
                   </span>
                   <span className="font-semibold text-ink">{formatINR(childPrice * children)}</span>
                 </div>
@@ -1217,7 +1222,7 @@ export function BookingFlow({
               <div>
                 <p className="type-title text-ink">Total</p>
                 <p className="text-xs font-medium text-stone-500">
-                  {travellers} travellers · incl. taxes
+                  {travellers} travellers, incl. taxes
                 </p>
               </div>
               <p className="text-xl font-semibold tracking-[-0.02em] text-ink">
@@ -1236,7 +1241,7 @@ export function BookingFlow({
               {[
                 "Free date change up to 30 days before travel",
                 "Full refund if we cancel — no questions",
-                isPrivate ? "Just your group, with your own vehicle" : "Secure payment · UPI, cards, net banking",
+                isPrivate ? "Just your group, with your own vehicle" : "Secure payment via UPI, cards & net banking",
               ].map((point) => (
                 <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-stone-600">
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />

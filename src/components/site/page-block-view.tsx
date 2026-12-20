@@ -26,6 +26,7 @@ import type { Testimonial } from "@/data/site";
 import type { Tour } from "@/data/tours";
 import type { ContentBlock } from "@/lib/content-blocks";
 import { ACCENT_FORMAT, richPlainText, type LinkValue, type PageBlock } from "@/lib/page-blocks";
+import { commaJoin } from "@/lib/text";
 import { cn, imageUrl } from "@/lib/utils";
 
 export type BlockCatalog = {
@@ -526,7 +527,7 @@ function TestimonialsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
               </span>
               <span>
                 <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
-                <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{testimonial.tour} · {testimonial.city}</span>
+                <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{commaJoin([testimonial.tour, testimonial.city])}</span>
               </span>
             </div>
           </article>
@@ -600,7 +601,7 @@ function ReviewsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
                     </span>
                     <span>
                       <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
-                      <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{testimonial.tour} · {testimonial.city}</span>
+                      <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{commaJoin([testimonial.tour, testimonial.city])}</span>
                     </span>
                   </div>
                 </article>

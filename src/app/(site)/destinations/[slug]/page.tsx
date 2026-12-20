@@ -15,6 +15,7 @@ import {
   loadTours,
 } from "@/lib/content";
 import { formatINR, imageUrl } from "@/lib/utils";
+import { normalizeDots } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export async function generateMetadata({
     title: `${destination.name} Holidays`,
     description: destination.description,
     openGraph: {
-      title: `${destination.name} Holidays · Hidden Miles`,
+      title: `${destination.name} Holidays — Hidden Miles`,
       description: destination.description,
       images: [imageUrl(destination.image, 1200)],
     },
@@ -70,8 +71,8 @@ export default async function DestinationDetailPage({
       icon: Sun,
       label: "Best time",
       // Short month names ("Oct – Apr") keep the fact strip on one line.
-      value: destination.bestTime
-        .split("·")[0]
+      value: normalizeDots(destination.bestTime)
+        .split(",")[0]
         .trim()
         .replace(/\b([A-Z][a-z]{2})[a-z]+\b/g, "$1")
         .replace(" to ", " – "),

@@ -24,7 +24,7 @@ export const destinations: Destination[] = [
     description:
       "Dal Lake at dawn, the meadows of Gulmarg and a cup of kahwa by a crackling fire. Kashmir is poetry in every season, and our houseboat stays make it personal.",
     image: "https://images.unsplash.com/photo-1598091383021-15ddea10925d",
-    bestTime: "March to October · December for snow",
+    bestTime: "March to October, December for snow",
     highlights: ["Dal Lake houseboat", "Gulmarg gondola", "Pahalgam valleys", "Mughal gardens"],
   },
   {
@@ -57,7 +57,7 @@ export const destinations: Destination[] = [
     description:
       "Turquoise lakes, prayer flags in the wind and monasteries perched on impossible cliffs. Ladakh is for travellers who like their beauty a little wild.",
     image: "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2",
-    bestTime: "May to September · February for snow",
+    bestTime: "May to September, February for snow",
     highlights: ["Pangong Lake", "Nubra Valley", "Hemis Monastery", "Khardung La"],
   },
   {
@@ -68,7 +68,7 @@ export const destinations: Destination[] = [
     description:
       "Colonial Shimla, the cafés of Manali and hidden trails around Kasuali. Perfect for families, first-time mountain travellers and slow summer escapes.",
     image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23",
-    bestTime: "March to June · December for snow",
+    bestTime: "March to June, December for snow",
     highlights: ["Shimla toy train", "Solang Valley", "Manu Temple", "Kasuali trails"],
   },
   {
@@ -134,7 +134,7 @@ export const destinations: Destination[] = [
     description:
       "Bullet trains, temple gardens, neon streets and the most thoughtful hospitality on earth. Japan is a lesson in travelling beautifully.",
     image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e",
-    bestTime: "March to May · October to November",
+    bestTime: "March to May, October to November",
     highlights: ["Mount Fuji", "Kyoto temples", "Tokyo nightlife", "Osaka food streets"],
   },
   {

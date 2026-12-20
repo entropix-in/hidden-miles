@@ -72,7 +72,7 @@ export type Tour = {
   rating: number;
   reviews: number;
   badge?: string;
-  /** Card label for the next departure, e.g. "Sat, 9 Jan · Only 3 left". Built from departure dates. */
+  /** Card label for the next departure, e.g. "Sat, 9 Jan (only 3 left)". Built from departure dates. */
   departure: string;
   /** Upcoming departure dates (YYYY-MM-DD) that still have seats. Set when loaded from the database. */
   departureDates?: string[];
@@ -179,31 +179,31 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Srinagar · Dal Lake",
+        title: "Arrive Srinagar, Dal Lake",
         description:
           "Meet your tour leader at Srinagar airport, transfer to a heritage houseboat and spend the evening on a shikara ride through the floating gardens.",
       },
       {
         day: 2,
-        title: "Srinagar · Mughal Gardens",
+        title: "Srinagar, Mughal Gardens",
         description:
           "Explore Nishat Bagh, Shalimar Bagh and the old city, with time for papier-mâché and pashmina workshops in the afternoon.",
       },
       {
         day: 3,
-        title: "Gulmarg · Gondola Ride",
+        title: "Gulmarg, Gondola Ride",
         description:
           "Drive through rice fields to Gulmarg and ride the gondola to Apharwat for views across the Pir Panjal range. Return to Srinagar for a relaxed evening.",
       },
       {
         day: 4,
-        title: "Pahalgam · Betaab & Aru Valley",
+        title: "Pahalgam, Betaab & Aru Valley",
         description:
           "A full day among the pines and rivers of Pahalgam, with stops at Betaab Valley and Aru Valley. Evening at leisure in Srinagar.",
       },
       {
         day: 5,
-        title: "Doodhpathri · Wazwan Dinner",
+        title: "Doodhpathri, Wazwan Dinner",
         description:
           "Visit the quiet meadows of Doodhpathri before a farewell Kashmiri wazwan dinner hosted by a local family.",
       },
@@ -230,7 +230,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.8,
     reviews: 186,
     badge: "Best Seller",
-    departure: "12 Dec · 09 Jan · 06 Feb",
+    departure: "12 Dec, 09 Jan, 06 Feb",
     groupSize: "18–30 guests",
     summary:
       "From the tea hills of Munnar to an overnight backwater cruise and the southern tip of India at Kanyakumari. A slow, green journey through Kerala's most loved landscapes.",
@@ -247,7 +247,7 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Kochi · Fort Kochi Walk",
+        title: "Arrive Kochi, Fort Kochi Walk",
         description:
           "Arrive in Kochi and explore Fort Kochi's colonial lanes, Chinese fishing nets and spice markets before an evening Kathakali performance.",
       },
@@ -259,7 +259,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 3,
-        title: "Munnar · Tea Country",
+        title: "Munnar, Tea Country",
         description:
           "Visit Mattupetty Dam, Echo Point and the Eravikulam National Park, home to the endangered Nilgiri tahr.",
       },
@@ -332,7 +332,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 2,
-        title: "Jaipur · Forts & Palaces",
+        title: "Jaipur, Forts & Palaces",
         description:
           "Explore Amber Fort, Hawa Mahal and the City Palace with a local historian, followed by a block-printing workshop.",
       },
@@ -344,7 +344,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 4,
-        title: "Jodhpur · Mehrangarh",
+        title: "Jodhpur, Mehrangarh",
         description:
           "Tour Mehrangarh Fort and Jaswant Thada, then wander the blue lanes of the old town with time for shopping.",
       },
@@ -356,7 +356,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 6,
-        title: "Udaipur · Lake City",
+        title: "Udaipur, Lake City",
         description:
           "Visit the City Palace, Saheliyon Ki Bari and Jagdish Temple, then take a sunset boat ride on Lake Pichola.",
       },
@@ -383,7 +383,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.9,
     reviews: 98,
     badge: "Limited Seats",
-    departure: "06 Feb · 20 Feb",
+    departure: "06 Feb, 20 Feb",
     groupSize: "10–16 guests",
     summary:
       "A winter expedition to frozen Pangong, snow leopard country and the quiet monasteries of the Indus Valley. For travellers who want Ladakh without the crowds.",
@@ -400,13 +400,13 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Leh · Rest & Acclimatise",
+        title: "Arrive Leh, Rest & Acclimatise",
         description:
           "Arrive in Leh and spend the day resting at altitude. A gentle evening walk through the old town and a briefing from your tour leader.",
       },
       {
         day: 2,
-        title: "Leh · Monasteries",
+        title: "Leh, Monasteries",
         description:
           "Visit Thiksey, Hemis and Shey monasteries, with a slow afternoon back in Leh for cafés and local markets.",
       },
@@ -436,7 +436,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 7,
-        title: "Leh · Free Day",
+        title: "Leh, Free Day",
         description:
           "A flexible day for optional walks, souvenir shopping or simply resting before the farewell dinner.",
       },
@@ -480,7 +480,7 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Chandigarh · Kasauli",
+        title: "Arrive Chandigarh, Kasauli",
         description:
           "Arrive in Chandigarh and drive to the quiet hill town of Kasauli for a relaxed evening among the pines.",
       },
@@ -492,7 +492,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 3,
-        title: "Shimla · Toy Train & Town",
+        title: "Shimla, Toy Train & Town",
         description:
           "Ride the scenic toy train to Kalka and back, then explore Christ Church, Jakhoo Temple and the colonial heritage walk.",
       },
@@ -504,19 +504,19 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 5,
-        title: "Manali · Solang Valley",
+        title: "Manali, Solang Valley",
         description:
           "A day in Solang Valley with optional paragliding and zorbing, returning via the Atal Tunnel for a glimpse of Sissu.",
       },
       {
         day: 6,
-        title: "Manali · Old Town",
+        title: "Manali, Old Town",
         description:
           "Visit Hadimba Temple, Vashisht hot springs and the Tibetan monastery, with a free afternoon in Old Manali's cafés.",
       },
       {
         day: 7,
-        title: "Manali · Free Day",
+        title: "Manali, Free Day",
         description:
           "Choose between a river rafting session, a hike to Jogini Falls or a slow day of shopping on Mall Road.",
       },
@@ -548,7 +548,7 @@ export const tours: Tour[] = withCuratedTours([
     oldPrice: 61990,
     rating: 4.8,
     reviews: 121,
-    departure: "12 Dec · 16 Jan · 13 Feb",
+    departure: "12 Dec, 16 Jan, 13 Feb",
     groupSize: "12–20 guests",
     summary:
       "Waterfalls, living root bridges, tea estates and a Brahmaputra sunset. A week in the green heart of India's north-east, paced for curious travellers.",
@@ -565,25 +565,25 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Guwahati · Shillong",
+        title: "Arrive Guwahati, Shillong",
         description:
           "Arrive in Guwahati and drive to Shillong, stopping at Umiam Lake. Evening walk around Police Bazaar.",
       },
       {
         day: 2,
-        title: "Shillong · Waterfalls",
+        title: "Shillong, Waterfalls",
         description:
           "Visit Elephant Falls, Shillong Peak and the Don Bosco Museum, with a local Khasi lunch in the afternoon.",
       },
       {
         day: 3,
-        title: "Cherrapunji · Root Bridges",
+        title: "Cherrapunji, Root Bridges",
         description:
           "Drive to Cherrapunji for Nohkalikai Falls and a guided trek to the double-decker living root bridge at Nongriat.",
       },
       {
         day: 4,
-        title: "Cherrapunji · Caves & Falls",
+        title: "Cherrapunji, Caves & Falls",
         description:
           "Explore Mawsmai Cave, Seven Sisters Falls and the Bangladesh plains viewpoint before returning to Shillong.",
       },
@@ -595,7 +595,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 6,
-        title: "Kaziranga Safari · Guwahati",
+        title: "Kaziranga Safari, Guwahati",
         description:
           "Early morning jeep safari for rhinos and wild elephants, then drive to Guwahati for a sunset Brahmaputra cruise.",
       },
@@ -651,13 +651,13 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 3,
-        title: "Elephant Beach · Snorkelling",
+        title: "Elephant Beach, Snorkelling",
         description:
           "Boat ride to Elephant Beach for snorkelling and optional sea walking, with the rest of the day free by the sea.",
       },
       {
         day: 4,
-        title: "Kalapathar · Port Blair",
+        title: "Kalapathar, Port Blair",
         description:
           "A quiet morning at Kalapathar Beach before the ferry back to Port Blair. Evening at the Aberdeen Bazaar.",
       },
@@ -684,7 +684,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.8,
     reviews: 172,
     badge: "Best Seller",
-    departure: "18 Apr · 16 May · 12 Sep",
+    departure: "18 Apr, 16 May, 12 Sep",
     groupSize: "20–34 guests",
     summary:
       "Paris, Switzerland, Italy and the Low Countries in one grand journey. Iconic sights by day, thoughtful local experiences by evening, and every detail handled.",
@@ -707,7 +707,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 2,
-        title: "Paris · City of Light",
+        title: "Paris, City of Light",
         description:
           "Guided tour of the Eiffel Tower, Arc de Triomphe and Champs-Élysées, with an afternoon at the Louvre.",
       },
@@ -737,7 +737,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 7,
-        title: "Venice · Islands",
+        title: "Venice, Islands",
         description:
           "St Mark's Basilica, Doge's Palace and a gondola ride, followed by a boat trip to Murano and Burano.",
       },
@@ -755,7 +755,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 10,
-        title: "Rome · Ancient City",
+        title: "Rome, Ancient City",
         description:
           "Colosseum, Roman Forum and Vatican Museums with a local guide. Farewell dinner in Trastevere.",
       },
@@ -786,7 +786,7 @@ export const tours: Tour[] = withCuratedTours([
     price: 247690,
     rating: 4.8,
     reviews: 144,
-    departure: "09 May · 20 Jun · 05 Sep",
+    departure: "09 May, 20 Jun, 05 Sep",
     groupSize: "18–28 guests",
     summary:
       "A shorter Europe that still feels grand: alpine trains, Parisian evenings and Amsterdam's canals. Ideal for couples and first-time visitors.",
@@ -802,7 +802,7 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Zurich · Lucerne",
+        title: "Arrive Zurich, Lucerne",
         description:
           "Arrive in Zurich and transfer to Lucerne for a lakeside evening and welcome dinner.",
       },
@@ -826,7 +826,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 5,
-        title: "Paris · Icons",
+        title: "Paris, Icons",
         description:
           "Eiffel Tower, Arc de Triomphe and a guided walk through Montmartre, with free time for shopping.",
       },
@@ -838,7 +838,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 7,
-        title: "Amsterdam · Countryside",
+        title: "Amsterdam, Countryside",
         description:
           "Day trip to Zaanse Schans windmills and Volendam fishing village, with a cheese and stroopwafel tasting.",
       },
@@ -886,7 +886,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 2,
-        title: "Dubai City · Burj Khalifa",
+        title: "Dubai City, Burj Khalifa",
         description:
           "Visit the Burj Khalifa, Dubai Mall and Dubai Frame, with an evening dhow cruise along the creek.",
       },
@@ -926,7 +926,7 @@ export const tours: Tour[] = withCuratedTours([
     reviews: 156,
     badge: "New",
     departure: "Every Monday",
-    groupSize: "Private · 2 guests",
+    groupSize: "Private, 2 guests",
     summary:
       "A private honeymoon with a pool villa in Ubud, a beachfront resort in Seminyak and a day on the water to Nusa Penida. Romance, without the planning.",
     highlights: [
@@ -942,13 +942,13 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Bali · Ubud",
+        title: "Arrive Bali, Ubud",
         description:
           "Arrive in Denpasar and transfer to your private pool villa in Ubud. Evening at leisure with a welcome dinner.",
       },
       {
         day: 2,
-        title: "Ubud · Rice Terraces",
+        title: "Ubud, Rice Terraces",
         description:
           "Visit the Tegallalang rice terraces, Sacred Monkey Forest and a coffee plantation, with a floating breakfast at the villa.",
       },
@@ -966,7 +966,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 5,
-        title: "Seminyak · Free Day",
+        title: "Seminyak, Free Day",
         description:
           "A day to yourselves: surf lessons, shopping or simply the pool. Farewell seafood dinner by the sea.",
       },
@@ -992,7 +992,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.9,
     reviews: 87,
     badge: "New",
-    departure: "28 Mar · 04 Apr",
+    departure: "28 Mar, 04 Apr",
     groupSize: "14–22 guests",
     summary:
       "Sakura season in Tokyo, Kyoto and Osaka. Bullet trains, temple gardens, Michelin-listed ramen and a night in a traditional ryokan.",
@@ -1015,13 +1015,13 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 2,
-        title: "Tokyo · Blossoms & Neighbourhoods",
+        title: "Tokyo, Blossoms & Neighbourhoods",
         description:
           "Visit Ueno Park, Senso-ji temple and Meiji Shrine, with an afternoon in Harajuku and Shibuya.",
       },
       {
         day: 3,
-        title: "Hakone · Mount Fuji",
+        title: "Hakone, Mount Fuji",
         description:
           "Day trip to Hakone for Mount Fuji views, a lake cruise and a ride on the ropeway. Return to Tokyo.",
       },
@@ -1033,7 +1033,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 5,
-        title: "Kyoto · Temples",
+        title: "Kyoto, Temples",
         description:
           "Visit Kinkaku-ji, Arashiyama bamboo grove and Maruyama Park, followed by a tea ceremony.",
       },
@@ -1072,7 +1072,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.9,
     reviews: 134,
     departure: "Daily departures",
-    groupSize: "Private · 2 guests",
+    groupSize: "Private, 2 guests",
     summary:
       "An overwater villa, a house reef at your doorstep and nothing on the agenda. The most effortless luxury escape we offer.",
     highlights: [
@@ -1087,13 +1087,13 @@ export const tours: Tour[] = withCuratedTours([
     itinerary: [
       {
         day: 1,
-        title: "Arrive Malé · Resort",
+        title: "Arrive Malé, Resort",
         description:
           "Arrive in Malé and take a speedboat to your resort. Settle into your overwater villa with a sunset dinner.",
       },
       {
         day: 2,
-        title: "House Reef · Spa",
+        title: "House Reef, Spa",
         description:
           "Morning snorkelling on the house reef and an afternoon couples spa treatment over the lagoon.",
       },
@@ -1105,7 +1105,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 4,
-        title: "Dolphins · Sunset",
+        title: "Dolphins, Sunset",
         description:
           "A slow morning, an optional dive and a sunset dolphin cruise to close the day.",
       },
@@ -1131,7 +1131,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.9,
     reviews: 64,
     badge: "New",
-    departure: "12 Feb · 05 Mar",
+    departure: "12 Feb, 05 Mar",
     groupSize: "12–18 guests",
     summary:
       "Chase the aurora across Iceland's black-sand beaches, glacier lagoons and geothermal valleys. Small groups, expert guides, once-in-a-lifetime skies.",
@@ -1171,13 +1171,13 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 5,
-        title: "Blue Lagoon · Aurora",
+        title: "Blue Lagoon, Aurora",
         description:
           "A relaxing morning at the Blue Lagoon, then a dedicated northern-lights hunt after dark.",
       },
       {
         day: 6,
-        title: "Reykjavik · Free Day",
+        title: "Reykjavik, Free Day",
         description:
           "A free day for the National Museum, harbour walks and cafés. Farewell dinner in the old town.",
       },
@@ -1204,7 +1204,7 @@ export const tours: Tour[] = withCuratedTours([
     rating: 4.8,
     reviews: 176,
     badge: "Women's Special",
-    departure: "08 Mar · 12 Apr",
+    departure: "08 Mar, 12 Apr",
     groupSize: "14–20 women",
     summary:
       "A women-only journey through Kerala with a women tour leader, safe handpicked stays and a group that becomes friends by the second day.",
@@ -1232,7 +1232,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 3,
-        title: "Munnar · Tea Country",
+        title: "Munnar, Tea Country",
         description:
           "Explore Mattupetty and Eravikulam National Park, with an afternoon at leisure and an Ayurvedic massage.",
       },
@@ -1281,7 +1281,7 @@ export const tours: Tour[] = withCuratedTours([
     price: 119190,
     rating: 4.8,
     reviews: 92,
-    departure: "16 Jan · 13 Feb · 13 Mar",
+    departure: "16 Jan, 13 Feb, 13 Mar",
     groupSize: "18–28 guests",
     summary:
       "A meaningful yatra through the Ramayana sites of Sri Lanka, with comfortable stays, a knowledgeable guide and gentle pacing for elders.",
@@ -1309,7 +1309,7 @@ export const tours: Tour[] = withCuratedTours([
       },
       {
         day: 3,
-        title: "Sigiriya · Dambulla",
+        title: "Sigiriya, Dambulla",
         description:
           "Climb Sigiriya rock fortress in the morning and explore the Dambulla cave temples in the afternoon.",
       },

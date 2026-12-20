@@ -164,7 +164,7 @@ export function SiteFooter() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-white/10 py-5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
-          {/* Separate items wrap cleanly, so no line ends on a dangling "·". */}
+          {/* Separate items wrap cleanly, so no line ends on a dangling separator. */}
           <p className="flex flex-col gap-1 font-medium text-navy-300 sm:flex-row sm:flex-wrap sm:gap-x-3">
             <span>© {new Date().getFullYear()} {site.legalName}</span>
             <span>IATA accredited</span>

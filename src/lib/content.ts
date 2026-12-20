@@ -225,7 +225,7 @@ function departureLabel(dates: TourDeparture[]) {
   const next = dates.find((date) => date.bookable);
   if (!next) return dates.some((date) => date.availability === "soldout") ? "Sold out" : "";
   const label = nextDateFormatter.format(new Date(`${next.startDate}T00:00:00Z`));
-  return next.seatsLeft <= 5 ? `${label} · Only ${next.seatsLeft} left` : label;
+  return next.seatsLeft <= 5 ? `${label} (only ${next.seatsLeft} left)` : label;
 }
 
 /** Upcoming departures for every tour, earliest first, with seats left. */

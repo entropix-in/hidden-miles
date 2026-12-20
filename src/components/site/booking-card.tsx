@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { setSelectedDeparture } from "@/lib/selected-departure";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Popover } from "@base-ui/react/popover";
@@ -107,6 +108,13 @@ export function BookingCard({
   const travellers = adults + children;
   const total = adultPrice * adults + childPrice * children;
 
+  // Sample dates are placeholders, so they never reach the PDF.
+  const pdfDate = isPrivate ? travelDate : departures.length ? selected?.startDate : undefined;
+  useEffect(() => {
+    setSelectedDeparture(pdfDate ? { date: pdfDate, price: isPrivate ? undefined : adultPrice } : undefined);
+    return () => setSelectedDeparture(undefined);
+  }, [pdfDate, adultPrice, isPrivate]);
+
   const bookingParams = new URLSearchParams();
   if (isPrivate) {
     if (tier) bookingParams.set("tier", tier.key);
@@ -136,7 +144,14 @@ export function BookingCard({
         <span className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-ink">
           {formatINR(adultPrice)}
         </span>
-        <span className="text-[13px] font-medium text-stone-500">per person{isPrivate && tier ? ` · ${tier.label}` : ""}</span>
+        <span className="inline-flex flex-wrap items-center gap-2 text-[13px] font-medium text-stone-500">
+          per person
+          {isPrivate && tier ? (
+            <span className="rounded-full border border-sand-300 px-2 py-0.5 text-[11px] font-semibold text-stone-600">
+              {tier.label}
+            </span>
+          ) : null}
+        </span>
       </p>
 
       {isPrivate && tiers.length > 1 ? (
@@ -180,7 +195,7 @@ export function BookingCard({
           </div>
           <p id="private-date-hint" className="mt-2 text-xs font-medium text-stone-500">
             {travelDate
-              ? `Starts ${longDateFormatter.format(new Date(`${travelDate}T00:00:00Z`))} · any day works`
+              ? `Starts ${longDateFormatter.format(new Date(`${travelDate}T00:00:00Z`))}, any day works`
               : minDate ? `Any day from ${longDateFormatter.format(new Date(`${minDate}T00:00:00Z`))}` : "Any day you like"}
           </p>
         </>
@@ -264,8 +279,8 @@ export function BookingCard({
         <p className="type-label text-navy-500">Travellers</p>
         <div className="mt-2 grid gap-2">
           {[
-            { label: "Adults", sub: `10+ years · ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
-            { label: "Children", sub: `Under 10 years · ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
+            { label: "Adults", sub: `10+ years, ${formatINR(adultPrice)}`, value: adults, set: setAdults, min: 1 },
+            { label: "Children", sub: `Under 10 years, ${formatINR(childPrice)}`, value: children, set: setChildren, min: 0 },
           ].map((traveller) => (
             <div
               key={traveller.label}
@@ -365,7 +380,7 @@ export function BookingCard({
         {[
           isPrivate ? "Just your group, on the day you choose" : "Free date change up to 30 days before",
           paymentPlansShort(paymentPlans),
-          "Secure payment · UPI, cards, net banking",
+          "Secure payment via UPI, cards & net banking",
         ].map((point) => (
           <p
             key={point}

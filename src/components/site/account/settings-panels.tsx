@@ -489,8 +489,9 @@ export function SessionsPanel({ sessions }: { sessions: DeviceSession[] }) {
                     <span className="badge badge-success">This device</span>
                   ) : null}
                 </p>
-                <p className="text-[13px] font-medium text-stone-500">
-                  {[session.ipAddress, session.lastActive].filter(Boolean).join(" · ")}
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] font-medium text-stone-500">
+                  {session.ipAddress ? <span>{session.ipAddress}</span> : null}
+                  {session.lastActive ? <span>{session.lastActive}</span> : null}
                 </p>
               </div>
               {session.current ? null : (

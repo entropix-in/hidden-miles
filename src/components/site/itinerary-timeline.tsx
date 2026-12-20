@@ -10,6 +10,7 @@ import { PageContentBlocks } from "./page-content-blocks";
 import { GalleryCarousel } from "./gallery-carousel";
 import { dayPhotos, filledSlots } from "@/lib/itinerary-day";
 import { cn, imageUrl } from "@/lib/utils";
+import { normalizeDots } from "@/lib/text";
 
 export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[]; hotels?: TourHotel[] }) {
   return (
@@ -46,7 +47,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
                 <span className="type-title mt-1 block text-ink">
-                  {day.title}
+                  {normalizeDots(day.title)}
                 </span>
                 <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand-100 text-ink transition group-open:bg-ink group-open:text-gold-400">
                   <Plus className="h-4 w-4 group-open:hidden" />

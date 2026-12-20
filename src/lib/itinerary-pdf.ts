@@ -64,6 +64,8 @@ export type PdfExtras = {
   /** Site-wide terms & conditions text. */
   terms?: string;
   contact?: { phone: string; whatsapp: string };
+  /** The date picked in the booking card when the PDF was made. */
+  selectedDeparture?: { date: string; price?: number };
 };
 
 export type PdfStoryBlock = { kind: "heading" | "paragraph" | "bullet"; text: string };
@@ -94,6 +96,8 @@ export type PdfTour = {
   contact?: { phone: string; whatsapp: string };
   /** "How payment works" bullets, from the package's payment options. */
   payment: string[];
+  /** The picked date, else the next bookable one; unset when there are none. */
+  departure?: { date: string; price?: number; picked: boolean };
 };
 
 type LexicalNode = { type?: string; tag?: string; text?: string; listType?: string; children?: LexicalNode[] };
@@ -185,7 +189,14 @@ export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "day
     terms: tour.terms ? termsSections(tour.terms) : [],
     contact: tour.contact,
     payment: paymentPdfBullets(normalizePaymentPlans(tour.paymentPlans)),
+    departure: pdfDeparture(tour),
   };
+}
+
+function pdfDeparture(tour: PdfExtras): PdfTour["departure"] {
+  if (tour.selectedDeparture) return { ...tour.selectedDeparture, picked: true };
+  const next = tour.pricing?.flatMap((row) => row.dates ?? [])[0];
+  return next ? { ...next, picked: false } : undefined;
 }
 
 function paymentPdfBullets(plans: PaymentPlans) {

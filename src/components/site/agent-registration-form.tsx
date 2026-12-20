@@ -168,7 +168,7 @@ export function AgentRegistrationForm() {
               <span className="btn-dot">→</span>
             </button>
           </div>
-          {step === 0 ? <p className="text-center text-[13px] font-medium text-stone-500">Takes 2 minutes · no joining fee</p> : null}
+          {step === 0 ? <p className="text-center text-[13px] font-medium text-stone-500">Takes 2 minutes, no joining fee</p> : null}
         </form>
       )}
     </div>

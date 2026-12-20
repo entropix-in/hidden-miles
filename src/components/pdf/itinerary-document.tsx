@@ -137,16 +137,44 @@ function Photos({ template, photos }: { template: Template; photos: string[] }) 
   );
 }
 
-function Frame({ template }: { template: Template }) {
-  return <Image src={`${assetBase}/pdf/${template}.png`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }} fixed />;
+/*
+ * Pages alternate like a bound book: odd pages have the spiral on the right, even pages on the left.
+ * Each frame is drawn for one side; public/pdf/*-r.png and *-l.png are copies bound on the other side,
+ * with the printed details inside the card moved by SHIFT so they clear the rings.
+ */
+type Side = "l" | "r";
+const NATIVE_SIDE: Record<Template, Side> = {
+  cover: "r", contact: "r", "contact-custom": "r", last: "r", page: "l", ticket: "l", glance: "l", stamps: "l",
+};
+/** How far the card's contents move when the frame is shown bound on the other side. */
+const SHIFT: Partial<Record<Template, number>> = { page: -30, ticket: -30, glance: -30, stamps: -30, last: 20 };
+
+function pageSide(pageNumber: number): Side {
+  return pageNumber % 2 ? "r" : "l";
 }
 
-function TemplatePage({ template, photos = [], children }: { template: Template; photos?: string[]; children: React.ReactNode }) {
+/** The frame image and content offset for a template on a given page. Covers stay as designed. */
+function framing(template: Template, pageNumber: number) {
+  const side = pageSide(pageNumber);
+  const shift = SHIFT[template];
+  if (side === NATIVE_SIDE[template] || shift === undefined) return { src: `${assetBase}/pdf/${template}.png`, dx: 0 };
+  return { src: `${assetBase}/pdf/${template}-${side}.png`, dx: shift };
+}
+
+const fullPage: Style = { position: "absolute", left: 0, top: 0, width: W, height: H };
+
+/** Children can be a function of the content offset, for parts that must not move with the rest. */
+function TemplatePage({ template, photos = [], children }: { template: Template; photos?: string[]; children: React.ReactNode | ((dx: number) => React.ReactNode) }) {
   return (
     <Page size={[W, H]} style={{ backgroundColor: "#377554" }}>
-      <Photos template={template} photos={photos} />
-      <Frame template={template} />
-      {children}
+      <View style={fullPage} render={({ pageNumber }) => {
+        const { src, dx } = framing(template, pageNumber);
+        return [
+          <View key="photos" style={{ ...fullPage, left: dx }}><Photos template={template} photos={photos} /></View>,
+          <Image key="frame" src={src} style={fullPage} />,
+          <View key="content" style={{ ...fullPage, left: dx }}>{typeof children === "function" ? children(dx) : children}</View>,
+        ];
+      }} />
     </Page>
   );
 }
@@ -292,7 +320,7 @@ function GlanceDay({ day }: { day: PdfDay }) {
   const sights = day.sightseeing.slice(0, 4);
   const sightPitch = sights.length > 2 ? Math.min(31.5, 84 / sights.length) : 31.5;
   return (
-    <TemplatePage template="glance" photos={day.photos}>
+    <TemplatePage template="glance" photos={day.photos}>{(dx) => (<>
       <DayPill day={day.day} center={216.6} />
       <Headline text={day.headline} x={150.7} line1={350} line2={390} />
       {day.timeLine ? <T x={150.7} base={392} size={21} font="Helvetica-Bold">{day.timeLine}</T> : null}
@@ -310,23 +338,27 @@ function GlanceDay({ day }: { day: PdfDay }) {
           ))}
         </View>
       </View>
-      <T x={403.1} base={725.2} size={25} font={DISPLAY} color="#000000" width={300} align="center">TODAY AT A GLANCE</T>
-      <T x={219.4} base={841.3} size={fitDisplay(day.last ? "Departure" : day.overnight ?? "", 32, 150)} font={DISPLAY} width={200} align="center">{(day.last ? "Departure" : day.overnight ?? "").toUpperCase()}</T>
-      <T x={219.4} base={870} size={13} width={170} align="center">{day.last ? "Tour concludes" : "Overnight Stay"}</T>
-      {day.stat ? (
-        <>
-          <T x={398.5} base={840.3} size={fitDisplay(day.stat.value, 32, 150)} font={DISPLAY} width={200} align="center">{day.stat.value.toUpperCase()}</T>
-          <T x={398.5} base={870} size={13} width={170} align="center">{day.stat.label}</T>
-        </>
-      ) : null}
-      {sights.length ? (
-        <>
-          <T x={658.2} base={785.7} size={20} font={DISPLAY} width={200} align="right">SIGHTSEEINGS :</T>
-          {sights.map((place, index) => (
-            <T key={place} x={658.2} base={785.7 + (index + 1) * sightPitch} size={fitDisplay(place, 20, 190)} font={DISPLAY} width={240} align="right">{place.toUpperCase()}</T>
-          ))}
-        </>
-      ) : null}
+      {/* The band spans the card under the rings on either side, so it does not move with the rest. */}
+      <View style={{ ...fullPage, left: -dx }}>
+          <T x={403.1} base={725.2} size={25} font={DISPLAY} color="#000000" width={300} align="center">TODAY AT A GLANCE</T>
+          <T x={219.4} base={841.3} size={fitDisplay(day.last ? "Departure" : day.overnight ?? "", 32, 150)} font={DISPLAY} width={200} align="center">{(day.last ? "Departure" : day.overnight ?? "").toUpperCase()}</T>
+          <T x={219.4} base={870} size={13} width={170} align="center">{day.last ? "Tour concludes" : "Overnight Stay"}</T>
+          {day.stat ? (
+            <>
+              <T x={398.5} base={840.3} size={fitDisplay(day.stat.value, 32, 150)} font={DISPLAY} width={200} align="center">{day.stat.value.toUpperCase()}</T>
+              <T x={398.5} base={870} size={13} width={170} align="center">{day.stat.label}</T>
+            </>
+          ) : null}
+          {sights.length ? (
+            <>
+              <T x={658.2} base={785.7} size={20} font={DISPLAY} width={200} align="right">SIGHTSEEINGS :</T>
+              {sights.map((place, index) => (
+                <T key={place} x={658.2} base={785.7 + (index + 1) * sightPitch} size={fitDisplay(place, 20, 190)} font={DISPLAY} width={240} align="right">{place.toUpperCase()}</T>
+              ))}
+            </>
+          ) : null}
+      </View>
+      </>)}
     </TemplatePage>
   );
 }
@@ -390,6 +422,8 @@ const RED = "#b4432f";
 const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const rupees = (value: number) => `INR ${inr.format(value)}`;
 const longDate = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const monthShort = new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "UTC" });
+const dayOfMonth = new Intl.DateTimeFormat("en-IN", { day: "numeric", timeZone: "UTC" });
 
 /** Outlined pill like the "DAY - 01" label, sized to its text. */
 function Pill({ text }: { text: string }) {
@@ -406,14 +440,20 @@ function Pill({ text }: { text: string }) {
  * A notebook page whose content flows on to further pages. The frame, pill and headline
  * repeat on each page; the content sits below the headline.
  */
+/** Top of the text on a section's continuation pages, just under the pill. */
+const FLOW_TOP = 250;
+
 function FlowPage({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
   return (
-    <Page size={[W, H]} wrap style={{ backgroundColor: GREEN, paddingTop: 372, paddingBottom: 150, paddingLeft: 164, paddingRight: 152 }}>
-      <Frame template="page" />
+    <Page size={[W, H]} wrap style={{ backgroundColor: GREEN, paddingTop: FLOW_TOP, paddingBottom: 150, paddingLeft: 164, paddingRight: 152 }}>
+      <View fixed style={fullPage} render={({ pageNumber }) => <Image src={framing("page", pageNumber).src} style={fullPage} />} />
       <View fixed style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
         <Pill text={kicker} />
-        <Headline text={title} x={164.1} line1={350} line2={350} />
       </View>
+      {/* The title only heads the section's first page; later pages start under the pill. */}
+      <View fixed style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}
+        render={({ subPageNumber }) => subPageNumber === 1 ? <Headline text={title} x={164.1} line1={350} line2={350} /> : null} />
+      <View style={{ height: 372 - FLOW_TOP }} />
       {children}
     </Page>
   );
@@ -535,10 +575,82 @@ function PriceRow({ row, last }: { row: PdfPriceRow; last: boolean }) {
   );
 }
 
+function DepartureCard({ tour }: { tour: PdfTour }) {
+  const departure = tour.departure;
+  const isPrivate = tour.tourType === "private";
+  const contactLine = tour.contact ? ` Call ${tour.contact.phone} or WhatsApp +${tour.contact.whatsapp}.` : "";
+  return (
+    <>
+      <SubHeading>{departure?.picked ? "Your travel date" : isPrivate ? "Travel date" : "Next departure"}</SubHeading>
+      {departure ? (
+        <View wrap={false} style={{ flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#d8d2c8", borderRadius: 10, overflow: "hidden" }}>
+          <View style={{ width: 86, paddingVertical: 12, backgroundColor: GREEN, alignItems: "center" }}>
+            <Text style={{ ...fontStyle("Helvetica-Bold", 10, 12), color: "#ffffff", letterSpacing: 1 }}>{monthShort.format(departureDay(departure.date)).toUpperCase()}</Text>
+            <Text style={{ ...fontStyle(DISPLAY, 34, 36), color: "#ffffff" }}>{dayOfMonth.format(departureDay(departure.date))}</Text>
+          </View>
+          <View style={{ flex: 1, paddingHorizontal: 16 }}>
+            <Text style={{ ...fontStyle("Helvetica-Bold", 15, 19), color: INK }}>{longDate.format(departureDay(departure.date))}</Text>
+            <Text style={{ ...fontStyle("Helvetica", 11.5, 15), color: MUTED, marginTop: 3 }}>
+              {departure.picked ? "The date you picked when you made this itinerary." : "Pick any open date when you book."}
+            </Text>
+          </View>
+          {departure.price ? (
+            <View style={{ paddingHorizontal: 16, alignItems: "flex-end" }}>
+              <Text style={{ ...fontStyle("Helvetica-Bold", 15, 19), color: INK }}>{rupees(departure.price)}</Text>
+              <Text style={{ ...fontStyle("Helvetica", 10.5, 13), color: MUTED }}>per adult</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <View wrap={false} style={{ backgroundColor: BEIGE, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14 }}>
+          <Text style={{ ...fontStyle("Helvetica-Bold", 13, 17), color: INK }}>
+            {isPrivate ? "Choose your own date" : "New dates coming soon"}
+          </Text>
+          <Text style={{ ...fontStyle("Helvetica", 11.5, 16), color: MUTED, marginTop: 3 }}>
+            {isPrivate
+              ? `A private tour can start on any day that suits you. Pick it when you book.${contactLine}`
+              : `There are no departures open right now. Ask us and we'll tell you when the next one opens.${contactLine}`}
+          </Text>
+        </View>
+      )}
+    </>
+  );
+}
+
+/** Group tour with a date: package, date and prices in one card instead of a table plus a date card. */
+function GroupPriceCard({ row, departure }: { row: PdfPriceRow; departure: NonNullable<PdfTour["departure"]> }) {
+  const day = departureDay(departure.date);
+  const label: Style = { ...fontStyle("Helvetica-Bold", 9.5, 12), color: MUTED, letterSpacing: 0.8 };
+  return (
+    <View wrap={false} style={{ flexDirection: "row", backgroundColor: BEIGE, borderRadius: 12, overflow: "hidden" }}>
+      <View style={{ width: 92, paddingVertical: 18, backgroundColor: GREEN, alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ ...fontStyle("Helvetica-Bold", 10.5, 13), color: "#ffffff", letterSpacing: 1 }}>{monthShort.format(day).toUpperCase()}</Text>
+        <Text style={{ ...fontStyle(DISPLAY, 38, 40), color: "#ffffff" }}>{dayOfMonth.format(day)}</Text>
+      </View>
+      <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 18, justifyContent: "center" }}>
+        <Text style={label}>{departure.picked ? "YOUR TRAVEL DATE" : "NEXT DEPARTURE"}</Text>
+        <Text style={{ ...fontStyle("Helvetica-Bold", 15, 19), color: INK, marginTop: 3 }}>{longDate.format(day)}</Text>
+        <Text style={{ ...fontStyle(DISPLAY, 22, 24), color: GREEN, marginTop: 6 }}>{row.label.toUpperCase()}</Text>
+        {departure.picked ? null : <Text style={{ ...fontStyle("Helvetica", 10.5, 14), color: MUTED, marginTop: 2 }}>Pick any open date when you book.</Text>}
+      </View>
+      <View style={{ paddingVertical: 16, paddingRight: 18, justifyContent: "center", alignItems: "flex-end" }}>
+        <Text style={label}>ADULT (10+ YRS)</Text>
+        <Text style={{ ...fontStyle("Helvetica-Bold", 16, 20), color: INK, marginTop: 2 }}>{rupees(departure.price ?? row.price)}</Text>
+        <Text style={{ ...label, marginTop: 10 }}>CHILD (UNDER 10)</Text>
+        <Text style={{ ...fontStyle("Helvetica", 14, 18), color: MUTED, marginTop: 2 }}>{rupees(row.childPrice)}</Text>
+      </View>
+    </View>
+  );
+}
+
+function departureDay(date: string) {
+  return new Date(`${date}T00:00:00Z`);
+}
+
 function PricingPages({ tour }: { tour: PdfTour }) {
   if (!tour.pricing.length) return null;
-  const dates = tour.pricing.flatMap((row) => row.dates ?? []);
   const header: Style = { ...fontStyle("Helvetica-Bold", 10.5, 13), color: MUTED, letterSpacing: 0.8 };
+  const combined = tour.tourType !== "private" && tour.pricing.length === 1 && !!tour.departure;
   return (
     <FlowPage kicker="PRICING" title={tour.tourType === "private" ? "Tour prices" : "Tour price"}>
       <Text style={{ ...body, marginBottom: 16 }}>
@@ -546,25 +658,17 @@ function PricingPages({ tour }: { tour: PdfTour }) {
           ? "A private tour runs just for your group, on the day you choose. Pick the category that suits you; each has its own hotels and day plan."
           : "Prices are per person and include GST. Dates fill up on a first-come basis, so reserve early."}
       </Text>
-      <View wrap={false} style={{ flexDirection: "row", paddingHorizontal: 14, paddingBottom: 8, borderBottomWidth: 1.2, borderBottomColor: INK }}>
-        <Text style={{ ...header, flex: 1.3 }}>{tour.tourType === "private" ? "CATEGORY" : "PACKAGE"}</Text>
-        <Text style={{ ...header, flex: 1, textAlign: "right" }}>ADULT (10+ YRS)</Text>
-        <Text style={{ ...header, flex: 1, textAlign: "right" }}>CHILD (UNDER 10)</Text>
-      </View>
-      {tour.pricing.map((row, index) => <PriceRow key={row.label} row={row} last={index === tour.pricing.length - 1} />)}
-      <Text style={{ ...fontStyle("Helvetica", 11.5, 16), color: MUTED, marginTop: 8 }}>Per person, inclusive of GST. Add-ons and discounts are applied at booking.</Text>
-
-      {dates.length ? (
+      {combined ? <GroupPriceCard row={tour.pricing[0]} departure={tour.departure!} /> : (
         <>
-          <SubHeading>Upcoming departures</SubHeading>
-          {dates.map((item) => (
-            <View key={item.date} wrap={false} style={{ flexDirection: "row", paddingVertical: 8, paddingHorizontal: 14, borderBottomWidth: 0.8, borderBottomColor: "#d8d2c8" }}>
-              <Text style={{ ...fontStyle("Helvetica-Bold", 14, 18), color: INK, flex: 1 }}>{longDate.format(new Date(`${item.date}T00:00:00Z`))}</Text>
-              <Text style={{ ...fontStyle("Helvetica", 14, 18), color: INK }}>{`${rupees(item.price)} per adult`}</Text>
-            </View>
-          ))}
+        <View wrap={false} style={{ flexDirection: "row", paddingHorizontal: 14, paddingBottom: 8 }}>
+          <Text style={{ ...header, flex: 1.3 }}>{tour.tourType === "private" ? "CATEGORY" : "PACKAGE"}</Text>
+          <Text style={{ ...header, flex: 1, textAlign: "right" }}>ADULT (10+ YRS)</Text>
+          <Text style={{ ...header, flex: 1, textAlign: "right" }}>CHILD (UNDER 10)</Text>
+        </View>
+        {tour.pricing.map((row, index) => <PriceRow key={row.label} row={row} last={index === tour.pricing.length - 1} />)}
         </>
-      ) : null}
+      )}
+      {combined ? null : <DepartureCard tour={tour} />}
 
       <SubHeading>How payment works</SubHeading>
       {tour.payment.map((line) => <Bullet key={line}>{line}</Bullet>)}

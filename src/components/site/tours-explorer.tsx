@@ -528,18 +528,7 @@ export function ToursExplorer({
     const isDesktop = idPrefix === "desktop";
     return (
       <div className="rounded-[20px] border border-sand-300 bg-paper p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="type-title text-ink">Filters</p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="inline-flex min-h-8 items-center text-sm font-semibold text-blue-700 transition hover:text-blue-800"
-          >
-            Reset
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           <section>
             <p className="type-label mb-2 text-navy-500">Region</p>
             <div className="flex flex-wrap gap-1.5">

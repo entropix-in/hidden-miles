@@ -11,7 +11,7 @@ function pathId(text: string, size: number) {
 
 export function Stamp({
   size = 140,
-  text = "HIDDEN MILES · WANDER WELL · OFFBEAT JOURNEYS · ",
+  text = "HIDDEN MILES — WANDER WELL — OFFBEAT JOURNEYS — ",
   tone = "gold",
   className,
 }: {

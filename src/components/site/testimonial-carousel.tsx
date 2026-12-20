@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import type { Testimonial } from "@/data/site";
+import { commaJoin } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 const avatarColours = ["bg-blue-600", "bg-gold-700", "bg-navy-500", "bg-danger"];
@@ -62,7 +63,7 @@ export function TestimonialCarousel({
               {active.name}
             </span>
             <span className="block text-sm font-medium text-stone-500">
-              {[active.tour, active.city].filter(Boolean).join(" · ")}
+              {commaJoin([active.tour, active.city])}
             </span>
           </span>
         </div>

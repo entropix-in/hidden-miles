@@ -24,10 +24,10 @@ export async function generateMetadata({
   if (!experience) return { title: "Speciality tour not found" };
 
   return {
-    title: `${experience.title} · Speciality Tours`,
+    title: `${experience.title} — Speciality Tours`,
     description: experience.description,
     openGraph: {
-      title: `${experience.title} · Hidden Miles`,
+      title: `${experience.title} — Hidden Miles`,
       description: experience.description,
       images: [imageUrl(experience.image, 1200)],
     },
