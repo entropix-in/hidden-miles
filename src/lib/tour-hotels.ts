@@ -21,7 +21,11 @@ export type TourHotel = {
 };
 
 /** A hotel saved for reuse. Packages add their own nights, room type and "or similar". */
-export type LibraryHotel = Pick<TourHotel, "name" | "location" | "stars" | "description" | "photos"> & { id: number };
+export type LibraryHotel = Pick<TourHotel, "name" | "location" | "stars" | "description" | "photos"> & {
+  id: number;
+  /** Room categories a package picks from. */
+  roomTypes: string[];
+};
 
 /** Copies a library hotel's shared fields onto a package's hotel. */
 export function withLibraryFields(hotel: TourHotel, library: LibraryHotel): TourHotel {
@@ -41,9 +45,12 @@ export function parseLibraryHotelFields(input: Record<string, unknown>) {
     photos: (Array.isArray(input.photos) ? input.photos : [])
       .filter((photo): photo is string => typeof photo === "string" && mediaPathPattern.test(photo))
       .slice(0, MAX_HOTEL_PHOTOS),
+    roomTypes: [...new Set((Array.isArray(input.roomTypes) ? input.roomTypes : [])
+      .map((room) => text(room, 120)).filter(Boolean))].slice(0, MAX_ROOM_TYPES),
   };
 }
 
+export const MAX_ROOM_TYPES = 12;
 export const MAX_HOTELS = 12;
 export const MAX_HOTEL_PHOTOS = 12;
 

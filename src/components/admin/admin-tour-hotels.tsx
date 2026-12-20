@@ -49,6 +49,13 @@ export function AdminTourHotels({ initial = [], initialNights, library: initialL
   const unassigned = nights.filter((night) => !ownerOf(night));
   const beyondTrip = hotels.some((hotel) => hotel.nights.some((night) => night > nightCount));
 
+  /** A library hotel's room types, plus the one already saved if the library no longer lists it. */
+  function roomChoices(hotel: TourHotel) {
+    const rooms = library.find((item) => item.id === hotel.libraryId)?.roomTypes ?? [];
+    if (!rooms.length) return [];
+    return hotel.roomType && !rooms.includes(hotel.roomType) ? [...rooms, hotel.roomType] : rooms;
+  }
+
   function update<K extends keyof TourHotel>(id: string, field: K, value: TourHotel[K]) {
     setHotels((current) => current.map((hotel) => (hotel.id === id ? { ...hotel, [field]: value } : hotel)));
   }
@@ -82,7 +89,7 @@ export function AdminTourHotels({ initial = [], initialNights, library: initialL
     const id = newHotelId();
     setOpen(id);
     setHotels((current) => [...current, withLibraryFields({
-      id, name: "", location: "", stars: 0, roomType: "", description: "", photos: [], nights: unassigned, orSimilar: true,
+      id, name: "", location: "", stars: 0, roomType: item.roomTypes[0] ?? "", description: "", photos: [], nights: unassigned, orSimilar: true,
     }, item)]);
   }
 
@@ -208,10 +215,20 @@ export function AdminTourHotels({ initial = [], initialNights, library: initialL
                 </label>
                 </>}
                 <div className={hotel.libraryId ? "mt-4" : undefined}>
-                  <label htmlFor={`hotel-room-${hotel.id}`} className="field-label">Room type</label>
-                  <input id={`hotel-room-${hotel.id}`} value={hotel.roomType} maxLength={120}
-                    placeholder="e.g. Deluxe room" className="field h-10"
-                    onChange={(event) => update(hotel.id, "roomType", event.target.value)} />
+                  {roomChoices(hotel).length ? (
+                    <label>
+                      <span className="field-label">Room type</span>
+                      <AdminSelect value={hotel.roomType} onValueChange={(value) => update(hotel.id, "roomType", value)}>
+                        <option value="">Not specified</option>
+                        {roomChoices(hotel).map((room) => <option key={room} value={room}>{room}</option>)}
+                      </AdminSelect>
+                    </label>
+                  ) : <>
+                    <label htmlFor={`hotel-room-${hotel.id}`} className="field-label">Room type</label>
+                    <input id={`hotel-room-${hotel.id}`} value={hotel.roomType} maxLength={120}
+                      placeholder="e.g. Deluxe room" className="field h-10"
+                      onChange={(event) => update(hotel.id, "roomType", event.target.value)} />
+                  </>}
                 </div>
                 {!hotel.libraryId && <div className="sm:col-span-2">
                   <label htmlFor={`hotel-description-${hotel.id}`} className="field-label">Description</label>

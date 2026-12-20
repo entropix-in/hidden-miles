@@ -183,6 +183,13 @@
       "when": 1797539623585,
       "tag": "0025_private_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "5",
+      "when": 1797764230096,
+      "tag": "0026_library_hotel_room_types",
+      "breakpoints": true
     }
   ]
 }

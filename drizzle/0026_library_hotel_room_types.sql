@@ -1,0 +1,1 @@
+ALTER TABLE `library_hotels` ADD `room_types` json;

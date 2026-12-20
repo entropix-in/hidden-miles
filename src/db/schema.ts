@@ -561,6 +561,8 @@ export const libraryHotels = mysqlTable("library_hotels", {
   stars: int("stars").notNull().default(0),
   description: text("description").notNull(),
   photos: json("photos").$type<string[]>().notNull(),
+  /** Room categories a package can pick from. */
+  roomTypes: json("room_types").$type<string[]>(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });

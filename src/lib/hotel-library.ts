@@ -7,7 +7,7 @@ import type { LibraryHotel } from "./tour-hotels";
 export function toLibraryHotel(row: LibraryHotelRow): LibraryHotel {
   return {
     id: row.id, name: row.name, location: row.location, stars: row.stars,
-    description: row.description, photos: row.photos ?? [],
+    description: row.description, photos: row.photos ?? [], roomTypes: row.roomTypes ?? [],
   };
 }
 
