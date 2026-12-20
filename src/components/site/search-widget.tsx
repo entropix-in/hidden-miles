@@ -25,7 +25,7 @@ const months = [
 ];
 
 const inlineTriggerClassName =
-  "flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 bg-transparent text-left text-sm font-semibold text-ink outline-none";
+  "flex min-h-6 w-full cursor-pointer items-center justify-between gap-2 bg-transparent text-left text-sm font-semibold text-ink outline-none";
 
 export function SearchWidget({
   destinations,
@@ -69,7 +69,7 @@ export function SearchWidget({
             <span className="type-label block text-navy-500">
               Where to
             </span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={destination}
                 onValueChange={setDestination}
@@ -95,7 +95,7 @@ export function SearchWidget({
           </span>
           <span className="min-w-0 flex-1">
             <span className="type-label block text-navy-500">When</span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={month}
                 onValueChange={setMonth}
@@ -122,7 +122,7 @@ export function SearchWidget({
             <span className="type-label block text-navy-500">
               Trip style
             </span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={experience}
                 onValueChange={setExperience}
@@ -150,7 +150,7 @@ export function SearchWidget({
             <span className="type-label block text-navy-500">
               Travellers
             </span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={travellers}
                 onValueChange={setTravellers}

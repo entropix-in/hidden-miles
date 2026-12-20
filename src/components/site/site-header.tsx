@@ -10,6 +10,7 @@ import {
   Camera,
   Compass,
   Handshake,
+  MessageCircle,
   MessageSquareQuote,
   Presentation,
   UserPlus,
@@ -602,7 +603,7 @@ export function SiteHeader({
 
       {/* Mobile drawer */}
       {mobileOpen ? (
-        <div className="fixed inset-x-0 bottom-0 top-0 z-50 overflow-y-auto bg-paper lg:hidden">
+        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-paper lg:hidden">
           <div className="flex items-center justify-between border-b border-sand-300 px-5 py-3">
             <Logo compact />
             <button
@@ -630,124 +631,172 @@ export function SiteHeader({
             </form>
           </div>
 
-          <nav className="px-5 py-4" aria-label="Mobile">
-            {[
-              { label: "Home", href: "/" },
-              { label: "Group Tours", href: "/tours?type=group" },
-              { label: "Speciality Tours", href: "/speciality-tours" },
-              { label: "Destinations", href: "/destinations" },
-              { label: "Corporate Travel", href: "/corporate" },
-              { label: "MICE", href: "/mice" },
-              { label: "B2B Partnerships", href: "/b2b-partnerships" },
-              { label: "Agent Registration", href: "/travel-agent-registration" },
-              { label: "Experiences", href: "/experiences" },
-              { label: "About", href: "/about" },
-              { label: "Guest stories", href: "/testimonials" },
-              { label: "Contact", href: "/contact" },
-            ].map((item) => {
-              const expandable = item.label === "Destinations";
-              const isOpen = openGroup === item.label;
-              const active = isActive(item.href);
+          <nav className="grid gap-2 px-5 py-4" aria-label="Mobile">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              aria-current={isActive("/") ? "page" : undefined}
+              className={cn(
+                "flex h-12 items-center rounded-[14px] px-4 text-[15px] font-semibold transition",
+                isActive("/") ? "bg-sand-100 text-gold-600" : "text-ink hover:bg-sand-100",
+              )}
+            >
+              Home
+            </Link>
+
+            {navItems.map((section) => {
+              const isOpen = openGroup === section.label;
+              const panelId = `mobile-menu-${section.label.toLowerCase()}`;
+              const sectionGroups =
+                section.label === "Tours"
+                  ? ([
+                      ["Group Tours", "/tours?type=group"],
+                      ["Private Tours", "/tours?type=private"],
+                      ["Speciality Tours", "/speciality-tours"],
+                    ] as const)
+                  : null;
 
               return (
-                <div key={item.label} className="border-b border-sand-200/80 last:border-b-0">
-                  <div className="flex items-center gap-1">
-                    <Link
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex-1 py-3 text-[15px] font-semibold transition",
-                        active ? "text-gold-600" : "text-ink hover:text-gold-600",
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                    {expandable ? (
-                      <button
-                        type="button"
-                        onClick={() => setOpenGroup(isOpen ? null : item.label)}
-                        aria-label={isOpen ? "Collapse destinations" : "Expand destinations"}
-                        aria-expanded={isOpen}
-                        className="grid h-9 w-9 place-items-center rounded-full text-navy-500 transition hover:bg-sand-100 hover:text-ink"
-                      >
-                        <ChevronDown
-                          className={cn("h-4 w-4 transition duration-200", isOpen && "rotate-180")}
-                          aria-hidden
-                        />
-                      </button>
-                    ) : null}
-                  </div>
+                <div
+                  key={section.label}
+                  className={cn("rounded-[16px] transition-colors", isOpen && "bg-sand-100")}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroup(isOpen ? null : section.label)}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    className={cn(
+                      "flex h-12 w-full items-center justify-between rounded-[14px] px-4 text-left text-[15px] font-semibold text-ink transition",
+                      !isOpen && "hover:bg-sand-100",
+                    )}
+                  >
+                    {section.label}
+                    <ChevronDown
+                      className={cn("h-4 w-4 text-navy-500 transition duration-200", isOpen && "rotate-180")}
+                      aria-hidden
+                    />
+                  </button>
 
-                  {expandable && isOpen ? (
-                    <div className="pb-4">
-                      <div className="grid gap-3">
-                        {groups.map((group) => (
-                          <div key={group.label}>
-                            <p className="type-label text-gold-600">{group.label}</p>
-                            <div className="mt-2 grid grid-cols-2 gap-1.5">
-                              {group.items.slice(0, 8).map((destination) => (
-                                <Link
-                                  key={destination.slug}
-                                  href={`/destinations/${destination.slug}`}
-                                  onClick={() => setMobileOpen(false)}
-                                  className="rounded-[10px] border border-sand-200 bg-sand-50 px-3 py-2 text-[13px] font-semibold text-ink transition hover:border-sand-300 hover:bg-sand-100"
-                                >
-                                  {destination.name}
-                                </Link>
-                              ))}
+                  {isOpen ? (
+                    <div
+                      id={panelId}
+                      className="grid gap-3 px-2 pb-3"
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest("a")) setMobileOpen(false);
+                      }}
+                    >
+                      {sectionGroups
+                        ? sectionGroups.map(([group, href]) => (
+                            <div key={group}>
+                              <MegaMenuHeading label={group} href={href} />
+                              <div className="mt-1 grid gap-0.5">
+                                {section.children
+                                  ?.filter((child) => child.group === group && child.href !== href)
+                                  .map((child) => <MegaMenuItem key={child.label} item={child} />)}
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                      </div>
-                      <Link
-                        href="/destinations"
-                        onClick={() => setMobileOpen(false)}
-                        className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-blue-700"
-                      >
-                        All destinations <span aria-hidden>→</span>
-                      </Link>
+                          ))
+                        : section.label === "Destinations"
+                          ? groups.map((group) => (
+                              <div key={group.label}>
+                                <MegaMenuHeading
+                                  label={group.label}
+                                  href={`/destinations#${group.label.toLowerCase()}`}
+                                  viewAllLabel={`All ${group.label} destinations`}
+                                />
+                                <div className="mt-1 grid grid-cols-2 gap-1">
+                                  {group.items.slice(0, 8).map((destination) => (
+                                    <Link
+                                      key={destination.slug}
+                                      href={`/destinations/${destination.slug}`}
+                                      className="flex items-center gap-2.5 rounded-[12px] p-1.5 transition hover:bg-paper"
+                                    >
+                                      <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px] bg-sand-200">
+                                        <Image src={imageUrl(destination.image, 96)} alt="" fill sizes="36px" className="object-cover" />
+                                      </span>
+                                      <span className="min-w-0">
+                                        <span className="block truncate text-[13px] font-semibold text-ink">{destination.name}</span>
+                                        <span className="block text-[11px] font-medium text-stone-500">
+                                          {tourCounts[destination.slug] ?? 0}{" "}
+                                          {(tourCounts[destination.slug] ?? 0) === 1 ? "tour" : "tours"}
+                                        </span>
+                                      </span>
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            ))
+                          : (
+                              <div className="grid gap-0.5">
+                                {section.children?.map((child) => (
+                                  <MegaMenuItem key={child.label} item={child} />
+                                ))}
+                              </div>
+                            )}
                     </div>
                   ) : null}
                 </div>
               );
             })}
+
+            <Link
+              href="/personalised"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 flex items-center gap-3 rounded-[14px] bg-ink p-3 text-paper"
+            >
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-gold-400 text-ink">
+                <WandSparkles className="h-4 w-4" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold">Personalise your tour</span>
+                <span className="block text-[12px] font-medium text-paper/70">Tell us your plans, we design it</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-gold-400" aria-hidden />
+            </Link>
           </nav>
 
-          <div className="border-t border-sand-300 px-5 py-4">
-            {user ? (
-              <Link
-                href="/account"
-                onClick={() => setMobileOpen(false)}
-                aria-label={`Open ${firstName}'s profile`}
-                className="flex w-fit items-center gap-2 rounded-full border border-sand-300 bg-paper py-1 pl-1 pr-3 transition hover:border-navy-300 hover:bg-sand-100"
-              >
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-[12px] font-semibold uppercase text-gold-400">
-                  {user.name.slice(0, 1) || "H"}
-                </span>
-                <span className="max-w-[92px] truncate text-[13px] font-semibold text-ink">
-                  {firstName}
-                </span>
-              </Link>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
+          <div className="sticky bottom-0 mt-auto border-t border-sand-300 bg-paper/95 px-5 py-3 backdrop-blur">
+            <div className="flex items-center gap-2">
+              {user ? (
+                <Link
+                  href="/account"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label={`Open ${firstName}'s profile`}
+                  className="flex min-w-0 items-center gap-2 rounded-full border border-sand-300 bg-paper py-1 pl-1 pr-3 transition hover:bg-sand-100"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink text-[12px] font-semibold uppercase text-gold-400">
+                    {user.name.slice(0, 1) || "H"}
+                  </span>
+                  <span className="max-w-[92px] truncate text-[13px] font-semibold text-ink">{firstName}</span>
+                </Link>
+              ) : (
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="btn btn-ink"
+                  className="btn btn-outline btn-sm h-10"
                 >
-                  <UserRound className="h-4 w-4" />
+                  <UserRound className="h-4 w-4" aria-hidden />
                   Sign in
                 </Link>
-                <Link
-                  href="/signup"
-                  onClick={() => setMobileOpen(false)}
-                  className="btn btn-outline"
-                >
-                  Create account
-                </Link>
-              </div>
-            )}
+              )}
+              <a
+                href={site.whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp us"
+                className="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full border border-sand-300 text-ink transition hover:bg-sand-100"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+              </a>
+              <a
+                href={site.phoneHref}
+                className="btn btn-ink btn-sm h-10"
+              >
+                <Phone className="h-4 w-4" aria-hidden />
+                Call us
+              </a>
+            </div>
           </div>
         </div>
       ) : null}
