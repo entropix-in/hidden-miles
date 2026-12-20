@@ -1649,6 +1649,13 @@ body:has(.admin-dashboard) {
 .lightbox::backdrop { background: rgb(8 16 24 / 80%); }
 .lightbox[open] { display: flex; flex-direction: column; animation: lightbox-in 180ms ease-out; }
 @keyframes lightbox-in { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+.animate-sheet-up { animation: sheet-up 280ms cubic-bezier(0.22, 0.68, 0.28, 1); }
+.animate-sheet-fade { animation: sheet-fade 220ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up, .animate-sheet-fade { animation: none; }
+}
 .lightbox-bar { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / 80%); }
 .lightbox-bar button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: #fff; cursor: pointer; }
 .lightbox-bar button:hover { background: rgb(255 255 255 / 12%); }
