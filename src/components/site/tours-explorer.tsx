@@ -9,8 +9,6 @@ import {
   ArrowUpDown,
   Check,
   Headset,
-  LayoutGrid,
-  List,
   Search,
   SearchX,
   SlidersHorizontal,
@@ -18,7 +16,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { TourCard, TourListCard } from "@/components/site/tour-card";
+import { TourCard } from "@/components/site/tour-card";
 import { Select } from "@/components/ui/select";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
@@ -62,7 +60,6 @@ type FilterState = {
   durationMax: number;
   sort: string;
   query: string;
-  view: "grid" | "list";
 };
 
 const legacyPriceMax: Record<string, number> = {
@@ -104,7 +101,6 @@ function readFilters(
     durationMax: clampInt(params.get("maxDays"), DAYS_FLOOR, DAYS_CEIL, DAYS_CEIL),
     sort: sortOptions.some((option) => option.value === sort) ? sort : "recommended",
     query: params.get("q") ?? "",
-    view: params.get("view") === "list" ? "list" : "grid",
   };
 }
 
@@ -115,6 +111,7 @@ function writeFilters(params: URLSearchParams, f: FilterState) {
     else params.set(key, value);
   };
   params.delete("price");
+  params.delete("view");
   set("q", f.query, !f.query.trim());
   set("destination", f.destination, !f.destination);
   set("experience", f.experience, !f.experience);
@@ -125,7 +122,6 @@ function writeFilters(params: URLSearchParams, f: FilterState) {
   set("minDays", String(f.durationMin), f.durationMin <= DAYS_FLOOR);
   set("maxDays", String(f.durationMax), f.durationMax >= DAYS_CEIL);
   set("sort", f.sort, f.sort === "recommended");
-  set("view", f.view, f.view === "grid");
   return params;
 }
 
@@ -289,7 +285,6 @@ export function ToursExplorer({
   const [sort, setSort] = useState(initial.sort);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState(initial.query);
-  const [view, setView] = useState<"grid" | "list">(initial.view);
   function setTourType(next: "all" | "group" | "private") {
     const params = new URLSearchParams(window.location.search);
     if (next === "all") params.delete("type");
@@ -315,20 +310,19 @@ export function ToursExplorer({
     setDurationMax(next.durationMax);
     setSort(next.sort);
     setQuery(next.query);
-    setView(next.view);
   }, [searchString, destinations, experiences]);
 
   // Filters -> URL: replaceState keeps it instant (no server round trip, no history spam).
   useEffect(() => {
     const params = writeFilters(new URLSearchParams(window.location.search), {
       destination, experience, region, month, priceMin, priceMax,
-      durationMin, durationMax, sort, query, view,
+      durationMin, durationMax, sort, query,
     });
     const qs = params.toString();
     if (qs === window.location.search.replace(/^\?/, "")) return;
     lastWrittenRef.current = qs;
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [destination, experience, region, month, priceMin, priceMax, durationMin, durationMax, sort, query, view]);
+  }, [destination, experience, region, month, priceMin, priceMax, durationMin, durationMax, sort, query]);
 
   const [pagination, setPagination] = useState<{
     key: string;
@@ -432,7 +426,6 @@ export function ToursExplorer({
     durationMax,
     sort,
     query,
-    view,
     tourType,
   ].join("|");
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -695,8 +688,8 @@ export function ToursExplorer({
         </aside>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[240px] flex-1 basis-[240px] sm:max-w-md">
+          <div className="flex flex-nowrap items-center gap-2 sm:gap-3">
+            <div className="relative min-w-0 flex-1 sm:max-w-md sm:basis-[240px]">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
                 aria-hidden
@@ -721,16 +714,25 @@ export function ToursExplorer({
               ) : null}
             </div>
 
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
+            <div className="ml-auto flex shrink-0 items-center justify-end gap-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => setFiltersOpen((open) => !open)}
-                className="btn btn-light btn-sm h-10 lg:hidden"
+                aria-label={
+                  activeFilters.length
+                    ? `Filters, ${activeFilters.length} active`
+                    : "Filters"
+                }
+                aria-expanded={filtersOpen}
+                title="Filters"
+                className={cn(
+                  "relative grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-sand-300 bg-paper text-ink outline-none transition hover:border-ink focus-visible:border-ink lg:hidden",
+                  filtersOpen && "border-ink",
+                )}
               >
-                <SlidersHorizontal className="h-4 w-4" />
-                Filters
+                <SlidersHorizontal className="h-4 w-4" aria-hidden />
                 {activeFilters.length ? (
-                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] text-paper">
+                  <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[11px] font-semibold text-paper">
                     {activeFilters.length}
                   </span>
                 ) : null}
@@ -752,7 +754,7 @@ export function ToursExplorer({
                 ))}
               </Select>
 
-              <div className="flex h-10 items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Tour type">
+              <div className="flex h-10 items-center gap-0.5 rounded-full bg-sand-200 p-1 sm:gap-1" role="group" aria-label="Tour type">
                 {([
                   ["group", "Group", UsersRound],
                   ["private", "Private", UserRound],
@@ -762,48 +764,17 @@ export function ToursExplorer({
                     type="button"
                     onClick={() => setTourType(tourType === value ? "all" : value)}
                     aria-pressed={tourType === value}
+                    aria-label={label}
+                    title={label}
                     className={cn(
-                      "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition",
+                      "grid h-8 w-8 place-items-center rounded-full text-[13px] font-semibold transition sm:flex sm:w-auto sm:gap-1.5 sm:px-3.5",
                       tourType === value ? "bg-ink text-paper" : "text-stone-600 hover:text-ink",
                     )}
                   >
                     <Icon className="h-4 w-4" aria-hidden />
-                    {label}
+                    <span className="hidden sm:inline">{label}</span>
                   </button>
                 ))}
-              </div>
-
-              <div className="flex h-10 items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Layout">
-                <button
-                  type="button"
-                  onClick={() => setView("grid")}
-                  aria-pressed={view === "grid"}
-                  aria-label="Grid view"
-                  title="Grid view"
-                  className={cn(
-                    "grid h-8 w-8 place-items-center rounded-full transition",
-                    view === "grid"
-                      ? "bg-ink text-paper"
-                      : "text-stone-600 hover:text-ink",
-                  )}
-                >
-                  <LayoutGrid className="h-4 w-4" aria-hidden />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView("list")}
-                  aria-pressed={view === "list"}
-                  aria-label="List view"
-                  title="List view"
-                  className={cn(
-                    "grid h-8 w-8 place-items-center rounded-full transition",
-                    view === "list"
-                      ? "bg-ink text-paper"
-                      : "text-stone-600 hover:text-ink",
-                  )}
-                >
-                  <List className="h-4 w-4" aria-hidden />
-                </button>
               </div>
             </div>
           </div>
@@ -834,26 +805,15 @@ export function ToursExplorer({
             <>
               <div
                 ref={gridRef}
-                className={cn(
-                  "mt-6 gap-6 content-start",
-                  view === "grid" ? "grid sm:grid-cols-2" : "grid grid-cols-1",
-                )}
+                className="mt-6 grid content-start gap-6 sm:grid-cols-2"
               >
-                {pageTours.map((tour, index) =>
-                  view === "grid" ? (
-                    <TourCard
-                      key={tour.slug}
-                      tour={tour}
-                      priority={index < 2}
-                    />
-                  ) : (
-                    <TourListCard
-                      key={tour.slug}
-                      tour={tour}
-                      priority={index < 2}
-                    />
-                  ),
-                )}
+                {pageTours.map((tour, index) => (
+                  <TourCard
+                    key={tour.slug}
+                    tour={tour}
+                    priority={index < 2}
+                  />
+                ))}
               </div>
             </>
           ) : (

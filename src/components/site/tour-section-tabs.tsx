@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 type Tab = { label: string; href: string };
 
@@ -8,7 +9,7 @@ type Tab = { label: string; href: string };
  * Sticky in-page tabs for the tour page. Sits under the site header, follows
  * the section in view, and slides a gold underline to the active tab.
  */
-export function TourSectionTabs({ tabs }: { tabs: Tab[] }) {
+export function TourSectionTabs({ tabs, className }: { tabs: Tab[]; className?: string }) {
   const nav = useRef<HTMLElement>(null);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const [active, setActive] = useState(0);
@@ -88,7 +89,10 @@ export function TourSectionTabs({ tabs }: { tabs: Tab[] }) {
       aria-label="Tour sections"
       style={{ top: headerHeight }}
       data-stuck={stuck || undefined}
-      className="tour-section-tabs sticky z-30 -mx-5 flex overflow-x-auto whitespace-nowrap bg-ink px-5 shadow-[0_12px_24px_-16px_rgba(11,39,53,0.5)] sm:rounded-2xl sm:data-stuck:rounded-t-none transition-[border-radius] duration-300 ease-out motion-reduce:transition-none sm:px-2 scroll-px-4 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 md:[mask-image:none]"
+      className={cn(
+        "tour-section-tabs sticky z-30 -mx-5 flex overflow-x-auto whitespace-nowrap bg-ink px-5 shadow-[0_12px_24px_-16px_rgba(11,39,53,0.5)] sm:rounded-2xl sm:data-stuck:rounded-t-none transition-[border-radius] duration-300 ease-out motion-reduce:transition-none sm:px-2 scroll-px-4 [scrollbar-width:none] sm:mx-0 sm:px-0",
+        className,
+      )}
     >
       {tabs.map((tab, index) => (
         <a
