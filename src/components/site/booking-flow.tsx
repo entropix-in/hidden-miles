@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Dialog } from "@base-ui/react/dialog";
+import { Popover } from "@base-ui/react/popover";
 import {
   ArrowLeft,
   CalendarDays,
@@ -17,7 +17,6 @@ import {
   Plus,
   ShieldCheck,
   UserRound,
-  X,
 } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import { Stamp } from "@/components/site/stamp";
@@ -30,6 +29,7 @@ import { AddonIconView } from "@/components/site/addon-icon";
 import { DepartureCalendar } from "@/components/site/departure-calendar";
 import { openRazorpayCheckout } from "@/lib/razorpay-client";
 import type { TourAddon } from "@/lib/addons";
+import { payNowFor, paymentOptions, planLabel, type PaymentPlans } from "@/lib/payment-plans";
 import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
 
 const STEPS = ["Trip details", "Lead traveller", "Add-ons", "Payment"];
@@ -63,6 +63,7 @@ export function BookingFlow({
   departures,
   sampleDates = true,
   addons: tourAddons,
+  paymentPlans,
   automaticDiscounts,
   cities,
   initialDate,
@@ -98,6 +99,8 @@ export function BookingFlow({
   /** Show sample dates when the tour has none. Off when real dates exist but are hidden. */
   sampleDates?: boolean;
   addons: TourAddon[];
+  /** Deposit options for this tour. With none, the traveller pays in full and sees no choice. */
+  paymentPlans: PaymentPlans;
   automaticDiscounts: DiscountRule[];
   cities: TourCity[];
   initialDate?: string;
@@ -121,6 +124,8 @@ export function BookingFlow({
   );
   const [dateError, setDateError] = useState("");
   const [step, setStep] = useState(0);
+  // Tours without add-ons skip that step: lead traveller goes straight to payment.
+  const hasAddons = tourAddons.length > 0;
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const initialSelectedDate = initialDate
     ? dates.find(
@@ -158,6 +163,17 @@ export function BookingFlow({
     requests: "",
     updates: true,
   });
+  // Errors show after the first Continue and then update live, so each clears as its field is filled.
+  const [showLeadErrors, setShowLeadErrors] = useState(false);
+  const leadErrors: Record<"name" | "email" | "phone" | "originCity" | "originState", string> = showLeadErrors
+    ? {
+        name: !lead.name.trim() ? "Add your full name as on your ID." : "",
+        email: !lead.email.trim() ? "Add an email for tickets and invoices." : "",
+        phone: !lead.phone.trim() ? "Add a phone number we can reach you on." : "",
+        originCity: !lead.originCity.trim() ? "Add the city you are travelling from." : "",
+        originState: !lead.originState.trim() ? "Add the state you are travelling from." : "",
+      }
+    : { name: "", email: "", phone: "", originCity: "", originState: "" };
   const [addons, setAddons] = useState<string[]>(
     () => tourAddons.filter((addon) => addon.preselected).map((addon) => addon.id),
   );
@@ -165,11 +181,11 @@ export function BookingFlow({
   const [promoRule, setPromoRule] = useState<DiscountRule | null>(null);
   const [promoStatus, setPromoStatus] = useState<"idle" | "checking" | "error">("idle");
   const [promoError, setPromoError] = useState("");
-  const [plan, setPlan] = useState("25");
+  // Paying in full is the default; deposits are opt-in per tour.
+  const [plan, setPlan] = useState("full");
   const [agree, setAgree] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
-  const [leadError, setLeadError] = useState("");
   const [bookingRef, setBookingRef] = useState("");
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
 
@@ -193,11 +209,12 @@ export function BookingFlow({
   const promoBelowMinimum = Boolean(promoRule && travellers < promoRule.minTravellers);
   const promoWrongDate = Boolean(promoRule && !discountsForDeparture([promoRule], selectedDate?._id).length);
   const offerDates = new Set(automaticDiscounts.flatMap((rule) => rule.departureIds ?? []));
-  const due = Math.round(total * 0.25);
-  const half = Math.round(total * 0.5);
-  const fullPayment = Math.round(total * 0.98);
-  const payNow = plan === "full" ? fullPayment : plan === "50" ? half : due;
-  const planName = plan === "full" ? "Full payment" : plan === "50" ? "50%" : "25%";
+  const hasDeposits = paymentPlans.deposits.length > 0;
+  const planOptions = paymentOptions(total, paymentPlans, travellers);
+  // A fixed deposit can stop being a part payment when travellers change; fall back to paying in full.
+  const activePlan = planOptions.some((option) => option.id === plan) ? plan : "full";
+  const payNow = payNowFor(total, activePlan, paymentPlans, travellers);
+  const planName = activePlan === "full" ? "Full payment" : planLabel(activePlan).replace(/ deposit$/, "");
   const travellerSummary = [
     `${adults} ${adults === 1 ? "adult" : "adults"}`,
     children ? `${children} ${children === 1 ? "child" : "children"}` : "",
@@ -263,7 +280,7 @@ export function BookingFlow({
       travellers,
       adults,
       children,
-      plan,
+      plan: activePlan,
     };
 
     try {
@@ -405,7 +422,7 @@ export function BookingFlow({
                 ...(isPrivate
                   ? [["Within 24 hours", "Booking confirmed", "We reserve your hotels and transport, then email your confirmation.", false]]
                   : [["Within 48 hours", "Meet your tour leader", "They will add you to the group's WhatsApp and say hello.", false]]),
-                [plan === "full" ? "30 days before" : "30 days before", plan === "full" ? "Traveller details" : "Balance due", plan === "full" ? `ID details for all ${travellers} travellers.` : `Plus ID details for all ${travellers} travellers.`, false],
+                ["30 days before", activePlan === "full" ? "Traveller details" : "Balance due", activePlan === "full" ? `ID details for all ${travellers} travellers.` : `Plus ID details for all ${travellers} travellers.`, false],
                 ["2 days before", "Trip reminder", "A reminder email with your date, pickup and what to carry.", false],
                 [isPrivate ? "Travel day" : "Departure day", isPrivate ? "Your private tour begins" : "Group meets at the airport", isPrivate ? "Your driver meets you at the starting point." : "Look for the Hidden Miles flag. We'll be there.", false],
               ].map(([when, title, description, done], index) => (
@@ -473,7 +490,7 @@ export function BookingFlow({
 
   return (
     <div className="bg-sand-100">
-      <CheckoutHeader step={step} email={account.email} />
+      <CheckoutHeader step={step} email={account.email} hasAddons={hasAddons} />
 
       <div className="container-page grid gap-8 py-6 md:py-10 xl:grid-cols-[1fr_400px] xl:items-start">
         <div>
@@ -493,9 +510,11 @@ export function BookingFlow({
                 ? "We only need the lead traveller's details now. We'll collect ID details for everyone 30 days before departure."
                 : step === 2
                   ? "Optional extras for this tour. Switch on anything you want and we will add it to your booking."
-                  : isPrivate
-                    ? "Pay 25%, 50% or the full amount now. Any balance is due 30 days before you travel."
-                    : "Pay 25%, 50% or the full amount now to confirm your seats. Any balance is due 30 days before departure."}
+                  : !hasDeposits
+                    ? isPrivate ? "Review your trip and pay to confirm your booking." : "Review your trip and pay to confirm your seats."
+                    : isPrivate
+                      ? "Pay part now or the full amount. Any balance is due 30 days before you travel."
+                      : "Pay part now or the full amount to confirm your seats. Any balance is due 30 days before departure."}
           </p>
 
           {step === 3 && !isPrivate ? (
@@ -549,51 +568,33 @@ export function BookingFlow({
                   subtitle="Every departure is an escorted group of up to 26 travellers."
                 >
                   {selectedDate ? (
-                    <button
-                      type="button"
-                      onClick={() => setDatePickerOpen(true)}
-                      aria-labelledby="booking-date-label booking-date-value"
-                      aria-haspopup="dialog"
-                      className="field flex cursor-pointer items-center gap-3 text-left hover:border-navy-300"
-                    >
-                      <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-stone-500" />
-                      <span id="booking-date-value" className="min-w-0 flex-1 truncate font-medium">
-                        {shortDateFormatter.format(new Date(`${selectedDate.startDate}T00:00:00Z`))}
-                      </span>
-                      <span className="shrink-0 text-[13px] font-medium tabular-nums text-stone-500">
-                        {departureStatus(selectedDate)}
-                      </span>
-                      <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-500" />
-                    </button>
-                  ) : (
-                    <p className="rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-stone-600">
-                      New dates are being finalised. Ask us for the next departure.
-                    </p>
-                  )}
-                  <span id="booking-date-label" className="sr-only">Departure date</span>
-
-                  {selectedDate ? (
-                    <Dialog.Root open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                      <Dialog.Portal>
-                        <Dialog.Backdrop className="fixed inset-0 z-[80] bg-ink/45 backdrop-blur-[2px]" />
-                        <Dialog.Popup className="fixed left-1/2 top-1/2 z-[81] max-h-[85dvh] w-[min(94vw,560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_40px_80px_-40px_rgba(11,39,53,0.55)] sm:p-6">
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <Dialog.Title className="type-title text-ink">
-                                Choose a departure
-                              </Dialog.Title>
-                              <Dialog.Description className="mt-1 text-[13px] font-medium text-stone-500">
-                                {dates.length} departure{dates.length === 1 ? "" : "s"} · prices per person
-                              </Dialog.Description>
-                            </div>
-                            <Dialog.Close
-                              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 hover:bg-sand-100"
-                              aria-label="Close date picker"
-                            >
-                              <X className="h-4 w-4" aria-hidden="true" />
-                            </Dialog.Close>
-                          </div>
-                          <div className="mt-4">
+                    <Popover.Root open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                      <Popover.Trigger
+                        aria-labelledby="booking-date-label booking-date-value"
+                        className="field flex cursor-pointer items-center gap-3 text-left hover:border-navy-300"
+                      >
+                        <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-stone-500" />
+                        <span id="booking-date-value" className="min-w-0 flex-1 truncate font-medium">
+                          {shortDateFormatter.format(new Date(`${selectedDate.startDate}T00:00:00Z`))}
+                        </span>
+                        <span className="shrink-0 text-[13px] font-medium tabular-nums text-stone-500">
+                          {departureStatus(selectedDate)}
+                        </span>
+                        <ChevronDown aria-hidden="true" className={cn("h-4 w-4 shrink-0 text-stone-500 transition duration-200", datePickerOpen && "rotate-180")} />
+                      </Popover.Trigger>
+                      <Popover.Portal>
+                        {/* Always below the field and never flipped, so changing month only moves the bottom edge. */}
+                        <Popover.Positioner
+                          side="bottom"
+                          align="start"
+                          sideOffset={8}
+                          collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+                          className="z-[60]"
+                        >
+                          <Popover.Popup
+                            aria-label="Choose a departure"
+                            className="max-h-[var(--available-height)] w-[min(380px,calc(100vw-24px))] overflow-y-auto overscroll-contain rounded-2xl border border-stone-200 bg-white p-4 shadow-[0_24px_64px_-24px_rgba(11,39,53,0.35)] ring-1 ring-black/5 outline-none"
+                          >
                             <DepartureCalendar
                               dates={dates}
                               selectedId={dateId}
@@ -603,11 +604,16 @@ export function BookingFlow({
                               }}
                               offerIds={offerDates}
                             />
-                          </div>
-                        </Dialog.Popup>
-                      </Dialog.Portal>
-                    </Dialog.Root>
-                  ) : null}
+                          </Popover.Popup>
+                        </Popover.Positioner>
+                      </Popover.Portal>
+                    </Popover.Root>
+                  ) : (
+                    <p className="rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-stone-600">
+                      New dates are being finalised. Ask us for the next departure.
+                    </p>
+                  )}
+                  <span id="booking-date-label" className="sr-only">Departure date</span>
                 </SectionCard>
                 )}
 
@@ -709,8 +715,11 @@ export function BookingFlow({
                         }
                         placeholder="As on government ID"
                         autoComplete="name"
+                        aria-invalid={Boolean(leadErrors.name)}
+                        aria-describedby={leadErrors.name ? "lead-name-error" : undefined}
                         className="field"
                       />
+                      {leadErrors.name ? <p id="lead-name-error" className="field-error">{leadErrors.name}</p> : null}
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
@@ -727,8 +736,11 @@ export function BookingFlow({
                           }
                           placeholder="you@email.com"
                           autoComplete="email"
+                          aria-invalid={Boolean(leadErrors.email)}
+                          aria-describedby={leadErrors.email ? "lead-email-error" : undefined}
                           className="field"
                         />
+                        {leadErrors.email ? <p id="lead-email-error" className="field-error">{leadErrors.email}</p> : null}
                       </div>
                       <div>
                         <label htmlFor="lead-phone" className="field-label">
@@ -743,8 +755,11 @@ export function BookingFlow({
                           }
                           placeholder="+91"
                           autoComplete="tel"
+                          aria-invalid={Boolean(leadErrors.phone)}
+                          aria-describedby={leadErrors.phone ? "lead-phone-error" : undefined}
                           className="field"
                         />
+                        {leadErrors.phone ? <p id="lead-phone-error" className="field-error">{leadErrors.phone}</p> : null}
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -761,8 +776,11 @@ export function BookingFlow({
                           }
                           placeholder="e.g. Jaipur"
                           autoComplete="address-level2"
+                          aria-invalid={Boolean(leadErrors.originCity)}
+                          aria-describedby={leadErrors.originCity ? "lead-origin-city-error" : undefined}
                           className="field"
                         />
+                        {leadErrors.originCity ? <p id="lead-origin-city-error" className="field-error">{leadErrors.originCity}</p> : null}
                       </div>
                       <div>
                         <label htmlFor="lead-origin-state" className="field-label">
@@ -777,8 +795,11 @@ export function BookingFlow({
                           }
                           placeholder="e.g. Rajasthan"
                           autoComplete="address-level1"
+                          aria-invalid={Boolean(leadErrors.originState)}
+                          aria-describedby={leadErrors.originState ? "lead-origin-state-error" : undefined}
                           className="field"
                         />
+                        {leadErrors.originState ? <p id="lead-origin-state-error" className="field-error">{leadErrors.originState}</p> : null}
                       </div>
                     </div>
                     <div>
@@ -849,39 +870,31 @@ export function BookingFlow({
                   Send me trip updates on WhatsApp.
                 </label>
 
-                {leadError ? (
-                  <p className="rounded-[12px] bg-danger-soft px-4 py-3 text-sm font-semibold text-danger">
-                    {leadError}
-                  </p>
-                ) : null}
-
                 <StepActions
                   back={() => setStep(0)}
                   backLabel="Back to trip details"
                   next={() => {
-                    if (
-                      !lead.name.trim() ||
-                      !lead.email.trim() ||
-                      !lead.phone.trim() ||
-                      !lead.originCity.trim() ||
-                      !lead.originState.trim()
-                    ) {
-                      setLeadError(
-                        "Add your name, email, phone and the city and state you are travelling from so we can confirm your seats.",
+                    const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) => !lead[key].trim());
+                    if (missing) {
+                      setShowLeadErrors(true);
+                      // Bring the first empty field into view and put the cursor in it.
+                      const input = document.getElementById(
+                        { name: "lead-name", email: "lead-email", phone: "lead-phone", originCity: "lead-origin-city", originState: "lead-origin-state" }[missing],
                       );
+                      input?.scrollIntoView({ behavior: "smooth", block: "center" });
+                      input?.focus({ preventScroll: true });
                       return;
                     }
-                    setLeadError("");
-                    setStep(2);
+                    setShowLeadErrors(false);
+                    setStep(hasAddons ? 2 : 3);
                   }}
-                  nextLabel="Continue to add-ons"
+                  nextLabel={hasAddons ? "Continue to add-ons" : "Continue to payment"}
                 />
               </>
             ) : null}
 
             {step === 2 ? (
               <>
-                {tourAddons.length ? (
                 <SectionCard title="Recommended for this tour">
                   <div className="grid gap-3">
                     {tourAddons.map((addon) => {
@@ -947,13 +960,67 @@ export function BookingFlow({
                     })}
                   </div>
                 </SectionCard>
-                ) : (
-                  <SectionCard title="No extras needed">
-                    <p className="type-small text-stone-600">
-                      Everything for this tour is already included. Add a promo code below if you have one.
-                    </p>
-                  </SectionCard>
-                )}
+
+
+                <StepActions
+                  back={() => setStep(1)}
+                  backLabel="Back to lead traveller"
+                  next={() => setStep(3)}
+                  nextLabel="Continue to payment"
+                />
+              </>
+            ) : null}
+
+            {step === 3 ? (
+              <>
+                {hasDeposits ? (
+                <SectionCard title="How much would you like to pay?">
+                  <div className="grid gap-2.5">
+                    {planOptions.map((option) => ({
+                      id: option.id,
+                      title: option.title,
+                      description: option.id === "full"
+                        ? option.discount ? `One payment, nothing to remember — and ${option.discount} off.` : "One payment, nothing to remember."
+                        : `${formatINR(option.payNow)} today · ${formatINR(option.later)} later`,
+                      price: option.payNow,
+                    })).map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setPlan(option.id)}
+                        className={cn(
+                          "flex items-center gap-4 rounded-[14px] border-[1.5px] p-4 text-left transition",
+                          activePlan === option.id
+                            ? "border-blue-500 bg-blue-50"
+                            : "border-sand-300 bg-paper hover:border-navy-300",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2",
+                            activePlan === option.id ? "border-blue-500" : "border-sand-300",
+                          )}
+                        >
+                          {activePlan === option.id ? (
+                            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+                          ) : null}
+                        </span>
+                        <span className="flex-1">
+                          <span className="block text-sm font-semibold text-ink">
+                            {option.title}
+                          </span>
+                          <span className="block text-[13px] font-medium text-stone-500">
+                            {option.description}
+                          </span>
+                        </span>
+                        <span className="text-sm font-semibold text-ink">
+                          {formatINR(option.price)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </SectionCard>
+                ) : null}
 
                 <SectionCard title="Have a promo code?">
                   {promoRule ? (
@@ -990,7 +1057,7 @@ export function BookingFlow({
                             setPromo(event.target.value.toUpperCase());
                             if (promoStatus === "error") setPromoStatus("idle");
                           }}
-                          placeholder="EARLYBIRD"
+                          placeholder="Enter your code"
                           aria-invalid={promoStatus === "error"}
                           aria-describedby={promoStatus === "error" ? "promo-error" : undefined}
                           className="field"
@@ -1018,79 +1085,9 @@ export function BookingFlow({
                   ) : null}
                 </SectionCard>
 
-                <StepActions
-                  back={() => setStep(1)}
-                  backLabel="Back to lead traveller"
-                  next={() => setStep(3)}
-                  nextLabel="Continue to payment"
-                />
-              </>
-            ) : null}
-
-            {step === 3 ? (
-              <>
-                <SectionCard title="How much would you like to pay?">
-                  <div className="grid gap-2.5">
-                    {[
-                      {
-                        id: "25",
-                        title: "Reserve with 25%",
-                        description: `${formatINR(due)} today · ${formatINR(total - due)} later`,
-                        price: due,
-                      },
-                      {
-                        id: "50",
-                        title: "Reserve with 50%",
-                        description: `${formatINR(half)} today · ${formatINR(total - half)} later`,
-                        price: half,
-                      },
-                      {
-                        id: "full",
-                        title: "Pay in full",
-                        description: "One payment, nothing to remember — and 2% off.",
-                        price: fullPayment,
-                      },
-                    ].map((option) => (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => setPlan(option.id)}
-                        className={cn(
-                          "flex items-center gap-4 rounded-[14px] border-[1.5px] p-4 text-left transition",
-                          plan === option.id
-                            ? "border-blue-500 bg-blue-50"
-                            : "border-sand-300 bg-paper hover:border-navy-300",
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2",
-                            plan === option.id ? "border-blue-500" : "border-sand-300",
-                          )}
-                        >
-                          {plan === option.id ? (
-                            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
-                          ) : null}
-                        </span>
-                        <span className="flex-1">
-                          <span className="block text-sm font-semibold text-ink">
-                            {option.title}
-                          </span>
-                          <span className="block text-[13px] font-medium text-stone-500">
-                            {option.description}
-                          </span>
-                        </span>
-                        <span className="text-sm font-semibold text-ink">
-                          {formatINR(option.price)}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </SectionCard>
-
                 <SectionCard
                   title="Billing & GST"
-                  subtitle="Optional — add your GSTIN to claim input credit."
+                  subtitle="Add your GSTIN to claim input credit."
                 >
                   <input
                     placeholder="GSTIN"
@@ -1120,10 +1117,10 @@ export function BookingFlow({
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <button
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => setStep(hasAddons ? 2 : 1)}
                     className="text-sm font-semibold text-stone-600"
                   >
-                    ← Back to add-ons
+                    ← {hasAddons ? "Back to add-ons" : "Back to lead traveller"}
                   </button>
                   <button
                     type="button"
@@ -1242,7 +1239,7 @@ export function BookingFlow({
 
             {step === 3 ? (
               <div className="mt-4 flex items-center justify-between gap-4 rounded-[14px] bg-gold-100 px-4 py-3">
-                <span className="text-sm font-semibold text-ink">Due today ({planName})</span>
+                <span className="text-sm font-semibold text-ink">{hasDeposits ? `Due today (${planName})` : "Due today"}</span>
                 <span className="type-title text-ink">{formatINR(payNow)}</span>
               </div>
             ) : null}
@@ -1266,17 +1263,19 @@ export function BookingFlow({
   );
 }
 
-function CheckoutHeader({ step, email }: { step: number; email: string }) {
+function CheckoutHeader({ step, email, hasAddons }: { step: number; email: string; hasAddons: boolean }) {
+  // Without add-ons the Add-ons step is hidden; positions keep their step numbers for done/current.
+  const steps = STEPS.map((label, index) => ({ label, index })).filter((item) => hasAddons || item.label !== "Add-ons");
   return (
     <div className="sticky top-0 z-40 border-b border-sand-300 bg-paper/90 backdrop-blur-xl">
       <div className="container-page flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
-          {STEPS.map((label, index) => {
+          {steps.map(({ label, index }, position) => {
             const done = index < step;
             const current = index === step;
             return (
               <div key={label} className="flex items-center gap-2.5">
-                {index ? (
+                {position ? (
                   <span
                     className={cn(
                       "h-px w-5 border-t-[1.5px] border-dashed",
@@ -1294,7 +1293,7 @@ function CheckoutHeader({ step, email }: { step: number; email: string }) {
                         : "border border-sand-300 bg-paper text-stone-500",
                   )}
                 >
-                  {done ? <Check className="h-3.5 w-3.5" /> : index + 1}
+                  {done ? <Check className="h-3.5 w-3.5" /> : position + 1}
                 </span>
                 <span
                   className={cn(

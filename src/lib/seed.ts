@@ -96,6 +96,7 @@ export function tourValues(tour: Tour) {
     itinerary: tour.itinerary,
     departureCities: tour.departureCities ?? defaultTourCities,
     addons: tour.addons ?? seedAddonsFor(tour.slug),
+    paymentPlans: tour.paymentPlans ?? null,
     hotels: tour.hotels ?? [],
     gallery: tour.gallery ?? [],
     mobileImage: tour.mobileImage ?? null,

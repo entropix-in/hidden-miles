@@ -101,7 +101,8 @@ export type TourBooking = {
   paymentOrderId?: string;
   paymentId?: string;
   paymentMethod?: string;
-  paymentPlan?: "25" | "50" | "full" | "emi";
+  /** "full", "emi" or a deposit percentage ("25"). */
+  paymentPlan?: string;
   /** Private tours: standard, deluxe or premium. */
   tier?: string;
   paidAmount?: number;

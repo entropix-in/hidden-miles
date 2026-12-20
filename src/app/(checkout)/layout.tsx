@@ -12,7 +12,8 @@ export default function CheckoutLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    // Column fills the screen; main takes the rest under the header, so short steps never show a white band or overflow.
+    <div className="flex min-h-dvh flex-col bg-sand-100">
       <header className="border-b border-sand-300/80 bg-paper">
         <div className="container-page flex h-14 items-center justify-between gap-4">
           <Logo compact />
@@ -34,8 +35,8 @@ export default function CheckoutLayout({
       </header>
       <ScrollToTop />
       <ViewTransition default="page">
-        <main>{children}</main>
+        <main className="flex-1">{children}</main>
       </ViewTransition>
-    </>
+    </div>
   );
 }

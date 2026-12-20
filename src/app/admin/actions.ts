@@ -39,6 +39,7 @@ import { isBadgeIconKey } from "@/lib/badge-icons";
 import type { EnquiryStatus } from "@/lib/types";
 import { parseTourCities } from "@/lib/tour-cities";
 import { parseTourAddons } from "@/lib/addons";
+import { parsePaymentPlans } from "@/lib/payment-plans";
 import { parseTourHotels, withLibraryFields, type TourHotel } from "@/lib/tour-hotels";
 import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
@@ -364,6 +365,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     throw new FieldError("departureCities", "Add at least one departure city.");
   }
   const addons = parseTourAddons(getString(formData, "addons"));
+  const paymentPlans = parsePaymentPlans(getString(formData, "paymentPlans"));
   const hotels = await withCurrentLibraryHotels(db, parseTourHotels(getString(formData, "hotels")));
   const gallery = parseGallery(getString(formData, "gallery"));
   const mobileImageInput = getString(formData, "mobileImage");
@@ -424,6 +426,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     itinerary,
     departureCities,
     addons,
+    paymentPlans,
     hotels,
     gallery,
     mobileImage,

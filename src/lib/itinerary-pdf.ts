@@ -4,6 +4,7 @@ import { hotelForNight } from "@/lib/tour-hotels";
 import { mediaPathPattern } from "@/lib/media-path";
 import type { ContentBlock } from "@/lib/content-blocks";
 import { termsSections } from "@/lib/site-text";
+import { depositsText, fullDiscountText, normalizePaymentPlans, type PaymentPlans } from "@/lib/payment-plans";
 
 /** A photo URL react-pdf can embed: JPEG, resized, absolute. */
 export function pdfImageUrl(src: string, origin: string, width = 1200) {
@@ -55,6 +56,8 @@ export type PdfExtras = {
   /** Private tours: the category this PDF was made for. */
   tierLabel?: string;
   pricing?: PdfPriceRow[];
+  /** Deposit options; the PDF describes how this package is paid for. Unset = full payment. */
+  paymentPlans?: PaymentPlans;
   /** Full-page cover image and closing-page photo, uploaded per package. */
   cover?: string;
   backImage?: string;
@@ -89,6 +92,8 @@ export type PdfTour = {
   pricing: PdfPriceRow[];
   terms: { title: string; body: string }[];
   contact?: { phone: string; whatsapp: string };
+  /** "How payment works" bullets, from the package's payment options. */
+  payment: string[];
 };
 
 type LexicalNode = { type?: string; tag?: string; text?: string; listType?: string; children?: LexicalNode[] };
@@ -179,5 +184,13 @@ export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "day
     pricing: tour.pricing ?? [],
     terms: tour.terms ? termsSections(tour.terms) : [],
     contact: tour.contact,
+    payment: paymentPdfBullets(normalizePaymentPlans(tour.paymentPlans)),
   };
+}
+
+function paymentPdfBullets(plans: PaymentPlans) {
+  if (!plans.deposits.length) return ["Pay the full tour price when you book."];
+  const deposits = depositsText(plans);
+  const full = plans.fullDiscount ? `, or pay in full and save ${fullDiscountText(plans)}` : ", or pay in full";
+  return [`Reserve with ${deposits}${plans.deposits.some((deposit) => deposit.type === "fixed") ? "" : " of the tour price"}${full}.`, "The balance is due 30 days before you travel."];
 }

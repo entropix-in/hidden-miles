@@ -3,6 +3,7 @@ import type { ContentBlock } from "@/lib/content-blocks";
 
 import type { TourCity } from "@/lib/tour-cities";
 import type { TourAddon } from "@/lib/addons";
+import type { PaymentPlans } from "@/lib/payment-plans";
 import type { TourHotel } from "@/lib/tour-hotels";
 import type { ItineraryLayout } from "@/lib/itinerary-day";
 import type { TourTier, TourType } from "@/lib/tour-tiers";
@@ -94,6 +95,8 @@ export type Tour = {
   departureCities?: TourCity[];
   /** Optional extras offered at checkout for this package. */
   addons?: TourAddon[];
+  /** Deposit options at checkout. Unset = full payment only. */
+  paymentPlans?: PaymentPlans;
   /** Where the group stays, each hotel tagged with its nights. */
   hotels?: TourHotel[];
   /** Optional portrait cover for phones. */

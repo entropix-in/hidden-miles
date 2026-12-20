@@ -197,6 +197,13 @@
       "when": 1797765609066,
       "tag": "0027_booking_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "5",
+      "when": 1797768885431,
+      "tag": "0028_tour_payment_plans",
+      "breakpoints": true
     }
   ]
 }

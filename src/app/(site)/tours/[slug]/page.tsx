@@ -37,6 +37,7 @@ import { loadSiteOptions } from "@/lib/site-options";
 import { TourTierTabs } from "@/components/site/tour-tier-tabs";
 import { imageUrl } from "@/lib/utils";
 import { TourHeroGallery } from "@/components/site/tour-hero-gallery";
+import { normalizePaymentPlans, paymentPlansSentence } from "@/lib/payment-plans";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +75,7 @@ export default async function TourDetailPage({
   const isPrivate = isPrivateTour(tour);
   const tiers = resolveTiers(tour);
   const tier = resolveTier(tour, typeof query.tier === "string" ? query.tier : undefined);
+  const paymentPlans = normalizePaymentPlans(tour.paymentPlans);
   const itinerary = tier.itinerary;
   const hotels = tier.hotels;
 
@@ -181,7 +183,7 @@ export default async function TourDetailPage({
             </button>
             <DownloadItineraryButton tour={{
               slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
-              nights: tour.nights, image: tour.image, itinerary, hotels,
+              nights: tour.nights, image: tour.image, itinerary, hotels, paymentPlans,
               summary: tour.summary, contentBlocks: tour.contentBlocks, highlights: tier.highlights, inclusions: tier.inclusions, exclusions: tier.exclusions,
               region: tour.region, groupSize: tour.groupSize, tourType: tour.tourType ?? "group",
               tierLabel: isPrivate ? tier.label : undefined,
@@ -379,7 +381,7 @@ export default async function TourDetailPage({
                   {
                     question: "How do payments work?",
                     answer:
-                      "Pay 25% or 50% today and the balance 30 days before you travel, or pay in full and save 2%. UPI, cards and net banking are accepted.",
+                      `${paymentPlansSentence(paymentPlans)} UPI, cards and net banking are accepted.`,
                   },
                 ].map((faq, index) => (
                   <details
@@ -416,6 +418,7 @@ export default async function TourDetailPage({
                 selectedTier={tier.key}
                 minDate={isPrivate ? earliestPrivateDate(leadDays(tour)) : undefined}
                 contact={{ phone: options.expertPhone, whatsapp: options.whatsappNumber }}
+                paymentPlans={paymentPlans}
                 childPrice={tour.childPrice}
                 departures={departures}
                 sampleDates={!hasHidden}

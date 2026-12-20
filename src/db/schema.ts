@@ -1,6 +1,7 @@
 import type { RichFields } from "@/lib/rich-fields";
 import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
+import type { PaymentPlans } from "@/lib/payment-plans";
 import type { TourHotel } from "@/lib/tour-hotels";
 import type { BookingAddon } from "@/lib/pricing";
 import type { TourTier } from "@/lib/tour-tiers";
@@ -82,6 +83,8 @@ export const tours = mysqlTable(
     itinerary: json("itinerary").$type<ItineraryDay[]>().notNull(),
     departureCities: json("departure_cities").$type<Array<{ name: string }>>(),
     addons: json("addons").$type<TourAddon[]>(),
+    /** Deposit options and pay-in-full discount. Null = full payment only. */
+    paymentPlans: json("payment_plans").$type<PaymentPlans>(),
     hotels: json("hotels").$type<TourHotel[]>(),
     /** Optional portrait cover shown on phones instead of the main cover. */
     mobileImage: varchar("mobile_image", { length: 1000 }),

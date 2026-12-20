@@ -8,9 +8,11 @@ import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discou
 import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pricing";
 import { resolveTourCities } from "@/lib/tour-cities";
 import type { SessionUser } from "@/lib/user-auth";
+import { normalizePaymentPlans, payNowFor, planLabel, resolvePlan } from "@/lib/payment-plans";
 import { earliestPrivateDate, leadDays, resolveTiers } from "@/lib/tour-tiers";
 
-export type BookingPlan = "25" | "50" | "full";
+/** "full" or a deposit percentage allowed by the tour (e.g. "25"). */
+export type BookingPlan = string;
 
 export type BookingPayload = {
   tourSlug?: string;
@@ -73,18 +75,8 @@ export function cleanField(value: unknown, max = 500) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-export function paymentSchedule(total: number, rawPlan?: unknown) {
-  const plan: BookingPlan = rawPlan === "full" || rawPlan === "50" ? rawPlan : "25";
-  const due = Math.round(total * 0.25);
-  const half = Math.round(total * 0.5);
-  const fullPayment = Math.round(total * 0.98);
-  const payNow = plan === "full" ? fullPayment : plan === "50" ? half : due;
-  return { plan, due, half, fullPayment, payNow: Math.max(0, payNow) };
-}
-
-export function planLabel(plan: string | null | undefined) {
-  return plan === "full" ? "Full payment" : plan === "50" ? "50% deposit" : plan === "emi" ? "EMI" : "25% deposit";
-}
+/** Re-exported so API routes and mails keep one import for booking helpers. */
+export { planLabel };
 
 export async function prepareBooking(
   db: AppDb,
@@ -127,6 +119,7 @@ export async function prepareBooking(
         price: tours.price,
         childPrice: tours.childPrice,
         addons: tours.addons,
+        paymentPlans: tours.paymentPlans,
         departureCities: tours.departureCities,
         bookingCutoffDays: tours.bookingCutoffDays,
         tourType: tours.tourType,
@@ -242,7 +235,9 @@ export async function prepareBooking(
     });
     const total = Math.max(0, quote.total);
     const discount = quote.discount;
-    const schedule = paymentSchedule(total, payload.plan);
+    // Only plans this tour offers are accepted; anything else is charged in full.
+    const plans = normalizePaymentPlans(tour.paymentPlans);
+    const plan = resolvePlan(payload.plan, plans, total, travellers);
 
     return {
       ok: true,
@@ -267,8 +262,8 @@ export async function prepareBooking(
         discountCode: discount?.rule.code ?? null,
         discountAmount: discount?.amount ?? 0,
         total,
-        plan: schedule.plan,
-        payNow: schedule.payNow,
+        plan,
+        payNow: payNowFor(total, plan, plans, travellers),
         tier,
       },
     };

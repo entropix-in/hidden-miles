@@ -5,6 +5,7 @@ import { loadAutomaticDiscounts, loadDepartures, loadTour } from "@/lib/content"
 import { resolveTourCities } from "@/lib/tour-cities";
 import { requireUser } from "@/lib/user-auth";
 import { earliestPrivateDate, isPrivateTour, leadDays, resolveTiers } from "@/lib/tour-tiers";
+import { normalizePaymentPlans } from "@/lib/payment-plans";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ export default async function BookTourPage({
       departures={departures}
       sampleDates={!hasHidden}
       addons={tour.addons ?? []}
+      paymentPlans={normalizePaymentPlans(tour.paymentPlans)}
       automaticDiscounts={automaticDiscounts}
       cities={resolveTourCities(tour.departureCities)}
       initialDate={readParam("date")}

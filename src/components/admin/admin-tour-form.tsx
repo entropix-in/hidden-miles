@@ -21,6 +21,7 @@ import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
 import { AdminTourAddons } from "./admin-tour-addons";
+import { AdminTourPayments } from "./admin-tour-payments";
 import type { LibraryHotel } from "@/lib/tour-hotels";
 import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
@@ -298,6 +299,8 @@ export function AdminTourForm({
       />
 
       <AdminTourAddons initial={tour?.addons} />
+
+      <AdminTourPayments initial={tour?.paymentPlans} />
 
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">

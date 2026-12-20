@@ -567,8 +567,7 @@ function PricingPages({ tour }: { tour: PdfTour }) {
       ) : null}
 
       <SubHeading>How payment works</SubHeading>
-      <Bullet>Reserve with 25% or 50% of the tour price, or pay in full and save 2%.</Bullet>
-      <Bullet>The balance is due 30 days before you travel.</Bullet>
+      {tour.payment.map((line) => <Bullet key={line}>{line}</Bullet>)}
       <Bullet>Pay online by UPI, card or net banking.</Bullet>
       {tour.contact ? <Bullet>{`Questions? Talk to our travel expert: call ${tour.contact.phone} or WhatsApp +${tour.contact.whatsapp}.`}</Bullet> : null}
     </FlowPage>

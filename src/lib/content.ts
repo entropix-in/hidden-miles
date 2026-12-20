@@ -50,6 +50,7 @@ import { testimonials as staticTestimonials } from "@/data/site";
 import type { Testimonial } from "@/data/site";
 import { tours as staticTours } from "@/data/tours";
 import type { Tour } from "@/data/tours";
+import { normalizePaymentPlans } from "@/lib/payment-plans";
 
 export type AdminResult<T> = {
   data: T[];
@@ -92,6 +93,7 @@ function mapTour(row: TourRow): AdminTour {
     itinerary: row.itinerary,
     departureCities: row.departureCities ?? undefined,
     addons: row.addons ?? [],
+    paymentPlans: normalizePaymentPlans(row.paymentPlans),
     hotels: row.hotels ?? [],
     gallery: row.gallery ?? [],
     mobileImage: row.mobileImage || undefined,

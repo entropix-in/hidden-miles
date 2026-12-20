@@ -11,6 +11,7 @@ import { loadAdminBooking, loadAdminDepartures, loadAdminTours, loadBookingNotes
 import { AdminBookingNotes } from "@/components/admin/admin-booking-notes";
 import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { formatINR } from "@/lib/utils";
+import { planLabel } from "@/lib/payment-plans";
 
 const receivedDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -83,7 +84,7 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
                     <dd>
                       {formatINR(booking.paidAmount)}
                       {booking.paymentPlan
-                        ? ` · ${({ "25": "25% deposit", "50": "50% deposit", full: "Full payment", emi: "6-month EMI" } as Record<string, string>)[booking.paymentPlan] ?? booking.paymentPlan}`
+                        ? ` · ${booking.paymentPlan === "emi" ? "6-month EMI" : planLabel(booking.paymentPlan)}`
                         : ""}
                     </dd>
                   </div>

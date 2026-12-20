@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Dialog } from "@base-ui/react/dialog";
+import { Popover } from "@base-ui/react/popover";
 import {
   CalendarDays,
   ChevronDown,
@@ -12,7 +12,6 @@ import {
   Phone,
   Plus,
   ShieldCheck,
-  X,
 } from "lucide-react";
 import type { TourDeparture } from "@/lib/types";
 import { fallbackDepartures } from "@/lib/tour-departures";
@@ -22,6 +21,7 @@ import { useScrollingSticky } from "@/lib/use-scrolling-sticky";
 import type { TourCity } from "@/lib/tour-cities";
 import { Select } from "@/components/ui/select";
 import { DepartureCalendar } from "@/components/site/departure-calendar";
+import { paymentPlansShort, type PaymentPlans } from "@/lib/payment-plans";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -58,7 +58,10 @@ export function BookingCard({
   selectedTier,
   minDate,
   contact,
+  paymentPlans,
 }: {
+  /** The tour's deposit options, for the reassurance line. */
+  paymentPlans: PaymentPlans;
   tourType?: "group" | "private";
   /** Private tours: every bookable category. */
   tiers?: BookingCardTier[];
@@ -182,11 +185,9 @@ export function BookingCard({
           </p>
         </>
       ) : selected ? (
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
+        <Popover.Root open={pickerOpen} onOpenChange={setPickerOpen}>
+        <Popover.Trigger
           aria-labelledby="departure-date-label departure-date-value"
-          aria-haspopup="dialog"
           className="field mt-3 flex cursor-pointer items-center gap-3 text-left hover:border-navy-300"
         >
           <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-stone-500" />
@@ -203,37 +204,21 @@ export function BookingCard({
           >
             {selected.bookable || selected.availability === "soldout" ? seatLabel(selected.seatsLeft) : selected.availabilityLabel}
           </span>
-          <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-500" />
-        </button>
-      ) : (
-        <p className="mt-3 rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-stone-600">
-          New dates are being finalised. Ask us for the next departure.
-        </p>
-      )}
-
-      {isPrivate ? null : <Dialog.Root open={pickerOpen} onOpenChange={setPickerOpen}>
-        <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-[80] bg-ink/45 backdrop-blur-[2px]" />
-          <Dialog.Popup className="fixed left-1/2 top-1/2 z-[81] max-h-[85dvh] w-[min(94vw,560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_40px_80px_-40px_rgba(11,39,53,0.55)] sm:p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <Dialog.Title className="type-title text-ink">
-                  Choose a departure
-                </Dialog.Title>
-                <Dialog.Description className="mt-1 text-[13px] font-medium text-stone-500">
-                  {allDates.length} departure
-                  {allDates.length === 1 ? "" : "s"} · prices per person
-                </Dialog.Description>
-              </div>
-              <Dialog.Close
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-sand-300 bg-paper text-ink transition hover:border-navy-300 hover:bg-sand-100"
-                aria-label="Close date picker"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </Dialog.Close>
-            </div>
-
-            <div className="mt-4">
+          <ChevronDown aria-hidden="true" className={cn("h-4 w-4 shrink-0 text-stone-500 transition duration-200", pickerOpen && "rotate-180")} />
+        </Popover.Trigger>
+        <Popover.Portal>
+          {/* Always below the field and never flipped, so changing month only grows or shrinks the bottom edge. */}
+          <Popover.Positioner
+            side="bottom"
+            align="start"
+            sideOffset={8}
+            collisionAvoidance={{ side: "none", align: "shift", fallbackAxisSide: "none" }}
+            className="z-[60]"
+          >
+            <Popover.Popup
+              aria-label="Choose a departure"
+              className="max-h-[var(--available-height)] w-[max(var(--anchor-width),340px)] max-w-[calc(100vw-24px)] overflow-y-auto overscroll-contain rounded-2xl border border-stone-200 bg-white p-4 shadow-[0_24px_64px_-24px_rgba(11,39,53,0.35)] ring-1 ring-black/5 outline-none"
+            >
               <DepartureCalendar
                 dates={allDates}
                 selectedId={selectedId}
@@ -243,10 +228,16 @@ export function BookingCard({
                 }}
                 offerIds={new Set(offerDepartureIds)}
               />
-            </div>
-          </Dialog.Popup>
-        </Dialog.Portal>
-      </Dialog.Root>}
+            </Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+        </Popover.Root>
+      ) : (
+        <p className="mt-3 rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-stone-600">
+          New dates are being finalised. Ask us for the next departure.
+        </p>
+      )}
+
 
       <div className="mt-6">
         <label
@@ -373,7 +364,7 @@ export function BookingCard({
       <div className="mt-4 space-y-2">
         {[
           isPrivate ? "Just your group, on the day you choose" : "Free date change up to 30 days before",
-          "Pay 25%, 50% or in full today",
+          paymentPlansShort(paymentPlans),
           "Secure payment · UPI, cards, net banking",
         ].map((point) => (
           <p

@@ -6,26 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
-  Briefcase,
-  Camera,
-  Compass,
-  Handshake,
   MessageCircle,
-  MessageSquareQuote,
-  Presentation,
-  UserPlus,
-  Car,
-  Gem,
-  Globe,
-  Heart,
-  Landmark,
-  MapPinned,
-  Mountain,
-  Plane,
-  Sparkles,
-  UsersRound,
   WandSparkles,
-  type LucideIcon,
   ChevronDown,
   Menu,
   Phone,
@@ -34,7 +16,9 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/site/logo";
-import { navLinks, site, type NavLink } from "@/data/site";
+import { site } from "@/data/site";
+import { defaultNavMenu, type NavMenu, type NavMenuItem } from "@/lib/nav-menu";
+import { NavIconView } from "@/components/site/nav-icon";
 import type { Destination } from "@/data/destinations";
 import { cn, imageUrl } from "@/lib/utils";
 
@@ -53,7 +37,9 @@ export function SiteHeader({
   destinations,
   tourCounts = {},
   user = null,
+  menu = defaultNavMenu,
 }: {
+  menu?: NavMenu;
   destinations: Destination[];
   tourCounts?: Record<string, number>;
   user?: { name: string; email: string } | null;
@@ -176,30 +162,45 @@ export function SiteHeader({
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const groups = destinationGroups(destinations);
-  const featured = destinations.find((item) => item.slug === "kashmir") ?? destinations[0];
+  const featured =
+    destinations.find((item) => item.slug === menu.destinations.featuredSlug) ??
+    destinations.find((item) => item.slug === "kashmir") ??
+    destinations[0];
   const previewDestination =
     (previewSlug &&
       destinations.find((destination) => destination.slug === previewSlug)) ||
     featured;
+  const perRegion = menu.destinations.perRegion;
 
-  const navItems: NavLink[] = [
-    ...["Tours", "Destinations", "Business", "More"]
-      .map((label) => navLinks.find((link) => link.label === label))
-      .filter((link): link is NavLink => Boolean(link)),
-  ].map((link) =>
-      link.label === "Destinations"
-        ? {
-            ...link,
-            children: groups.flatMap((group) =>
-              group.items.map((destination) => ({
-                label: destination.name,
-                href: `/destinations/${destination.slug}`,
-                group: group.label,
-              })),
-            ),
-          }
-        : link,
-    );
+  type NavEntry = {
+    key: "tours" | "destinations" | "business" | "more";
+    label: string;
+    href: string;
+    children: Array<Pick<NavMenuItem, "label" | "href"> & Partial<NavMenuItem>>;
+  };
+  const navItems: NavEntry[] = [
+    {
+      key: "tours",
+      label: menu.tours.label,
+      href: menu.tours.href,
+      children: menu.tours.columns.flatMap((column) => column.items),
+    },
+    {
+      key: "destinations",
+      label: menu.destinations.label,
+      href: menu.destinations.href,
+      children: groups.flatMap((group) =>
+        group.items.map((destination) => ({
+          label: destination.name,
+          href: `/destinations/${destination.slug}`,
+        })),
+      ),
+    },
+    { key: "business", ...menu.business, children: menu.business.items },
+    { key: "more", ...menu.more, children: menu.more.items },
+  ];
+  const tourColumns = menu.tours.columns;
+  const tourCta = menu.tours.cta.show ? menu.tours.cta : null;
 
   function submitSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -265,25 +266,21 @@ export function SiteHeader({
             {navItems.map((link) => {
               const hasChildren = Boolean(link.children?.length);
               const active =
-                link.label === "More"
-                  ? Boolean(
-                      link.children?.some((child) => isActive(child.href)),
-                    )
-                  : link.label === "Tours"
+                link.key === "more"
+                  ? link.children.some((child) => isActive(child.href))
+                  : link.key === "tours"
                     ? isActive("/tours") || isActive("/speciality-tours")
-                    : link.label === "Private Tours"
-                      ? false
-                      : isActive(link.href);
-              const menuOpen = hasChildren && desktopMenu === link.label;
+                    : isActive(link.href);
+              const menuOpen = hasChildren && desktopMenu === link.key;
               const panelState = menuOpen
                 ? "visible translate-y-0 opacity-100 duration-200"
                 : "pointer-events-none invisible -translate-y-1 opacity-0 duration-150";
 
               return (
                 <div
-                  key={link.label}
+                  key={link.key}
                   className="relative flex items-center"
-                  onMouseEnter={hasChildren ? () => openMenu(link.label) : undefined}
+                  onMouseEnter={hasChildren ? () => openMenu(link.key) : undefined}
                   onMouseLeave={hasChildren ? scheduleClose : undefined}
                   onBlur={
                     hasChildren
@@ -297,7 +294,7 @@ export function SiteHeader({
                 >
                   <Link
                     href={link.href}
-                    data-menu-trigger={hasChildren ? link.label : undefined}
+                    data-menu-trigger={hasChildren ? link.key : undefined}
                     aria-haspopup={hasChildren ? "true" : undefined}
                     aria-expanded={hasChildren ? menuOpen : undefined}
                     onClick={hasChildren ? closeMenu : undefined}
@@ -306,7 +303,7 @@ export function SiteHeader({
                         ? (event) => {
                             if (event.key !== "ArrowDown") return;
                             event.preventDefault();
-                            openMenu(link.label);
+                            openMenu(link.key);
                             requestAnimationFrame(() => {
                               event.currentTarget.parentElement
                                 ?.querySelector<HTMLElement>("[data-menu-panel] a")
@@ -330,46 +327,27 @@ export function SiteHeader({
                     </span>
                   </Link>
 
-                  {link.label === "Tours" ? (
+                  {link.key === "tours" ? (
                     <div
                       data-menu-panel
                       onClick={closeOnLinkClick}
                       className={cn(
-                        "fixed left-1/2 top-full w-[min(1040px,calc(100vw-40px))] -translate-x-1/2 pt-1.5 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                        "fixed left-1/2 top-full -translate-x-1/2 pt-1.5 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                        tourColumns.length > 2 ? "w-[min(1040px,calc(100vw-40px))]" : tourColumns.length === 2 ? "w-[min(720px,calc(100vw-40px))]" : "w-[380px]",
                         panelState,
                       )}
                     >
                       <div className="rounded-[20px] border border-sand-300 bg-paper p-3 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
-                        <div className="grid grid-cols-3 gap-3">
-                          {([
-                            ["Speciality Tours", "/speciality-tours"],
-                            ["Group Tours", "/tours?type=group"],
-                            ["Private Tours", "/tours?type=private"],
-                          ] as const).map(([group, viewAllHref]) => (
-                            <div key={group} className="flex flex-col rounded-[16px] bg-sand-100 p-3">
-                              <MegaMenuHeading label={group} href={viewAllHref} />
+                        <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.max(1, tourColumns.length)}, minmax(0, 1fr))` }}>
+                          {tourColumns.map((column, index) => (
+                            <div key={column.id} className="flex flex-col rounded-[16px] bg-sand-100 p-3">
+                              <MegaMenuHeading label={column.title} href={column.href} />
                               <div className="mt-2 grid gap-0.5">
-                                {link.children
-                                  ?.filter((child) => child.group === group && child.href !== viewAllHref)
-                                  .map((child) => (
-                                    <MegaMenuItem key={child.label} item={child} />
-                                  ))}
+                                {column.items.map((child) => (
+                                  <MegaMenuItem key={child.id} item={child} />
+                                ))}
                               </div>
-                              {group === "Private Tours" ? (
-                                <Link
-                                  href="/personalised"
-                                  className="group/cta mt-auto flex items-center gap-3 rounded-[12px] bg-ink p-3 text-paper transition hover:bg-navy-900"
-                                >
-                                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-gold-400 text-ink">
-                                    <WandSparkles className="h-4 w-4" aria-hidden />
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className="block text-sm font-semibold">Personalise your tour</span>
-                                    <span className="block text-[12px] font-medium text-paper/70">Tell us your plans, we design it</span>
-                                  </span>
-                                  <ArrowRight className="h-4 w-4 shrink-0 text-gold-400 transition-transform group-hover/cta:translate-x-0.5" aria-hidden />
-                                </Link>
-                              ) : null}
+                              {tourCta && index === tourColumns.length - 1 ? <TourCta cta={tourCta} className="mt-auto" /> : null}
                             </div>
                           ))}
                         </div>
@@ -377,7 +355,7 @@ export function SiteHeader({
                     </div>
                   ) : null}
 
-                  {hasChildren && link.label !== "Destinations" && link.label !== "Tours" ? (
+                  {hasChildren && (link.key === "business" || link.key === "more") ? (
                     <div
                       data-menu-panel
                       onClick={closeOnLinkClick}
@@ -388,15 +366,15 @@ export function SiteHeader({
                     >
                       <div className="rounded-[20px] border border-sand-300 bg-paper p-3 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
                         <div className="grid gap-0.5 rounded-[16px] bg-sand-100 p-3">
-                          {link.children?.map((child) => (
-                            <MegaMenuItem key={child.label} item={child} />
+                          {link.children.map((child) => (
+                            <MegaMenuItem key={child.id ?? child.href} item={child} />
                           ))}
                         </div>
                       </div>
                     </div>
                   ) : null}
 
-                  {link.label === "Destinations" ? (
+                  {link.key === "destinations" ? (
                     // The nav bar's backdrop blur makes this fixed panel relative to the bar, so
                     // top-full is the bar's bottom edge, the same edge the small dropdowns hang from.
                     <div
@@ -419,7 +397,7 @@ export function SiteHeader({
                               viewAllLabel={`All ${group.label} destinations`}
                             />
                             <div className="mt-2 grid gap-0.5">
-                              {group.items.slice(0, 7).map((destination) => {
+                              {group.items.slice(0, perRegion).map((destination) => {
                                 const count = tourCounts[destination.slug] ?? 0;
                                 const active = previewDestination?.slug === destination.slug;
                                 return (
@@ -645,25 +623,17 @@ export function SiteHeader({
             </Link>
 
             {navItems.map((section) => {
-              const isOpen = openGroup === section.label;
-              const panelId = `mobile-menu-${section.label.toLowerCase()}`;
-              const sectionGroups =
-                section.label === "Tours"
-                  ? ([
-                      ["Group Tours", "/tours?type=group"],
-                      ["Private Tours", "/tours?type=private"],
-                      ["Speciality Tours", "/speciality-tours"],
-                    ] as const)
-                  : null;
+              const isOpen = openGroup === section.key;
+              const panelId = `mobile-menu-${section.key}`;
 
               return (
                 <div
-                  key={section.label}
+                  key={section.key}
                   className={cn("rounded-[16px] transition-colors", isOpen && "bg-sand-100")}
                 >
                   <button
                     type="button"
-                    onClick={() => setOpenGroup(isOpen ? null : section.label)}
+                    onClick={() => setOpenGroup(isOpen ? null : section.key)}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     className={cn(
@@ -686,18 +656,16 @@ export function SiteHeader({
                         if ((event.target as HTMLElement).closest("a")) setMobileOpen(false);
                       }}
                     >
-                      {sectionGroups
-                        ? sectionGroups.map(([group, href]) => (
-                            <div key={group}>
-                              <MegaMenuHeading label={group} href={href} />
+                      {section.key === "tours"
+                        ? tourColumns.map((column) => (
+                            <div key={column.id}>
+                              <MegaMenuHeading label={column.title} href={column.href} />
                               <div className="mt-1 grid gap-0.5">
-                                {section.children
-                                  ?.filter((child) => child.group === group && child.href !== href)
-                                  .map((child) => <MegaMenuItem key={child.label} item={child} />)}
+                                {column.items.map((child) => <MegaMenuItem key={child.id} item={child} />)}
                               </div>
                             </div>
                           ))
-                        : section.label === "Destinations"
+                        : section.key === "destinations"
                           ? groups.map((group) => (
                               <div key={group.label}>
                                 <MegaMenuHeading
@@ -706,7 +674,7 @@ export function SiteHeader({
                                   viewAllLabel={`All ${group.label} destinations`}
                                 />
                                 <div className="mt-1 grid grid-cols-2 gap-1">
-                                  {group.items.slice(0, 8).map((destination) => (
+                                  {group.items.slice(0, perRegion).map((destination) => (
                                     <Link
                                       key={destination.slug}
                                       href={`/destinations/${destination.slug}`}
@@ -729,8 +697,8 @@ export function SiteHeader({
                             ))
                           : (
                               <div className="grid gap-0.5">
-                                {section.children?.map((child) => (
-                                  <MegaMenuItem key={child.label} item={child} />
+                                {section.children.map((child) => (
+                                  <MegaMenuItem key={child.id ?? child.href} item={child} />
                                 ))}
                               </div>
                             )}
@@ -740,20 +708,11 @@ export function SiteHeader({
               );
             })}
 
-            <Link
-              href="/personalised"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2 flex items-center gap-3 rounded-[14px] bg-ink p-3 text-paper"
-            >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-gold-400 text-ink">
-                <WandSparkles className="h-4 w-4" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold">Personalise your tour</span>
-                <span className="block text-[12px] font-medium text-paper/70">Tell us your plans, we design it</span>
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-gold-400" aria-hidden />
-            </Link>
+            {tourCta ? (
+              <div className="mt-2" onClick={() => setMobileOpen(false)}>
+                <TourCta cta={tourCta} />
+              </div>
+            ) : null}
           </nav>
 
           <div className="sticky bottom-0 mt-auto border-t border-sand-300 bg-paper/95 px-5 py-3 backdrop-blur">
@@ -813,6 +772,7 @@ function MegaMenuHeading({
   href: string;
   viewAllLabel?: string;
 }) {
+  if (!href) return <span className="block px-2 py-1.5 type-label text-gold-600">{label}</span>;
   return (
     <Link
       href={href}
@@ -828,36 +788,14 @@ function MegaMenuHeading({
   );
 }
 
-const megaMenuIcons: Record<string, LucideIcon> = {
-  "/speciality-tours/honeymoon": Heart,
-  "/speciality-tours/spiritual": Landmark,
-  "/speciality-tours/family": UsersRound,
-  "/speciality-tours/adventure": Mountain,
-  "/speciality-tours/luxury": Gem,
-  "/tours?type=group&region=India": MapPinned,
-  "/tours?type=group&region=International": Globe,
-  "/tours?experience=women": Sparkles,
-  "/tours?type=private&region=India": Car,
-  "/tours?type=private&region=International": Plane,
-  "/corporate": Briefcase,
-  "/mice": Presentation,
-  "/b2b-partnerships": Handshake,
-  "/travel-agent-registration": UserPlus,
-  "/experiences": Camera,
-  "/about": Compass,
-  "/testimonials": MessageSquareQuote,
-  "/contact": Phone,
-};
-
-function MegaMenuItem({ item }: { item: { label: string; href: string; description?: string } }) {
-  const Icon = megaMenuIcons[item.href] ?? MapPinned;
+function MegaMenuItem({ item }: { item: Pick<NavMenuItem, "label" | "href"> & Partial<NavMenuItem> }) {
   return (
     <Link
       href={item.href}
       className="group/item flex items-center gap-3 rounded-[12px] p-2 transition hover:bg-paper hover:shadow-[0_4px_14px_-6px_rgba(11,39,53,0.18)]"
     >
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-paper text-gold-600 ring-1 ring-sand-200 transition group-hover/item:bg-ink group-hover/item:text-gold-400 group-hover/item:ring-ink">
-        <Icon className="h-4 w-4" aria-hidden />
+        <NavIconView icon={item.icon ?? "mapPinned"} className="h-4 w-4" />
       </span>
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-ink">{item.label}</span>
@@ -865,6 +803,24 @@ function MegaMenuItem({ item }: { item: { label: string; href: string; descripti
           <span className="block truncate text-[12px] font-medium text-stone-500">{item.description}</span>
         ) : null}
       </span>
+    </Link>
+  );
+}
+
+function TourCta({ cta, className }: { cta: NavMenu["tours"]["cta"]; className?: string }) {
+  return (
+    <Link
+      href={cta.href}
+      className={cn("group/cta flex items-center gap-3 rounded-[12px] bg-ink p-3 text-paper transition hover:bg-navy-900", className)}
+    >
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-gold-400 text-ink">
+        <WandSparkles className="h-4 w-4" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">{cta.label}</span>
+        {cta.description ? <span className="block text-[12px] font-medium text-paper/70">{cta.description}</span> : null}
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-gold-400 transition-transform group-hover/cta:translate-x-0.5" aria-hidden />
     </Link>
   );
 }
