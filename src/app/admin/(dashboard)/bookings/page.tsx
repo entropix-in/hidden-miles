@@ -5,6 +5,7 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminBookingSortButton } from "@/components/admin/admin-booking-sort-button";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminBookingStatus } from "@/components/admin/admin-booking-status";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminPackagePicker } from "@/components/admin/admin-package-picker";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
@@ -60,9 +61,12 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
   if (query) filters.set("q", query);
   if (status) filters.set("status", status);
   if (sort !== "received-desc") filters.set("sort", sort);
-  const hasFilters = Boolean(selected || departure || query || status);
+  const hasFilters = Boolean(selected || departure || query);
+  const filterCount = [selected, departure, query].filter(Boolean).length;
+  const showFilters = params.filters === "open";
+  if (showFilters) filters.set("filters", "open");
 
-  function filterHref(change: { status?: string; departure?: string; page?: string; sort?: string } = {}) {
+  function filterHref(change: { filters?: string; status?: string; departure?: string; page?: string; sort?: string } = {}) {
     const next = new URLSearchParams(filters);
     for (const [key, value] of Object.entries(change)) {
       if (value) next.set(key, value);
@@ -84,35 +88,12 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
       ) : (
         <>
           {(bookingsResult.status.error || departuresResult.status.error) && <AdminNotice error={bookingsResult.status.error ?? departuresResult.status.error} />}
-          <search className="admin-filter-panel">
-            <form method="get" action="/admin/bookings" key={filters.toString()}>
-              {status && <input type="hidden" name="status" value={status} />}
-              {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
-              <div className="admin-list-filters admin-booking-filters">
-                <label><span className="field-label">Search requests</span>
-                  <span className="admin-search-field"><Search size={16} aria-hidden />
-                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
-                  </span>
-                </label>
-                <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="All packages" />
-                <div className="flex flex-wrap items-center gap-2">
-                  <button className="btn-outline" type="submit">Apply filters</button>
-                  {hasFilters && <Link className="admin-text-action" href="/admin/bookings">Clear</Link>}
-                </div>
-              </div>
-              {departure && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="departure" value={departure._id} />
-                  <span>Departure on {dateFormatter.format(new Date(`${departure.startDate}T00:00:00Z`))}</span>
-                  <Link className="admin-text-action" href={filterHref({ departure: "" })}>Clear date</Link>
-                </div>
-              )}
-            </form>
-          </search>
 
           <section className="admin-data-panel" aria-labelledby="booking-list-title">
             <header className="admin-data-header">
               <h2 id="booking-list-title">Requests <span className="admin-count">{filtered.length}</span></h2>
+              <div className="flex flex-wrap items-center gap-3">
+              <AdminFilterToggle key={String(showFilters)} controls="booking-filters" initialOpen={showFilters} count={filterCount} />
               <nav aria-label="Request status" className="admin-view-options">
                 <Link href={filterHref({ status: "" })} aria-current={!status ? "page" : undefined}>All <span>{matched.length}</span></Link>
                 {Object.entries(bookingStatusLabels).map(([value, label]) =>
@@ -120,7 +101,35 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                     {label} <span>{matched.filter((item) => item.status === value).length}</span>
                   </Link>)}
               </nav>
+              </div>
             </header>
+            <div id="booking-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
+            <search className="admin-filter-panel">
+              <form method="get" action="/admin/bookings" key={filters.toString()}>
+                                {status && <input type="hidden" name="status" value={status} />}
+                {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
+                <div className="admin-list-filters admin-booking-filters">
+                  <label><span className="field-label">Search requests</span>
+                    <span className="admin-search-field"><Search size={16} aria-hidden />
+                      <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
+                    </span>
+                  </label>
+                  <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="All packages" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button className="btn-outline" type="submit">Apply filters</button>
+                    {hasFilters && <Link className="admin-text-action" href={status ? `/admin/bookings?status=${status}` : "/admin/bookings"}>Clear</Link>}
+                  </div>
+                </div>
+                {departure && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="departure" value={departure._id} />
+                    <span>Departure on {dateFormatter.format(new Date(`${departure.startDate}T00:00:00Z`))}</span>
+                    <Link className="admin-text-action" href={filterHref({ departure: "" })}>Clear date</Link>
+                  </div>
+                )}
+              </form>
+            </search>
+            </div>
             {filtered.length > 0 && (
               <form method="get" action="/admin/bookings" className="admin-departure-mobile-sort" key={sort}>
                 {[...filters].filter(([key]) => key !== "sort").map(([key, value]) =>
