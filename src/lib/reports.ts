@@ -18,14 +18,14 @@ export const reportRangeOptions = [
 export type ReportRangeValue = (typeof reportRangeOptions)[number]["value"];
 
 export const reportDirectory = [
-  { id: "sales-report", name: "Sales Report" },
-  { id: "payments-report", name: "Payments Report" },
-  { id: "packages-report", name: "Package Performance Report" },
-  { id: "destinations-report", name: "Destination Performance Report" },
-  { id: "enquiries-report", name: "Enquiry Report" },
-  { id: "discounts-report", name: "Discount Usage Report" },
-  { id: "origins-report", name: "Traveller Origin Report" },
-  { id: "departures-report", name: "Departure Occupancy Report" },
+  { id: "sales-report", summary: "Monthly confirmed bookings, travellers and revenue.", name: "Sales Report" },
+  { id: "payments-report", summary: "Razorpay collections by method and status, net of refunds.", name: "Payments Report" },
+  { id: "packages-report", summary: "Tours ranked by confirmed revenue and bookings.", name: "Package Performance Report" },
+  { id: "destinations-report", summary: "Confirmed sales grouped by destination.", name: "Destination Performance Report" },
+  { id: "enquiries-report", summary: "Enquiry volume, sources and pipeline status.", name: "Enquiry Report" },
+  { id: "discounts-report", summary: "Savings given through discount codes and offers.", name: "Discount Usage Report" },
+  { id: "origins-report", summary: "Where guests are travelling from.", name: "Traveller Origin Report" },
+  { id: "departures-report", summary: "Upcoming departures with capacity and seats remaining.", name: "Departure Occupancy Report" },
 ] as const;
 
 export type ReportId = (typeof reportDirectory)[number]["id"];
@@ -397,7 +397,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "sales-report",
       number: 1,
       name: "Sales Report",
-      detail: `Monthly confirmed bookings and revenue · ${range.label.toLowerCase()}`,
+      detail: `Monthly confirmed bookings and revenue, ${range.label.toLowerCase()}`,
       tables: [{
         key: "sales-report",
         columns: [
@@ -414,7 +414,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "payments-report",
       number: 2,
       name: "Payments Report",
-      detail: `Razorpay collections, methods and statuses · ${range.label.toLowerCase()}`,
+      detail: `Razorpay collections, methods and statuses, ${range.label.toLowerCase()}`,
       tables: [
         {
           key: "payments-report-methods",
@@ -443,7 +443,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "packages-report",
       number: 3,
       name: "Package Performance Report",
-      detail: `Packages ranked by confirmed revenue · ${range.label.toLowerCase()}`,
+      detail: `Packages ranked by confirmed revenue, ${range.label.toLowerCase()}`,
       tables: [{
         key: "packages-report",
         columns: [
@@ -461,7 +461,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "destinations-report",
       number: 4,
       name: "Destination Performance Report",
-      detail: `Confirmed sales grouped by destination · ${range.label.toLowerCase()}`,
+      detail: `Confirmed sales grouped by destination, ${range.label.toLowerCase()}`,
       tables: [{
         key: "destinations-report",
         columns: [
@@ -479,7 +479,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "enquiries-report",
       number: 5,
       name: "Enquiry Report",
-      detail: `Enquiry pipeline · ${periodEnquiries.length} total · ${range.label.toLowerCase()}`,
+      detail: `Enquiry pipeline, ${periodEnquiries.length} total, ${range.label.toLowerCase()}`,
       tables: [{
         key: "enquiries-report",
         columns: [
@@ -494,7 +494,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "discounts-report",
       number: 6,
       name: "Discount Usage Report",
-      detail: `Savings given by discount code or offer · ${range.label.toLowerCase()}`,
+      detail: `Savings given by discount code or offer, ${range.label.toLowerCase()}`,
       tables: [{
         key: "discounts-report",
         columns: [
@@ -511,7 +511,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "origins-report",
       number: 7,
       name: "Traveller Origin Report",
-      detail: `Where guests are travelling from · ${range.label.toLowerCase()}`,
+      detail: `Where guests are travelling from, ${range.label.toLowerCase()}`,
       tables: [{
         key: "origins-report",
         columns: [
