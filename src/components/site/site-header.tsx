@@ -6,6 +6,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
+  Briefcase,
+  Camera,
+  Compass,
+  Handshake,
+  MessageSquareQuote,
+  Presentation,
+  UserPlus,
   Car,
   Gem,
   Globe,
@@ -251,7 +258,7 @@ export function SiteHeader({
 
           <nav
             ref={navRef}
-            className="hidden flex-1 items-center justify-center gap-1 lg:flex"
+            className="hidden flex-1 items-stretch justify-center gap-1 self-stretch lg:flex"
             aria-label="Main"
           >
             {navItems.map((link) => {
@@ -274,7 +281,7 @@ export function SiteHeader({
               return (
                 <div
                   key={link.label}
-                  className="relative"
+                  className="relative flex items-center"
                   onMouseEnter={hasChildren ? () => openMenu(link.label) : undefined}
                   onMouseLeave={hasChildren ? scheduleClose : undefined}
                   onBlur={
@@ -327,7 +334,7 @@ export function SiteHeader({
                       data-menu-panel
                       onClick={closeOnLinkClick}
                       className={cn(
-                        "fixed left-1/2 top-[50px] w-[min(1040px,calc(100vw-40px))] -translate-x-1/2 pt-3 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                        "fixed left-1/2 top-full w-[min(1040px,calc(100vw-40px))] -translate-x-1/2 pt-1.5 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
                         panelState,
                       )}
                     >
@@ -374,32 +381,28 @@ export function SiteHeader({
                       data-menu-panel
                       onClick={closeOnLinkClick}
                       className={cn(
-                        "absolute left-1/2 top-full w-[260px] -translate-x-1/2 pt-3 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                        "absolute left-1/2 top-full w-[340px] -translate-x-1/2 pt-1.5 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
                         panelState,
                       )}
                     >
-                      <div className="rounded-[14px] border border-sand-300 bg-paper p-2 shadow-[0_24px_64px_-28px_rgba(11,39,53,0.3)]">
-                        {link.children?.map((child) => (
-                          <Link
-                            key={child.label}
-                            href={child.href}
-                            className="block rounded-[10px] px-3 py-2 text-sm font-semibold text-ink transition hover:bg-sand-100"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
+                      <div className="rounded-[20px] border border-sand-300 bg-paper p-3 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
+                        <div className="grid gap-0.5 rounded-[16px] bg-sand-100 p-3">
+                          {link.children?.map((child) => (
+                            <MegaMenuItem key={child.label} item={child} />
+                          ))}
+                        </div>
                       </div>
                     </div>
                   ) : null}
 
                   {link.label === "Destinations" ? (
-                    // The nav bar's backdrop blur makes this fixed panel relative to the bar,
-                    // so top-[50px] + pt-3 lines its panel up with the small nav dropdowns.
+                    // The nav bar's backdrop blur makes this fixed panel relative to the bar, so
+                    // top-full is the bar's bottom edge, the same edge the small dropdowns hang from.
                     <div
                       data-menu-panel
                       onClick={closeOnLinkClick}
                       className={cn(
-                        "fixed left-1/2 top-[50px] w-[min(1040px,calc(100vw-40px))] -translate-x-1/2 pt-3 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+                        "fixed left-1/2 top-full w-[min(1040px,calc(100vw-40px))] -translate-x-1/2 pt-1.5 transition-[opacity,translate,visibility] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
                         panelState,
                       )}
                     >
@@ -787,6 +790,14 @@ const megaMenuIcons: Record<string, LucideIcon> = {
   "/tours?experience=women": Sparkles,
   "/tours?type=private&region=India": Car,
   "/tours?type=private&region=International": Plane,
+  "/corporate": Briefcase,
+  "/mice": Presentation,
+  "/b2b-partnerships": Handshake,
+  "/travel-agent-registration": UserPlus,
+  "/experiences": Camera,
+  "/about": Compass,
+  "/testimonials": MessageSquareQuote,
+  "/contact": Phone,
 };
 
 function MegaMenuItem({ item }: { item: { label: string; href: string; description?: string } }) {
