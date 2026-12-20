@@ -2004,3 +2004,12 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 /* Fieldsets default to min-content width, which pushed the icon grid past the popover. */
 .admin-editor-popover fieldset { min-inline-size: 0; }
 .admin-editor-popover { overflow-x: hidden; }
+
+/* Private tour detail: one card per category. */
+.admin-tour-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; padding: 0 1rem 1rem; }
+.admin-tour-tiers li { border: 1px solid var(--studio-rule); border-radius: 12px; padding: 0.875rem 1rem; }
+.admin-tour-tiers li[data-off] { background: var(--studio-inset); color: var(--studio-muted); }
+.admin-tour-tier-name { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 500; }
+.admin-tour-tier-name > span[aria-hidden] { width: 0.5rem; height: 0.5rem; border-radius: 999px; }
+.admin-tour-tiers strong { display: block; margin-top: 0.375rem; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--studio-text); }
+.admin-tour-tiers p { margin-top: 0.125rem; color: var(--studio-muted); font-size: 0.8125rem; }

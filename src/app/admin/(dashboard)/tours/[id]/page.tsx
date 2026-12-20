@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink, Inbox, Package, Pencil } from "lucide-react";
 import { AdminTourSchedule } from "@/components/admin/admin-tour-schedule";
+import { AdminTripCalendar } from "@/components/admin/admin-trip-calendar";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
 import { departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
@@ -12,6 +13,7 @@ import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { formatINR, imageUrl } from "@/lib/utils";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge, AdminTourStatusControls } from "@/components/admin/admin-tour-status";
+import { isPrivateTour, leadDays, resolveTiers, tierLabels, tierKeys, isTierKey } from "@/lib/tour-tiers";
 
 const requestsPageSize = 10;
 
@@ -52,6 +54,14 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
   const requestsUrl = `/admin/bookings?tour=${encodeURIComponent(tour.slug)}`;
   const status = departuresResult.status.error ?? bookingsResult.status.error;
 
+  // Private tours run on any day in Standard / Deluxe / Premium, so they show categories and trips, not departures.
+  const isPrivate = isPrivateTour(tour);
+  const tiers = resolveTiers(tour);
+  const fromPrice = Math.min(...tiers.map((tier) => tier.price));
+  const trips = bookings.filter((item) => item.startDate && item.startDate >= today && item.status !== "cancelled")
+    .sort((a, b) => a.startDate!.localeCompare(b.startDate!));
+  const notice = leadDays(tour);
+
   return (
     <div className="admin-departure-workspace admin-departure-detail">
       <nav aria-label="Breadcrumb">
@@ -83,26 +93,71 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
         <div className="admin-tour-hero-body">
           <div className="flex flex-wrap items-center gap-2">
             <AdminTourStatusBadge status={tour.status} />
+            <span className="admin-tour-chip" data-tone={isPrivate ? "pine" : undefined}>{isPrivate ? "Private tour" : "Group tour"}</span>
             <span className="admin-tour-chip">{tour.region}</span>
             {tour.featured && <span className="admin-tour-chip" data-tone="pine">Featured</span>}
             <span className="admin-tour-chip">{tour.nights}N / {tour.days}D</span>
           </div>
           {tour.summary && <p className="admin-tour-summary">{tour.summary}</p>}
-          <p className="admin-tour-price"><strong>{formatINR(tour.price)}</strong> per person</p>
+          <p className="admin-tour-price">{isPrivate && tiers.length > 1 ? "From " : null}<strong>{formatINR(isPrivate ? fromPrice : tour.price)}</strong> per person</p>
         </div>
       </section>
 
       <dl className="admin-tour-stats">
+        {isPrivate ? <>
+          <div><dt>Next trip</dt><dd>{trips[0] ? dateLabel(trips[0].startDate!) : "—"}</dd>
+            <p>{trips[0] ? `${trips[0].name} · ${trips[0].travellers} ${trips[0].travellers === 1 ? "guest" : "guests"}` : "Nothing booked"}</p></div>
+          <div><dt>Upcoming trips</dt><dd>{trips.length}</dd>
+            <p>{notice ? `Book ${notice} ${notice === 1 ? "day" : "days"} ahead` : "Bookable any day"}</p></div>
+        </> : <>
         <div><dt>Next departure</dt><dd>{next ? dateLabel(next.startDate) : "—"}</dd>
           <p>{next ? `${next.seatsLeft} seats left` : "Nothing scheduled"}</p></div>
         <div><dt>Open seats</dt><dd>{seatsOpen}</dd>
           <p>across {upcoming.length} upcoming {upcoming.length === 1 ? "date" : "dates"}</p></div>
+        </>}
         <div><dt>Requests</dt><dd>{bookings.length}</dd>
           <p data-tone={pending ? "gold" : undefined}>{pending ? `${pending} awaiting reply` : "All handled"}</p></div>
         <div><dt>Confirmed value</dt><dd>{formatINR(revenue)}</dd>
           <p>{confirmed.length} confirmed {confirmed.length === 1 ? "booking" : "bookings"}</p></div>
       </dl>
 
+{isPrivate ? (
+      <section className="admin-data-panel" aria-labelledby="tour-categories-title">
+        <header className="admin-data-header admin-departure-list-header">
+          <h2 id="tour-categories-title">Categories <span className="admin-count">{tiers.length}</span></h2>
+          <Link className="btn-outline" href={`${url}/edit`}><Pencil className="h-3.5 w-3.5" aria-hidden /> Edit prices</Link>
+        </header>
+        <ul className="admin-tour-tiers">
+          {tierKeys.map((key) => {
+            const tier = tiers.find((item) => item.key === key);
+            const requests = bookings.filter((item) => (isTierKey(item.tier) ? item.tier : "standard") === key).length;
+            return (
+              <li key={key} data-off={tier ? undefined : true}>
+                <span className="admin-tour-tier-name">
+                  <span aria-hidden className={tier ? "bg-emerald-500" : "bg-red-500"} />{tierLabels[key]}
+                  {tier ? null : <span className="sr-only">(off)</span>}
+                </span>
+                {tier ? <>
+                  <strong>{formatINR(tier.price)}</strong>
+                  <p>Child {formatINR(tier.childPrice ?? tier.price)} · {requests} {requests === 1 ? "request" : "requests"}</p>
+                </> : <p>Not offered</p>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      ) : null}
+      {isPrivate ? (
+      <section className="admin-data-panel" aria-labelledby="tour-trips-title">
+        <header className="admin-data-header admin-departure-list-header">
+          <h2 id="tour-trips-title">Trip calendar <span className="admin-count">{trips.length}</span></h2>
+        </header>
+        <AdminTripCalendar today={today} trips={bookings.filter((item) => item.startDate && item.status !== "cancelled")
+          .sort((a, b) => a.startDate!.localeCompare(b.startDate!))
+          .map((item) => ({ id: item._id, date: item.startDate!, name: item.name, travellers: item.travellers, amount: item.amount,
+            tier: tierLabels[isTierKey(item.tier) ? item.tier : "standard"], status: item.status, statusLabel: bookingStatusLabels[item.status] }))} />
+      </section>
+      ) : (
       <section className="admin-data-panel" aria-labelledby="tour-dates-title">
         <header className="admin-data-header admin-departure-list-header">
           <div>
@@ -120,6 +175,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
             capacity: item.capacity, seatsLeft: item.seatsLeft,
             requests: bookings.filter((booking) => booking.departureId === item._id).length }))} />
       </section>
+      )}
 
       <section className="admin-data-panel" aria-labelledby="tour-requests-title">
         <header className="admin-data-header admin-departure-list-header">
@@ -134,7 +190,8 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
             <table role="table" className="admin-data-table admin-departure-bookings">
               <thead role="rowgroup"><tr role="row">
                 <th role="columnheader" scope="col">Traveller</th>
-                <th role="columnheader" scope="col">Departure</th>
+                <th role="columnheader" scope="col">{isPrivate ? "Travel date" : "Departure"}</th>
+                {isPrivate && <th role="columnheader" scope="col">Category</th>}
                 <th role="columnheader" scope="col">Guests</th>
                 <th role="columnheader" scope="col">Amount</th>
                 <th role="columnheader" scope="col">Status</th>
@@ -150,6 +207,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
                       <td role="cell" data-mobile-label="Departure">{date ? (booking.departureId
                         ? <Link className="admin-tour-cell-link" href={`/admin/departures/${booking.departureId}`}>{dateLabel(date)}</Link>
                         : dateLabel(date)) : "Flexible"}</td>
+                      {isPrivate && <td role="cell" data-mobile-label="Category">{tierLabels[isTierKey(booking.tier) ? booking.tier : "standard"]}</td>}
                       <td role="cell" data-mobile-label="Guests">{booking.travellers}</td>
                       <td role="cell" data-mobile-label="Amount">{booking.amount ? formatINR(booking.amount) : "On request"}</td>
                       <td role="cell"><span className="admin-departure-status" data-status={booking.status}>{bookingStatusLabels[booking.status]}</span></td>
