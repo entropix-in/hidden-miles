@@ -9,6 +9,8 @@ import {
   ArrowUpDown,
   Check,
   Headset,
+  LayoutGrid,
+  List,
   Search,
   SearchX,
   SlidersHorizontal,
@@ -16,7 +18,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { TourCard } from "@/components/site/tour-card";
+import { TourCard, TourListCard } from "@/components/site/tour-card";
 import { Select } from "@/components/ui/select";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
@@ -60,6 +62,7 @@ type FilterState = {
   durationMax: number;
   sort: string;
   query: string;
+  view: "grid" | "list";
 };
 
 const legacyPriceMax: Record<string, number> = {
@@ -101,6 +104,7 @@ function readFilters(
     durationMax: clampInt(params.get("maxDays"), DAYS_FLOOR, DAYS_CEIL, DAYS_CEIL),
     sort: sortOptions.some((option) => option.value === sort) ? sort : "recommended",
     query: params.get("q") ?? "",
+    view: params.get("view") === "list" ? "list" : "grid",
   };
 }
 
@@ -111,7 +115,6 @@ function writeFilters(params: URLSearchParams, f: FilterState) {
     else params.set(key, value);
   };
   params.delete("price");
-  params.delete("view");
   set("q", f.query, !f.query.trim());
   set("destination", f.destination, !f.destination);
   set("experience", f.experience, !f.experience);
@@ -122,6 +125,7 @@ function writeFilters(params: URLSearchParams, f: FilterState) {
   set("minDays", String(f.durationMin), f.durationMin <= DAYS_FLOOR);
   set("maxDays", String(f.durationMax), f.durationMax >= DAYS_CEIL);
   set("sort", f.sort, f.sort === "recommended");
+  set("view", f.view, f.view === "grid");
   return params;
 }
 
@@ -285,6 +289,19 @@ export function ToursExplorer({
   const [sort, setSort] = useState(initial.sort);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState(initial.query);
+  const [view, setView] = useState<"grid" | "list">(initial.view);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  // Mobile always stays in the grid view; the toggle is desktop-only.
+  const activeView = isDesktop ? view : "grid";
   function setTourType(next: "all" | "group" | "private") {
     const params = new URLSearchParams(window.location.search);
     if (next === "all") params.delete("type");
@@ -310,19 +327,20 @@ export function ToursExplorer({
     setDurationMax(next.durationMax);
     setSort(next.sort);
     setQuery(next.query);
+    setView(next.view);
   }, [searchString, destinations, experiences]);
 
   // Filters -> URL: replaceState keeps it instant (no server round trip, no history spam).
   useEffect(() => {
     const params = writeFilters(new URLSearchParams(window.location.search), {
       destination, experience, region, month, priceMin, priceMax,
-      durationMin, durationMax, sort, query,
+      durationMin, durationMax, sort, query, view,
     });
     const qs = params.toString();
     if (qs === window.location.search.replace(/^\?/, "")) return;
     lastWrittenRef.current = qs;
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [destination, experience, region, month, priceMin, priceMax, durationMin, durationMax, sort, query]);
+  }, [destination, experience, region, month, priceMin, priceMax, durationMin, durationMax, sort, query, view]);
 
   const [pagination, setPagination] = useState<{
     key: string;
@@ -426,6 +444,7 @@ export function ToursExplorer({
     durationMax,
     sort,
     query,
+    view,
     tourType,
   ].join("|");
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -776,6 +795,39 @@ export function ToursExplorer({
                   </button>
                 ))}
               </div>
+
+              <div className="hidden h-10 items-center gap-1 rounded-full bg-sand-200 p-1 lg:flex" role="group" aria-label="Layout">
+                <button
+                  type="button"
+                  onClick={() => setView("grid")}
+                  aria-pressed={view === "grid"}
+                  aria-label="Grid view"
+                  title="Grid view"
+                  className={cn(
+                    "grid h-8 w-8 place-items-center rounded-full transition",
+                    view === "grid"
+                      ? "bg-ink text-paper"
+                      : "text-stone-600 hover:text-ink",
+                  )}
+                >
+                  <LayoutGrid className="h-4 w-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView("list")}
+                  aria-pressed={view === "list"}
+                  aria-label="List view"
+                  title="List view"
+                  className={cn(
+                    "grid h-8 w-8 place-items-center rounded-full transition",
+                    view === "list"
+                      ? "bg-ink text-paper"
+                      : "text-stone-600 hover:text-ink",
+                  )}
+                >
+                  <List className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -805,15 +857,26 @@ export function ToursExplorer({
             <>
               <div
                 ref={gridRef}
-                className="mt-6 grid content-start gap-6 sm:grid-cols-2"
+                className={cn(
+                  "mt-6 grid content-start gap-6",
+                  activeView === "grid" ? "sm:grid-cols-2" : "grid-cols-1",
+                )}
               >
-                {pageTours.map((tour, index) => (
-                  <TourCard
-                    key={tour.slug}
-                    tour={tour}
-                    priority={index < 2}
-                  />
-                ))}
+                {pageTours.map((tour, index) =>
+                  activeView === "grid" ? (
+                    <TourCard
+                      key={tour.slug}
+                      tour={tour}
+                      priority={index < 2}
+                    />
+                  ) : (
+                    <TourListCard
+                      key={tour.slug}
+                      tour={tour}
+                      priority={index < 2}
+                    />
+                  ),
+                )}
               </div>
             </>
           ) : (
