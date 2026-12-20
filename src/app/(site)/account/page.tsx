@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { SignOutButton } from "@/components/site/account/sign-out-button";
+import { Contours } from "@/components/site/contours";
 import { SavedToursSection } from "@/components/site/account/saved-tours-section";
 import { loadSavedTourSlugs } from "@/lib/saved-tours";
 import { VerifyEmailBanner } from "@/components/site/account/verify-email-banner";
@@ -72,16 +73,13 @@ export default async function AccountPage() {
 
   return (
     <div className="bg-sand-100">
-      <div className="on-ink bg-ink">
-        <div className="container-page py-8 md:py-12">
+      <div className="on-ink relative isolate overflow-hidden bg-ink">
+        <Contours cx={0.82} cy={0.3} count={9} color="rgba(255,255,255,0.055)" />
+        <div className="container-page relative py-8 md:py-12">
           <p className="type-label text-gold-400">My account</p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-5">
             <div>
               <h1 className="type-h1 text-paper">Hello, {firstName}.</h1>
-              <p className="type-body mt-2 max-w-xl text-navy-200">
-                Your tours, traveller details and trip updates — all in one
-                place.
-              </p>
             </div>
             <Link href="/tours" className="btn btn-primary btn-lg">
               <Compass className="h-4 w-4" />
@@ -97,7 +95,7 @@ export default async function AccountPage() {
             ].map(([label, value]) => (
               <div
                 key={label}
-                className="rounded-[14px] border border-white/10 bg-white/5 px-5 py-4"
+                className="relative rounded-[14px] border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-md"
               >
                 <p className="text-[12px] font-semibold text-navy-300">
                   {label}
