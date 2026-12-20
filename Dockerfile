@@ -25,7 +25,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY drizzle.config.ts ./
 COPY drizzle ./drizzle
 COPY tsconfig.json ./
-COPY scripts/seed.ts scripts/db-env.ts scripts/push-pages.ts ./scripts/
+COPY scripts/seed.ts scripts/db-env.ts scripts/clean-orphans.ts ./scripts/
 COPY src ./src
 RUN mkdir -p /app/storage/media && chown -R node:node /app/storage
 

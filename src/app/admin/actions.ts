@@ -23,6 +23,7 @@ import {
   experiences as experiencesTable,
   testimonials as testimonialsTable,
   tourDepartures as tourDeparturesTable,
+  savedTours as savedToursTable,
   tours as toursTable,
   libraryHotels as libraryHotelsTable,
 } from "@/db/schema";
@@ -550,13 +551,14 @@ export async function discardTourDraftAction(formData: FormData) {
 }
 
 /**
- * Delete a package. One with no bookings is removed for good. One with bookings is soft-deleted:
- * hidden from the website and admin lists, read-only, and its slug freed for reuse, so travellers
- * still see the trip in their account and admins still see it on the booking.
+ * Delete a package. Always a soft delete: the package is hidden from the website and admin lists,
+ * read-only, and its slug is freed for reuse. Departure dates nobody booked are removed with it;
+ * dates that have bookings are kept (under the renamed slug) so travellers still see the trip in
+ * their account and admins still see it on the booking. Restore brings the package back.
  */
 export async function deleteTourAction(formData: FormData) {
   await requireAdmin();
-  let soft = false;
+  let keptDates = 0;
 
   try {
     const db = requireDb();
@@ -566,26 +568,28 @@ export async function deleteTourAction(formData: FormData) {
         .where(eq(toursTable.id, numericId)).for("update");
       if (!tour) throw new Error("Package not found.");
       if (tour.deletedAt) throw new Error("This package is already deleted.");
-      const [booked] = await tx.select({ value: count() }).from(bookingsTable).where(eq(bookingsTable.tourSlug, tour.slug));
-      if (!booked?.value) {
-        await tx.delete(toursTable).where(eq(toursTable.id, numericId));
-        return;
-      }
-      soft = true;
       const slug = deletedSlug(tour.slug, numericId);
+      const departures = await tx.select({ id: tourDeparturesTable.id }).from(tourDeparturesTable)
+        .where(eq(tourDeparturesTable.tourSlug, tour.slug));
+      const booked = new Set((await tx.select({ departureId: bookingsTable.departureId }).from(bookingsTable)
+        .where(eq(bookingsTable.tourSlug, tour.slug))).map((row) => row.departureId));
+      const unbooked = departures.map((row) => row.id).filter((id) => !booked.has(id));
+      keptDates = departures.length - unbooked.length;
+      if (unbooked.length) await tx.delete(tourDeparturesTable).where(inArray(tourDeparturesTable.id, unbooked));
       await tx.update(toursTable).set({ deletedAt: new Date(), status: "archived", featured: 0, pendingChanges: null, slug })
         .where(eq(toursTable.id, numericId));
       await tx.update(tourDeparturesTable).set({ tourSlug: slug }).where(eq(tourDeparturesTable.tourSlug, tour.slug));
       await tx.update(bookingsTable).set({ tourSlug: slug }).where(eq(bookingsTable.tourSlug, tour.slug));
+      await tx.delete(savedToursTable).where(eq(savedToursTable.tourSlug, tour.slug));
     });
   } catch (error) {
     fail("/admin/tours", error);
   }
 
   revalidateContent();
-  succeed("/admin/tours", soft
-    ? "Package deleted. It has bookings, so it is kept read-only for travellers and your records."
-    : "Package deleted.");
+  succeed("/admin/tours", keptDates
+    ? "Package deleted. Dates with bookings are kept read-only for travellers and your records."
+    : "Package deleted. You can restore it from the deleted list.");
 }
 
 /** Bring a soft-deleted package back as an archived draft, taking its old slug back when it is still free. */
@@ -1276,7 +1280,10 @@ export async function deleteDepartureAction(formData: FormData) {
       .where(eq(tourDeparturesTable.id, numericId))
       .limit(1);
     if (!departure) throw new Error("Departure not found.");
-    await requireEditableTour(db, { slug: departure.tourSlug });
+    const [owner] = await db.select({ id: toursTable.id }).from(toursTable)
+      .where(eq(toursTable.slug, departure.tourSlug)).limit(1);
+    // A date whose package no longer exists is an orphan: let it be deleted.
+    if (owner) await requireEditableTour(db, { slug: departure.tourSlug });
 
     const [activeBookings] = await db
       .select({ value: count() })

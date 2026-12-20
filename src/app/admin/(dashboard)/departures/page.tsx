@@ -47,7 +47,8 @@ export default async function AdminDeparturesPage({ searchParams }: {
   const direction = order === "asc" ? 1 : -1;
   const packageBySlug = new Map(packages.map((tour) => [tour.slug, tour]));
   const titleFor = (slug: string) => packageBySlug.get(slug)?.title ?? slug;
-  const related = departuresResult.data.filter((item) =>
+  // Dates of deleted or missing packages are not listed.
+  const related = departuresResult.data.filter((item) => packageBySlug.has(item.tourSlug) &&
     (!selected || item.tourSlug === selected.slug) &&
     (!from || item.startDate >= from) && (!to || item.startDate <= to) &&
     (!bookings || (bookings === "with" ? item.booked > 0
