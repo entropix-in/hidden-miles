@@ -16,6 +16,7 @@ import {
   type ReportRangeValue,
   type ReportTable,
 } from "@/lib/reports";
+import { commaJoin } from "@/lib/text";
 import { formatINR } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -65,7 +66,7 @@ function ReportPanel({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 px-5 py-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-            Report {number} · {name}
+            Report {number} — {name}
           </p>
           <h2 className="mt-1 text-base font-medium text-(--studio-text)">{name}</h2>
           <p className="mt-1 text-sm text-stone-500">{detail}</p>
@@ -180,43 +181,41 @@ export default async function AdminReportsPage({ searchParams }: {
     <div className="admin-departure-workspace">
       <AdminPageHeader
         title="Reports"
-        description="Table-wise reports with pagination (12 records per page), Excel and PDF downloads."
+        description="Track sales, payments, enquiries and departures over any period. Download any report as Excel or PDF."
+        actions={
+          <nav className="inline-flex rounded-full border border-stone-200 bg-white p-1" aria-label="Report period">
+            {reportRangeOptions.map((option) => {
+              const active = option.value === rangeValue;
+              return (
+                <Link
+                  key={option.value}
+                  href={reportsHref(option.value, activeReport?.id)}
+                  aria-current={active ? "page" : undefined}
+                  className={
+                    active
+                      ? "rounded-full bg-(--studio-pine) px-3.5 py-1.5 text-sm font-medium text-white"
+                      : "rounded-full px-3.5 py-1.5 text-sm font-medium text-stone-600 transition hover:bg-sand-100"
+                  }
+                >
+                  {option.label}
+                </Link>
+              );
+            })}
+          </nav>
+        }
       />
 
       {bundle.error ? <AdminNotice error={bundle.error} /> : null}
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="admin-editor-help">
-          Showing <strong className="font-medium text-(--studio-text)">{bundle.range.label}</strong> · all report tables below use this period.
-        </p>
-        <nav className="inline-flex rounded-full border border-stone-200 bg-white p-1" aria-label="Report period">
-          {reportRangeOptions.map((option) => {
-            const active = option.value === rangeValue;
-            return (
-              <Link
-                key={option.value}
-                href={reportsHref(option.value, activeReport?.id)}
-                aria-current={active ? "page" : undefined}
-                className={
-                  active
-                    ? "rounded-full bg-(--studio-pine) px-3.5 py-1.5 text-sm font-medium text-white"
-                    : "rounded-full px-3.5 py-1.5 text-sm font-medium text-stone-600 transition hover:bg-sand-100"
-                }
-              >
-                {option.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AdminStatCard
           label="Confirmed revenue"
           value={formatINR(stats.confirmedRevenue)}
-          detail={`${stats.confirmedCount} confirmed · ${stats.cancelledCount} cancelled`}
+          detail={commaJoin([`${stats.confirmedCount} confirmed`, `${stats.cancelledCount} cancelled`])}
           icon={IndianRupee}
           tone="emerald"
+          trend={bundle.trends.revenue}
+          trendLabels={[bundle.trends.labels[0], "Today"]}
         />
         <AdminStatCard
           label="Collected via Razorpay"
@@ -226,6 +225,8 @@ export default async function AdminReportsPage({ searchParams }: {
             : `${stats.successfulPayments} paid ${stats.successfulPayments === 1 ? "transaction" : "transactions"}`}
           icon={CreditCard}
           tone="blue"
+          trend={bundle.trends.collected}
+          trendLabels={[bundle.trends.labels[0], "Today"]}
         />
         <AdminStatCard
           label="Average booking value"
@@ -233,13 +234,17 @@ export default async function AdminReportsPage({ searchParams }: {
           detail="Per confirmed booking"
           icon={Ticket}
           tone="gold"
+          trend={bundle.trends.average}
+          trendLabels={[bundle.trends.labels[0], "Today"]}
         />
         <AdminStatCard
           label="Travellers booked"
           value={stats.confirmedTravellers}
-          detail={`${stats.confirmedCount} confirmed · ${stats.pendingCount} pending (${formatINR(stats.pendingValue)})`}
+          detail={commaJoin([`${stats.confirmedCount} confirmed`, `${stats.pendingCount} pending (${formatINR(stats.pendingValue)})`])}
           icon={Users}
           tone="navy"
+          trend={bundle.trends.travellers}
+          trendLabels={[bundle.trends.labels[0], "Today"]}
         />
       </div>
 

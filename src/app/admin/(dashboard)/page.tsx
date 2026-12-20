@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   AdminNotice,
+  AdminSparkline,
   DatabaseSetupNotice,
 } from "@/components/admin/admin-ui";
 import { seedContentAction } from "@/app/admin/actions";
@@ -36,6 +37,7 @@ import {
   loadAdminTestimonials,
   loadAdminTours,
 } from "@/lib/content";
+import { commaJoin } from "@/lib/text";
 import { cn, formatINR } from "@/lib/utils";
 import type { BookingStatus, EnquiryStatus } from "@/lib/types";
 
@@ -64,6 +66,12 @@ const monthFormatter = new Intl.DateTimeFormat("en-IN", {
   month: "short",
   timeZone: "UTC",
 });
+
+function shortDate(value: string) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }).format(
+    new Date(`${value}T00:00:00Z`),
+  );
+}
 
 function formatDate(value?: string) {
   if (!value) return "Date not set";
@@ -150,12 +158,14 @@ function StatCard({
   detail,
   icon: Icon,
   href,
+  footer,
 }: {
   label: string;
   value: ReactNode;
   detail: ReactNode;
   icon: LucideIcon;
   href: string;
+  footer?: ReactNode;
 }) {
   return (
     <Link
@@ -172,6 +182,7 @@ function StatCard({
       <p className="admin-overview-meta">
         {detail}
       </p>
+      {footer}
     </Link>
   );
 }
@@ -256,6 +267,22 @@ export default async function AdminDashboardPage() {
 
   const weekMs = 7 * 24 * 60 * 60 * 1000;
   const now = new Date().getTime();
+
+  // Weekly series for the stat card sparklines, oldest week first.
+  const trendWeeks = 12;
+  const weekIndex = (timestamp: number) => trendWeeks - 1 - Math.floor((now - timestamp) / weekMs);
+  const weeklySeries = <T,>(items: T[], at: (item: T) => number, value: (item: T) => number) => {
+    const series = new Array<number>(trendWeeks).fill(0);
+    for (const item of items) {
+      const index = weekIndex(at(item));
+      if (index >= 0 && index < trendWeeks) series[index] += value(item);
+    }
+    return series;
+  };
+  const revenueTrend = weeklySeries(confirmedBookings, (b) => b.createdAt, (b) => b.amount ?? 0);
+  const pendingTrend = weeklySeries(pendingBookings, (b) => b.createdAt, () => 1);
+  const enquiryTrend = weeklySeries(enquiries.data, (e) => e.createdAt, () => 1);
+  const trendLabels = ["12 weeks ago", "This week"];
   const bookingsThisWeek = bookings.data.filter(
     (booking) => now - booking.createdAt < weekMs,
   ).length;
@@ -430,9 +457,10 @@ export default async function AdminDashboardPage() {
               value={formatINR(confirmedRevenue)}
               detail={`${confirmedBookings.length} confirmed ${
                 confirmedBookings.length === 1 ? "booking" : "bookings"
-              } · ${formatINR(averageBooking)} average`}
+              }, ${formatINR(averageBooking)} average`}
               icon={IndianRupee}
               href="/admin/bookings?status=confirmed"
+              footer={<AdminSparkline id="overview-revenue" values={revenueTrend} labels={trendLabels} tone="emerald" />}
             />
             <StatCard
               label="Pending requests"
@@ -444,13 +472,15 @@ export default async function AdminDashboardPage() {
               }
               icon={Clock3}
               href="/admin/bookings?status=pending"
+              footer={<AdminSparkline id="overview-pending" values={pendingTrend} labels={trendLabels} tone="gold" />}
             />
             <StatCard
               label="New enquiries"
               value={newEnquiries}
-              detail={`${contactedEnquiries} in progress · ${enquiries.data.length} total`}
+              detail={commaJoin([`${contactedEnquiries} in progress`, `${enquiries.data.length} total`])}
               icon={Inbox}
               href="/admin/enquiries"
+              footer={<AdminSparkline id="overview-enquiries" values={enquiryTrend} labels={trendLabels} tone="blue" />}
             />
             <StatCard
               label="Seats sold ahead"
@@ -462,11 +492,53 @@ export default async function AdminDashboardPage() {
                   </span>
                 </>
               }
-              detail={`${occupancy}% occupancy · ${upcomingDepartures.length} upcoming ${
-                upcomingDepartures.length === 1 ? "departure" : "departures"
+              detail={`${occupancy}% occupancy, ${allUpcomingDepartures.length} upcoming ${
+                allUpcomingDepartures.length === 1 ? "departure" : "departures"
               }`}
               icon={Users}
               href="/admin/departures"
+              footer={
+                <div className="mt-4">
+                  <div
+                    className="h-2 overflow-hidden rounded-full bg-(--studio-pine-wash)"
+                    role="progressbar"
+                    aria-label="Upcoming seat occupancy"
+                    aria-valuenow={occupancy}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div
+                      className="h-full rounded-full bg-(--studio-secondary)"
+                      style={{ width: `${Math.max(occupancy, upcomingBooked ? 2 : 0)}%` }}
+                    />
+                  </div>
+                  {upcomingDepartures.length ? (
+                    <ul className="mt-3 space-y-1.5">
+                      {upcomingDepartures.slice(0, 3).map((departure) => {
+                        const fill = departure.capacity
+                          ? Math.round((departure.booked / departure.capacity) * 100)
+                          : 0;
+                        return (
+                          <li key={departure._id} className="flex items-center gap-3 text-[12px] font-medium text-stone-500">
+                            <span className="w-14 shrink-0">{shortDate(departure.startDate)}</span>
+                            <span className="h-1 flex-1 overflow-hidden rounded-full bg-(--studio-pine-wash)">
+                              <span
+                                className="block h-full rounded-full bg-(--studio-secondary)/70"
+                                style={{ width: `${Math.max(fill, departure.booked ? 4 : 0)}%` }}
+                              />
+                            </span>
+                            <span className="w-11 shrink-0 text-right tabular-nums text-(--studio-text)">
+                              {departure.booked}/{departure.capacity}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-[12px] font-medium text-stone-500">No departures scheduled</p>
+                  )}
+                </div>
+              }
             />
           </div>
 
@@ -583,7 +655,7 @@ export default async function AdminDashboardPage() {
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-stone-500">
                   <span>
                     {activityTotals.bookings}{" "}
-                    {activityTotals.bookings === 1 ? "booking" : "bookings"} ·{" "}
+                    {activityTotals.bookings === 1 ? "booking" : "bookings"},{" "}
                     {activityTotals.enquiries}{" "}
                     {activityTotals.enquiries === 1 ? "enquiry" : "enquiries"} this
                     fortnight
@@ -872,7 +944,7 @@ export default async function AdminDashboardPage() {
                               />
                             </div>
                             <p className="mt-1 text-sm font-medium text-stone-500">
-                              {departure.booked}/{departure.capacity} booked ·{" "}
+                              {departure.booked}/{departure.capacity} booked,{" "}
                               {departure.seatsLeft === 0
                                 ? "Sold out"
                                 : `${departure.seatsLeft} left`}
@@ -934,7 +1006,7 @@ export default async function AdminDashboardPage() {
                         </p>
                         <p className="mt-1 flex items-center gap-2 text-sm font-medium text-stone-500">
                           <span className="capitalize">{enquiry.type}</span>
-                          <span aria-hidden>·</span>
+                          <span aria-hidden className="h-1 w-1 rounded-full bg-stone-300" />
                           {timeAgo(enquiry.createdAt)}
                         </p>
                       </Link>

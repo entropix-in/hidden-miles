@@ -67,6 +67,14 @@ export type ReportsBundle = {
     pendingValue: number;
     averageBooking: number;
   };
+  /** Equal-width buckets across the selected period, oldest first. */
+  trends: {
+    labels: string[];
+    revenue: number[];
+    collected: number[];
+    average: number[];
+    travellers: number[];
+  };
   sections: ReportSection[];
 };
 
@@ -138,7 +146,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
     averageBooking: 0,
   };
   if (!status.configured) {
-    return { configured: false, error: status.error, range, generatedAt: new Date().getTime(), stats: emptyStats, sections: [] };
+    return { configured: false, error: status.error, range, generatedAt: new Date().getTime(), stats: emptyStats, trends: { labels: [], revenue: [], collected: [], average: [], travellers: [] }, sections: [] };
   }
 
   const now = new Date();
@@ -164,6 +172,43 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
   const confirmedTravellers = confirmed.reduce((sum, booking) => sum + booking.travellers, 0);
   const pendingValue = pending.reduce((sum, booking) => sum + (booking.amount ?? 0), 0);
   const averageBooking = confirmed.length ? Math.round(confirmedRevenue / confirmed.length) : 0;
+
+  const trendBuckets = range.value === "30d" ? 15 : 12;
+  const earliest = Math.min(
+    now.getTime() - 30 * 86400000,
+    ...periodBookings.map((booking) => booking.createdAt),
+    ...periodPayments.map((payment) => payment.createdAt),
+  );
+  const trendStart = cutoff || earliest;
+  const trendStep = Math.max(1, (now.getTime() - trendStart) / trendBuckets);
+  const trendIndex = (timestamp: number) =>
+    Math.min(trendBuckets - 1, Math.max(0, Math.floor((timestamp - trendStart) / trendStep)));
+  const trendRevenue = new Array<number>(trendBuckets).fill(0);
+  const trendBookings = new Array<number>(trendBuckets).fill(0);
+  const trendCollected = new Array<number>(trendBuckets).fill(0);
+  const trendTravellers = new Array<number>(trendBuckets).fill(0);
+  for (const booking of confirmed) {
+    const index = trendIndex(booking.createdAt);
+    trendRevenue[index] += booking.amount ?? 0;
+    trendBookings[index] += 1;
+    trendTravellers[index] += booking.travellers;
+  }
+  for (const payment of successfulPayments) {
+    trendCollected[trendIndex(payment.createdAt)] += Math.max(0, payment.amount - payment.refundedAmount) / 100;
+  }
+  const trends = {
+    labels: Array.from({ length: trendBuckets }, (_, index) =>
+      dateLabel.format(new Date(trendStart + index * trendStep))),
+    revenue: trendRevenue,
+    collected: trendCollected.map(Math.round),
+    // Running average so empty buckets hold the line instead of dropping to zero.
+    average: trendRevenue.map((_, index) => {
+      const revenue = trendRevenue.slice(0, index + 1).reduce((sum, value) => sum + value, 0);
+      const bookings = trendBookings.slice(0, index + 1).reduce((sum, value) => sum + value, 0);
+      return bookings ? Math.round(revenue / bookings) : 0;
+    }),
+    travellers: trendTravellers,
+  };
 
   const periodEnquiries = enquiriesResult.data.filter((enquiry) => inRange(enquiry.createdAt));
   const enquiryCounts = { new: 0, contacted: 0, closed: 0 };
@@ -515,6 +560,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       pendingValue,
       averageBooking,
     },
+    trends,
     sections,
   };
 }

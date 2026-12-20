@@ -761,6 +761,31 @@ export function loadAdminPayment(id: string): Promise<AdminResult<AdminPaymentTr
   );
 }
 
+export async function loadBookingIdForPayment(lookup: {
+  bookingId?: string;
+  orderId?: string;
+  paymentId?: string;
+}): Promise<string | undefined> {
+  if (lookup.bookingId) return lookup.bookingId;
+  const db = getDb();
+  if (!db) return undefined;
+  try {
+    const conditions = [
+      ...(lookup.paymentId ? [eq(bookingsTable.paymentId, lookup.paymentId)] : []),
+      ...(lookup.orderId ? [eq(bookingsTable.paymentOrderId, lookup.orderId)] : []),
+    ];
+    if (!conditions.length) return undefined;
+    const [row] = await db
+      .select({ id: bookingsTable.id })
+      .from(bookingsTable)
+      .where(or(...conditions))
+      .limit(1);
+    return row ? String(row.id) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function loadPaymentEvents(paymentId?: string, orderId?: string): Promise<AdminPaymentEvent[]> {
   if (!paymentId && !orderId) return [];
   const db = getDb();
