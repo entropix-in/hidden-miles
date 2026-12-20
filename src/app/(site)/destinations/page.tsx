@@ -130,7 +130,7 @@ export default async function DestinationsPage({
         </form>
       </PageHero>
 
-      <section className="container-page pb-12 md:pb-16">
+      <section id="india" className="container-page scroll-mt-28 pb-12 md:pb-16">
         <SectionHeading
           number="01"
           label="India"
@@ -153,7 +153,7 @@ export default async function DestinationsPage({
         ) : null}
       </section>
 
-      <section className="bg-sand-100">
+      <section id="international" className="scroll-mt-28 bg-sand-100">
         <div className="container-page section-major">
           <SectionHeading
             number="02"

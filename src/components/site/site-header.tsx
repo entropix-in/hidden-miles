@@ -403,47 +403,58 @@ export function SiteHeader({
                         panelState,
                       )}
                     >
-                      <div className="flex gap-6 rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
+                      <div className="flex gap-3 rounded-[20px] border border-sand-300 bg-paper p-3 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
                         {groups.map((group) => (
                           <div
                             key={group.label}
-                            className="flex w-[220px] shrink-0 flex-col"
+                            className="flex min-w-0 flex-1 basis-0 flex-col rounded-[16px] bg-sand-100 p-3"
                           >
-                            <p className="type-label text-gold-600">{group.label}</p>
-                            <div className="mt-2.5 grid gap-0.5">
-                              {group.items.slice(0, 7).map((destination) => (
-                                <Link
-                                  key={destination.slug}
-                                  href={`/destinations/${destination.slug}`}
-                                  onMouseEnter={() => setPreviewSlug(destination.slug)}
-                                  onFocus={() => setPreviewSlug(destination.slug)}
-                                  className={cn(
-                                    "flex items-center justify-between rounded-[10px] px-3 py-2 text-sm font-semibold text-ink transition hover:bg-sand-100",
-                                    previewDestination?.slug === destination.slug &&
-                                      "bg-sand-100",
-                                  )}
-                                >
-                                  {destination.name}
-                                  <span className="text-[13px] font-medium text-navy-500">
-                                    {tourCounts[destination.slug] ?? 0}{" "}
-                                    {(tourCounts[destination.slug] ?? 0) === 1
-                                      ? "tour"
-                                      : "tours"}
-                                  </span>
-                                </Link>
-                              ))}
+                            <MegaMenuHeading
+                              label={group.label}
+                              href={`/destinations#${group.label.toLowerCase()}`}
+                              viewAllLabel={`All ${group.label} destinations`}
+                            />
+                            <div className="mt-2 grid gap-0.5">
+                              {group.items.slice(0, 7).map((destination) => {
+                                const count = tourCounts[destination.slug] ?? 0;
+                                const active = previewDestination?.slug === destination.slug;
+                                return (
+                                  <Link
+                                    key={destination.slug}
+                                    href={`/destinations/${destination.slug}`}
+                                    onMouseEnter={() => setPreviewSlug(destination.slug)}
+                                    onFocus={() => setPreviewSlug(destination.slug)}
+                                    className={cn(
+                                      "flex items-center gap-3 rounded-[12px] p-2 transition",
+                                      active
+                                        ? "bg-paper shadow-[0_4px_14px_-6px_rgba(11,39,53,0.18)]"
+                                        : "hover:bg-paper",
+                                    )}
+                                  >
+                                    <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px] bg-sand-200">
+                                      <Image
+                                        src={imageUrl(destination.image, 96)}
+                                        alt=""
+                                        fill
+                                        sizes="36px"
+                                        className="object-cover"
+                                      />
+                                    </span>
+                                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                                      {destination.name}
+                                    </span>
+                                    <span className="shrink-0 text-[12px] font-medium text-stone-500">
+                                      {count} {count === 1 ? "tour" : "tours"}
+                                    </span>
+                                  </Link>
+                                );
+                              })}
                             </div>
-                            <Link
-                              href="/destinations"
-                              className="mt-auto inline-flex pt-4 text-sm font-semibold text-blue-700 hover:text-blue-800"
-                            >
-                              All {group.label} destinations →
-                            </Link>
                           </div>
                         ))}
 
                         {previewDestination ? (
-                          <div className="relative hidden min-h-[300px] flex-1 overflow-hidden rounded-[14px] bg-ink xl:block">
+                          <div className="relative hidden min-h-[300px] w-[340px] shrink-0 overflow-hidden rounded-[16px] bg-ink xl:block">
                             {destinations.map((destination) => (
                               <Image
                                 key={destination.slug}
@@ -457,7 +468,7 @@ export function SiteHeader({
                                   destination.slug !== previewDestination.slug
                                 }
                                 fill
-                                sizes="520px"
+                                sizes="340px"
                                 className={cn(
                                   "object-cover transition-opacity duration-500 ease-out",
                                   destination.slug === previewDestination.slug
@@ -741,11 +752,19 @@ export function SiteHeader({
   );
 }
 
-function MegaMenuHeading({ label, href }: { label: string; href: string }) {
+function MegaMenuHeading({
+  label,
+  href,
+  viewAllLabel = `View all ${label}`,
+}: {
+  label: string;
+  href: string;
+  viewAllLabel?: string;
+}) {
   return (
     <Link
       href={href}
-      aria-label={`View all ${label}`}
+      aria-label={viewAllLabel}
       className="group/heading flex items-center justify-between gap-2 rounded-[12px] px-2 py-1.5 transition hover:bg-paper"
     >
       <span className="type-label text-gold-600">{label}</span>
