@@ -9,7 +9,7 @@ import { defaultItineraryTerms } from "@/lib/site-options-defaults";
 export { defaultItineraryTerms };
 
 export type SiteOptions = {
-  /** Terms & conditions printed on every itinerary PDF. Blank lines separate sections; a section's first line is its title. */
+  /** Terms & conditions printed on every itinerary PDF: a rich-text document (JSON), or legacy plain text. See itinerary-terms.ts. */
   itineraryTerms: string;
   /** New-booking alerts go here. */
   adminEmail: string;

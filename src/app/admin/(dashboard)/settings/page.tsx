@@ -2,6 +2,8 @@ import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminValidatedForm } from "@/components/admin/admin-validated-form";
 import { saveSettingsAction } from "@/app/admin/settings-actions";
 import { loadSiteOptions } from "@/lib/site-options";
+import { AdminTermsEditor } from "@/components/admin/admin-terms-editor";
+import { termsEditorState } from "@/lib/itinerary-terms-editor";
 
 export const metadata = { title: "Settings" };
 
@@ -21,8 +23,7 @@ export default async function AdminSettingsPage() {
             </div>
             <div>
               <label htmlFor="whatsappNumber" className="field-label">WhatsApp number</label>
-              <input id="whatsappNumber" name="whatsappNumber" defaultValue={options.whatsappNumber} required inputMode="numeric" maxLength={20} className="field" placeholder="919820412345" aria-describedby="whatsapp-hint" />
-              <p id="whatsapp-hint" className="admin-field-hint">Country code and number, digits only.</p>
+              <input id="whatsappNumber" name="whatsappNumber" defaultValue={options.whatsappNumber} required inputMode="numeric" maxLength={20} className="field" placeholder="919820412345" />
             </div>
           </div>
         </section>
@@ -44,9 +45,8 @@ export default async function AdminSettingsPage() {
 
         <section className="admin-form-panel">
           <h2 className="text-base font-medium text-(--studio-text)">Itinerary terms & conditions</h2>
-          <p className="mt-1 text-sm text-stone-600">Printed on the last pages of every itinerary PDF. Separate sections with a blank line; the first line of a section is its heading.</p>
-          <label htmlFor="itineraryTerms" className="sr-only">Terms and conditions</label>
-          <textarea id="itineraryTerms" name="itineraryTerms" defaultValue={options.itineraryTerms} rows={18} required className="field mt-4 min-h-[320px] py-3 font-mono text-[13px] leading-6" />
+          <p className="mt-1 text-sm text-stone-600">Printed on the last pages of every itinerary PDF. Use headings for each section, with paragraphs and bullet or numbered lists under them.</p>
+          <AdminTermsEditor name="itineraryTerms" initial={termsEditorState(options.itineraryTerms)} />
         </section>
 
         <div className="flex justify-end">

@@ -3,7 +3,7 @@ import { PDF_PHOTO_LIMIT, dayPhotos, filledSlots, type ItineraryLayout } from "@
 import { hotelForNight } from "@/lib/tour-hotels";
 import { mediaPathPattern } from "@/lib/media-path";
 import type { ContentBlock } from "@/lib/content-blocks";
-import { termsSections } from "@/lib/site-text";
+import { termsBlocks, type TermsBlock } from "@/lib/itinerary-terms";
 import { depositsText, fullDiscountText, normalizePaymentPlans, type PaymentPlans } from "@/lib/payment-plans";
 
 /** A photo URL react-pdf can embed: JPEG, resized, absolute. */
@@ -92,7 +92,7 @@ export type PdfTour = {
   tierLabel?: string;
   tourType: "group" | "private";
   pricing: PdfPriceRow[];
-  terms: { title: string; body: string }[];
+  terms: TermsBlock[];
   contact?: { phone: string; whatsapp: string };
   /** "How payment works" bullets, from the package's payment options. */
   payment: string[];
@@ -186,7 +186,7 @@ export function buildPdfTour(tour: Pick<Tour, "title" | "destinationName" | "day
     tierLabel: tour.tierLabel,
     tourType: tour.tourType ?? "group",
     pricing: tour.pricing ?? [],
-    terms: tour.terms ? termsSections(tour.terms) : [],
+    terms: tour.terms ? termsBlocks(tour.terms) : [],
     contact: tour.contact,
     payment: paymentPdfBullets(normalizePaymentPlans(tour.paymentPlans)),
     departure: pdfDeparture(tour),

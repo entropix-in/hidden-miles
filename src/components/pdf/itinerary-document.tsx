@@ -4,6 +4,7 @@ import type { Styles } from "@react-pdf/renderer";
 
 type Style = Styles[string];
 import type { PdfDay, PdfPriceRow, PdfTour } from "@/lib/itinerary-pdf";
+import type { TermsRun } from "@/lib/itinerary-terms";
 import { site } from "@/data/site";
 import windows from "../../../public/pdf/windows.json";
 import { helveticaWidths } from "./helvetica-widths";
@@ -678,16 +679,38 @@ function PricingPages({ tour }: { tour: PdfTour }) {
   );
 }
 
+/** Text with its bold and italic runs; core Helvetica has bold and oblique faces. */
+function Runs({ runs }: { runs: TermsRun[] }) {
+  return <>{runs.map((run, index) => (
+    <Text key={index} style={{ fontFamily: run.bold && run.italic ? "Helvetica-BoldOblique" : run.bold ? "Helvetica-Bold" : run.italic ? "Helvetica-Oblique" : "Helvetica" }}>{run.text}</Text>
+  ))}</>;
+}
+
+const termsBody: Style = { ...fontStyle("Helvetica", 12.5, 18), color: INK };
+
 function TermsPages({ tour }: { tour: PdfTour }) {
   if (!tour.terms.length) return null;
   return (
     <FlowPage kicker="T & C" title="Terms and conditions">
-      {tour.terms.map((section, index) => (
-        <View key={index} wrap={section.body.length > 700} minPresenceAhead={70} style={{ marginBottom: 12 }}>
-          {section.title ? <Text minPresenceAhead={40} style={{ ...fontStyle(DISPLAY, 22, 25), color: GREEN, marginBottom: 4 }}>{section.title.toUpperCase()}</Text> : null}
-          <Text style={{ ...fontStyle("Helvetica", 12.5, 18), color: INK }}>{section.body}</Text>
-        </View>
-      ))}
+      {tour.terms.map((block, index) => {
+        const after = tour.terms[index + 1];
+        if (block.kind === "heading") {
+          return (
+            <Text key={index} minPresenceAhead={50} style={{ ...fontStyle(DISPLAY, 22, 25), color: GREEN, marginTop: index ? 10 : 0, marginBottom: 4 }}>
+              {block.runs.map((run) => run.text).join("").toUpperCase()}
+            </Text>
+          );
+        }
+        if (block.kind === "item") {
+          return (
+            <View key={index} wrap={false} style={{ flexDirection: "row", marginLeft: block.depth * 18, marginBottom: after?.kind === "item" ? 4 : 10 }}>
+              <Text style={{ ...termsBody, width: block.marker === "•" ? 14 : 20 }}>{block.marker}</Text>
+              <Text style={{ ...termsBody, flex: 1 }}><Runs runs={block.runs} /></Text>
+            </View>
+          );
+        }
+        return <Text key={index} style={{ ...termsBody, marginBottom: 8 }}><Runs runs={block.runs} /></Text>;
+      })}
     </FlowPage>
   );
 }
