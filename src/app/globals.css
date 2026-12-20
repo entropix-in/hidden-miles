@@ -1737,3 +1737,33 @@ body:has(.admin-dashboard) {
 }
 /* A portrait mobile cover gets a taller banner on phones. */
 @media (max-width: 767px) { .tour-hero-gallery[data-mobile-cover] .tour-hero-main { aspect-ratio: 4 / 5; } }
+
+/* Smooth open/close for <details> accordions */
+.accordion {
+  interpolate-size: allow-keywords;
+}
+.accordion::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow-y: clip;
+  transition:
+    block-size 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease,
+    content-visibility 320ms allow-discrete;
+}
+.accordion[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+.accordion > summary svg {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.accordion[open] > summary svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion::details-content,
+  .accordion > summary svg {
+    transition: none;
+  }
+}

@@ -393,7 +393,7 @@ export default async function TourDetailPage({
                   <details
                     key={faq.question}
                     open={index === 0}
-                    className="group border-b border-sand-300 py-5"
+                    className="accordion group border-b border-sand-300 py-5"
                   >
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                       <span className="type-title text-ink">
@@ -404,7 +404,7 @@ export default async function TourDetailPage({
                       <Minus className="hidden h-4 w-4 group-open:block" />
                       </span>
                     </summary>
-                    <p className="type-body mt-3 max-w-2xl text-stone-600">
+                    <p className="type-body max-w-2xl pt-3 text-stone-600">
                       {faq.answer}
                     </p>
                   </details>

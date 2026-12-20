@@ -43,7 +43,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
 
             <details
               open={index === 0}
-              className="group min-w-0 pb-6 [&::-webkit-details-marker]:hidden"
+              className="accordion group min-w-0 pb-6 [&::-webkit-details-marker]:hidden"
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
                 <span className="type-title mt-1 block text-ink">
@@ -55,7 +55,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                 </span>
               </summary>
 
-              <div className="mt-4">
+              <div className="pt-4">
                 <DayBody day={day} />
                 {stay && <DayStay hotel={stay} />}
                 {badges.length ? (
