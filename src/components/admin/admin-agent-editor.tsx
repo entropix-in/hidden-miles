@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { saveAgentAction } from "@/app/admin/agent-actions";
+import { agencyTypes } from "@/lib/agent-registration";
+import { AdminRecordEditor } from "./admin-record-editor";
+import { AdminSelect } from "./admin-select";
+
+type Agent = {
+  id: number; agency: string; contactName: string; email: string; phone: string; city: string; state: string;
+  agencyType: string; yearsInBusiness: string; gstin: string; licence: string; website: string; message: string | null;
+};
+
+function Text({ name, label, value, max, required, type = "text" }: {
+  name: string; label: string; value: string; max: number; required?: boolean; type?: string;
+}) {
+  return (
+    <label data-field={name} data-required={required || undefined}><span className="field-label">{label}</span>
+      <input className="field" name={name} type={type} maxLength={max} required={required} defaultValue={value} />
+    </label>
+  );
+}
+
+export function AdminAgentEditor({ agent, returnTo }: { agent: Agent; returnTo: string }) {
+  const [agencyType, setAgencyType] = useState(agent.agencyType);
+  return (
+    <AdminRecordEditor title="Edit registration" id={String(agent.id)} action={saveAgentAction}
+      returnTo={returnTo} notice="Registration updated.">
+      <Text name="agency" label="Agency" value={agent.agency} max={160} required />
+      <div className="grid grid-cols-2 gap-3">
+        <Text name="contactName" label="Contact name" value={agent.contactName} max={120} required />
+        <Text name="email" label="Email" type="email" value={agent.email} max={190} required />
+        <Text name="phone" label="Phone" type="tel" value={agent.phone} max={40} required />
+        <Text name="website" label="Website" value={agent.website} max={190} />
+        <Text name="city" label="City" value={agent.city} max={80} required />
+        <Text name="state" label="State" value={agent.state} max={80} />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <label data-field="agencyType">
+          <span className="field-label">Business type</span>
+          <input type="hidden" name="agencyType" value={agencyType} />
+          <AdminSelect value={agencyType} onValueChange={setAgencyType}>
+            <option value="">Not specified</option>
+            {agencyTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+          </AdminSelect>
+        </label>
+        <Text name="yearsInBusiness" label="Years in business" value={agent.yearsInBusiness} max={20} />
+        <Text name="gstin" label="GSTIN" value={agent.gstin} max={20} />
+        <Text name="licence" label="IATA / TAAI / licence" value={agent.licence} max={80} />
+      </div>
+      <label><span className="field-label">What they sell</span>
+        <textarea className="field" name="message" rows={4} maxLength={2000} defaultValue={agent.message ?? ""} />
+      </label>
+    </AdminRecordEditor>
+  );
+}

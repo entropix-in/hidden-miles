@@ -37,12 +37,12 @@ export function ReportPdfDocument({
   generatedAt: number;
 }) {
   return (
-    <Document title={`${report.name} · Hidden Miles`} author="Hidden Miles">
+    <Document title={`${report.name} — Hidden Miles`} author="Hidden Miles">
       <Page size="A4" orientation="landscape" style={s.page}>
-        <Text style={s.brand}>Hidden Miles · Reports</Text>
+        <Text style={s.brand}>Hidden Miles — Reports</Text>
         <Text style={s.title}>{report.name}</Text>
         <Text style={s.sub}>{report.detail}</Text>
-        <Text style={s.meta}>Period: {rangeLabel} · Generated {generatedFormatter.format(new Date(generatedAt))}</Text>
+        <Text style={s.meta}>Period: {rangeLabel}, generated {generatedFormatter.format(new Date(generatedAt))}</Text>
 
         {report.tables.map((table, tableIndex) => (
           <View key={table.key}>
@@ -79,7 +79,7 @@ export function ReportPdfDocument({
         ))}
 
         <View style={s.footer} fixed>
-          <Text>Hidden Miles travel Agency · {report.name}</Text>
+          <Text>Hidden Miles travel agency — {report.name}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>
       </Page>

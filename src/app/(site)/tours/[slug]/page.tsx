@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import {
   Check,
   Clock,
-  Heart,
   MapPin,
   Minus,
   Mountain,
@@ -17,8 +16,10 @@ import {
   X,
 } from "lucide-react";
 import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
+import { ReserveNowButton } from "@/components/site/reserve-now-button";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ItineraryTimeline } from "@/components/site/itinerary-timeline";
+import { SaveTourButton } from "@/components/site/save-tour-button";
 import { DownloadItineraryButton } from "@/components/site/download-itinerary-button";
 import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -35,7 +36,7 @@ import { resolveTourCities } from "@/lib/tour-cities";
 import { earliestPrivateDate, isPrivateTour, leadDays, resolveTier, resolveTiers } from "@/lib/tour-tiers";
 import { loadSiteOptions } from "@/lib/site-options";
 import { TourTierTabs } from "@/components/site/tour-tier-tabs";
-import { imageUrl } from "@/lib/utils";
+import { cn, imageUrl } from "@/lib/utils";
 import { commaJoin, normalizeDots } from "@/lib/text";
 import { TourHeroGallery } from "@/components/site/tour-hero-gallery";
 import { normalizePaymentPlans, paymentPlansSentence } from "@/lib/payment-plans";
@@ -174,9 +175,7 @@ export default async function TourDetailPage({
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            <button type="button" className="btn btn-light btn-sm">
-              <Heart className="h-4 w-4" /> Save
-            </button>
+            <SaveTourButton slug={tour.slug} title={tour.title} variant="button" />
             <button type="button" className="btn btn-light btn-sm">
               <Share2 className="h-4 w-4" /> Share
             </button>
@@ -209,12 +208,12 @@ export default async function TourDetailPage({
         />
       </section>
 
-      <div className="container-page mt-12 pb-16 md:pb-20">
-        <div className="grid gap-8 lg:grid-cols-[1fr_392px] lg:items-start">
-          <main className="min-w-0">
-            <TourSectionTabs tabs={tabs} />
+      <div id="tour-content" className="container-page mt-12 pb-16 md:pb-20">
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_392px] lg:items-start lg:gap-8">
+          <main className="min-w-0 max-lg:contents">
+            <TourSectionTabs tabs={tabs} className="max-lg:order-2" />
 
-            <div className="mt-6 grid grid-cols-2 gap-0 rounded-[20px] border border-sand-300 bg-paper py-5 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-0 rounded-[20px] border border-sand-300 bg-paper py-5 sm:grid-cols-2 md:grid-cols-4 max-lg:order-3 lg:mt-6">
               {[
                 {
                   icon: Clock,
@@ -239,9 +238,16 @@ export default async function TourDetailPage({
               ].map((fact, index) => (
                 <div
                   key={fact.label}
-                  className={`flex items-center gap-3.5 px-5 ${
-                    index ? "md:border-l md:border-sand-300" : ""
-                  } ${index < 2 ? "border-b border-sand-300 pb-5 md:border-b-0 md:pb-0" : "pt-5 md:pt-0"}`}
+                  className={cn(
+                    "flex items-center gap-3.5 px-5",
+                    index ? "md:border-l md:border-sand-300" : "",
+                    index % 2 === 1 ? "sm:border-l sm:border-sand-300" : "",
+                    index < 3 ? "max-sm:border-b max-sm:border-sand-300 max-sm:pb-4" : "",
+                    index > 0 ? "max-sm:pt-4" : "",
+                    index < 2
+                      ? "sm:border-b sm:border-sand-300 sm:pb-5 md:border-b-0 md:pb-0"
+                      : "sm:pt-5 md:pt-0",
+                  )}
                 >
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-sand-200 text-ink">
                     <fact.icon className="h-4.5 w-4.5" />
@@ -258,7 +264,8 @@ export default async function TourDetailPage({
               ))}
             </div>
 
-            <section id="overview" className="scroll-mt-40 pt-12">
+            <div className="max-lg:order-4">
+            <section id="overview" className="scroll-mt-40 pt-12 max-lg:pt-0">
               <h2 className="type-h3 text-ink">Why you&apos;ll love it</h2>
               <p className="type-body mt-4 leading-[1.8] text-stone-600"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
               <PageContentBlocks blocks={tour.contentBlocks} />
@@ -386,7 +393,7 @@ export default async function TourDetailPage({
                   <details
                     key={faq.question}
                     open={index === 0}
-                    className="group border-b border-sand-300 py-5"
+                    className="accordion group border-b border-sand-300 py-5"
                   >
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                       <span className="type-title text-ink">
@@ -397,16 +404,17 @@ export default async function TourDetailPage({
                       <Minus className="hidden h-4 w-4 group-open:block" />
                       </span>
                     </summary>
-                    <p className="type-small mt-3 max-w-2xl text-stone-600">
+                    <p className="type-body max-w-2xl pt-3 text-stone-600">
                       {faq.answer}
                     </p>
                   </details>
                 ))}
               </div>
             </section>
+            </div>
           </main>
 
-          <aside id="book" className="scroll-mt-40 lg:self-stretch">
+          <aside id="book" className="order-1 scroll-mt-40 lg:order-none lg:col-start-2 lg:row-start-1 lg:self-stretch">
             <BookingCardDock>
               <BookingCard
                 tourSlug={tour.slug}
@@ -429,6 +437,8 @@ export default async function TourDetailPage({
           </aside>
         </div>
       </div>
+
+      <ReserveNowButton />
 
       {related.length ? (
         <section className="bg-sand-100">

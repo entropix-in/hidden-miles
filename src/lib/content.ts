@@ -496,6 +496,32 @@ export async function loadUserBookings(userId: number): Promise<TourBooking[]> {
   }
 }
 
+export async function loadUserBooking(
+  userId: number,
+  id: string,
+): Promise<TourBooking | undefined> {
+  const db = getDb();
+  if (!db) return undefined;
+
+  const numericId = Number(id);
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(numericId) || numericId <= 0) {
+    return undefined;
+  }
+
+  try {
+    const rows = await db
+      .select()
+      .from(bookingsTable)
+      .where(and(eq(bookingsTable.id, numericId), eq(bookingsTable.userId, userId)))
+      .limit(1);
+
+    return rows[0] ? mapBooking(rows[0]) : undefined;
+  } catch (error) {
+    console.error("[hidden-miles] failed to load traveller booking", error);
+    return undefined;
+  }
+}
+
 export async function loadTestimonials(): Promise<Testimonial[]> {
   const status = await getContentStatus();
   if (!status.configured || !status.seeded) return staticTestimonials;
@@ -733,6 +759,31 @@ export function loadAdminPayment(id: string): Promise<AdminResult<AdminPaymentTr
       : Promise.resolve([]),
     mapPaymentTransaction,
   );
+}
+
+export async function loadBookingIdForPayment(lookup: {
+  bookingId?: string;
+  orderId?: string;
+  paymentId?: string;
+}): Promise<string | undefined> {
+  if (lookup.bookingId) return lookup.bookingId;
+  const db = getDb();
+  if (!db) return undefined;
+  try {
+    const conditions = [
+      ...(lookup.paymentId ? [eq(bookingsTable.paymentId, lookup.paymentId)] : []),
+      ...(lookup.orderId ? [eq(bookingsTable.paymentOrderId, lookup.orderId)] : []),
+    ];
+    if (!conditions.length) return undefined;
+    const [row] = await db
+      .select({ id: bookingsTable.id })
+      .from(bookingsTable)
+      .where(or(...conditions))
+      .limit(1);
+    return row ? String(row.id) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export async function loadPaymentEvents(paymentId?: string, orderId?: string): Promise<AdminPaymentEvent[]> {

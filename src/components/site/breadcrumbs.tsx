@@ -14,7 +14,7 @@ export function Breadcrumbs({
     <nav
       aria-label="Breadcrumb"
       className={cn(
-        "flex flex-wrap items-center gap-2.5",
+        "flex max-w-full flex-nowrap items-center gap-2.5 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         // On photos, a soft dark pill keeps the trail readable over bright skies.
         dark && "w-fit rounded-full bg-ink/55 px-3.5 py-1.5 backdrop-blur-sm",
         className,
@@ -23,7 +23,7 @@ export function Breadcrumbs({
       {items.map((item, index) => {
         const last = index === items.length - 1;
         return (
-          <span key={`${item.label}-${index}`} className="flex items-center gap-2.5">
+          <span key={`${item.label}-${index}`} className="flex shrink-0 items-center gap-2.5">
             {index ? (
               <span
                 aria-hidden="true"

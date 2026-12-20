@@ -16,18 +16,96 @@ const statTones = {
   emerald: "bg-emerald-50 text-emerald-700",
 } as const;
 
+const trendTones = {
+  blue: "text-(--studio-pine)",
+  gold: "text-gold-600",
+  navy: "text-(--studio-secondary)",
+  emerald: "text-emerald-600",
+} as const;
+
+export function AdminSparkline({
+  id,
+  values,
+  labels,
+  tone,
+}: {
+  id: string;
+  values: number[];
+  labels?: string[];
+  tone: keyof typeof trendTones;
+}) {
+  const width = 240;
+  const height = 56;
+  const pad = 4;
+  const max = Math.max(...values);
+  const min = Math.min(...values);
+  const span = max - min || 1;
+  const points = values.map((value, index) => [
+    pad + (index / Math.max(1, values.length - 1)) * (width - pad * 2),
+    max === min ? height / 2 : pad + (1 - (value - min) / span) * (height - pad * 2),
+  ]);
+  // Smooth the line with a monotone-ish cubic through the midpoints.
+  const line = points.reduce((path, [x, y], index) => {
+    if (index === 0) return `M${x},${y}`;
+    const [px, py] = points[index - 1];
+    const cx = (px + x) / 2;
+    return `${path} C${cx},${py} ${cx},${y} ${x},${y}`;
+  }, "");
+  const [lastX, lastY] = points[points.length - 1];
+  const area = `${line} L${lastX},${height} L${points[0][0]},${height} Z`;
+  const gradientId = `spark-${id}`;
+
+  return (
+    <div className={cn("mt-4", trendTones[tone])}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="h-14 w-full overflow-visible"
+        role="img"
+        aria-label="Trend across the selected period"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <line x1={pad} x2={width - pad} y1={height - 0.5} y2={height - 0.5} stroke="currentColor" strokeOpacity="0.12" strokeDasharray="2 4" />
+        <path d={area} fill={`url(#${gradientId})`} />
+        <path d={line} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <div className="relative -mt-14 h-14 pointer-events-none" aria-hidden>
+        <span
+          className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-current shadow-sm"
+          style={{ left: `${(lastX / width) * 100}%`, top: `${(lastY / height) * 100}%` }}
+        />
+      </div>
+      {labels?.length ? (
+        <div className="mt-1.5 flex justify-between text-[11px] font-medium text-stone-400">
+          <span>{labels[0]}</span>
+          <span>{labels[labels.length - 1]}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export function AdminStatCard({
   label,
   value,
   detail,
   icon: Icon,
   tone,
+  trend,
+  trendLabels,
 }: {
   label: string;
   value: React.ReactNode;
   detail: React.ReactNode;
   icon: LucideIcon;
   tone: keyof typeof statTones;
+  trend?: number[];
+  trendLabels?: string[];
 }) {
   return (
     <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm shadow-navy-950/[0.03]">
@@ -50,6 +128,14 @@ export function AdminStatCard({
       <p className="mt-2 text-sm font-medium leading-4 text-stone-500">
         {detail}
       </p>
+      {trend && trend.length > 1 ? (
+        <AdminSparkline
+          id={label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+          values={trend}
+          labels={trendLabels}
+          tone={tone}
+        />
+      ) : null}
     </div>
   );
 }
@@ -87,11 +173,13 @@ export function AdminPageHeader({
   description,
   actionHref,
   actionLabel,
+  actions,
 }: {
   title: string;
   description?: string;
   actionHref?: string;
   actionLabel?: string;
+  actions?: React.ReactNode;
 }) {
   return (
     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -107,6 +195,7 @@ export function AdminPageHeader({
           {actionLabel}
         </Link>
       ) : null}
+      {actions ? <div className="shrink-0">{actions}</div> : null}
     </div>
   );
 }

@@ -6,13 +6,17 @@ import { AdminDepartureOverview } from "@/components/admin/admin-departure-overv
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
+import { AdminDatePicker } from "@/components/admin/admin-date-picker";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminPackagePicker } from "@/components/admin/admin-package-picker";
+import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminEmptyState, AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { loadAdminDepartures, loadAdminTours } from "@/lib/content";
 import { calendarToday, dateLabel } from "@/lib/departure-dates";
 import { formatINR } from "@/lib/utils";
 
 const pageSize = 15;
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const columns = [
   ["date", "Date"], ["package", "Package"], ["price", "Price per person"], ["seats", "Seats booked"],
 ] as const;
@@ -26,6 +30,10 @@ export default async function AdminDeparturesPage({ searchParams }: {
   ]);
   const packages = toursResult.data.filter((tour) => !tour.deletedAt).map(departurePackage);
   const selected = packages.find((tour) => tour.slug === params.tour);
+  const bookings = params.bookings === "with" || params.bookings === "without" || params.bookings === "full" ? params.bookings : "";
+  let from = typeof params.from === "string" && isoDate.test(params.from) ? params.from : "";
+  let to = typeof params.to === "string" && isoDate.test(params.to) ? params.to : "";
+  if (from && to && from > to) [from, to] = [to, from];
   const today = calendarToday();
   const editing = typeof params.edit === "string" ? departuresResult.data.find((item) => item._id === params.edit) : undefined;
   const calendar = params.view === "calendar" && !editing;
@@ -39,7 +47,12 @@ export default async function AdminDeparturesPage({ searchParams }: {
   const direction = order === "asc" ? 1 : -1;
   const packageBySlug = new Map(packages.map((tour) => [tour.slug, tour]));
   const titleFor = (slug: string) => packageBySlug.get(slug)?.title ?? slug;
-  const related = departuresResult.data.filter((item) => !selected || item.tourSlug === selected.slug);
+  const related = departuresResult.data.filter((item) =>
+    (!selected || item.tourSlug === selected.slug) &&
+    (!from || item.startDate >= from) && (!to || item.startDate <= to) &&
+    (!bookings || (bookings === "with" ? item.booked > 0
+      : bookings === "without" ? item.booked === 0
+      : item.capacity > 0 && item.booked >= item.capacity)));
   const upcoming = related.filter((item) => item.startDate >= today);
   const history = related.filter((item) => item.startDate < today);
   const visible = [...(past ? history : upcoming)].sort((a, b) => {
@@ -51,11 +64,18 @@ export default async function AdminDeparturesPage({ searchParams }: {
   const editIndex = editing ? visible.findIndex((item) => item._id === editing._id) : -1;
   const page = editIndex >= 0 ? Math.floor(editIndex / pageSize) + 1
     : adminPageNumber(params.page, Math.max(1, Math.ceil(visible.length / pageSize)));
+  const filterCount = [selected, from || to, bookings, past].filter(Boolean).length;
+  const hasFilters = filterCount > 0;
+  const showFilters = params.filters === "open";
   const filters = new URLSearchParams();
   if (selected) filters.set("tour", selected.slug);
+  if (from) filters.set("from", from);
+  if (to) filters.set("to", to);
+  if (bookings) filters.set("bookings", bookings);
   if (past) filters.set("when", "past");
   if (calendar) filters.set("view", "calendar");
   if (sortParam) filters.set("sort", sort);
+  if (showFilters) filters.set("filters", "open");
   const unavailable = departuresResult.data.map(({ tourSlug, startDate }) => ({ tourSlug, startDate }));
 
   function href(changes: Record<string, string> = {}) {
@@ -92,30 +112,53 @@ export default async function AdminDeparturesPage({ searchParams }: {
               actionHref="/admin/tours/new" actionLabel="New package" />
           ) : (
             <>
-              <search className="admin-filter-panel">
-                <form method="get" action="/admin/departures" className="admin-departure-filter" key={href()}>
-                  {[...filters].filter(([key]) => key !== "tour").map(([key, value]) =>
-                    <input key={key} type="hidden" name={key} value={value} />)}
-                  <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="Search packages by name or destination" />
-                  <button type="submit" className="btn-outline">View dates</button>
-                  {selected && <Link href={href({ tour: "" })} className="admin-text-action">All packages</Link>}
-                </form>
-              </search>
-
               <section className="admin-data-panel" aria-labelledby="departure-list-title">
                 <header className="admin-data-header admin-departure-list-header">
                   <h2 id="departure-list-title">{selected?.title ?? "All packages"}</h2>
                   <div className="admin-departure-list-controls">
-                    {!calendar && <nav aria-label="Departure dates" className="admin-view-options">
-                      <Link href={href({ when: "" })} aria-current={!past ? "page" : undefined}>Upcoming <span>{upcoming.length}</span></Link>
-                      <Link href={href({ when: "past" })} aria-current={past ? "page" : undefined}>Past <span>{history.length}</span></Link>
-                    </nav>}
+                    <AdminFilterToggle key={String(showFilters)} controls="departure-filters" initialOpen={showFilters} count={filterCount} />
                     <nav aria-label="Departure view" className="admin-view-switch">
                       <Link href={href({ view: "" })} aria-current={!calendar ? "page" : undefined}><List size={16} aria-hidden /> List</Link>
                       <Link href={href({ view: "calendar" })} aria-current={calendar ? "page" : undefined}><CalendarDays size={16} aria-hidden /> Calendar</Link>
                     </nav>
                   </div>
                 </header>
+                <div id="departure-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
+                  <search className="admin-filter-panel">
+                    <form method="get" action="/admin/departures" key={href()}>
+                      {[...filters].filter(([key]) => key !== "tour" && key !== "when").map(([key, value]) =>
+                        <input key={key} type="hidden" name={key} value={value} />)}
+                      <div className="admin-departure-filters">
+                        <div className="admin-departure-package">
+                          <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="Search packages by name or destination" />
+                        </div>
+                        <fieldset className="admin-departure-date-range">
+                          <legend className="sr-only">Date range</legend>
+                          <AdminDatePicker name="from" label="From" today={today} defaultValue={from} placeholder="Any date" />
+                          <AdminDatePicker name="to" label="To" today={today} defaultValue={to} placeholder="Any date" minDate={from || undefined} />
+                        </fieldset>
+                        <label><span className="field-label">Bookings</span>
+                          <AdminSelect name="bookings" defaultValue={bookings}>
+                            <option value="">All departures</option>
+                            <option value="with">With bookings</option>
+                            <option value="without">Without bookings</option>
+                            <option value="full">Fully booked</option>
+                          </AdminSelect>
+                        </label>
+                        <label><span className="field-label">Departure dates</span>
+                          <AdminSelect name="when" defaultValue={past ? "past" : ""}>
+                            <option value="">Upcoming</option>
+                            <option value="past">Past</option>
+                          </AdminSelect>
+                        </label>
+                      </div>
+                      <div className="admin-booking-filters-actions">
+                        {hasFilters && <Link href={href({ tour: "", from: "", to: "", bookings: "", when: "" })} className="admin-text-action">Reset</Link>}
+                        <button className="btn-primary" type="submit">Apply filters</button>
+                      </div>
+                    </form>
+                  </search>
+                </div>
                 {calendar ? (
                   <AdminDepartureOverview key={selected?.slug ?? "all"} today={today}
                     entries={related.map((item) => ({ id: item._id, date: item.startDate, title: titleFor(item.tourSlug),
@@ -126,7 +169,7 @@ export default async function AdminDeparturesPage({ searchParams }: {
                       {[...filters].filter(([key]) => key !== "sort").map(([key, value]) =>
                         <input key={key} type="hidden" name={key} value={value} />)}
                       <label><span className="field-label">Sort by</span>
-                        <select className="field" name="sort" defaultValue={sort}>
+                        <AdminSelect name="sort" defaultValue={sort}>
                           <option value="date-asc">Date · earliest first</option>
                           <option value="date-desc">Date · latest first</option>
                           <option value="package-asc">Package · A to Z</option>
@@ -135,7 +178,7 @@ export default async function AdminDeparturesPage({ searchParams }: {
                           <option value="price-desc">Price · highest first</option>
                           <option value="seats-asc">Seats booked · fewest first</option>
                           <option value="seats-desc">Seats booked · most first</option>
-                        </select>
+                        </AdminSelect>
                       </label>
                       <button className="btn-outline" type="submit">Sort</button>
                     </form>
@@ -179,8 +222,9 @@ export default async function AdminDeparturesPage({ searchParams }: {
                   </div>
                 ) : (
                   <div className="admin-list-empty"><CalendarDays size={24} aria-hidden />
-                    <strong>No {past ? "past" : "upcoming"} departures</strong>
-                    {!past && <p>Use Add dates to schedule {selected ? "this package" : "a package"}.</p>}
+                    <strong>{hasFilters ? "No departures match these filters" : `No ${past ? "past" : "upcoming"} departures`}</strong>
+                    {hasFilters ? <Link href={href({ tour: "", from: "", to: "", bookings: "", when: "" })} className="btn-outline mt-2">Reset filters</Link>
+                      : !past && <p>Use Add dates to schedule {selected ? "this package" : "a package"}.</p>}
                   </div>
                 )}
                 <AdminListPagination path="/admin/departures" filters={filters} page={page} pageSize={pageSize} total={visible.length} />

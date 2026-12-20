@@ -9,6 +9,10 @@
       "/api/media/a80dc015b4c5816424197bae871f2f794dd27a8d703a769f329a49036918652b",
       "/api/media/b60dc585cc31f4109a0ab1ae30d26309ecd4a18eb5c8d7d5c2e6910508ef3350",
       "/api/media/d068654a84a3114e6cca20f6d1dfe19439dbc614209dd194e3037f90d3006042"
+    ],
+    "roomTypes": [
+      "Palace View room",
+      "Dulux room"
     ]
   },
   {
@@ -21,6 +25,7 @@
       "/api/media/397b08d687c8dc2835c9e2f52f6b0d52710194a71ddc4d9cc0c28bcb414859b5",
       "/api/media/eb0e34ae175d5ae7ccf4d362c597bd9b1da055dc5ea89c96c9d3b3d60d2900f9",
       "/api/media/d26636f3f09b0b36c53deb93467541bd481ed6a2b51debc87e9b1db7c81feb61"
-    ]
+    ],
+    "roomTypes": null
   }
 ]

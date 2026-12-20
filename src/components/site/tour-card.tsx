@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, UserRound, UsersRound } from "lucide-react";
+import { UserRound, UsersRound } from "lucide-react";
+import { SaveTourButton } from "@/components/site/save-tour-button";
 import { Rating } from "@/components/site/rating";
 import type { Tour } from "@/data/tours";
 import { commaJoin } from "@/lib/text";
@@ -47,6 +48,7 @@ function TourCardContent({
         className,
       )}
     >
+      <div className="relative">
       <Link
         href={`/tours/${tour.slug}`}
         aria-label={`View ${tour.title}`}
@@ -73,11 +75,9 @@ function TourCardContent({
           ) : null}
         </div>
 
-        <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink backdrop-blur transition hover:bg-white">
-          <Heart className="h-4 w-4" />
-          <span className="sr-only">Save {tour.title}</span>
-        </span>
       </Link>
+        <SaveTourButton slug={tour.slug} title={tour.title} className="absolute right-4 top-4" />
+      </div>
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-4 pt-5">
         <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-stone-500">
@@ -138,10 +138,11 @@ export function TourListCard({
   return (
     <article className="card-lift group @container overflow-hidden rounded-[20px] border border-sand-300 bg-paper">
       <div className="flex flex-col p-2 sm:flex-row">
+      <div className="relative w-full shrink-0 sm:w-[280px] @3xl:w-[44%]">
       <Link
         href={`/tours/${tour.slug}`}
         aria-label={`View ${tour.title}`}
-        className="relative block aspect-[280/200] w-full shrink-0 overflow-hidden rounded-[20px] bg-ink sm:w-[280px] @3xl:aspect-[16/10] @3xl:w-[44%]"
+        className="relative block aspect-[280/200] w-full overflow-hidden rounded-[20px] bg-ink @3xl:aspect-[16/10]"
       >
         <Image
           src={imageUrl(tour.image, 800)}
@@ -159,12 +160,10 @@ export function TourListCard({
             </span>
           ) : null}
         </div>
-        {/* Same save control as the grid card, so both card types match. */}
-        <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink backdrop-blur transition hover:bg-white">
-          <Heart className="h-4 w-4" />
-          <span className="sr-only">Save {tour.title}</span>
-        </span>
       </Link>
+        {/* Same save control as the grid card, so both card types match. */}
+        <SaveTourButton slug={tour.slug} title={tour.title} className="absolute right-4 top-4" />
+      </div>
 
       <div className="flex flex-1 flex-col gap-3 px-4 pb-4 pt-5 sm:p-5">
         <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-stone-500">

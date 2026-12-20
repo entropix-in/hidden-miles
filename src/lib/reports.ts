@@ -18,14 +18,14 @@ export const reportRangeOptions = [
 export type ReportRangeValue = (typeof reportRangeOptions)[number]["value"];
 
 export const reportDirectory = [
-  { id: "sales-report", name: "Sales Report" },
-  { id: "payments-report", name: "Payments Report" },
-  { id: "packages-report", name: "Package Performance Report" },
-  { id: "destinations-report", name: "Destination Performance Report" },
-  { id: "enquiries-report", name: "Enquiry Report" },
-  { id: "discounts-report", name: "Discount Usage Report" },
-  { id: "origins-report", name: "Traveller Origin Report" },
-  { id: "departures-report", name: "Departure Occupancy Report" },
+  { id: "sales-report", summary: "Monthly confirmed bookings, travellers and revenue.", name: "Sales Report" },
+  { id: "payments-report", summary: "Razorpay collections by method and status, net of refunds.", name: "Payments Report" },
+  { id: "packages-report", summary: "Tours ranked by confirmed revenue and bookings.", name: "Package Performance Report" },
+  { id: "destinations-report", summary: "Confirmed sales grouped by destination.", name: "Destination Performance Report" },
+  { id: "enquiries-report", summary: "Enquiry volume, sources and pipeline status.", name: "Enquiry Report" },
+  { id: "discounts-report", summary: "Savings given through discount codes and offers.", name: "Discount Usage Report" },
+  { id: "origins-report", summary: "Where guests are travelling from.", name: "Traveller Origin Report" },
+  { id: "departures-report", summary: "Upcoming departures with capacity and seats remaining.", name: "Departure Occupancy Report" },
 ] as const;
 
 export type ReportId = (typeof reportDirectory)[number]["id"];
@@ -66,6 +66,14 @@ export type ReportsBundle = {
     pendingCount: number;
     pendingValue: number;
     averageBooking: number;
+  };
+  /** Equal-width buckets across the selected period, oldest first. */
+  trends: {
+    labels: string[];
+    revenue: number[];
+    collected: number[];
+    average: number[];
+    travellers: number[];
   };
   sections: ReportSection[];
 };
@@ -138,7 +146,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
     averageBooking: 0,
   };
   if (!status.configured) {
-    return { configured: false, error: status.error, range, generatedAt: new Date().getTime(), stats: emptyStats, sections: [] };
+    return { configured: false, error: status.error, range, generatedAt: new Date().getTime(), stats: emptyStats, trends: { labels: [], revenue: [], collected: [], average: [], travellers: [] }, sections: [] };
   }
 
   const now = new Date();
@@ -164,6 +172,43 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
   const confirmedTravellers = confirmed.reduce((sum, booking) => sum + booking.travellers, 0);
   const pendingValue = pending.reduce((sum, booking) => sum + (booking.amount ?? 0), 0);
   const averageBooking = confirmed.length ? Math.round(confirmedRevenue / confirmed.length) : 0;
+
+  const trendBuckets = range.value === "30d" ? 15 : 12;
+  const earliest = Math.min(
+    now.getTime() - 30 * 86400000,
+    ...periodBookings.map((booking) => booking.createdAt),
+    ...periodPayments.map((payment) => payment.createdAt),
+  );
+  const trendStart = cutoff || earliest;
+  const trendStep = Math.max(1, (now.getTime() - trendStart) / trendBuckets);
+  const trendIndex = (timestamp: number) =>
+    Math.min(trendBuckets - 1, Math.max(0, Math.floor((timestamp - trendStart) / trendStep)));
+  const trendRevenue = new Array<number>(trendBuckets).fill(0);
+  const trendBookings = new Array<number>(trendBuckets).fill(0);
+  const trendCollected = new Array<number>(trendBuckets).fill(0);
+  const trendTravellers = new Array<number>(trendBuckets).fill(0);
+  for (const booking of confirmed) {
+    const index = trendIndex(booking.createdAt);
+    trendRevenue[index] += booking.amount ?? 0;
+    trendBookings[index] += 1;
+    trendTravellers[index] += booking.travellers;
+  }
+  for (const payment of successfulPayments) {
+    trendCollected[trendIndex(payment.createdAt)] += Math.max(0, payment.amount - payment.refundedAmount) / 100;
+  }
+  const trends = {
+    labels: Array.from({ length: trendBuckets }, (_, index) =>
+      dateLabel.format(new Date(trendStart + index * trendStep))),
+    revenue: trendRevenue,
+    collected: trendCollected.map(Math.round),
+    // Running average so empty buckets hold the line instead of dropping to zero.
+    average: trendRevenue.map((_, index) => {
+      const revenue = trendRevenue.slice(0, index + 1).reduce((sum, value) => sum + value, 0);
+      const bookings = trendBookings.slice(0, index + 1).reduce((sum, value) => sum + value, 0);
+      return bookings ? Math.round(revenue / bookings) : 0;
+    }),
+    travellers: trendTravellers,
+  };
 
   const periodEnquiries = enquiriesResult.data.filter((enquiry) => inRange(enquiry.createdAt));
   const enquiryCounts = { new: 0, contacted: 0, closed: 0 };
@@ -352,7 +397,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "sales-report",
       number: 1,
       name: "Sales Report",
-      detail: `Monthly confirmed bookings and revenue · ${range.label.toLowerCase()}`,
+      detail: `Monthly confirmed bookings and revenue, ${range.label.toLowerCase()}`,
       tables: [{
         key: "sales-report",
         columns: [
@@ -369,7 +414,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "payments-report",
       number: 2,
       name: "Payments Report",
-      detail: `Razorpay collections, methods and statuses · ${range.label.toLowerCase()}`,
+      detail: `Razorpay collections, methods and statuses, ${range.label.toLowerCase()}`,
       tables: [
         {
           key: "payments-report-methods",
@@ -398,7 +443,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "packages-report",
       number: 3,
       name: "Package Performance Report",
-      detail: `Packages ranked by confirmed revenue · ${range.label.toLowerCase()}`,
+      detail: `Packages ranked by confirmed revenue, ${range.label.toLowerCase()}`,
       tables: [{
         key: "packages-report",
         columns: [
@@ -416,7 +461,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "destinations-report",
       number: 4,
       name: "Destination Performance Report",
-      detail: `Confirmed sales grouped by destination · ${range.label.toLowerCase()}`,
+      detail: `Confirmed sales grouped by destination, ${range.label.toLowerCase()}`,
       tables: [{
         key: "destinations-report",
         columns: [
@@ -434,7 +479,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "enquiries-report",
       number: 5,
       name: "Enquiry Report",
-      detail: `Enquiry pipeline · ${periodEnquiries.length} total · ${range.label.toLowerCase()}`,
+      detail: `Enquiry pipeline, ${periodEnquiries.length} total, ${range.label.toLowerCase()}`,
       tables: [{
         key: "enquiries-report",
         columns: [
@@ -449,7 +494,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "discounts-report",
       number: 6,
       name: "Discount Usage Report",
-      detail: `Savings given by discount code or offer · ${range.label.toLowerCase()}`,
+      detail: `Savings given by discount code or offer, ${range.label.toLowerCase()}`,
       tables: [{
         key: "discounts-report",
         columns: [
@@ -466,7 +511,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       id: "origins-report",
       number: 7,
       name: "Traveller Origin Report",
-      detail: `Where guests are travelling from · ${range.label.toLowerCase()}`,
+      detail: `Where guests are travelling from, ${range.label.toLowerCase()}`,
       tables: [{
         key: "origins-report",
         columns: [
@@ -515,6 +560,7 @@ export async function loadReportBundle(rangeParam?: string | string[]): Promise<
       pendingValue,
       averageBooking,
     },
+    trends,
     sections,
   };
 }

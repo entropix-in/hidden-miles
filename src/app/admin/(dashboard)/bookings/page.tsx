@@ -5,15 +5,25 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminBookingSortButton } from "@/components/admin/admin-booking-sort-button";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminBookingStatus } from "@/components/admin/admin-booking-status";
+import { AdminDatePicker } from "@/components/admin/admin-date-picker";
+import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminPackagePicker } from "@/components/admin/admin-package-picker";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { bookingStatusLabels } from "@/lib/booking-status";
+import { calendarToday } from "@/lib/departure-dates";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTours } from "@/lib/content";
 import { formatINR } from "@/lib/utils";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const pageSize = 10;
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+const dateFields = { departure: "Booking date", received: "Booking request date" } as const;
+
+function param(value: string | string[] | undefined) {
+  return typeof value === "string" ? value.trim() : "";
+}
 const columns = [
   ["traveller", "Traveller"], ["package", "Package"], ["departure", "Departure date"], ["guests", "Guests"],
   ["amount", "Amount"], ["received", "Received"], ["status", "Status"],
@@ -25,17 +35,28 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
   const [params, toursResult, bookingsResult, departuresResult] = await Promise.all([
     searchParams, loadAdminTours(), loadAdminBookings(), loadAdminDepartures(),
   ]);
-  const packages = toursResult.data.map(({ slug, title, image, price, destinationName }) => ({ slug, title, image, price, destinationName }));
+  const packages = toursResult.data.map(({ slug, title, image, price, destinationName, tourType }) => ({ slug, title, image, price, destinationName, tourType: tourType ?? "group" }));
   const selected = packages.find((tour) => tour.slug === params.tour);
   const departure = departuresResult.data.find((item) =>
     item._id === params.departure && (!selected || selected.slug === item.tourSlug));
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const status = typeof params.status === "string" && Object.hasOwn(bookingStatusLabels, params.status) ? params.status : "";
+  const type = params.type === "group" || params.type === "private" ? params.type : "";
+  const dateField = params.date === "received" ? "received" : "departure";
+  let [from, to] = [param(params.from), param(params.to)].map((value) => isoDate.test(value) ? value : "");
+  if (from && to && from > to) [from, to] = [to, from];
+  const tourTypes = new Map(toursResult.data.map((tour) => [tour.slug, tour.tourType ?? "group"]));
   const search = query.toLowerCase();
   const matched = bookingsResult.data.filter((booking) =>
     (!selected || booking.tourSlug === selected.slug) &&
     (!departure || booking.departureId === departure._id) &&
+    (!type || tourTypes.get(booking.tourSlug) === type) &&
+    inRange(dateField === "received" ? new Date(booking.createdAt).toISOString().slice(0, 10) : booking.startDate) &&
     (!search || `${booking.name} ${booking.email} ${booking.phone} ${booking.tourTitle} ${booking.originCity ?? ""} ${booking.originState ?? ""}`.toLowerCase().includes(search)));
+  function inRange(date: string | undefined) {
+    if (!from && !to) return true;
+    return Boolean(date) && (!from || date! >= from) && (!to || date! <= to);
+  }
   const [key, requestedOrder] = typeof params.sort === "string" ? params.sort.split("-") : [];
   const sortColumn = columns.find(([column]) => column === key)?.[0] ?? "received";
   const order = requestedOrder === "asc" || requestedOrder === "desc" ? requestedOrder : "desc";
@@ -58,11 +79,21 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
   if (selected) filters.set("tour", selected.slug);
   if (departure) filters.set("departure", departure._id);
   if (query) filters.set("q", query);
+  if (type) filters.set("type", type);
+  if (from || to) {
+    if (dateField !== "departure") filters.set("date", dateField);
+    if (from) filters.set("from", from);
+    if (to) filters.set("to", to);
+  }
   if (status) filters.set("status", status);
   if (sort !== "received-desc") filters.set("sort", sort);
-  const hasFilters = Boolean(selected || departure || query || status);
+  const filterCount = [selected, departure, query, type, from || to].filter(Boolean).length;
+  const hasFilters = filterCount > 0;
+  const today = calendarToday();
+  const showFilters = params.filters === "open";
+  if (showFilters) filters.set("filters", "open");
 
-  function filterHref(change: { status?: string; departure?: string; page?: string; sort?: string } = {}) {
+  function filterHref(change: { filters?: string; status?: string; departure?: string; page?: string; sort?: string } = {}) {
     const next = new URLSearchParams(filters);
     for (const [key, value] of Object.entries(change)) {
       if (value) next.set(key, value);
@@ -84,35 +115,12 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
       ) : (
         <>
           {(bookingsResult.status.error || departuresResult.status.error) && <AdminNotice error={bookingsResult.status.error ?? departuresResult.status.error} />}
-          <search className="admin-filter-panel">
-            <form method="get" action="/admin/bookings" key={filters.toString()}>
-              {status && <input type="hidden" name="status" value={status} />}
-              {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
-              <div className="admin-list-filters admin-booking-filters">
-                <label><span className="field-label">Search requests</span>
-                  <span className="admin-search-field"><Search size={16} aria-hidden />
-                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
-                  </span>
-                </label>
-                <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="All packages" />
-                <div className="flex flex-wrap items-center gap-2">
-                  <button className="btn-outline" type="submit">Apply filters</button>
-                  {hasFilters && <Link className="admin-text-action" href="/admin/bookings">Clear</Link>}
-                </div>
-              </div>
-              {departure && (
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <input type="hidden" name="departure" value={departure._id} />
-                  <span>Departure on {dateFormatter.format(new Date(`${departure.startDate}T00:00:00Z`))}</span>
-                  <Link className="admin-text-action" href={filterHref({ departure: "" })}>Clear date</Link>
-                </div>
-              )}
-            </form>
-          </search>
 
           <section className="admin-data-panel" aria-labelledby="booking-list-title">
             <header className="admin-data-header">
               <h2 id="booking-list-title">Requests <span className="admin-count">{filtered.length}</span></h2>
+              <div className="flex flex-wrap items-center gap-3">
+              <AdminFilterToggle key={String(showFilters)} controls="booking-filters" initialOpen={showFilters} count={filterCount} />
               <nav aria-label="Request status" className="admin-view-options">
                 <Link href={filterHref({ status: "" })} aria-current={!status ? "page" : undefined}>All <span>{matched.length}</span></Link>
                 {Object.entries(bookingStatusLabels).map(([value, label]) =>
@@ -120,7 +128,52 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                     {label} <span>{matched.filter((item) => item.status === value).length}</span>
                   </Link>)}
               </nav>
+              </div>
             </header>
+            <div id="booking-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
+            <search className="admin-filter-panel">
+              <form method="get" action="/admin/bookings" key={filters.toString()}>
+                                {status && <input type="hidden" name="status" value={status} />}
+                {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
+                <div className="admin-booking-filters">
+                  <label className="admin-booking-filters-search"><span className="field-label">Search requests</span>
+                    <span className="admin-search-field"><Search size={16} aria-hidden />
+                      <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
+                    </span>
+                  </label>
+                  <div className="admin-booking-filters-package">
+                    <AdminPackagePicker packages={packages} name="tour" selected={selected?.slug} placeholder="All packages" />
+                  </div>
+                  <label><span className="field-label">Tour type</span>
+                    <AdminSelect name="type" defaultValue={type}><option value="">Group and private</option>
+                      <option value="group">Group tours</option><option value="private">Private tours</option>
+                    </AdminSelect>
+                  </label>
+                  <fieldset className="admin-booking-date-range">
+                    <legend className="sr-only">Date range</legend>
+                    <label><span className="field-label">Date range by</span>
+                      <AdminSelect name="date" defaultValue={dateField}>
+                        {Object.entries(dateFields).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </AdminSelect>
+                    </label>
+                    <AdminDatePicker name="from" label="From" today={today} defaultValue={from} placeholder="Any date" />
+                    <AdminDatePicker name="to" label="To" today={today} defaultValue={to} placeholder="Any date" minDate={from || undefined} />
+                  </fieldset>
+                </div>
+                <div className="admin-booking-filters-actions">
+                  {hasFilters && <Link className="admin-text-action" href={status ? `/admin/bookings?status=${status}` : "/admin/bookings"}>Clear all</Link>}
+                  <button className="btn-primary" type="submit">Apply filters</button>
+                </div>
+                {departure && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="departure" value={departure._id} />
+                    <span>Departure on {dateFormatter.format(new Date(`${departure.startDate}T00:00:00Z`))}</span>
+                    <Link className="admin-text-action" href={filterHref({ departure: "" })}>Clear date</Link>
+                  </div>
+                )}
+              </form>
+            </search>
+            </div>
             {filtered.length > 0 && (
               <form method="get" action="/admin/bookings" className="admin-departure-mobile-sort" key={sort}>
                 {[...filters].filter(([key]) => key !== "sort").map(([key, value]) =>

@@ -7,8 +7,8 @@ import { Clock, IndianRupee, Plane, Sun } from "lucide-react";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { CtaBand } from "@/components/site/cta-band";
 import { DestinationCard } from "@/components/site/destination-card";
+import { DestinationTours } from "@/components/site/destination-tours";
 import { SectionHeading } from "@/components/site/section-heading";
-import { TourCard, TourListCard } from "@/components/site/tour-card";
 import {
   loadDestination,
   loadDestinations,
@@ -175,40 +175,11 @@ export default async function DestinationDetailPage({
       </section>
 
       {destinationTours.length ? (
-        <section className="bg-sand-100">
-          <div className="container-page section-major">
-            <SectionHeading
-              number="02"
-              label={`${destinationTours.length} departures`}
-              title={`${destination.name} tours`}
-            />
-            {destinationTours.length < 3 ? (
-              // One or two tours read better as wide cards than a half-empty grid.
-              <div className="mt-8 grid gap-6">
-                {destinationTours.map((tour, index) => (
-                  <TourListCard key={tour.slug} tour={tour} priority={index === 0} />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {destinationTours.slice(0, 3).map((tour, index) => (
-                  <TourCard key={tour.slug} tour={tour} priority={index === 0} />
-                ))}
-              </div>
-            )}
-            {destinationTours.length > 3 ? (
-            <div className="mt-8 flex justify-center">
-              <Link
-                href={`/tours?destination=${destination.slug}`}
-                className="btn btn-outline"
-              >
-                View all {destinationTours.length} tours
-                <span className="btn-dot">→</span>
-              </Link>
-            </div>
-            ) : null}
-          </div>
-        </section>
+        <DestinationTours
+          destinationName={destination.name}
+          destinationSlug={destination.slug}
+          tours={destinationTours}
+        />
       ) : null}
 
       {related.length ? (

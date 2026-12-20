@@ -39,7 +39,7 @@ function buildExcel(report: Awaited<ReturnType<typeof loadReportBundle>>["sectio
     return Math.min(360, Math.max(110, longest * 7.5 + 40));
   });
 
-  addRow([`Hidden Miles · ${report.name}`], "Title");
+  addRow([`Hidden Miles — ${report.name}`], "Title");
   addRow([report.detail], "Subtitle");
   addRow([`Period: ${rangeLabel}`, `Generated: ${new Date(generatedAt).toLocaleString("en-IN")}`], "Subtitle");
   addRow([]);

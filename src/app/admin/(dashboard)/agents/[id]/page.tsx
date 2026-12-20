@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { deleteAgentAction, updateAgentStatusAction } from "@/app/admin/agent-actions";
+import { AdminAgentEditor } from "@/components/admin/admin-agent-editor";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
 import { agentStatusLabels } from "@/lib/agent-registration";
@@ -42,8 +43,11 @@ export default async function AdminAgentPage({ params, searchParams }: {
           <h1 className="admin-page-title">{agent.agency}</h1>
           <p className="admin-departure-meta mt-1">Agent registration #{agent.id} · {received.format(new Date(agent.createdAt))}</p>
         </div>
-        <AdminRequestStatus key={agent.status} id={String(agent.id)} name={agent.agency} status={agent.status}
-          labels={agentStatusLabels} action={updateAgentStatusAction} fieldLabel="Registration status" returnTo={self} />
+        <div className="flex flex-wrap items-center gap-2">
+          <AdminAgentEditor key={String(query.flash ?? "")} agent={agent} returnTo={self} />
+          <AdminRequestStatus key={agent.status} id={String(agent.id)} name={agent.agency} status={agent.status}
+            labels={agentStatusLabels} action={updateAgentStatusAction} fieldLabel="Registration status" returnTo={self} />
+        </div>
       </header>
       <div className="admin-booking-detail-panels">
         <section className="admin-data-panel admin-booking-detail-panel" aria-labelledby="agent-contact">

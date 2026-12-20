@@ -11,6 +11,9 @@ import {
   UserRound,
 } from "lucide-react";
 import { SignOutButton } from "@/components/site/account/sign-out-button";
+import { Contours } from "@/components/site/contours";
+import { SavedToursSection } from "@/components/site/account/saved-tours-section";
+import { loadSavedTourSlugs } from "@/lib/saved-tours";
 import { VerifyEmailBanner } from "@/components/site/account/verify-email-banner";
 import { requireUser } from "@/lib/user-auth";
 import { loadTours, loadUserBookings } from "@/lib/content";
@@ -52,10 +55,13 @@ function formatDate(value?: string) {
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
-  const [bookings, tours] = await Promise.all([
+  const [bookings, tours, savedSlugs] = await Promise.all([
     loadUserBookings(user.id),
     loadTours({ includeUnlisted: true }),
+    loadSavedTourSlugs(user.id),
   ]);
+  // Only tours a traveller can still open belong in the saved list.
+  const savableTours = tours.filter((tour) => tour.status === "published" && !tour.deletedAt);
   const toursBySlug = new Map(tours.map((tour) => [tour.slug, tour]));
 
   const today = new Date().toISOString().slice(0, 10);
@@ -67,16 +73,13 @@ export default async function AccountPage() {
 
   return (
     <div className="bg-sand-100">
-      <div className="on-ink bg-ink">
-        <div className="container-page py-8 md:py-12">
+      <div className="on-ink relative isolate overflow-hidden bg-ink">
+        <Contours cx={0.82} cy={0.3} count={9} color="rgba(255,255,255,0.055)" />
+        <div className="container-page relative py-8 md:py-12">
           <p className="type-label text-gold-400">My account</p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-5">
             <div>
               <h1 className="type-h1 text-paper">Hello, {firstName}.</h1>
-              <p className="type-body mt-2 max-w-xl text-navy-200">
-                Your tours, traveller details and trip updates — all in one
-                place.
-              </p>
             </div>
             <Link href="/tours" className="btn btn-primary btn-lg">
               <Compass className="h-4 w-4" />
@@ -92,7 +95,7 @@ export default async function AccountPage() {
             ].map(([label, value]) => (
               <div
                 key={label}
-                className="rounded-[14px] border border-white/10 bg-white/5 px-5 py-4"
+                className="relative rounded-[14px] border border-white/10 bg-white/5 px-5 py-4 backdrop-blur-md"
               >
                 <p className="text-[12px] font-semibold text-navy-300">
                   {label}
@@ -194,21 +197,23 @@ export default async function AccountPage() {
                         </div>
                       </div>
 
-                      {offered ? <div className="flex shrink-0 flex-wrap gap-2">
+                      <div className="flex shrink-0 flex-wrap gap-2">
                         <Link
-                          href={`/tours/${booking.tourSlug}`}
+                          href={`/account/bookings/${booking._id}`}
                           className="btn btn-outline btn-sm"
                         >
-                          View tour
+                          View details
                           <span className="btn-dot">→</span>
                         </Link>
-                      </div> : null}
+                      </div>
                     </div>
                   </article>
                 );
               })}
             </div>
           )}
+
+          <SavedToursSection tours={savableTours} initialSlugs={savedSlugs} />
         </section>
 
         <aside className="space-y-4">

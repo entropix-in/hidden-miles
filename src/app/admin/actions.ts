@@ -968,6 +968,40 @@ export async function updateEnquiryStatusAction(formData: FormData) {
   succeed(back, "Enquiry status updated.");
 }
 
+/** Admin edits to an enquiry or newsletter signup. */
+export async function saveEnquiryAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  try {
+    const db = requireDb();
+    const numericId = parseId(getString(formData, "id"));
+    const [before] = await db.select({ id: enquiriesTable.id, type: enquiriesTable.type }).from(enquiriesTable)
+      .where(and(eq(enquiriesTable.id, numericId), ne(enquiriesTable.type, "collaboration"))).limit(1);
+    if (!before) throw new Error("Enquiry not found.");
+
+    const email = getString(formData, "email").toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new FieldError("email", "Enter a valid email address.");
+    const optional = (key: string, max: number) => getString(formData, key).slice(0, max) || null;
+    const values: Partial<typeof enquiriesTable.$inferInsert> = {
+      name: getString(formData, "name").slice(0, 120), email: email.slice(0, 190), phone: getString(formData, "phone").slice(0, 40),
+    };
+    if (before.type !== "newsletter") {
+      const interest = getString(formData, "interest").replace(/[\r\n.]+/g, " ").trim().slice(0, 80);
+      const message = getString(formData, "message");
+      Object.assign(values, {
+        tour: optional("tour", 190), destination: optional("destination", 80),
+        travellers: optional("travellers", 20), travelMonth: optional("travelMonth", 40),
+        message: (interest ? `Interested in: ${interest}. ${message}` : message).trim() || null,
+      });
+    }
+    await db.update(enquiriesTable).set(values).where(eq(enquiriesTable.id, numericId));
+  } catch (error) {
+    return { error: messageFor(error), field: fieldOf(error) };
+  }
+  revalidatePath("/admin/enquiries");
+  revalidatePath("/admin");
+  return { error: "" };
+}
+
 export async function deleteEnquiryAction(formData: FormData) {
   await requireAdmin();
   const requested = getString(formData, "returnTo");

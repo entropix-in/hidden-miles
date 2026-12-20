@@ -135,6 +135,12 @@ export default async function DestinationsPage({
           number="01"
           label="India"
           title="India"
+          right={
+            <Link href="/tours?region=India" className="btn btn-outline">
+              Browse all tours
+              <span className="btn-dot">→</span>
+            </Link>
+          }
         />
         <div className={`mt-8 grid gap-6 sm:grid-cols-2 ${indiaGrid.grid}`}>
           {india.map((destination, index) => (
@@ -159,6 +165,12 @@ export default async function DestinationsPage({
             number="02"
             label="International"
             title="International"
+            right={
+              <Link href="/tours?region=International" className="btn btn-outline">
+                Browse all tours
+                <span className="btn-dot">→</span>
+              </Link>
+            }
           />
           <div className={`mt-8 grid gap-6 sm:grid-cols-2 ${internationalGrid.grid}`}>
             {international.map((destination, index) => (
@@ -175,12 +187,6 @@ export default async function DestinationsPage({
               No international destinations match “{query}”. Try another name.
             </p>
           ) : null}
-          <div className="mt-8 flex justify-center">
-            <Link href="/tours" className="btn btn-outline">
-              Browse all tours
-              <span className="btn-dot">→</span>
-            </Link>
-          </div>
         </div>
       </section>
 

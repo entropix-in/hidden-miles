@@ -7,7 +7,7 @@ import { Check, ChevronDown, Package, Search, X } from "lucide-react";
 import type { AdminTour } from "@/lib/types";
 import { formatINR, imageUrl } from "@/lib/utils";
 
-export type PackageOption = Pick<AdminTour, "slug" | "title" | "image" | "price" | "destinationName">;
+export type PackageOption = Pick<AdminTour, "slug" | "title" | "image" | "price" | "destinationName"> & Partial<Pick<AdminTour, "tourType">>;
 
 export function AdminPackagePicker({ packages, label = "Package", name, selected, onSelect, placeholder = "Search packages" }: {
   packages: PackageOption[];
@@ -46,7 +46,7 @@ export function AdminPackagePicker({ packages, label = "Package", name, selected
                     </span>
                     <span className="min-w-0">
                       <span className="admin-package-option-title">{item.title}</span>
-                      <span className="admin-package-option-meta">{item.destinationName} · {formatINR(item.price)} / person</span>
+                      <span className="admin-package-option-meta">{item.destinationName}, {formatINR(item.price)} / person{item.tourType && ` (${item.tourType === "private" ? "Private" : "Group"})`}</span>
                     </span>
                     <Combobox.ItemIndicator><Check size={16} aria-hidden /></Combobox.ItemIndicator>
                   </Combobox.Item>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArchiveRestore, ExternalLink, Pencil, Search } from "lucide-react";
+import { ArchiveRestore, ExternalLink, Pencil, Plus, Search } from "lucide-react";
 import {
   AdminEmptyState,
   AdminNotice,
@@ -15,6 +15,7 @@ import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicat
 import { AdminTourStatusBadge } from "@/components/admin/admin-tour-status";
 
 import { AdminSelect } from "@/components/admin/admin-select";
+import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 
 const pageSize = 10;
@@ -48,6 +49,10 @@ export default async function AdminToursPage({ searchParams }: {
   if (type) filters.set("type", type);
   if (featured) filters.set("featured", featured);
   if (status) filters.set("status", status);
+  const filterCount = [query, region, type, featured, status].filter(Boolean).length;
+  const hasFilters = filterCount > 0;
+  const showFilters = params.filters === "open";
+  if (showFilters) filters.set("filters", "open");
   const archivedCount = tours.filter((tour) => tour.status === "archived" && !tour.deletedAt).length;
   const page = adminPageNumber(params.page, Math.max(1, Math.ceil(matched.length / pageSize)));
 
@@ -71,8 +76,17 @@ export default async function AdminToursPage({ searchParams }: {
       <AdminPageHeader
         title="Tour packages"
         description="Create and manage tour packages, departures, and pricing."
-        actionHref="/admin/tours/new"
-        actionLabel="New package"
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {!!tours.length && (
+              <AdminFilterToggle key={String(showFilters)} controls="tour-filters" initialOpen={showFilters} count={filterCount} />
+            )}
+            <Link href="/admin/tours/new" className="btn-primary shrink-0">
+              <Plus className="h-4 w-4" />
+              New package
+            </Link>
+          </div>
+        }
       />
 
       {result.status.error ? (
@@ -90,41 +104,45 @@ export default async function AdminToursPage({ searchParams }: {
       ) : null}
 
       {!!tours.length && (
-        <search className="admin-filter-panel mb-4">
-          <form action="/admin/tours" method="get" className="admin-list-filters admin-tour-filters" key={filters.toString()}>
-            <label className="admin-tour-filters-search"><span className="field-label">Search packages</span>
-              <span className="admin-search-field"><Search size={16} aria-hidden />
-                <input className="field" type="search" name="q" defaultValue={query} placeholder="Name or destination" />
-              </span>
-            </label>
-            <label><span className="field-label">Region</span>
-              <AdminSelect name="region" defaultValue={region}><option value="">All regions</option>
-                <option value="India">India</option><option value="International">International</option>
-              </AdminSelect>
-            </label>
-            <label><span className="field-label">Tour type</span>
-              <AdminSelect name="type" defaultValue={type}><option value="">All types</option>
-                <option value="group">Group tours</option><option value="private">Private tours</option>
-              </AdminSelect>
-            </label>
-            <label><span className="field-label">Status</span>
-              <AdminSelect name="status" defaultValue={status}><option value="">Active packages</option>
-                <option value="published">Published</option><option value="draft">Drafts</option>
-                <option value="archived">Archived</option>
-                <option value="deleted">Deleted</option>
-              </AdminSelect>
-            </label>
-            <label><span className="field-label">Featured</span>
-              <AdminSelect name="featured" defaultValue={featured}><option value="">All packages</option>
-                <option value="yes">Featured</option><option value="no">Not featured</option>
-              </AdminSelect>
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <button className="btn-outline" type="submit">Apply filters</button>
-              {!!filters.size && <Link className="admin-text-action" href="/admin/tours">Clear</Link>}
-            </div>
-          </form>
-        </search>
+        <div id="tour-filters" className="admin-filter-collapse admin-filter-collapse-standalone mb-4" data-open={showFilters} inert={!showFilters}>
+          <search className="admin-filter-panel">
+            <form action="/admin/tours" method="get" key={filters.toString()}>
+              <div className="admin-list-filters admin-tour-filters">
+                <label className="admin-tour-filters-search"><span className="field-label">Search packages</span>
+                  <span className="admin-search-field"><Search size={16} aria-hidden />
+                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name or destination" />
+                  </span>
+                </label>
+                <label><span className="field-label">Region</span>
+                  <AdminSelect name="region" defaultValue={region}><option value="">All regions</option>
+                    <option value="India">India</option><option value="International">International</option>
+                  </AdminSelect>
+                </label>
+                <label><span className="field-label">Tour type</span>
+                  <AdminSelect name="type" defaultValue={type}><option value="">All types</option>
+                    <option value="group">Group tours</option><option value="private">Private tours</option>
+                  </AdminSelect>
+                </label>
+                <label><span className="field-label">Status</span>
+                  <AdminSelect name="status" defaultValue={status}><option value="">Active packages</option>
+                    <option value="published">Published</option><option value="draft">Drafts</option>
+                    <option value="archived">Archived</option>
+                    <option value="deleted">Deleted</option>
+                  </AdminSelect>
+                </label>
+                <label><span className="field-label">Featured</span>
+                  <AdminSelect name="featured" defaultValue={featured}><option value="">All packages</option>
+                    <option value="yes">Featured</option><option value="no">Not featured</option>
+                  </AdminSelect>
+                </label>
+              </div>
+              <div className="admin-booking-filters-actions">
+                {hasFilters && <Link className="admin-text-action" href="/admin/tours">Reset</Link>}
+                <button className="btn-primary" type="submit">Apply filters</button>
+              </div>
+            </form>
+          </search>
+        </div>
       )}
       {!!tours.length && <p className="admin-editor-help mb-3">{matched.length} {matched.length === 1 ? "package" : "packages"}
         {!status && !!archivedCount && <> · <Link className="underline" href="/admin/tours?status=archived">{archivedCount} archived</Link></>}</p>}

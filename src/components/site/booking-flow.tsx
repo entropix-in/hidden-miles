@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ import {
   Plus,
   ShieldCheck,
   UserRound,
+  X,
 } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import { Stamp } from "@/components/site/stamp";
@@ -187,6 +188,21 @@ export function BookingFlow({
   const [errorMessage, setErrorMessage] = useState("");
   const [bookingRef, setBookingRef] = useState("");
   const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+
+  useEffect(() => {
+    if (!summaryOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSummaryOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [summaryOpen]);
 
   const selectedDate = dates.find((date) => date._id === dateId) ?? dates[0];
   const travellers = adults + children;
@@ -487,6 +503,150 @@ export function BookingFlow({
     );
   }
 
+  const summaryBody = (
+    <>
+      <div className="flex items-center gap-4">
+        <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-[14px] bg-ink">
+          <Image
+            src={imageUrl(tour.image, 300)}
+            alt={tour.title}
+            fill
+            sizes="88px"
+            className="object-cover"
+          />
+        </div>
+        <div>
+          <p className="type-h4 text-ink">{tour.title}</p>
+          <p className="type-small mt-1 flex flex-wrap items-center gap-2 text-stone-500">
+            {tour.days} days, {isPrivate ? "Private tour" : "Group tour"}
+            {isPrivate && tier ? (
+              <span className="rounded-full border border-sand-300 px-2 py-0.5 text-[11px] font-semibold text-stone-600">
+                {tier.label}
+              </span>
+            ) : null}
+          </p>
+          <Rating score={tour.rating.toFixed(1)} count={tour.reviews} className="mt-1" />
+        </div>
+      </div>
+
+      <div className="route-line my-5" />
+
+      <dl className="space-y-2.5">
+        {[
+          [isPrivate ? "Travel date" : "Departure", startDate ? longDateFormatter.format(new Date(`${startDate}T00:00:00Z`)) : "—"],
+          ...(isPrivate && tier ? [["Category", tier.label]] : []),
+          ["From", city],
+          ["Travellers", travellerSummary],
+        ].map(([key, value]) => (
+          <div key={key} className="flex items-center justify-between gap-4">
+            <dt className="text-[13px] font-medium text-stone-500">{key}</dt>
+            <dd className="text-[13px] font-semibold text-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="route-line my-5" />
+
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-4 text-[13px]">
+          <span className="text-stone-600">
+            Adults, {formatINR(adultPrice)} × {adults}
+          </span>
+          <span className="font-semibold text-ink">{formatINR(adultPrice * adults)}</span>
+        </div>
+        {children ? (
+          <div className="flex items-center justify-between gap-4 text-[13px]">
+            <span className="text-stone-600">
+              Children, {formatINR(childPrice)} × {children}
+            </span>
+            <span className="font-semibold text-ink">{formatINR(childPrice * children)}</span>
+          </div>
+        ) : null}
+        {quote.addons.map((addon) => (
+          <div key={addon.id} className="flex items-center justify-between gap-4 text-[13px]">
+            <span className="text-stone-600">
+              {addon.title}{addon.quantity > 1 ? ` × ${addon.quantity}` : ""}
+            </span>
+            <span className="font-semibold text-ink">{addon.total ? formatINR(addon.total) : "Free"}</span>
+          </div>
+        ))}
+        {appliedDiscount ? (
+          <div className="flex items-center justify-between gap-4 text-[13px]">
+            <span className="text-success">
+              {appliedDiscount.rule.code ?? appliedDiscount.rule.name}
+            </span>
+            <span className="font-semibold text-success">
+              – {formatINR(appliedDiscount.amount)}
+            </span>
+          </div>
+        ) : null}
+        <div className="flex items-center justify-between gap-4 text-[13px]">
+          <span className="text-stone-600">GST (5%)</span>
+          <span className="font-semibold text-ink">{formatINR(gst)}</span>
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-end justify-between gap-4 border-t border-sand-300 pt-5">
+        <div>
+          <p className="type-title text-ink">Total</p>
+          <p className="text-xs font-medium text-stone-500">
+            {travellers} travellers, incl. taxes
+          </p>
+        </div>
+        <p className="text-xl font-semibold tracking-[-0.02em] text-ink">
+          {formatINR(total)}
+        </p>
+      </div>
+
+      {step === 3 && activePlan !== "full" ? (
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-[14px] bg-gold-100 px-4 py-3">
+          <span className="text-sm font-semibold text-ink">{hasDeposits ? `Due today (${planName})` : "Due today"}</span>
+          <span className="type-title text-ink">{formatINR(payNow)}</span>
+        </div>
+      ) : null}
+
+      <div className="mt-5 space-y-2.5">
+        {[
+          "Free date change up to 30 days before travel",
+          "Full refund if we cancel — no questions",
+          isPrivate ? "Just your group, with your own vehicle" : "Secure payment via UPI, cards & net banking",
+        ].map((point) => (
+          <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-stone-600">
+            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
+            {point}
+          </p>
+        ))}
+      </div>
+    </>
+  );
+
+  const mobileSummaryTrigger = (
+    <button
+      type="button"
+      onClick={() => setSummaryOpen(true)}
+      className="flex w-full items-center justify-between gap-3 rounded-[16px] border border-sand-300 bg-paper px-4 py-3 text-left shadow-[0_10px_30px_-24px_rgba(11,39,53,0.4)] transition hover:border-navy-300 xl:hidden"
+    >
+      <span className="min-w-0">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500">
+          Total
+        </span>
+        <span className="block text-base font-semibold text-ink">{formatINR(total)}</span>
+      </span>
+      <span className="shrink-0 text-[13px] font-semibold text-ink underline decoration-sand-300 underline-offset-4">
+        Show details
+      </span>
+    </button>
+  );
+
+  const mobileSummarySection =
+    step === 3 ? (
+      <div className="rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_16px_40px_-32px_rgba(11,39,53,0.3)] xl:hidden">
+        {summaryBody}
+      </div>
+    ) : (
+      mobileSummaryTrigger
+    );
+
   return (
     <div className="bg-sand-100">
       <CheckoutHeader step={step} email={account.email} hasAddons={hasAddons} />
@@ -668,9 +828,11 @@ export function BookingFlow({
                   </p>
                 </SectionCard>
 
+                {mobileSummarySection}
                 <StepActions
                   backHref={`/tours/${tour.slug}`}
                   backLabel="Back to tour"
+                  backLabelShort="Back"
                   next={() => {
                     if (isPrivate && !travelDate) {
                       setDateError("Choose your travel date to continue.");
@@ -858,9 +1020,11 @@ export function BookingFlow({
                   Send me trip updates on WhatsApp.
                 </label>
 
+                {mobileSummarySection}
                 <StepActions
                   back={() => setStep(0)}
                   backLabel="Back to trip details"
+                  backLabelShort="Back"
                   next={() => {
                     const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) => !lead[key].trim());
                     if (missing) {
@@ -877,6 +1041,7 @@ export function BookingFlow({
                     setStep(hasAddons ? 2 : 3);
                   }}
                   nextLabel={hasAddons ? "Continue to add-ons" : "Continue to payment"}
+                  nextLabelShort="Continue"
                 />
               </>
             ) : null}
@@ -896,7 +1061,7 @@ export function BookingFlow({
                           aria-checked={active}
                           onClick={() => toggleAddon(addon.id)}
                           className={cn(
-                            "flex items-center gap-4 rounded-[20px] border p-4 text-left transition sm:gap-5 sm:p-5",
+                            "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-[20px] border p-4 text-left transition sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-center sm:gap-x-5 sm:gap-y-1 sm:p-5",
                             active
                               ? "border-ink bg-paper"
                               : "border-sand-300 bg-paper",
@@ -904,7 +1069,7 @@ export function BookingFlow({
                         >
                           <span
                             className={cn(
-                              "grid h-11 w-11 shrink-0 place-items-center rounded-[14px]",
+                              "col-start-1 row-start-1 grid h-11 w-11 shrink-0 place-items-center self-center rounded-[14px] sm:row-span-2",
                               active
                                 ? "bg-gold-100 text-gold-600"
                                 : "bg-sand-200 text-ink",
@@ -912,27 +1077,28 @@ export function BookingFlow({
                           >
                             <AddonIconView icon={addon.icon} />
                           </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold text-ink">
-                              {addon.title}
-                            </span>
-                            {addon.description ? (
-                              <span className="mt-1 block text-[13px] font-medium text-stone-500">
-                                {addon.description}
-                              </span>
-                            ) : null}
+                          <span className="col-start-2 row-start-1 min-w-0 self-center text-sm font-semibold text-ink">
+                            {addon.title}
                           </span>
-                          <span className="text-right">
-                            <span className="block text-sm font-semibold text-ink">
-                              {addon.price ? formatINR(addon.price) : "Free"}
+                          {addon.description ? (
+                            <span className="col-span-2 col-start-2 row-start-2 block text-[13px] font-medium leading-5 text-stone-500 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+                              {addon.description}
                             </span>
-                            <span className="block text-xs font-medium text-stone-500">
+                          ) : null}
+                          <span
+                            className={cn(
+                              "col-span-2 col-start-2 flex flex-wrap items-baseline gap-x-2 text-sm font-semibold text-ink sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:row-span-2 sm:flex-col sm:items-end sm:gap-0 sm:self-center sm:text-right",
+                              addon.description ? "row-start-3" : "row-start-2",
+                            )}
+                          >
+                            <span>{addon.price ? formatINR(addon.price) : "Free"}</span>
+                            <span className="text-xs font-medium text-stone-500">
                               {addon.unit === "booking" ? "per booking" : `per person${quantity > 1 ? ` × ${quantity}` : ""}`}
                             </span>
                           </span>
                           <span
                             className={cn(
-                              "relative h-7 w-12 shrink-0 rounded-full transition",
+                              "relative col-start-3 row-start-1 h-7 w-12 shrink-0 self-center rounded-full transition sm:col-start-4 sm:row-span-2",
                               active ? "bg-ink" : "bg-sand-300",
                             )}
                           >
@@ -949,12 +1115,14 @@ export function BookingFlow({
                   </div>
                 </SectionCard>
 
-
+                {mobileSummarySection}
                 <StepActions
                   back={() => setStep(1)}
                   backLabel="Back to lead traveller"
+                  backLabelShort="Back"
                   next={() => setStep(3)}
                   nextLabel="Continue to payment"
+                  nextLabelShort="Continue"
                 />
               </>
             ) : null}
@@ -1084,6 +1252,8 @@ export function BookingFlow({
                   />
                 </SectionCard>
 
+                {mobileSummarySection}
+
                 <label className="flex items-start gap-3 text-[13px] font-medium text-stone-600">
                   <input
                     type="checkbox"
@@ -1102,24 +1272,30 @@ export function BookingFlow({
                   </p>
                 ) : null}
 
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-nowrap items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => setStep(hasAddons ? 2 : 1)}
-                    className="text-sm font-semibold text-stone-600"
+                    aria-label={hasAddons ? "Back to add-ons" : "Back to lead traveller"}
+                    className="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-stone-600"
                   >
-                    ← {hasAddons ? "Back to add-ons" : "Back to lead traveller"}
+                    ← <span className="sm:hidden">Back</span>
+                    <span className="hidden sm:inline">
+                      {hasAddons ? "Back to add-ons" : "Back to lead traveller"}
+                    </span>
                   </button>
                   <button
                     type="button"
                     disabled={!agree || status === "sending"}
                     onClick={submitBooking}
-                    className="btn btn-primary btn-lg disabled:opacity-50"
+                    aria-label={`Pay ${formatINR(payNow)} now`}
+                    className="btn btn-primary btn-lg shrink-0 disabled:opacity-50"
                   >
                     {status === "sending" ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : null}
-                    Pay {formatINR(payNow)} now
+                    Pay {formatINR(payNow)}
+                    <span className="hidden sm:inline"> now</span>
                     <span className="btn-dot">→</span>
                   </button>
                 </div>
@@ -1135,123 +1311,49 @@ export function BookingFlow({
           </div>
         </div>
 
-        <aside className="lg:sticky lg:top-24">
+        <aside className="hidden xl:sticky xl:top-24 xl:block">
           <div className="rounded-[20px] border border-sand-300 bg-paper p-6 shadow-[0_16px_40px_-32px_rgba(11,39,53,0.3)]">
-            <div className="flex items-center gap-4">
-              <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-[14px] bg-ink">
-                <Image
-                  src={imageUrl(tour.image, 300)}
-                  alt={tour.title}
-                  fill
-                  sizes="88px"
-                  className="object-cover"
-                />
-              </div>
-              <div>
-                <p className="type-h4 text-ink">{tour.title}</p>
-                <p className="type-small mt-1 flex flex-wrap items-center gap-2 text-stone-500">
-                  {tour.days} days, {isPrivate ? "Private tour" : "Group tour"}
-                  {isPrivate && tier ? (
-                    <span className="rounded-full border border-sand-300 px-2 py-0.5 text-[11px] font-semibold text-stone-600">
-                      {tier.label}
-                    </span>
-                  ) : null}
-                </p>
-                <Rating score={tour.rating.toFixed(1)} count={tour.reviews} className="mt-1" />
-              </div>
-            </div>
-
-            <div className="route-line my-5" />
-
-            <dl className="space-y-2.5">
-              {[
-                [isPrivate ? "Travel date" : "Departure", startDate ? longDateFormatter.format(new Date(`${startDate}T00:00:00Z`)) : "—"],
-                ...(isPrivate && tier ? [["Category", tier.label]] : []),
-                ["From", city],
-                ["Travellers", travellerSummary],
-              ].map(([key, value]) => (
-                <div key={key} className="flex items-center justify-between gap-4">
-                  <dt className="text-[13px] font-medium text-stone-500">{key}</dt>
-                  <dd className="text-[13px] font-semibold text-ink">{value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="route-line my-5" />
-
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between gap-4 text-[13px]">
-                <span className="text-stone-600">
-                  Adults, {formatINR(adultPrice)} × {adults}
-                </span>
-                <span className="font-semibold text-ink">{formatINR(adultPrice * adults)}</span>
-              </div>
-              {children ? (
-                <div className="flex items-center justify-between gap-4 text-[13px]">
-                  <span className="text-stone-600">
-                    Children, {formatINR(childPrice)} × {children}
-                  </span>
-                  <span className="font-semibold text-ink">{formatINR(childPrice * children)}</span>
-                </div>
-              ) : null}
-              {quote.addons.map((addon) => (
-                <div key={addon.id} className="flex items-center justify-between gap-4 text-[13px]">
-                  <span className="text-stone-600">
-                    {addon.title}{addon.quantity > 1 ? ` × ${addon.quantity}` : ""}
-                  </span>
-                  <span className="font-semibold text-ink">{addon.total ? formatINR(addon.total) : "Free"}</span>
-                </div>
-              ))}
-              {appliedDiscount ? (
-                <div className="flex items-center justify-between gap-4 text-[13px]">
-                  <span className="text-success">
-                    {appliedDiscount.rule.code ?? appliedDiscount.rule.name}
-                  </span>
-                  <span className="font-semibold text-success">
-                    – {formatINR(appliedDiscount.amount)}
-                  </span>
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between gap-4 text-[13px]">
-                <span className="text-stone-600">GST (5%)</span>
-                <span className="font-semibold text-ink">{formatINR(gst)}</span>
-              </div>
-            </div>
-
-            <div className="mt-5 flex items-end justify-between gap-4 border-t border-sand-300 pt-5">
-              <div>
-                <p className="type-title text-ink">Total</p>
-                <p className="text-xs font-medium text-stone-500">
-                  {travellers} travellers, incl. taxes
-                </p>
-              </div>
-              <p className="text-xl font-semibold tracking-[-0.02em] text-ink">
-                {formatINR(total)}
-              </p>
-            </div>
-
-            {step === 3 ? (
-              <div className="mt-4 flex items-center justify-between gap-4 rounded-[14px] bg-gold-100 px-4 py-3">
-                <span className="text-sm font-semibold text-ink">{hasDeposits ? `Due today (${planName})` : "Due today"}</span>
-                <span className="type-title text-ink">{formatINR(payNow)}</span>
-              </div>
-            ) : null}
-
-            <div className="mt-5 space-y-2.5">
-              {[
-                "Free date change up to 30 days before travel",
-                "Full refund if we cancel — no questions",
-                isPrivate ? "Just your group, with your own vehicle" : "Secure payment via UPI, cards & net banking",
-              ].map((point) => (
-                <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-stone-600">
-                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
-                  {point}
-                </p>
-              ))}
-            </div>
+            {summaryBody}
           </div>
         </aside>
       </div>
+
+      {summaryOpen ? (
+        <div
+          className="fixed inset-0 z-[70] xl:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Booking details"
+        >
+          <button
+            type="button"
+            aria-label="Close booking details"
+            onClick={() => setSummaryOpen(false)}
+            className="animate-sheet-fade absolute inset-0 h-full w-full bg-ink/50"
+          />
+          <div className="animate-sheet-up absolute inset-x-0 bottom-0 flex max-h-[90vh] flex-col overflow-hidden rounded-t-[24px] bg-sand-100 shadow-[0_-16px_48px_-24px_rgba(11,39,53,0.45)]">
+            <div className="shrink-0 px-3 pb-2 pt-2">
+              <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-sand-300" />
+              <div className="flex items-center justify-between px-2">
+                <p className="type-title text-ink">Booking details</p>
+                <button
+                  type="button"
+                  onClick={() => setSummaryOpen(false)}
+                  aria-label="Close booking details"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-paper text-ink transition hover:bg-sand-200"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+              <div className="rounded-[20px] border border-sand-300 bg-paper p-5">
+                {summaryBody}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -1384,34 +1486,56 @@ function StepActions({
   back,
   backHref,
   backLabel,
+  backLabelShort,
   next,
   nextLabel = "Continue",
+  nextLabelShort,
 }: {
   back?: () => void;
   backHref?: string;
   backLabel: string;
+  backLabelShort?: string;
   next: () => void;
   nextLabel?: string;
+  nextLabelShort?: string;
 }) {
+  const shortBack = backLabelShort ?? backLabel;
+  const shortNext = nextLabelShort ?? nextLabel;
+  const backContent = (
+    <>
+      <ArrowLeft className="h-4 w-4 shrink-0" />
+      <span className="sm:hidden">{shortBack}</span>
+      <span className="hidden sm:inline">{backLabel}</span>
+    </>
+  );
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-nowrap items-center justify-between gap-3">
       {backHref ? (
-        <Link href={backHref} className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-stone-600">
-          <ArrowLeft className="h-4 w-4" />
-          {backLabel}
+        <Link
+          href={backHref}
+          aria-label={backLabel}
+          className="inline-flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-stone-600"
+        >
+          {backContent}
         </Link>
       ) : (
         <button
           type="button"
           onClick={back}
-          className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-stone-600"
+          aria-label={backLabel}
+          className="inline-flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-stone-600"
         >
-          <ArrowLeft className="h-4 w-4" />
-          {backLabel}
+          {backContent}
         </button>
       )}
-      <button type="button" onClick={next} className="btn btn-ink btn-lg">
-        {nextLabel}
+      <button
+        type="button"
+        onClick={next}
+        aria-label={nextLabel}
+        className="btn btn-ink btn-lg shrink-0"
+      >
+        <span className="sm:hidden">{shortNext}</span>
+        <span className="hidden sm:inline">{nextLabel}</span>
         <span className="btn-dot">→</span>
       </button>
     </div>
