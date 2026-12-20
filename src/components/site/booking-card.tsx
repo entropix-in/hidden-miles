@@ -119,7 +119,7 @@ export function BookingCard({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {isPrivate ? <span className="badge badge-blue">Private tour</span> : null}
         {shownOldPrice && shownOldPrice > adultPrice ? (
-          <span className="text-sm font-medium text-navy-500 line-through">
+          <span className="text-sm font-medium text-stone-500 line-through">
             {formatINR(shownOldPrice)}
           </span>
         ) : null}
@@ -133,7 +133,7 @@ export function BookingCard({
         <span className="text-[24px] font-semibold leading-none tracking-[-0.03em] text-ink">
           {formatINR(adultPrice)}
         </span>
-        <span className="text-[13px] font-medium text-navy-500">per person{isPrivate && tier ? ` · ${tier.label}` : ""}</span>
+        <span className="text-[13px] font-medium text-stone-500">per person{isPrivate && tier ? ` · ${tier.label}` : ""}</span>
       </p>
 
       {isPrivate && tiers.length > 1 ? (
@@ -155,7 +155,7 @@ export function BookingCard({
                     active ? "border-blue-500 bg-blue-50" : "border-sand-300 bg-paper hover:border-navy-300",
                   )}>
                   <span className="block text-[13px] font-semibold text-ink">{option.label}</span>
-                  <span className="mt-0.5 block text-xs font-medium tabular-nums text-navy-500">{formatINR(option.price)}</span>
+                  <span className="mt-0.5 block text-xs font-medium tabular-nums text-stone-500">{formatINR(option.price)}</span>
                 </button>
               );
             })}
@@ -175,7 +175,7 @@ export function BookingCard({
               onChange={(event) => setTravelDate(event.target.value && minDate && event.target.value < minDate ? minDate : event.target.value)}
               className="field cursor-pointer font-medium" aria-describedby="private-date-hint" />
           </div>
-          <p id="private-date-hint" className="mt-2 text-xs font-medium text-navy-500">
+          <p id="private-date-hint" className="mt-2 text-xs font-medium text-stone-500">
             {travelDate
               ? `Starts ${longDateFormatter.format(new Date(`${travelDate}T00:00:00Z`))} · any day works`
               : minDate ? `Any day from ${longDateFormatter.format(new Date(`${minDate}T00:00:00Z`))}` : "Any day you like"}
@@ -189,7 +189,7 @@ export function BookingCard({
           aria-haspopup="dialog"
           className="field mt-3 flex cursor-pointer items-center gap-3 text-left hover:border-navy-300"
         >
-          <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-navy-500" />
+          <CalendarDays aria-hidden="true" className="h-[18px] w-[18px] shrink-0 text-stone-500" />
           <span id="departure-date-value" className="min-w-0 flex-1 truncate font-medium">
             {dateFormatter.format(new Date(`${selected.startDate}T00:00:00Z`))}
           </span>
@@ -198,15 +198,15 @@ export function BookingCard({
               "shrink-0 text-[13px] font-medium tabular-nums",
               selected.seatsLeft > 0 && selected.seatsLeft <= 5
                 ? "text-gold-700"
-                : "text-navy-500",
+                : "text-stone-500",
             )}
           >
             {selected.bookable || selected.availability === "soldout" ? seatLabel(selected.seatsLeft) : selected.availabilityLabel}
           </span>
-          <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-navy-500" />
+          <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-stone-500" />
         </button>
       ) : (
-        <p className="mt-3 rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-navy-700">
+        <p className="mt-3 rounded-[14px] border border-dashed border-sand-300 bg-sand-100 px-4 py-3 text-[13px] font-medium text-stone-600">
           New dates are being finalised. Ask us for the next departure.
         </p>
       )}
@@ -220,7 +220,7 @@ export function BookingCard({
                 <Dialog.Title className="type-title text-ink">
                   Choose a departure
                 </Dialog.Title>
-                <Dialog.Description className="mt-1 text-[13px] font-medium text-navy-500">
+                <Dialog.Description className="mt-1 text-[13px] font-medium text-stone-500">
                   {allDates.length} departure
                   {allDates.length === 1 ? "" : "s"} · prices per person
                 </Dialog.Description>
@@ -284,7 +284,7 @@ export function BookingCard({
                 <span className="block text-sm font-semibold text-ink">
                   {traveller.label}
                 </span>
-                <span className="block text-xs font-medium text-navy-500">
+                <span className="block text-xs font-medium text-stone-500">
                   {traveller.sub}
                 </span>
               </span>
@@ -320,7 +320,7 @@ export function BookingCard({
       <div className="mt-6 rounded-[14px] border border-sand-300 bg-sand-50 p-4">
         <div className="space-y-2.5 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-navy-700">
+            <span className="text-stone-600">
               {adults} adult{adults === 1 ? "" : "s"} × {formatINR(adultPrice)}
             </span>
             <span className="font-semibold tabular-nums text-ink">
@@ -329,7 +329,7 @@ export function BookingCard({
           </div>
           {children ? (
             <div className="flex items-center justify-between gap-3">
-              <span className="text-navy-700">
+              <span className="text-stone-600">
                 {children} child{children === 1 ? "" : "ren"} ×{" "}
                 {formatINR(childPrice)}
               </span>
@@ -378,7 +378,7 @@ export function BookingCard({
         ].map((point) => (
           <p
             key={point}
-            className="flex items-center gap-2 text-[13px] font-medium text-navy-700"
+            className="flex items-center gap-2 text-[13px] font-medium text-stone-600"
           >
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success" />
             {point}
@@ -391,7 +391,7 @@ export function BookingCard({
           <span className="block text-[13px] font-semibold text-ink">
             Talk to our travel expert
           </span>
-          <a href={phoneHref(contact.phone)} className="block text-xs font-medium text-navy-500 hover:text-ink">
+          <a href={phoneHref(contact.phone)} className="block text-xs font-medium text-stone-500 hover:text-ink">
             {contact.phone}
           </a>
         </span>

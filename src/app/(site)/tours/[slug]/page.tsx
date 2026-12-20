@@ -259,7 +259,7 @@ export default async function TourDetailPage({
 
             <section id="overview" className="scroll-mt-40 pt-12">
               <h2 className="type-h3 text-ink">Why you&apos;ll love it</h2>
-              <p className="type-body mt-4 leading-[1.8] text-navy-700"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
+              <p className="type-body mt-4 leading-[1.8] text-stone-600"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
               <PageContentBlocks blocks={tour.contentBlocks} />
 
               <div className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -304,7 +304,7 @@ export default async function TourDetailPage({
                         <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-success-soft text-success">
                           <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
-                        <span className="text-sm leading-6 text-navy-700">
+                        <span className="text-sm leading-6 text-stone-600">
                           <RichFieldText editor={tier.richFields?.inclusions?.[index]} fallback={item} />
                         </span>
                       </li>
@@ -319,7 +319,7 @@ export default async function TourDetailPage({
                         <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-danger-soft text-danger">
                           <X className="h-3 w-3" strokeWidth={3} />
                         </span>
-                        <span className="text-sm leading-6 text-navy-700">
+                        <span className="text-sm leading-6 text-stone-600">
                           <RichFieldText editor={tier.richFields?.exclusions?.[index]} fallback={item} />
                         </span>
                       </li>
@@ -396,7 +396,7 @@ export default async function TourDetailPage({
                       <Minus className="hidden h-4 w-4 group-open:block" />
                       </span>
                     </summary>
-                    <p className="type-small mt-3 max-w-2xl text-navy-700">
+                    <p className="type-small mt-3 max-w-2xl text-stone-600">
                       {faq.answer}
                     </p>
                   </details>

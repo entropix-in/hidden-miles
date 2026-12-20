@@ -5,7 +5,7 @@ import { HotelPhotoCarousel } from "./hotel-photo-carousel";
 
 function HotelPhotos({ hotel }: { hotel: TourHotel }) {
   if (!hotel.photos.length) {
-    return <div className="grid aspect-[16/10] place-items-center bg-sand-100 text-navy-500"><BedDouble className="h-8 w-8" aria-hidden /></div>;
+    return <div className="grid aspect-[16/10] place-items-center bg-sand-100 text-stone-500"><BedDouble className="h-8 w-8" aria-hidden /></div>;
   }
   return <HotelPhotoCarousel name={hotel.name}
     photos={hotel.photos.map((photo) => ({ thumb: imageUrl(photo, 720), full: imageUrl(photo, 1920) }))} />;
@@ -24,9 +24,9 @@ export function TourHotels({ hotels }: { hotels: TourHotel[] }) {
             )}
             <h3 className="type-title mt-1 text-ink">
               {hotel.name}
-              {hotel.orSimilar && <span className="ml-1.5 text-sm font-normal text-navy-500">or similar</span>}
+              {hotel.orSimilar && <span className="ml-1.5 text-sm font-normal text-stone-500">or similar</span>}
             </h3>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-navy-700">
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
               {hotel.stars > 0 && (
                 <span className="inline-flex items-center gap-0.5" aria-label={`${hotel.stars}-star hotel`}>
                   {Array.from({ length: hotel.stars }, (_, index) => (
@@ -37,7 +37,7 @@ export function TourHotels({ hotels }: { hotels: TourHotel[] }) {
               {hotel.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden />{hotel.location}</span>}
             </p>
             {hotel.roomType && <p className="mt-2 text-sm font-medium text-ink">{hotel.roomType}</p>}
-            {hotel.description && <p className="type-body mt-2 text-navy-700">{hotel.description}</p>}
+            {hotel.description && <p className="type-body mt-2 text-stone-600">{hotel.description}</p>}
           </div>
         </li>
       ))}

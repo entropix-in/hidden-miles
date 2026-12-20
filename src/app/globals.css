@@ -1446,28 +1446,23 @@
 .content-check {
   position: absolute;
   inset-inline-start: 0;
-  top: 0.2em;
+  top: 0;
   display: grid;
   width: 1.25em;
-  height: 1.25em;
+  height: 1.8em;
   place-items: center;
-  border: 1.5px solid var(--color-sand-300);
-  border-radius: 0.375em;
-  color: var(--color-navy-700);
-  background: var(--color-paper);
-  font-size: 0.875em;
+  color: var(--color-gold-600);
   font-weight: 700;
   line-height: 1;
 }
 
 .content-check[data-checked] {
-  border-color: var(--color-ink);
-  color: var(--color-gold-400);
-  background: var(--color-ink);
+  color: var(--color-ink);
 }
 
 /* Public page rhythm: headings open a new section, everything else sits close. */
 .page-rich-text {
+  color: var(--color-stone-600);
   line-height: 1.8;
 }
 
@@ -1510,7 +1505,7 @@
   margin-block: 1.5rem;
   border-radius: 0 0.75rem 0.75rem 0;
   padding: 1rem 1.25rem;
-  color: var(--color-navy-700);
+  color: var(--color-stone-600);
   background: var(--color-sand-100);
   font-size: 1.0625rem;
 }
