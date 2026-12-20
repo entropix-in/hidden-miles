@@ -38,11 +38,17 @@ const sections: NavSection[] = [
     links: [
       { href: "/admin/bookings", label: "Booking requests", icon: Ticket },
       { href: "/admin/payments", label: "Payments", icon: CreditCard },
-      { href: "/admin/reports", label: "Reports", icon: TrendingUp },
-      { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
       { href: "/admin/departures", label: "Departures", icon: CalendarCheck },
       { href: "/admin/discounts", label: "Discounts", icon: Percent },
+    ],
+  },
+  {
+    id: "crm",
+    label: "CRM",
+    links: [
+      { href: "/admin/enquiries", label: "Enquiries", icon: Inbox },
       { href: "/admin/agents", label: "Travel agents", icon: Handshake },
+      { href: "/admin/reports", label: "Reports", icon: TrendingUp },
     ],
   },
   {

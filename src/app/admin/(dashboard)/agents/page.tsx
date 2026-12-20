@@ -4,7 +4,7 @@ import { deleteAgentAction, updateAgentStatusAction } from "@/app/admin/agent-ac
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
 import { DatabaseSetupNotice } from "@/components/admin/admin-ui";
-import { agentStatusLabels, type AgentStatus } from "@/lib/agent-registration";
+import { agencyTypes, agentStatusLabels, type AgentStatus } from "@/lib/agent-registration";
 import { loadAgentRegistrations } from "@/lib/agent-registrations";
 
 export const dynamic = "force-dynamic";
@@ -25,8 +25,14 @@ export default async function AdminAgentsPage({ searchParams }: {
   const active = stages.find(({ status }) => status === params.status)?.status;
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const term = query.toLowerCase();
-  const matched = result.data.filter((item) => !term || [item.agency, item.contactName, item.email, item.phone, item.city, item.gstin]
-    .some((value) => value?.toLowerCase().includes(term)));
+  const type = typeof params.type === "string" && (agencyTypes as readonly string[]).includes(params.type) ? params.type : "";
+  const states = [...new Set(result.data.map((item) => item.state.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const state = typeof params.state === "string" && states.includes(params.state) ? params.state : "";
+  const hasFilters = Boolean(query || type || state);
+  const matched = result.data.filter((item) =>
+    (!type || item.agencyType === type) && (!state || item.state.trim() === state) &&
+    (!term || [item.agency, item.contactName, item.email, item.phone, item.city, item.state, item.gstin, item.licence]
+      .some((value) => value?.toLowerCase().includes(term))));
   const counts: Record<AgentStatus, number> = { new: 0, approved: 0, rejected: 0 };
   for (const item of matched) counts[item.status]++;
   const visible = matched.filter((item) => !active || item.status === active);
@@ -34,6 +40,8 @@ export default async function AdminAgentsPage({ searchParams }: {
     const values = new URLSearchParams();
     if (status) values.set("status", status);
     if (search) values.set("q", search);
+    if (type) values.set("type", type);
+    if (state) values.set("state", state);
     return values.size ? `/admin/agents?${values}` : "/admin/agents";
   };
   const returnTo = href(active);
@@ -46,6 +54,37 @@ export default async function AdminAgentsPage({ searchParams }: {
           Registrations from <Link className="admin-data-link" href="/travel-agent-registration" target="_blank">/travel-agent-registration</Link>. Approve an agency once you have verified it.
         </p>
       </header>
+
+      <search className="admin-filter-panel">
+        <form method="get" action="/admin/agents" key={returnTo}>
+          {active && <input type="hidden" name="status" value={active} />}
+          <div className="admin-list-filters admin-enquiry-filters">
+            <label><span className="field-label">Search agents</span>
+              <span className="admin-search-field"><Search size={16} aria-hidden />
+                <input className="field" type="search" name="q" defaultValue={query} placeholder="Agency, contact, city, GSTIN or licence" />
+              </span>
+            </label>
+            <label><span className="field-label">Business type</span>
+              <select className="field" name="type" defaultValue={type}>
+                <option value="">All types</option>
+                {agencyTypes.map((value) => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </label>
+            {states.length > 0 && (
+              <label><span className="field-label">State</span>
+                <select className="field" name="state" defaultValue={state}>
+                  <option value="">All states</option>
+                  {states.map((value) => <option key={value} value={value}>{value}</option>)}
+                </select>
+              </label>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button className="btn-outline" type="submit">Apply filters</button>
+              {(hasFilters || active) && <Link className="admin-text-action" href="/admin/agents">Clear</Link>}
+            </div>
+          </div>
+        </form>
+      </search>
 
       <nav className="admin-enquiry-metrics" aria-label="Filter registrations by status">
         {stages.map(({ status, title, icon: Icon }) => (
@@ -64,17 +103,6 @@ export default async function AdminAgentsPage({ searchParams }: {
             <h2 id="agent-inbox">{active ? stages.find((stage) => stage.status === active)?.title : "All registrations"} <span className="admin-count">{visible.length}</span></h2>
             {active && <Link className="admin-data-link mt-1" href={href()}>All registrations</Link>}
           </div>
-          <search>
-            <form method="get" action="/admin/agents" className="admin-enquiry-search">
-              {active && <input type="hidden" name="status" value={active} />}
-              <label className="admin-search-field">
-                <span className="sr-only">Search agents</span><Search size={16} aria-hidden />
-                <input type="search" className="field" name="q" defaultValue={query} placeholder="Agency, city, GSTIN…" />
-              </label>
-              <button className="btn-outline" type="submit">Search</button>
-              {query && <Link className="admin-data-link" href={href(active, "")}>Clear</Link>}
-            </form>
-          </search>
         </header>
 
         {visible.length ? (
@@ -127,7 +155,7 @@ export default async function AdminAgentsPage({ searchParams }: {
         ) : (
           <div className="admin-list-empty">
             <Handshake size={24} aria-hidden />
-            <strong>{query ? "No registrations match your search" : active ? "Nothing here yet" : "No agent registrations yet"}</strong>
+            <strong>{hasFilters ? "No registrations match these filters" : active ? "Nothing here yet" : "No agent registrations yet"}</strong>
           </div>
         )}
       </section>

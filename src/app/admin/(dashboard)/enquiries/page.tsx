@@ -18,6 +18,7 @@ const stages = [
 ] as const;
 const dateFormatter = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 const pageSize = 15;
+const periods = [["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"], ["365", "Last 12 months"]] as const;
 const columns = [
   ["traveller", "Traveller"], ["topic", "Enquiry"], ["received", "Received"], ["status", "Status"],
 ] as const;
@@ -33,9 +34,19 @@ export default async function AdminEnquiriesPage({ searchParams }: {
   const active = stages.find(({ status }) => status === params.status)?.status;
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const term = query.toLowerCase();
+  const kind = params.type === "enquiry" || params.type === "newsletter" ? params.type : "";
+  const interests = [...new Set(result.data.map((item) => splitEnquiryMessage(item.message).interest).filter((value): value is string => Boolean(value)))]
+    .sort((a, b) => a.localeCompare(b));
+  const interest = typeof params.interest === "string" && interests.includes(params.interest) ? params.interest : "";
+  const period = periods.find(([value]) => value === params.received)?.[0] ?? "";
+  const since = period ? new Date().getTime() - Number(period) * 86_400_000 : 0;
+  const hasFilters = Boolean(query || kind || interest || period);
   const matched = result.data.filter((item) =>
-    !term || [item.name, item.email, item.phone, item.destination, item.tour, item.message]
-      .some((value) => value?.toLowerCase().includes(term)));
+    (!kind || (kind === "newsletter" ? item.type === "newsletter" : item.type !== "newsletter")) &&
+    (!interest || splitEnquiryMessage(item.message).interest === interest) &&
+    (!since || item.createdAt >= since) &&
+    (!term || [item.name, item.email, item.phone, item.destination, item.tour, item.message, item.source]
+      .some((value) => value?.toLowerCase().includes(term))));
   const counts = { new: 0, contacted: 0, closed: 0 };
   for (const item of matched) counts[item.status ?? "new"]++;
   const [key, requestedOrder] = typeof params.sort === "string" ? params.sort.split("-") : [];
@@ -54,12 +65,18 @@ export default async function AdminEnquiriesPage({ searchParams }: {
   const filters = new URLSearchParams();
   if (active) filters.set("status", active);
   if (query) filters.set("q", query);
+  if (kind) filters.set("type", kind);
+  if (interest) filters.set("interest", interest);
+  if (period) filters.set("received", period);
   if (sort !== "received-desc") filters.set("sort", sort);
 
   function href(status?: EnquiryStatus, targetPage = 1, sorting = sort, search = query) {
     const values = new URLSearchParams();
     if (status) values.set("status", status);
     if (search) values.set("q", search);
+    if (kind) values.set("type", kind);
+    if (interest) values.set("interest", interest);
+    if (period) values.set("received", period);
     if (sorting !== "received-desc") values.set("sort", sorting);
     if (targetPage > 1) values.set("page", String(targetPage));
     return values.size ? `/admin/enquiries?${values}` : "/admin/enquiries";
@@ -76,6 +93,45 @@ export default async function AdminEnquiriesPage({ searchParams }: {
       {!result.status.configured ? <DatabaseSetupNotice configured={false} error={result.status.error} /> : (
         <>
           {result.status.error && <AdminNotice error={result.status.error} />}
+          <search className="admin-filter-panel">
+            <form method="get" action="/admin/enquiries" key={filters.toString()}>
+              {active && <input type="hidden" name="status" value={active} />}
+              {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
+              <div className="admin-list-filters admin-enquiry-filters">
+                <label><span className="field-label">Search enquiries</span>
+                  <span className="admin-search-field"><Search size={16} aria-hidden />
+                    <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, package or message" />
+                  </span>
+                </label>
+                <label><span className="field-label">Type</span>
+                  <select className="field" name="type" defaultValue={kind}>
+                    <option value="">All types</option>
+                    <option value="enquiry">Enquiries</option>
+                    <option value="newsletter">Newsletter signups</option>
+                  </select>
+                </label>
+                {interests.length > 0 && (
+                  <label><span className="field-label">Interested in</span>
+                    <select className="field" name="interest" defaultValue={interest}>
+                      <option value="">Anything</option>
+                      {interests.map((value) => <option key={value} value={value}>{value}</option>)}
+                    </select>
+                  </label>
+                )}
+                <label><span className="field-label">Received</span>
+                  <select className="field" name="received" defaultValue={period}>
+                    <option value="">Any time</option>
+                    {periods.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button className="btn-outline" type="submit">Apply filters</button>
+                  {(hasFilters || active) && <Link className="admin-text-action" href="/admin/enquiries">Clear</Link>}
+                </div>
+              </div>
+            </form>
+          </search>
+
           <nav className="admin-enquiry-metrics" aria-label="Filter enquiries by status">
             {stages.map(({ status, title, icon: Icon }) => (
               <Link key={status} href={href(active === status ? undefined : status)}
@@ -93,18 +149,6 @@ export default async function AdminEnquiriesPage({ searchParams }: {
                 <h2 id="enquiry-inbox">{active ? `${statusLabels[active]} enquiries` : "Inbox"} <span className="admin-count">{visible.length}</span></h2>
                 {active && <Link className="admin-data-link mt-1" href={href()}>All enquiries</Link>}
               </div>
-              <search>
-                <form method="get" action="/admin/enquiries" key={filters.toString()} className="admin-enquiry-search">
-                  {active && <input type="hidden" name="status" value={active} />}
-                  {filters.has("sort") && <input type="hidden" name="sort" value={sort} />}
-                  <label className="admin-search-field">
-                    <span className="sr-only">Search enquiries</span><Search size={16} aria-hidden />
-                    <input type="search" className="field" name="q" defaultValue={query} placeholder="Search enquiries" />
-                  </label>
-                  <button className="btn-outline" type="submit">Search</button>
-                  {query && <Link className="admin-data-link" href={href(active, 1, sort, "")}>Clear</Link>}
-                </form>
-              </search>
             </header>
             {visible.length > 0 && (
               <form method="get" action="/admin/enquiries" className="admin-departure-mobile-sort" key={sort}>
@@ -182,7 +226,7 @@ export default async function AdminEnquiriesPage({ searchParams }: {
             ) : (
               <div className="admin-list-empty">
                 <Inbox size={24} aria-hidden />
-                <strong>{query ? "No enquiries match your search" : active ? `No ${statusLabels[active].toLowerCase()} enquiries` : "No enquiries yet"}</strong>
+                <strong>{hasFilters ? "No enquiries match these filters" : active ? `No ${statusLabels[active].toLowerCase()} enquiries` : "No enquiries yet"}</strong>
               </div>
             )}
             <AdminListPagination path="/admin/enquiries" filters={filters} page={page} total={visible.length} pageSize={pageSize} />

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { deleteEnquiryAction, updateEnquiryStatusAction } from "@/app/admin/actions";
+import { AdminEnquiryEditor } from "@/components/admin/admin-enquiry-editor";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
@@ -23,6 +24,7 @@ export default async function AdminEnquiryDetailPage({ params, searchParams }: {
 
   const { interest, message } = splitEnquiryMessage(enquiry?.message);
   const status = enquiry?.status ?? "new";
+  const self = `/admin/enquiries/${id}?from=${encodeURIComponent(back)}`;
   const name = enquiry?.name || enquiry?.email || "Enquiry";
   const facts = [
     ["Interested in", interest],
@@ -44,9 +46,12 @@ export default async function AdminEnquiryDetailPage({ params, searchParams }: {
               <h1 className="admin-page-title">{name}</h1>
               <p className="admin-departure-meta mt-1">{enquiry.type === "newsletter" ? "Newsletter signup" : `Enquiry #${enquiry._id}`} · {received.format(new Date(enquiry.createdAt))}</p>
             </div>
-            <AdminRequestStatus key={status} id={enquiry._id} name={name} status={status} labels={enquiryStatusLabels}
+            <div className="flex flex-wrap items-center gap-2">
+              <AdminEnquiryEditor key={String(query.flash ?? "")} enquiry={enquiry} returnTo={self} />
+              <AdminRequestStatus key={status} id={enquiry._id} name={name} status={status} labels={enquiryStatusLabels}
               action={updateEnquiryStatusAction} fieldLabel="Enquiry status"
-              returnTo={`/admin/enquiries/${enquiry._id}?from=${encodeURIComponent(back)}`} />
+              returnTo={self} />
+            </div>
           </header>
           <div className="admin-booking-detail-panels">
             <section className="admin-data-panel admin-booking-detail-panel" aria-labelledby="enquiry-message">

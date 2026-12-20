@@ -951,6 +951,7 @@ a.admin-page-number:hover { background: var(--studio-inset); border-color: var(-
 .admin-status-option:focus-visible { outline: 2px solid var(--studio-pine); outline-offset: -2px; }
 @media (min-width: 68rem) {
   .admin-booking-filters { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; }
+  .admin-enquiry-filters { grid-template-columns: minmax(0, 1.4fr) repeat(auto-fit, minmax(9rem, 1fr)); align-items: end; }
 }
 
 .admin-highlights-field { min-width: 0; }

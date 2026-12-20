@@ -1,0 +1,51 @@
+"use client";
+
+import { saveEnquiryAction } from "@/app/admin/actions";
+import { splitEnquiryMessage } from "@/lib/enquiry-message";
+import type { AdminEnquiry } from "@/lib/types";
+import { AdminRecordEditor } from "./admin-record-editor";
+
+export function AdminEnquiryEditor({ enquiry, returnTo }: { enquiry: AdminEnquiry; returnTo: string }) {
+  const { interest, message } = splitEnquiryMessage(enquiry.message);
+  const newsletter = enquiry.type === "newsletter";
+  return (
+    <AdminRecordEditor title={newsletter ? "Edit signup" : "Edit enquiry"} id={enquiry._id} action={saveEnquiryAction}
+      returnTo={returnTo} notice="Enquiry updated.">
+      <label><span className="field-label">Name</span>
+        <input className="field" name="name" maxLength={120} defaultValue={enquiry.name} />
+      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label data-field="email" data-required><span className="field-label">Email</span>
+          <input className="field" name="email" type="email" required maxLength={190} defaultValue={enquiry.email} />
+        </label>
+        <label><span className="field-label">Phone</span>
+          <input className="field" name="phone" type="tel" maxLength={40} defaultValue={enquiry.phone} />
+        </label>
+      </div>
+      {!newsletter && (
+        <>
+          <label><span className="field-label">Interested in</span>
+            <input className="field" name="interest" maxLength={80} defaultValue={interest ?? ""} />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label><span className="field-label">Package</span>
+              <input className="field" name="tour" maxLength={190} defaultValue={enquiry.tour ?? ""} />
+            </label>
+            <label><span className="field-label">Destination</span>
+              <input className="field" name="destination" maxLength={80} defaultValue={enquiry.destination ?? ""} />
+            </label>
+            <label><span className="field-label">Travellers</span>
+              <input className="field" name="travellers" maxLength={20} defaultValue={enquiry.travellers ?? ""} />
+            </label>
+            <label><span className="field-label">Travel month</span>
+              <input className="field" name="travelMonth" maxLength={40} defaultValue={enquiry.travelMonth ?? ""} />
+            </label>
+          </div>
+          <label><span className="field-label">Message</span>
+            <textarea className="field" name="message" rows={5} defaultValue={message} />
+          </label>
+        </>
+      )}
+    </AdminRecordEditor>
+  );
+}
