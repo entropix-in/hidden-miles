@@ -135,7 +135,7 @@ export default async function TourDetailPage({
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            isPrivate ? { label: "Private Tours", href: "/tours?type=private" } : { label: "Group Tours", href: "/tours" },
+            isPrivate ? { label: "Private Tours", href: "/tours?type=private" } : { label: "Group Tours", href: "/tours?type=group" },
             {
               label: tour.destinationName,
               href: `/destinations/${tour.destinationSlug}`,
