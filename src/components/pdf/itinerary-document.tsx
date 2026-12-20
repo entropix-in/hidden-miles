@@ -3,7 +3,8 @@ import { Document, Font, Image, Page, Text, View } from "@react-pdf/renderer";
 import type { Styles } from "@react-pdf/renderer";
 
 type Style = Styles[string];
-import type { PdfDay, PdfTour } from "@/lib/itinerary-pdf";
+import type { PdfDay, PdfPriceRow, PdfTour } from "@/lib/itinerary-pdf";
+import type { TermsRun } from "@/lib/itinerary-terms";
 import { site } from "@/data/site";
 import windows from "../../../public/pdf/windows.json";
 import { helveticaWidths } from "./helvetica-widths";
@@ -137,16 +138,44 @@ function Photos({ template, photos }: { template: Template; photos: string[] }) 
   );
 }
 
-function Frame({ template }: { template: Template }) {
-  return <Image src={`${assetBase}/pdf/${template}.png`} style={{ position: "absolute", left: 0, top: 0, width: W, height: H }} fixed />;
+/*
+ * Pages alternate like a bound book: odd pages have the spiral on the right, even pages on the left.
+ * Each frame is drawn for one side; public/pdf/*-r.png and *-l.png are copies bound on the other side,
+ * with the printed details inside the card moved by SHIFT so they clear the rings.
+ */
+type Side = "l" | "r";
+const NATIVE_SIDE: Record<Template, Side> = {
+  cover: "r", contact: "r", "contact-custom": "r", last: "r", page: "l", ticket: "l", glance: "l", stamps: "l",
+};
+/** How far the card's contents move when the frame is shown bound on the other side. */
+const SHIFT: Partial<Record<Template, number>> = { page: -30, ticket: -30, glance: -30, stamps: -30, last: 20 };
+
+function pageSide(pageNumber: number): Side {
+  return pageNumber % 2 ? "r" : "l";
 }
 
-function TemplatePage({ template, photos = [], children }: { template: Template; photos?: string[]; children: React.ReactNode }) {
+/** The frame image and content offset for a template on a given page. Covers stay as designed. */
+function framing(template: Template, pageNumber: number) {
+  const side = pageSide(pageNumber);
+  const shift = SHIFT[template];
+  if (side === NATIVE_SIDE[template] || shift === undefined) return { src: `${assetBase}/pdf/${template}.png`, dx: 0 };
+  return { src: `${assetBase}/pdf/${template}-${side}.png`, dx: shift };
+}
+
+const fullPage: Style = { position: "absolute", left: 0, top: 0, width: W, height: H };
+
+/** Children can be a function of the content offset, for parts that must not move with the rest. */
+function TemplatePage({ template, photos = [], children }: { template: Template; photos?: string[]; children: React.ReactNode | ((dx: number) => React.ReactNode) }) {
   return (
     <Page size={[W, H]} style={{ backgroundColor: "#377554" }}>
-      <Photos template={template} photos={photos} />
-      <Frame template={template} />
-      {children}
+      <View style={fullPage} render={({ pageNumber }) => {
+        const { src, dx } = framing(template, pageNumber);
+        return [
+          <View key="photos" style={{ ...fullPage, left: dx }}><Photos template={template} photos={photos} /></View>,
+          <Image key="frame" src={src} style={fullPage} />,
+          <View key="content" style={{ ...fullPage, left: dx }}>{typeof children === "function" ? children(dx) : children}</View>,
+        ];
+      }} />
     </Page>
   );
 }
@@ -292,7 +321,7 @@ function GlanceDay({ day }: { day: PdfDay }) {
   const sights = day.sightseeing.slice(0, 4);
   const sightPitch = sights.length > 2 ? Math.min(31.5, 84 / sights.length) : 31.5;
   return (
-    <TemplatePage template="glance" photos={day.photos}>
+    <TemplatePage template="glance" photos={day.photos}>{(dx) => (<>
       <DayPill day={day.day} center={216.6} />
       <Headline text={day.headline} x={150.7} line1={350} line2={390} />
       {day.timeLine ? <T x={150.7} base={392} size={21} font="Helvetica-Bold">{day.timeLine}</T> : null}
@@ -310,23 +339,27 @@ function GlanceDay({ day }: { day: PdfDay }) {
           ))}
         </View>
       </View>
-      <T x={403.1} base={725.2} size={25} font={DISPLAY} color="#000000" width={300} align="center">TODAY AT A GLANCE</T>
-      <T x={219.4} base={841.3} size={fitDisplay(day.last ? "Departure" : day.overnight ?? "", 32, 150)} font={DISPLAY} width={200} align="center">{(day.last ? "Departure" : day.overnight ?? "").toUpperCase()}</T>
-      <T x={219.4} base={870} size={13} width={170} align="center">{day.last ? "Tour concludes" : "Overnight Stay"}</T>
-      {day.stat ? (
-        <>
-          <T x={398.5} base={840.3} size={fitDisplay(day.stat.value, 32, 150)} font={DISPLAY} width={200} align="center">{day.stat.value.toUpperCase()}</T>
-          <T x={398.5} base={870} size={13} width={170} align="center">{day.stat.label}</T>
-        </>
-      ) : null}
-      {sights.length ? (
-        <>
-          <T x={658.2} base={785.7} size={20} font={DISPLAY} width={200} align="right">SIGHTSEEINGS :</T>
-          {sights.map((place, index) => (
-            <T key={place} x={658.2} base={785.7 + (index + 1) * sightPitch} size={fitDisplay(place, 20, 190)} font={DISPLAY} width={240} align="right">{place.toUpperCase()}</T>
-          ))}
-        </>
-      ) : null}
+      {/* The band spans the card under the rings on either side, so it does not move with the rest. */}
+      <View style={{ ...fullPage, left: -dx }}>
+          <T x={403.1} base={725.2} size={25} font={DISPLAY} color="#000000" width={300} align="center">TODAY AT A GLANCE</T>
+          <T x={219.4} base={841.3} size={fitDisplay(day.last ? "Departure" : day.overnight ?? "", 32, 150)} font={DISPLAY} width={200} align="center">{(day.last ? "Departure" : day.overnight ?? "").toUpperCase()}</T>
+          <T x={219.4} base={870} size={13} width={170} align="center">{day.last ? "Tour concludes" : "Overnight Stay"}</T>
+          {day.stat ? (
+            <>
+              <T x={398.5} base={840.3} size={fitDisplay(day.stat.value, 32, 150)} font={DISPLAY} width={200} align="center">{day.stat.value.toUpperCase()}</T>
+              <T x={398.5} base={870} size={13} width={170} align="center">{day.stat.label}</T>
+            </>
+          ) : null}
+          {sights.length ? (
+            <>
+              <T x={658.2} base={785.7} size={20} font={DISPLAY} width={200} align="right">SIGHTSEEINGS :</T>
+              {sights.map((place, index) => (
+                <T key={place} x={658.2} base={785.7 + (index + 1) * sightPitch} size={fitDisplay(place, 20, 190)} font={DISPLAY} width={240} align="right">{place.toUpperCase()}</T>
+              ))}
+            </>
+          ) : null}
+      </View>
+      </>)}
     </TemplatePage>
   );
 }
@@ -348,11 +381,337 @@ function CoverPage({ tour }: { tour: PdfTour }) {
 function ContactPage({ tour }: { tour: PdfTour }) {
   const place = `${tour.destination.toUpperCase()} ADVENTURE!`;
   return (
-    <TemplatePage template="contact">
+    <TemplatePage template={tour.backImage ? "contact-custom" : "contact"}>
       <T x={127.2} base={210.7} size={59} font={DISPLAY} color={GREEN}>BOOK NOW</T>
       <T x={127.2} base={269.2} size={59} font={DISPLAY} color={GREEN}>FOR YOUR DREAM</T>
       <T x={127.2} base={325.5} size={place.length > 22 ? 46 : 57} font={DISPLAY} color={GREEN} width={560}>{place}</T>
+      {tour.backImage ? <Polaroid src={tour.backImage} /> : null}
     </TemplatePage>
+  );
+}
+
+/** The package's closing photo, pinned where the stock photo sits: white border, slight tilt and a strip of tape. */
+function Polaroid({ src }: { src: string }) {
+  return (
+    <>
+      <View style={{
+        position: "absolute", left: 132, top: 352, width: 194, height: 262, backgroundColor: "#ffffff", padding: 8,
+        transform: "rotate(-2.5deg)", transformOrigin: "center", borderWidth: 0.6, borderColor: "#d9d4cc",
+      }}>
+        <Image src={src} style={{ width: 178, height: 246, objectFit: "cover" }} />
+      </View>
+      <View style={{
+        position: "absolute", left: 186, top: 336, width: 96, height: 28, backgroundColor: "#e5e2d6", opacity: 0.92,
+        transform: "rotate(-6deg)", transformOrigin: "center",
+      }} />
+    </>
+  );
+}
+
+/** A client-designed cover that fills the whole first page. */
+function CustomCoverPage({ src }: { src: string }) {
+  return (
+    <Page size={[W, H]} style={{ backgroundColor: GREEN }}>
+      <Image src={src} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, objectFit: "cover" }} />
+    </Page>
+  );
+}
+
+const BEIGE = "#e7d9c3";
+const MUTED = "#55605a";
+const RED = "#b4432f";
+const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const rupees = (value: number) => `INR ${inr.format(value)}`;
+const longDate = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const monthShort = new Intl.DateTimeFormat("en-IN", { month: "short", timeZone: "UTC" });
+const dayOfMonth = new Intl.DateTimeFormat("en-IN", { day: "numeric", timeZone: "UTC" });
+
+/** Outlined pill like the "DAY - 01" label, sized to its text. */
+function Pill({ text }: { text: string }) {
+  const width = Math.max(153, measure(text, "Helvetica-Bold", 21) + 52);
+  return (
+    <>
+      <View style={{ position: "absolute", left: 165, top: 136, width, height: 47, borderRadius: 24, borderWidth: 1.3, borderColor: INK }} />
+      <T x={165 + width / 2} base={166.6} size={21} font="Helvetica-Bold" width={width} align="center">{text}</T>
+    </>
+  );
+}
+
+/**
+ * A notebook page whose content flows on to further pages. The frame, pill and headline
+ * repeat on each page; the content sits below the headline.
+ */
+/** Top of the text on a section's continuation pages, just under the pill. */
+const FLOW_TOP = 250;
+
+function FlowPage({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
+  return (
+    <Page size={[W, H]} wrap style={{ backgroundColor: GREEN, paddingTop: FLOW_TOP, paddingBottom: 150, paddingLeft: 164, paddingRight: 152 }}>
+      <View fixed style={fullPage} render={({ pageNumber }) => <Image src={framing("page", pageNumber).src} style={fullPage} />} />
+      <View fixed style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}>
+        <Pill text={kicker} />
+      </View>
+      {/* The title only heads the section's first page; later pages start under the pill. */}
+      <View fixed style={{ position: "absolute", left: 0, top: 0, width: W, height: H }}
+        render={({ subPageNumber }) => subPageNumber === 1 ? <Headline text={title} x={164.1} line1={350} line2={350} /> : null} />
+      <View style={{ height: 372 - FLOW_TOP }} />
+      {children}
+    </Page>
+  );
+}
+
+const body: Style = { ...fontStyle("Helvetica", 14, 20.5), color: INK };
+
+function SubHeading({ children, first = false }: { children: string; first?: boolean }) {
+  return (
+    <Text minPresenceAhead={60} style={{ ...fontStyle(DISPLAY, 27, 30), color: GREEN, marginTop: first ? 0 : 18, marginBottom: 8 }}>
+      {children.toUpperCase()}
+    </Text>
+  );
+}
+
+function Bullet({ children }: { children: string }) {
+  return (
+    <View wrap={false} style={{ flexDirection: "row", marginBottom: 7 }}>
+      <View style={{ width: 22, paddingTop: 7.5 }}>
+        <View style={{ width: 5.6, height: 5.6, borderRadius: 2.8, backgroundColor: INK, marginLeft: 4 }} />
+      </View>
+      <Text style={{ ...body, flex: 1 }}>{children}</Text>
+    </View>
+  );
+}
+
+/** Green tick or red cross in a circle, drawn (core Helvetica has neither glyph). */
+function Mark({ included }: { included: boolean }) {
+  return (
+    <View style={{ width: 17, height: 17, borderRadius: 8.5, backgroundColor: included ? GREEN : RED, marginTop: 1.5, position: "relative" }}>
+      {included ? (
+        <View style={{ position: "absolute", left: 5, top: 3.6, width: 7.4, height: 4.4, borderLeftWidth: 1.8, borderBottomWidth: 1.8, borderColor: "#ffffff", transform: "rotate(-45deg)" }} />
+      ) : (
+        <>
+          <View style={{ position: "absolute", left: 4, top: 7.6, width: 9, height: 1.8, backgroundColor: "#ffffff", transform: "rotate(45deg)" }} />
+          <View style={{ position: "absolute", left: 4, top: 7.6, width: 9, height: 1.8, backgroundColor: "#ffffff", transform: "rotate(-45deg)" }} />
+        </>
+      )}
+    </View>
+  );
+}
+
+function CheckItem({ children, included }: { children: string; included: boolean }) {
+  return (
+    <View wrap={false} style={{ flexDirection: "row", marginBottom: 9 }}>
+      <View style={{ width: 28 }}><Mark included={included} /></View>
+      <Text style={{ ...body, flex: 1 }}>{children}</Text>
+    </View>
+  );
+}
+
+/** Beige note card with the key facts, like the reference's tape-and-card details. */
+function FactsCard({ facts }: { facts: PdfTour["facts"] }) {
+  return (
+    <View wrap={false} style={{ backgroundColor: BEIGE, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 18, flexDirection: "row", flexWrap: "wrap", marginBottom: 22 }}>
+      {facts.map((fact) => (
+        <View key={fact.label} style={{ width: "50%", paddingVertical: 6, paddingRight: 10 }}>
+          <Text style={{ ...fontStyle("Helvetica-Bold", 10.5, 13), color: MUTED, letterSpacing: 0.8 }}>{fact.label.toUpperCase()}</Text>
+          <Text style={{ ...fontStyle(DISPLAY, 22, 25), color: INK, marginTop: 3 }}>{fact.value.toUpperCase()}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function OverviewPages({ tour }: { tour: PdfTour }) {
+  return (
+    <FlowPage kicker="THE TOUR" title={tour.title}>
+      <FactsCard facts={tour.facts} />
+      {tour.summary ? <Text style={{ ...fontStyle("Helvetica-Bold", 15, 22), color: INK, marginBottom: 14 }}>{tour.summary}</Text> : null}
+      {tour.story.map((block, index) =>
+        block.kind === "heading" ? <SubHeading key={index}>{block.text}</SubHeading>
+          : block.kind === "bullet" ? <Bullet key={index}>{block.text}</Bullet>
+            : <Text key={index} style={{ ...body, marginBottom: 11 }}>{block.text}</Text>)}
+      {tour.highlights.length ? (
+        <>
+          <SubHeading>Highlights</SubHeading>
+          {tour.highlights.map((item, index) => <CheckItem key={index} included>{item}</CheckItem>)}
+        </>
+      ) : null}
+    </FlowPage>
+  );
+}
+
+function InclusionPages({ tour }: { tour: PdfTour }) {
+  if (!tour.inclusions.length && !tour.exclusions.length) return null;
+  return (
+    <FlowPage kicker="CHECKLIST" title="What's included">
+      {tour.inclusions.length ? (
+        <>
+          <SubHeading first>Included</SubHeading>
+          {tour.inclusions.map((item, index) => <CheckItem key={index} included>{item}</CheckItem>)}
+        </>
+      ) : null}
+      {tour.exclusions.length ? (
+        <>
+          <SubHeading first={!tour.inclusions.length}>Not included</SubHeading>
+          {tour.exclusions.map((item, index) => <CheckItem key={index} included={false}>{item}</CheckItem>)}
+        </>
+      ) : null}
+    </FlowPage>
+  );
+}
+
+function PriceRow({ row, last }: { row: PdfPriceRow; last: boolean }) {
+  return (
+    <View wrap={false} style={{
+      flexDirection: "row", alignItems: "center", paddingVertical: 12, paddingHorizontal: 14,
+      backgroundColor: row.selected ? BEIGE : undefined, borderRadius: row.selected ? 10 : 0,
+      borderBottomWidth: last || row.selected ? 0 : 0.8, borderBottomColor: "#d8d2c8",
+    }}>
+      <View style={{ flex: 1.3 }}>
+        <Text style={{ ...fontStyle(DISPLAY, 24, 26), color: GREEN }}>{row.label.toUpperCase()}</Text>
+        {row.selected ? <Text style={{ ...fontStyle("Helvetica-Bold", 9.5, 12), color: MUTED, letterSpacing: 0.8, marginTop: 2 }}>THIS ITINERARY</Text> : null}
+      </View>
+      <Text style={{ ...fontStyle("Helvetica-Bold", 15, 18), color: INK, flex: 1, textAlign: "right" }}>{rupees(row.price)}</Text>
+      <Text style={{ ...fontStyle("Helvetica", 14, 18), color: MUTED, flex: 1, textAlign: "right" }}>{rupees(row.childPrice)}</Text>
+    </View>
+  );
+}
+
+function DepartureCard({ tour }: { tour: PdfTour }) {
+  const departure = tour.departure;
+  const isPrivate = tour.tourType === "private";
+  const contactLine = tour.contact ? ` Call ${tour.contact.phone} or WhatsApp +${tour.contact.whatsapp}.` : "";
+  return (
+    <>
+      <SubHeading>{departure?.picked ? "Your travel date" : isPrivate ? "Travel date" : "Next departure"}</SubHeading>
+      {departure ? (
+        <View wrap={false} style={{ flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#d8d2c8", borderRadius: 10, overflow: "hidden" }}>
+          <View style={{ width: 86, paddingVertical: 12, backgroundColor: GREEN, alignItems: "center" }}>
+            <Text style={{ ...fontStyle("Helvetica-Bold", 10, 12), color: "#ffffff", letterSpacing: 1 }}>{monthShort.format(departureDay(departure.date)).toUpperCase()}</Text>
+            <Text style={{ ...fontStyle(DISPLAY, 34, 36), color: "#ffffff" }}>{dayOfMonth.format(departureDay(departure.date))}</Text>
+          </View>
+          <View style={{ flex: 1, paddingHorizontal: 16 }}>
+            <Text style={{ ...fontStyle("Helvetica-Bold", 15, 19), color: INK }}>{longDate.format(departureDay(departure.date))}</Text>
+            <Text style={{ ...fontStyle("Helvetica", 11.5, 15), color: MUTED, marginTop: 3 }}>
+              {departure.picked ? "The date you picked when you made this itinerary." : "Pick any open date when you book."}
+            </Text>
+          </View>
+          {departure.price ? (
+            <View style={{ paddingHorizontal: 16, alignItems: "flex-end" }}>
+              <Text style={{ ...fontStyle("Helvetica-Bold", 15, 19), color: INK }}>{rupees(departure.price)}</Text>
+              <Text style={{ ...fontStyle("Helvetica", 10.5, 13), color: MUTED }}>per adult</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <View wrap={false} style={{ backgroundColor: BEIGE, borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14 }}>
+          <Text style={{ ...fontStyle("Helvetica-Bold", 13, 17), color: INK }}>
+            {isPrivate ? "Choose your own date" : "New dates coming soon"}
+          </Text>
+          <Text style={{ ...fontStyle("Helvetica", 11.5, 16), color: MUTED, marginTop: 3 }}>
+            {isPrivate
+              ? `A private tour can start on any day that suits you. Pick it when you book.${contactLine}`
+              : `There are no departures open right now. Ask us and we'll tell you when the next one opens.${contactLine}`}
+          </Text>
+        </View>
+      )}
+    </>
+  );
+}
+
+/** Group tour with a date: package, date and prices in one card instead of a table plus a date card. */
+function GroupPriceCard({ row, departure }: { row: PdfPriceRow; departure: NonNullable<PdfTour["departure"]> }) {
+  const day = departureDay(departure.date);
+  const label: Style = { ...fontStyle("Helvetica-Bold", 9.5, 12), color: MUTED, letterSpacing: 0.8 };
+  return (
+    <View wrap={false} style={{ flexDirection: "row", backgroundColor: BEIGE, borderRadius: 12, overflow: "hidden" }}>
+      <View style={{ width: 92, paddingVertical: 18, backgroundColor: GREEN, alignItems: "center", justifyContent: "center" }}>
+        <Text style={{ ...fontStyle("Helvetica-Bold", 10.5, 13), color: "#ffffff", letterSpacing: 1 }}>{monthShort.format(day).toUpperCase()}</Text>
+        <Text style={{ ...fontStyle(DISPLAY, 38, 40), color: "#ffffff" }}>{dayOfMonth.format(day)}</Text>
+      </View>
+      <View style={{ flex: 1, paddingVertical: 16, paddingHorizontal: 18, justifyContent: "center" }}>
+        <Text style={label}>{departure.picked ? "YOUR TRAVEL DATE" : "NEXT DEPARTURE"}</Text>
+        <Text style={{ ...fontStyle("Helvetica-Bold", 15, 19), color: INK, marginTop: 3 }}>{longDate.format(day)}</Text>
+        <Text style={{ ...fontStyle(DISPLAY, 22, 24), color: GREEN, marginTop: 6 }}>{row.label.toUpperCase()}</Text>
+        {departure.picked ? null : <Text style={{ ...fontStyle("Helvetica", 10.5, 14), color: MUTED, marginTop: 2 }}>Pick any open date when you book.</Text>}
+      </View>
+      <View style={{ paddingVertical: 16, paddingRight: 18, justifyContent: "center", alignItems: "flex-end" }}>
+        <Text style={label}>ADULT (10+ YRS)</Text>
+        <Text style={{ ...fontStyle("Helvetica-Bold", 16, 20), color: INK, marginTop: 2 }}>{rupees(departure.price ?? row.price)}</Text>
+        <Text style={{ ...label, marginTop: 10 }}>CHILD (UNDER 10)</Text>
+        <Text style={{ ...fontStyle("Helvetica", 14, 18), color: MUTED, marginTop: 2 }}>{rupees(row.childPrice)}</Text>
+      </View>
+    </View>
+  );
+}
+
+function departureDay(date: string) {
+  return new Date(`${date}T00:00:00Z`);
+}
+
+function PricingPages({ tour }: { tour: PdfTour }) {
+  if (!tour.pricing.length) return null;
+  const header: Style = { ...fontStyle("Helvetica-Bold", 10.5, 13), color: MUTED, letterSpacing: 0.8 };
+  const combined = tour.tourType !== "private" && tour.pricing.length === 1 && !!tour.departure;
+  return (
+    <FlowPage kicker="PRICING" title={tour.tourType === "private" ? "Tour prices" : "Tour price"}>
+      <Text style={{ ...body, marginBottom: 16 }}>
+        {tour.tourType === "private"
+          ? "A private tour runs just for your group, on the day you choose. Pick the category that suits you; each has its own hotels and day plan."
+          : "Prices are per person and include GST. Dates fill up on a first-come basis, so reserve early."}
+      </Text>
+      {combined ? <GroupPriceCard row={tour.pricing[0]} departure={tour.departure!} /> : (
+        <>
+        <View wrap={false} style={{ flexDirection: "row", paddingHorizontal: 14, paddingBottom: 8 }}>
+          <Text style={{ ...header, flex: 1.3 }}>{tour.tourType === "private" ? "CATEGORY" : "PACKAGE"}</Text>
+          <Text style={{ ...header, flex: 1, textAlign: "right" }}>ADULT (10+ YRS)</Text>
+          <Text style={{ ...header, flex: 1, textAlign: "right" }}>CHILD (UNDER 10)</Text>
+        </View>
+        {tour.pricing.map((row, index) => <PriceRow key={row.label} row={row} last={index === tour.pricing.length - 1} />)}
+        </>
+      )}
+      {combined ? null : <DepartureCard tour={tour} />}
+
+      <SubHeading>How payment works</SubHeading>
+      {tour.payment.map((line) => <Bullet key={line}>{line}</Bullet>)}
+      <Bullet>Pay online by UPI, card or net banking.</Bullet>
+      {tour.contact ? <Bullet>{`Questions? Talk to our travel expert: call ${tour.contact.phone} or WhatsApp +${tour.contact.whatsapp}.`}</Bullet> : null}
+    </FlowPage>
+  );
+}
+
+/** Text with its bold and italic runs; core Helvetica has bold and oblique faces. */
+function Runs({ runs }: { runs: TermsRun[] }) {
+  return <>{runs.map((run, index) => (
+    <Text key={index} style={{ fontFamily: run.bold && run.italic ? "Helvetica-BoldOblique" : run.bold ? "Helvetica-Bold" : run.italic ? "Helvetica-Oblique" : "Helvetica" }}>{run.text}</Text>
+  ))}</>;
+}
+
+const termsBody: Style = { ...fontStyle("Helvetica", 12.5, 18), color: INK };
+
+function TermsPages({ tour }: { tour: PdfTour }) {
+  if (!tour.terms.length) return null;
+  return (
+    <FlowPage kicker="T & C" title="Terms and conditions">
+      {tour.terms.map((block, index) => {
+        const after = tour.terms[index + 1];
+        if (block.kind === "heading") {
+          return (
+            <Text key={index} minPresenceAhead={50} style={{ ...fontStyle(DISPLAY, 22, 25), color: GREEN, marginTop: index ? 10 : 0, marginBottom: 4 }}>
+              {block.runs.map((run) => run.text).join("").toUpperCase()}
+            </Text>
+          );
+        }
+        if (block.kind === "item") {
+          return (
+            <View key={index} wrap={false} style={{ flexDirection: "row", marginLeft: block.depth * 18, marginBottom: after?.kind === "item" ? 4 : 10 }}>
+              <Text style={{ ...termsBody, width: block.marker === "•" ? 14 : 20 }}>{block.marker}</Text>
+              <Text style={{ ...termsBody, flex: 1 }}><Runs runs={block.runs} /></Text>
+            </View>
+          );
+        }
+        return <Text key={index} style={{ ...termsBody, marginBottom: 8 }}><Runs runs={block.runs} /></Text>;
+      })}
+    </FlowPage>
   );
 }
 
@@ -367,8 +726,12 @@ function DayPage({ day }: { day: PdfDay }) {
 export function ItineraryDocument({ tour }: { tour: PdfTour }) {
   return (
     <Document title={`${tour.title} itinerary`} author={site.name} creator={site.name}>
-      <CoverPage tour={tour} />
+      {tour.customCover ? <CustomCoverPage src={tour.customCover} /> : <CoverPage tour={tour} />}
+      <OverviewPages tour={tour} />
       {tour.itinerary.map((day) => <DayPage key={day.day} day={day} />)}
+      <InclusionPages tour={tour} />
+      <PricingPages tour={tour} />
+      <TermsPages tour={tour} />
       <ContactPage tour={tour} />
     </Document>
   );

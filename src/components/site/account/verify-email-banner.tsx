@@ -29,7 +29,7 @@ export function VerifyEmailBanner({ email }: { email: string }) {
       className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] border border-gold-300 bg-gold-50 px-5 py-4"
     >
       <MailWarning className="h-5 w-5 shrink-0 text-gold-700" aria-hidden />
-      <p className="min-w-0 flex-1 text-sm font-medium text-navy-700">
+      <p className="min-w-0 flex-1 text-sm font-medium text-stone-600">
         <span className="font-semibold text-ink">Confirm your email.</span>{" "}
         We&apos;ll send booking confirmations to{" "}
         <span className="font-semibold text-ink">{email}</span>, so make sure

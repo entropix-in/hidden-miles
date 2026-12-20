@@ -15,6 +15,7 @@ import {
   loadTours,
 } from "@/lib/content";
 import { formatINR, imageUrl } from "@/lib/utils";
+import { normalizeDots } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export async function generateMetadata({
     title: `${destination.name} Holidays`,
     description: destination.description,
     openGraph: {
-      title: `${destination.name} Holidays · Hidden Miles`,
+      title: `${destination.name} Holidays — Hidden Miles`,
       description: destination.description,
       images: [imageUrl(destination.image, 1200)],
     },
@@ -70,8 +71,8 @@ export default async function DestinationDetailPage({
       icon: Sun,
       label: "Best time",
       // Short month names ("Oct – Apr") keep the fact strip on one line.
-      value: destination.bestTime
-        .split("·")[0]
+      value: normalizeDots(destination.bestTime)
+        .split(",")[0]
         .trim()
         .replace(/\b([A-Z][a-z]{2})[a-z]+\b/g, "$1")
         .replace(" to ", " – "),
@@ -131,7 +132,7 @@ export default async function DestinationDetailPage({
                 <fact.icon className="h-5 w-5" />
               </span>
               <span>
-                <span className="block text-xs font-medium text-navy-500">
+                <span className="block text-xs font-medium text-stone-500">
                   {fact.label}
                 </span>
                 <span className="mt-0.5 block text-sm font-semibold text-ink">
@@ -147,7 +148,7 @@ export default async function DestinationDetailPage({
         <div className="grid gap-8 lg:grid-cols-[1fr_440px] lg:gap-14">
           <div>
             <h2 className="type-h2 text-ink">About {destination.name}</h2>
-            <p className="type-lead mt-4 text-navy-700"><RichFieldText editor={destination.richFields?.description} fallback={destination.description} /></p>
+            <p className="type-lead mt-4 text-stone-600"><RichFieldText editor={destination.richFields?.description} fallback={destination.description} /></p>
             <PageContentBlocks blocks={destination.contentBlocks} />
             <Link href="/contact" className="btn btn-outline mt-6">
               Plan a private {destination.name} trip

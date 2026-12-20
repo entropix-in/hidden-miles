@@ -32,8 +32,13 @@ import {
   loadTours,
 } from "@/lib/content";
 import { resolveTourCities } from "@/lib/tour-cities";
+import { earliestPrivateDate, isPrivateTour, leadDays, resolveTier, resolveTiers } from "@/lib/tour-tiers";
+import { loadSiteOptions } from "@/lib/site-options";
+import { TourTierTabs } from "@/components/site/tour-tier-tabs";
 import { imageUrl } from "@/lib/utils";
+import { commaJoin, normalizeDots } from "@/lib/text";
 import { TourHeroGallery } from "@/components/site/tour-hero-gallery";
+import { normalizePaymentPlans, paymentPlansSentence } from "@/lib/payment-plans";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +55,7 @@ export async function generateMetadata({
     title: tour.title,
     description: tour.summary,
     openGraph: {
-      title: `${tour.title} · Hidden Miles`,
+      title: `${tour.title} — Hidden Miles`,
       description: tour.summary,
       images: [imageUrl(tour.image, 1200)],
     },
@@ -59,20 +64,29 @@ export async function generateMetadata({
 
 export default async function TourDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const tour = await loadTour(slug);
   if (!tour) notFound();
   if (tour.slug !== slug) redirect(`/tours/${tour.slug}`);
+  const isPrivate = isPrivateTour(tour);
+  const tiers = resolveTiers(tour);
+  const tier = resolveTier(tour, typeof query.tier === "string" ? query.tier : undefined);
+  const paymentPlans = normalizePaymentPlans(tour.paymentPlans);
+  const itinerary = tier.itinerary;
+  const hotels = tier.hotels;
 
-  const [allTours, { departures, hasHidden }, destination, testimonials, automaticDiscounts] = await Promise.all([
+  const [allTours, { departures, hasHidden }, destination, testimonials, automaticDiscounts, options] = await Promise.all([
     loadTours(),
-    loadDepartures(tour.slug),
+    isPrivate ? Promise.resolve({ departures: [], hasHidden: false }) : loadDepartures(tour.slug),
     loadDestination(tour.destinationSlug),
     loadTestimonials(),
     loadAutomaticDiscounts(tour.slug),
+    loadSiteOptions(),
   ]);
 
   const related = allTours
@@ -110,7 +124,7 @@ export default async function TourDetailPage({
   const tabs = [
     { label: "Overview", href: "#overview" },
     { label: "Itinerary", href: "#itinerary" },
-    ...(tour.hotels?.length ? [{ label: "Stays", href: "#stays" }] : []),
+    ...(hotels.length ? [{ label: "Stays", href: "#stays" }] : []),
     { label: "Inclusions", href: "#inclusions" },
     { label: "Reviews", href: "#reviews" },
     { label: "FAQs", href: "#faqs" },
@@ -122,7 +136,7 @@ export default async function TourDetailPage({
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            { label: "Group Tours", href: "/tours" },
+            isPrivate ? { label: "Private Tours", href: "/tours?type=private" } : { label: "Group Tours", href: "/tours?type=group" },
             {
               label: tour.destinationName,
               href: `/destinations/${tour.destinationSlug}`,
@@ -137,26 +151,24 @@ export default async function TourDetailPage({
               {tour.badge ? (
                 <span className="badge badge-gold">{tour.badge}</span>
               ) : null}
-              <span className="badge badge-blue">{tour.region} group tour</span>
+              <span className="badge badge-blue">{tour.region} {isPrivate ? "private tour" : "group tour"}</span>
               <span className="badge badge-success">Family friendly</span>
             </div>
             <h1 className="type-h1 mt-4 text-ink">{tour.title}</h1>
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] font-medium text-navy-700">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-medium text-stone-600">
               <span className="inline-flex items-center gap-1.5">
                 <Star className="h-3.5 w-3.5 fill-gold-400 text-gold-400" />
                 <span className="font-semibold text-ink">
                   {tour.rating.toFixed(1)}
                 </span>
-                <span className="text-navy-500">({tour.reviews} reviews)</span>
+                <span className="text-stone-500">({tour.reviews} reviews)</span>
               </span>
-              <span className="hidden text-sand-300 sm:inline">·</span>
               <span>
-                {tour.days} days · {tour.nights} nights
+                {tour.days} days, {tour.nights} nights
               </span>
-              <span className="hidden text-sand-300 sm:inline">·</span>
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-navy-500" />
-                {tour.destinationName} · {tour.groupSize}
+                <MapPin className="h-3.5 w-3.5 text-stone-500" />
+                {commaJoin([tour.destinationName, tour.groupSize])}
               </span>
             </div>
           </div>
@@ -170,7 +182,16 @@ export default async function TourDetailPage({
             </button>
             <DownloadItineraryButton tour={{
               slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
-              nights: tour.nights, image: tour.image, itinerary: tour.itinerary, hotels: tour.hotels,
+              nights: tour.nights, image: tour.image, itinerary, hotels, paymentPlans,
+              summary: tour.summary, contentBlocks: tour.contentBlocks, highlights: tier.highlights, inclusions: tier.inclusions, exclusions: tier.exclusions,
+              region: tour.region, groupSize: tour.groupSize, tourType: tour.tourType ?? "group",
+              tierLabel: isPrivate ? tier.label : undefined,
+              pricing: isPrivate
+                ? tiers.map((item) => ({ label: item.label, price: item.price, childPrice: item.childPrice ?? item.price, selected: item.key === tier.key }))
+                : [{ label: "Group tour", price: tour.price, childPrice: tour.childPrice ?? tour.price, selected: true,
+                    dates: departures.filter((date) => date.bookable).slice(0, 6).map((date) => ({ date: date.startDate, price: date.price })) }],
+              cover: tour.pdfCover, backImage: tour.pdfBackImage, terms: options.itineraryTerms,
+              contact: { phone: options.expertPhone, whatsapp: options.whatsappNumber },
             }} />
           </div>
         </div>
@@ -205,7 +226,7 @@ export default async function TourDetailPage({
                   icon: Sun,
                   label: "Best time",
                   // Short month names keep this on one line, aligned with the other facts.
-                  value: (destination?.bestTime.split("·")[0] ?? "Apr – Oct")
+                  value: (normalizeDots(destination?.bestTime ?? "").split(",")[0] || "Apr – Oct")
                     .trim()
                     .replace(/\b([A-Z][a-z]{2})[a-z]+\b/g, "$1")
                     .replace(" to ", " – "),
@@ -239,17 +260,17 @@ export default async function TourDetailPage({
 
             <section id="overview" className="scroll-mt-40 pt-12">
               <h2 className="type-h3 text-ink">Why you&apos;ll love it</h2>
-              <p className="type-body mt-3 text-navy-700"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
+              <p className="type-body mt-4 leading-[1.8] text-stone-600"><RichFieldText editor={tour.richFields?.summary} fallback={tour.summary} /></p>
               <PageContentBlocks blocks={tour.contentBlocks} />
 
-              <div className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                {tour.highlights.map((highlight, index) => (
+              <div className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                {tier.highlights.map((highlight, index) => (
                   <div key={index} className="flex items-center gap-3.5">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-600">
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
                     <span className="text-sm font-semibold text-ink">
-                      <RichFieldText editor={tour.richFields?.highlights?.[index]} fallback={highlight} />
+                      <RichFieldText editor={tier.richFields?.highlights?.[index]} fallback={highlight} />
                     </span>
                   </div>
                 ))}
@@ -257,14 +278,20 @@ export default async function TourDetailPage({
             </section>
 
             <section id="itinerary" className="scroll-mt-40 pt-12">
-              <h2 className="type-h3 text-ink">Day by day</h2>
-              <ItineraryTimeline days={tour.itinerary} hotels={tour.hotels} />
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 className="type-h3 text-ink">Day by day</h2>
+                {isPrivate && tiers.length > 1 ? <TourTierTabs tiers={tiers.map(({ key, label }) => ({ key, label }))} selected={tier.key} /> : null}
+              </div>
+              <ItineraryTimeline days={itinerary} hotels={hotels} />
             </section>
 
-            {!!tour.hotels?.length && (
+            {!!hotels.length && (
               <section id="stays" className="scroll-mt-40 pt-12">
-                <h2 className="type-h3 text-ink">Where you&apos;ll stay</h2>
-                <TourHotels hotels={tour.hotels} />
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <h2 className="type-h3 text-ink">Where you&apos;ll stay</h2>
+                  {isPrivate && tiers.length > 1 ? <TourTierTabs tiers={tiers.map(({ key, label }) => ({ key, label }))} selected={tier.key} /> : null}
+                </div>
+                <TourHotels hotels={hotels} />
               </section>
             )}
 
@@ -273,13 +300,13 @@ export default async function TourDetailPage({
                 <div className="rounded-[20px] border border-sand-300 bg-paper p-6">
                   <h2 className="type-title text-ink">What&apos;s included</h2>
                   <ul className="mt-4 space-y-3">
-                    {tour.inclusions.map((item, index) => (
+                    {tier.inclusions.map((item, index) => (
                       <li key={index} className="flex items-start gap-3">
                         <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-success-soft text-success">
                           <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
-                        <span className="text-sm leading-6 text-navy-700">
-                          <RichFieldText editor={tour.richFields?.inclusions?.[index]} fallback={item} />
+                        <span className="text-sm leading-6 text-stone-600">
+                          <RichFieldText editor={tier.richFields?.inclusions?.[index]} fallback={item} />
                         </span>
                       </li>
                     ))}
@@ -288,13 +315,13 @@ export default async function TourDetailPage({
                 <div className="rounded-[20px] border border-sand-300 bg-sand-100 p-6">
                   <h2 className="type-title text-ink">Not included</h2>
                   <ul className="mt-4 space-y-3">
-                    {tour.exclusions.map((item, index) => (
+                    {tier.exclusions.map((item, index) => (
                       <li key={index} className="flex items-start gap-3">
                         <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-danger-soft text-danger">
                           <X className="h-3 w-3" strokeWidth={3} />
                         </span>
-                        <span className="text-sm leading-6 text-navy-700">
-                          <RichFieldText editor={tour.richFields?.exclusions?.[index]} fallback={item} />
+                        <span className="text-sm leading-6 text-stone-600">
+                          <RichFieldText editor={tier.richFields?.exclusions?.[index]} fallback={item} />
                         </span>
                       </li>
                     ))}
@@ -321,7 +348,7 @@ export default async function TourDetailPage({
                         “<RichFieldText editor={quote.richFields?.quote} fallback={quote.quote} />”
                       </p>
                       <p className="mt-3 text-sm font-semibold text-gold-400">
-                        {quote.name} · {quote.city}
+                        {commaJoin([quote.name, quote.city])}
                       </p>
                     </div>
                   </div>
@@ -346,12 +373,14 @@ export default async function TourDetailPage({
                   {
                     question: "Can you customise this itinerary?",
                     answer:
-                      "Yes. We run private departures for groups of six or more — any date, any route, and we can add or remove days.",
+                      isPrivate
+                        ? "Yes. This is a private tour, so we can add or remove days, change hotels within your category or adjust the pace. Ask us on WhatsApp."
+                        : "Yes. We run private departures for groups of six or more — any date, any route, and we can add or remove days.",
                   },
                   {
                     question: "How do payments work?",
                     answer:
-                      "Reserve with 25% today and pay the balance 30 days before departure. EMI options are available on major cards.",
+                      `${paymentPlansSentence(paymentPlans)} UPI, cards and net banking are accepted.`,
                   },
                 ].map((faq, index) => (
                   <details
@@ -368,7 +397,7 @@ export default async function TourDetailPage({
                       <Minus className="hidden h-4 w-4 group-open:block" />
                       </span>
                     </summary>
-                    <p className="type-small mt-3 max-w-2xl text-navy-700">
+                    <p className="type-small mt-3 max-w-2xl text-stone-600">
                       {faq.answer}
                     </p>
                   </details>
@@ -383,6 +412,12 @@ export default async function TourDetailPage({
                 tourSlug={tour.slug}
                 basePrice={tour.price}
                 oldPrice={tour.oldPrice}
+                tourType={tour.tourType ?? "group"}
+                tiers={tiers.map(({ key, label, price, childPrice, oldPrice }) => ({ key, label, price, childPrice, oldPrice }))}
+                selectedTier={tier.key}
+                minDate={isPrivate ? earliestPrivateDate(leadDays(tour)) : undefined}
+                contact={{ phone: options.expertPhone, whatsapp: options.whatsappNumber }}
+                paymentPlans={paymentPlans}
                 childPrice={tour.childPrice}
                 departures={departures}
                 sampleDates={!hasHidden}

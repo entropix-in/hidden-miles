@@ -14,8 +14,10 @@ import {
   Library,
   MapPin,
   MessageSquareQuote,
+  PanelTop,
   Package,
   Percent,
+  Settings,
   Sparkles,
   Ticket,
   TrendingUp,
@@ -59,7 +61,9 @@ const sections: NavSection[] = [
     links: [
       { href: "/admin/pages", label: "Pages", icon: FileText },
       { href: "/admin/blocks", label: "Block library", icon: Library },
+      { href: "/admin/navigation", label: "Navigation", icon: PanelTop },
       { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
+      { href: "/admin/settings", label: "Settings", icon: Settings },
     ],
   },
 ];

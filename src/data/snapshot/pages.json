@@ -1,0 +1,4648 @@
+[
+  {
+    "slug": "demo-page",
+    "title": "Demo page",
+    "description": "Every page-builder block on one page.",
+    "blocks": [
+      {
+        "id": "5l580qo2",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1598091383021-15ddea10925d",
+          "layout": "split",
+          "buttons": [
+            {
+              "link": {
+                "href": "/tours",
+                "label": "Explore tours"
+              }
+            },
+            {
+              "link": {
+                "href": "/contact",
+                "label": "Talk to an expert"
+              }
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Every block,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "on one page.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "A tour of every section the page builder offers — mix and match them to launch a new landing page in minutes.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "t4arkbrw",
+        "data": {
+          "items": [
+            {
+              "label": "Crafting holidays",
+              "value": "42 years"
+            },
+            {
+              "label": "Travellers hosted",
+              "value": "1.2M+"
+            },
+            {
+              "label": "Expert tour leaders",
+              "value": "500+"
+            },
+            {
+              "label": "Destinations worldwide",
+              "value": "60+"
+            }
+          ]
+        },
+        "type": "stats"
+      },
+      {
+        "id": "rckzsn65",
+        "data": {
+          "link": {
+            "href": "/destinations",
+            "label": "All destinations"
+          },
+          "items": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Where will you",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "wander next?",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "Big-card bento layout, picked automatically."
+        },
+        "type": "destinations"
+      },
+      {
+        "id": "zo9g191p",
+        "data": {
+          "link": {
+            "href": "/tours",
+            "label": "View all tours"
+          },
+          "items": [],
+          "limit": "3",
+          "source": "featured",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Most-loved ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "tours",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "experience": [],
+          "description": "Featured departures — or pick by destination, speciality, or by hand.",
+          "destination": []
+        },
+        "type": "tours"
+      },
+      {
+        "id": "u3c92l46",
+        "data": {
+          "items": [
+            {
+              "icon": "wallet",
+              "title": "Honest, all-inclusive prices",
+              "description": "Flights, stays, meals and guides — no add-ons at checkout."
+            },
+            {
+              "icon": "badge",
+              "title": "A leader on every trip",
+              "description": "500+ trained leaders travel with you, day one to home."
+            },
+            {
+              "icon": "headset",
+              "title": "24×7 real-person support",
+              "description": "WhatsApp a human, whatever the hour or the time zone."
+            },
+            {
+              "icon": "shield",
+              "title": "Flexible, protected bookings",
+              "description": "Free date changes up to 30 days out. Payments protected."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Four decades of",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "the little things.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": true
+        },
+        "type": "features"
+      },
+      {
+        "id": "5hkg1y7m",
+        "data": {
+          "link": {
+            "href": "/speciality-tours",
+            "label": "All speciality tours"
+          },
+          "items": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Travel that fits",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "the way you live.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "experiences"
+      },
+      {
+        "id": "4l1xfcj7",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2",
+          "layout": "split",
+          "buttons": [
+            {
+              "link": {
+                "href": "/personalised",
+                "label": "Plan my trip"
+              }
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "A second header,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "with a photo.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Page headers come in three layouts: arched collage, text + photo, and text only.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "hndf1mvr",
+        "data": {
+          "items": [
+            {
+              "alt": "Ladakh",
+              "image": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2"
+            },
+            {
+              "alt": "Kashmir",
+              "image": "https://images.unsplash.com/photo-1598091383021-15ddea10925d"
+            },
+            {
+              "alt": "Kerala",
+              "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944"
+            }
+          ],
+          "stamp": true
+        },
+        "type": "photos"
+      },
+      {
+        "id": "4jox4coc",
+        "data": {
+          "body": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "It started with a single bus to Kashmir and 32 travellers. Four decades later we've hosted 1.2 million guests — and we still answer the phone like it's our very first trip.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "link": {
+            "href": "/contact",
+            "label": "Come say hello"
+          },
+          "stats": [
+            {
+              "label": "travellers",
+              "value": "1.2M+"
+            },
+            {
+              "label": "tour leaders",
+              "value": "500+"
+            },
+            {
+              "label": "destinations",
+              "value": "60+"
+            },
+            {
+              "label": "rating",
+              "value": "4.9"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "A family business,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "grown one trip at a time.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "story"
+      },
+      {
+        "id": "oxx8wq3i",
+        "data": {
+          "items": [
+            {
+              "text": "First group tour to Kashmir — one bus, 32 travellers",
+              "year": "1984"
+            },
+            {
+              "text": "Our first international departure, to Europe",
+              "year": "1996"
+            },
+            {
+              "text": "Launched Women's Special departures",
+              "year": "2008"
+            },
+            {
+              "text": "Opened the Personalised Holidays studio",
+              "year": "2026"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Four decades,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "a few milestones.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "timeline"
+      },
+      {
+        "id": "3cxu2p1e",
+        "data": {
+          "items": [
+            {
+              "icon": "phone",
+              "title": "Real humans, always",
+              "description": "Call, WhatsApp or email. The same team answers before and during your trip."
+            },
+            {
+              "icon": "heart",
+              "title": "Care for every traveller",
+              "description": "Elders, kids, solo travellers — we plan for the people, not just the places."
+            },
+            {
+              "icon": "rupee",
+              "title": "Honest by default",
+              "description": "All-inclusive prices. What you see is exactly what you pay."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Three promises",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "we keep.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "stzveh3l",
+        "data": {
+          "items": [
+            {
+              "title": "Tell us your dream",
+              "description": "A ten-minute call or a two-minute form."
+            },
+            {
+              "title": "We design it around you",
+              "description": "A tailored itinerary within 24 hours."
+            },
+            {
+              "title": "We fine-tune together",
+              "description": "Unlimited changes, never a fee."
+            },
+            {
+              "title": "You travel, we handle the rest",
+              "description": "24×7 support throughout."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "How it ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "works.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "steps"
+      },
+      {
+        "id": "ur82u6du",
+        "data": {
+          "content": [
+            {
+              "type": "text",
+              "editor": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Rich text blocks hold free-form writing.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    },
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Use headings, lists, quotes and links from the toolbar, and drop photo galleries between paragraphs.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              }
+            }
+          ]
+        },
+        "type": "richText"
+      },
+      {
+        "id": "oei69e5l",
+        "data": {
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Guests who've",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "been there.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "testimonials"
+      },
+      {
+        "id": "qnsfhfei",
+        "data": {
+          "image": "",
+          "layout": "text",
+          "buttons": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Get in touch,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "any way you like.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Contact blocks: channels, an office card, forms and FAQs.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "39ik0tj6",
+        "data": {
+          "items": [
+            {
+              "icon": "sparkles",
+              "kind": "phone",
+              "link": {
+                "href": "tel:+919820412345",
+                "label": "Call now"
+              },
+              "label": "Call us",
+              "value": "+91 98204 12345"
+            },
+            {
+              "icon": "sparkles",
+              "kind": "whatsapp",
+              "link": {
+                "href": "https://wa.me/919820412345",
+                "label": "Start a chat"
+              },
+              "label": "WhatsApp",
+              "value": "+91 98204 12345"
+            },
+            {
+              "icon": "sparkles",
+              "kind": "email",
+              "link": {
+                "href": "mailto:hello@hiddenmiles.in",
+                "label": "Write to us"
+              },
+              "label": "Email",
+              "value": "hello@hiddenmiles.in"
+            },
+            {
+              "icon": "map",
+              "kind": "other",
+              "link": {
+                "href": "https://maps.google.com/?q=Andheri+East+Mumbai",
+                "label": "Get directions"
+              },
+              "label": "Visit us",
+              "value": "Andheri East, Mumbai"
+            }
+          ]
+        },
+        "type": "contactCards"
+      },
+      {
+        "id": "mr57fkc4",
+        "data": {
+          "pin": "Meridian House",
+          "link": {
+            "href": "https://maps.google.com/?q=Meridian+House+Andheri+East+Mumbai",
+            "label": "Get directions ↗"
+          },
+          "title": "302, Meridian House",
+          "address": "Andheri East, Mumbai 400069\nMon–Sat, 9:30 am – 7:00 pm"
+        },
+        "type": "office"
+      },
+      {
+        "id": "fuvz1t9z",
+        "data": {
+          "form": "corporate",
+          "points": [
+            {
+              "icon": "concierge",
+              "title": "One team, end to end",
+              "description": "A dedicated account manager from brief to wrap-up."
+            },
+            {
+              "icon": "check",
+              "title": "Risk handled quietly",
+              "description": "Insurance, medical cover and contingency plans built in."
+            },
+            {
+              "icon": "calendar",
+              "title": "Clean, compliant billing",
+              "description": "GST invoices, cost centres and one consolidated bill."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "The details are",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "the difference.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "form"
+      },
+      {
+        "id": "ty0ay47x",
+        "data": {
+          "items": [
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Yes — for group tours, return economy flights from the listed departure cities are included.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Are flights included in the price?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Free date changes up to 30 days before departure, subject to availability.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Can I change my travel dates?"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Questions, ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "answered.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "Can't find yours? Call us — it's what we're here for."
+        },
+        "type": "faq"
+      },
+      {
+        "id": "be533m5u",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1499856871958-5b9627545d1a",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Not sure where to go?",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Let's talk it through.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "primary": {
+            "href": "/contact",
+            "label": "Plan my trip"
+          },
+          "secondary": {
+            "href": "https://wa.me/919820412345",
+            "label": "Chat on WhatsApp"
+          },
+          "description": "Get a free personalised itinerary within 24 hours."
+        },
+        "type": "cta"
+      },
+      {
+        "id": "s2d91ke3",
+        "ref": 1,
+        "data": {},
+        "type": "cta"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "personalised",
+    "title": "Personalised Holidays",
+    "description": "A holiday built around you, not a brochure. Tell us who's travelling and what you love — a Hidden Miles specialist designs the rest.",
+    "blocks": [
+      {
+        "id": "snbohylu",
+        "data": {
+          "form": "planner",
+          "image": "",
+          "stats": [
+            {
+              "label": "First itinerary",
+              "value": "24 hrs"
+            },
+            {
+              "label": "Planning fee",
+              "value": "₹0"
+            },
+            {
+              "label": "Rating",
+              "value": "4.9"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Tell us your dream",
+              "description": "A ten-minute call or a two-minute form."
+            },
+            {
+              "title": "We design it around you",
+              "description": "A tailored itinerary within 24 hours."
+            },
+            {
+              "title": "We fine-tune together",
+              "description": "Unlimited changes, never a fee."
+            },
+            {
+              "title": "You travel, we handle the rest",
+              "description": "24×7 support throughout."
+            }
+          ],
+          "layout": "form",
+          "buttons": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "A holiday built",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "around you.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Tell us who's travelling and what you love. A specialist designs the rest.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "nsyhpkw0",
+        "data": {
+          "items": [
+            {
+              "icon": "heart",
+              "title": "Honeymoons & celebrations",
+              "description": "Private villas and intimate dinners."
+            },
+            {
+              "icon": "users",
+              "title": "Family & multi-generation",
+              "description": "Easy pacing and something for every age."
+            },
+            {
+              "icon": "sparkles",
+              "title": "Milestone occasions",
+              "description": "Birthdays, anniversaries and reunions."
+            },
+            {
+              "icon": "flag",
+              "title": "Private group journeys",
+              "description": "Friends, clubs and communities, end to end."
+            },
+            {
+              "icon": "camera",
+              "title": "Special-interest travel",
+              "description": "Photography, food, wildlife, temples or trekking."
+            },
+            {
+              "icon": "clock",
+              "title": "Flexible dates & pacing",
+              "description": "Travel when you want, for as long as you want."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "What we ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "tailor.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "bm45vmd7",
+        "data": {
+          "image": "/images/personalised-cta.jpg",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Rather talk it through?",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Call a specialist.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "primary": {
+            "href": "tel:+919820412345",
+            "label": "Call a specialist"
+          },
+          "secondary": {
+            "href": "https://wa.me/919820412345",
+            "label": "Chat on WhatsApp"
+          },
+          "description": "Mon–Sat, 9:30 am – 7:00 pm."
+        },
+        "type": "cta"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "experiences",
+    "title": "Experiences",
+    "description": "The moments worth the whole journey — food, culture, nature and adventure experiences across India and the world.",
+    "blocks": [
+      {
+        "id": "wphtq48k",
+        "data": {
+          "form": "planner",
+          "image": "https://images.unsplash.com/photo-1598091383021-15ddea10925d",
+          "stats": [],
+          "steps": [],
+          "layout": "split",
+          "buttons": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Moments worth",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "the whole journey.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Food, culture, wildlife and adventure — pick the kind of trip you love and we'll show you every departure built around it.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "st9h54y1",
+        "data": {
+          "link": {
+            "href": "",
+            "label": ""
+          },
+          "items": [],
+          "layout": "grid",
+          "heading": null,
+          "description": ""
+        },
+        "type": "experiences"
+      },
+      {
+        "id": "u8tfjosm",
+        "data": {
+          "image": "",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Build a trip around",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "the moments you love.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "primary": {
+            "href": "/personalised",
+            "label": "Plan my trip"
+          },
+          "secondary": {
+            "href": "https://wa.me/919820412345",
+            "label": "Chat on WhatsApp"
+          },
+          "description": "Tell us what you love. We'll shape the itinerary around it."
+        },
+        "type": "cta"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "corporate",
+    "title": "Corporate Travel",
+    "description": "Offsites, incentives and events people actually remember — planned by one team, end to end.",
+    "blocks": [
+      {
+        "id": "86ifc0nk",
+        "data": {
+          "form": "planner",
+          "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
+          "stats": [],
+          "steps": [],
+          "layout": "split",
+          "buttons": [
+            {
+              "link": {
+                "href": "#form",
+                "label": "Request a proposal"
+              }
+            },
+            {
+              "link": {
+                "href": "/contact",
+                "label": "Talk to our team"
+              }
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Corporate travel,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "minus the headache.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Offsites, incentives and events people actually remember — planned by one team, end to end.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "031lx4vf",
+        "data": {
+          "items": [
+            {
+              "icon": "flag",
+              "title": "Corporate offsites",
+              "description": "Strategy days in the hills or by the sea."
+            },
+            {
+              "icon": "sparkles",
+              "title": "Incentive travel",
+              "description": "Trips that reward and motivate your best people."
+            },
+            {
+              "icon": "building",
+              "title": "MICE & conferences",
+              "description": "Venues, AV, delegates and stays — handled."
+            },
+            {
+              "icon": "crown",
+              "title": "Leadership retreats",
+              "description": "Quiet, beautiful places to think big."
+            },
+            {
+              "icon": "users",
+              "title": "Team-building journeys",
+              "description": "Treks, regattas and cook-offs that bond teams."
+            },
+            {
+              "icon": "layers",
+              "title": "Multi-city programmes",
+              "description": "Several cities, one itinerary, one team."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Built for groups",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "of 20 to 2,000.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "rrkpwnup",
+        "data": {
+          "items": [
+            {
+              "label": "Companies served",
+              "value": "650+"
+            },
+            {
+              "label": "Events delivered",
+              "value": "1,800+"
+            },
+            {
+              "label": "Group sizes",
+              "value": "20–2,000"
+            },
+            {
+              "label": "On-trip support",
+              "value": "24×7"
+            }
+          ]
+        },
+        "type": "stats"
+      },
+      {
+        "id": "pjzdtzsu",
+        "data": {
+          "form": "corporate",
+          "points": [
+            {
+              "icon": "concierge",
+              "title": "One team, end to end",
+              "description": "A dedicated account manager from brief to wrap-up."
+            },
+            {
+              "icon": "check",
+              "title": "Risk handled quietly",
+              "description": "Insurance, medical cover and contingency plans built in."
+            },
+            {
+              "icon": "calendar",
+              "title": "Clean, compliant billing",
+              "description": "GST invoices, cost centres and one consolidated bill."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "The details are",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "the difference.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "form"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "mice",
+    "title": "MICE",
+    "description": "Meetings, incentives, conferences and exhibitions across India and abroad — venues, delegates, AV and travel handled by one team.",
+    "blocks": [
+      {
+        "id": "m2ojnmcw",
+        "data": {
+          "form": "planner",
+          "image": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c",
+          "stats": [],
+          "steps": [],
+          "layout": "split",
+          "buttons": [
+            {
+              "link": {
+                "href": "#form",
+                "label": "Plan an event"
+              }
+            },
+            {
+              "link": {
+                "href": "/corporate",
+                "label": "Corporate travel"
+              }
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Meetings, incentives,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "conferences & events.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "From a 40-person sales kick-off in Goa to a 1,500-delegate conference in Dubai — venues, flights, stays, AV and delegate care, under one roof.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "pcgmeurp",
+        "data": {
+          "items": [
+            {
+              "label": "Events delivered",
+              "value": "1,800+"
+            },
+            {
+              "label": "Partner venues",
+              "value": "120+"
+            },
+            {
+              "label": "Delegates a year",
+              "value": "40k+"
+            },
+            {
+              "label": "Countries",
+              "value": "18"
+            }
+          ]
+        },
+        "type": "stats"
+      },
+      {
+        "id": "1s6gjntj",
+        "data": {
+          "items": [
+            {
+              "icon": "users",
+              "title": "Meetings & offsites",
+              "description": "Boardrooms, breakout spaces and quiet resorts for focused days."
+            },
+            {
+              "icon": "trophy",
+              "title": "Incentive trips",
+              "description": "Reward programmes your top performers will talk about for years."
+            },
+            {
+              "icon": "presentation",
+              "title": "Conferences",
+              "description": "Venue sourcing, stage, AV, speakers and live streaming."
+            },
+            {
+              "icon": "building",
+              "title": "Exhibitions & launches",
+              "description": "Stall design, logistics and on-ground teams in any city."
+            },
+            {
+              "icon": "plane",
+              "title": "Delegate travel",
+              "description": "Group flights, visas, transfers and rooming lists — reconciled daily."
+            },
+            {
+              "icon": "headset",
+              "title": "On-site command desk",
+              "description": "A Hidden Miles crew at the venue from first arrival to last departure."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Everything MICE,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "under one roof.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "ztmsjuno",
+        "data": {
+          "items": [
+            {
+              "title": "Share the brief",
+              "description": "Dates, headcount, budget and the outcome you want."
+            },
+            {
+              "title": "Get a costed proposal",
+              "description": "Two or three venue options with a line-by-line budget in 72 hours."
+            },
+            {
+              "title": "We run the logistics",
+              "description": "Contracts, travel, rooming, AV, F&B and delegate comms."
+            },
+            {
+              "title": "Measure the event",
+              "description": "A post-event report with feedback, spends and GST invoices."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "From brief to ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "wrap-up.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "steps"
+      },
+      {
+        "id": "t02vpuf0",
+        "data": {
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Delegates who've",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "been there.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "testimonials"
+      },
+      {
+        "id": "vol81t66",
+        "data": {
+          "form": "corporate",
+          "points": [
+            {
+              "icon": "concierge",
+              "title": "One team, end to end",
+              "description": "A dedicated account manager from brief to wrap-up."
+            },
+            {
+              "icon": "check",
+              "title": "Risk handled quietly",
+              "description": "Insurance, medical cover and contingency plans built in."
+            },
+            {
+              "icon": "calendar",
+              "title": "Clean, compliant billing",
+              "description": "GST invoices, cost centres and one consolidated bill."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Plan your next",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "event with us.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "Tell us the basics — we reply within one working day."
+        },
+        "type": "form"
+      },
+      {
+        "id": "srlzukir",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1598091383021-15ddea10925d",
+          "items": [
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Anything from a 20-person leadership retreat to conferences with 2,000+ delegates.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "What group sizes do you handle?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Yes. We can manage logistics at a venue you've already booked, or source and negotiate one for you.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Can you work with our chosen venue?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "We run events across 18 countries, including group visas, forex and travel insurance for delegates.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Do you handle international events?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "One consolidated GST invoice, with cost-centre splits if you need them.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "How is billing handled?"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "MICE questions, ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "answered.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "faq"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "b2b-partnerships",
+    "title": "B2B Travel Partnerships",
+    "description": "Partner with Hidden Miles — sell our group departures, white-label holidays or use our ground services across India and abroad.",
+    "blocks": [
+      {
+        "id": "26oq9sfc",
+        "data": {
+          "form": "planner",
+          "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944",
+          "stats": [],
+          "steps": [],
+          "layout": "split",
+          "buttons": [
+            {
+              "link": {
+                "href": "/travel-agent-registration",
+                "label": "Register as an agent"
+              }
+            },
+            {
+              "link": {
+                "href": "/contact",
+                "label": "Talk to partnerships"
+              }
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Grow your travel business",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "with Hidden Miles.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Forty years of group departures, ground operations and supplier contracts — available to travel agents, tour operators, online travel companies and corporate travel desks.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "g6kz45ak",
+        "data": {
+          "items": [
+            {
+              "icon": "briefcase",
+              "title": "Sell our departures",
+              "description": "Book fixed group tours for your clients at agent rates, with commission on every seat."
+            },
+            {
+              "icon": "layers",
+              "title": "White-label holidays",
+              "description": "Our itineraries and operations under your brand — your clients never see ours."
+            },
+            {
+              "icon": "compass",
+              "title": "Ground handling (DMC)",
+              "description": "Hotels, transport, guides and permits in 60+ destinations for your own groups."
+            },
+            {
+              "icon": "building",
+              "title": "Corporate tie-ups",
+              "description": "Preferred rates and a single desk for your company's leisure and business travel."
+            },
+            {
+              "icon": "globe",
+              "title": "Online & OTA integration",
+              "description": "Rate sheets and departure inventory for online travel platforms."
+            },
+            {
+              "icon": "handshake",
+              "title": "Referral partners",
+              "description": "Send us leads and earn a fee on every confirmed booking."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Ways to ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "partner.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "Pick one model or combine them — every partner gets a dedicated account manager.",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "jz9d5clq",
+        "data": {
+          "items": [
+            {
+              "label": "Active agent partners",
+              "value": "2,400+"
+            },
+            {
+              "label": "Destinations",
+              "value": "60+"
+            },
+            {
+              "label": "Partner approval",
+              "value": "48 hrs"
+            },
+            {
+              "label": "Commission payout",
+              "value": "7 days"
+            }
+          ]
+        },
+        "type": "stats"
+      },
+      {
+        "id": "leckqvtf",
+        "data": {
+          "items": [
+            {
+              "title": "Register your business",
+              "description": "A two-minute form with your agency details."
+            },
+            {
+              "title": "Get verified",
+              "description": "We check your details and set up your account within two working days."
+            },
+            {
+              "title": "Receive your toolkit",
+              "description": "Rate sheets, brochures and co-branded marketing material."
+            },
+            {
+              "title": "Start selling",
+              "description": "Book online or through your account manager — we handle the trip."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "How partnering ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "works.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "steps"
+      },
+      {
+        "id": "vpj3fci0",
+        "data": {
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Travellers our partners",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "sent our way.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "testimonials"
+      },
+      {
+        "id": "ey6fp1a9",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1477587458883-47145ed94245",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Ready to partner?",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Register in two minutes.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "primary": {
+            "href": "/travel-agent-registration",
+            "label": "Register as an agent"
+          },
+          "secondary": {
+            "href": "mailto:hello@hiddenmiles.in?subject=B2B%20partnership",
+            "label": "Email partnerships"
+          },
+          "description": "Approval within two working days. No joining fee."
+        },
+        "type": "cta"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "travel-agent-registration",
+    "title": "Travel Agent Registration",
+    "description": "Register your travel agency with Hidden Miles to sell group tours and holidays at agent rates with fast commission payouts.",
+    "blocks": [
+      {
+        "id": "gv8t9i3z",
+        "data": {
+          "form": "agent",
+          "image": "",
+          "stats": [
+            {
+              "label": "commission",
+              "value": "Up to 10%"
+            },
+            {
+              "label": "approval",
+              "value": "48 hrs"
+            },
+            {
+              "label": "joining fee",
+              "value": "₹0"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Submit your details",
+              "description": "Agency name, contact and GSTIN if you have one."
+            },
+            {
+              "title": "We verify your agency",
+              "description": "A partnerships manager calls you within two working days."
+            },
+            {
+              "title": "Get your agent login",
+              "description": "Rate sheets, live availability and marketing kits."
+            }
+          ],
+          "layout": "form",
+          "buttons": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Sell Hidden Miles",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "holidays as an agent.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Register your agency to book our group departures and tailor-made holidays at partner rates.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "sj15ojhs",
+        "data": {
+          "items": [
+            {
+              "icon": "percent",
+              "title": "Competitive commissions",
+              "description": "Clear slab-based commission on every confirmed seat."
+            },
+            {
+              "icon": "calendar",
+              "title": "Ready-to-sell departures",
+              "description": "Hundreds of fixed departures across India and abroad."
+            },
+            {
+              "icon": "gift",
+              "title": "Marketing support",
+              "description": "Co-branded brochures, social posts and itinerary PDFs."
+            },
+            {
+              "icon": "headset",
+              "title": "Dedicated agent desk",
+              "description": "One account manager for quotes, bookings and changes."
+            },
+            {
+              "icon": "shield",
+              "title": "Your client stays yours",
+              "description": "We never contact your travellers for direct sales."
+            },
+            {
+              "icon": "wallet",
+              "title": "Fast payouts",
+              "description": "Commission settled within 7 days of departure."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Why agents",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "work with us.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "4kb2hbgh",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944",
+          "items": [
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Travel agencies, tour operators, online travel companies, corporate travel desks and freelance agents operating in India.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Who can register?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "No. A GSTIN helps us invoice you correctly, but freelance agents without one can register too.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Do I need a GSTIN or IATA accreditation?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "By bank transfer within 7 days of your client's departure, with a GST-compliant statement.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "How is commission paid?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Yes — ask about white-label holidays on our B2B partnerships page.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Can I sell under my own brand?"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Agent questions, ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "answered.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "faq"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "about",
+    "title": "About Us",
+    "description": "Since 1984, Hidden Miles has been in the business of memories — one family, one idea: travel should feel effortless, honest and personal.",
+    "blocks": [
+      {
+        "id": "0y5xcgvn",
+        "data": {
+          "form": "planner",
+          "image": "",
+          "stats": [],
+          "steps": [],
+          "layout": "text",
+          "buttons": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Since 1984, in the",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "business of memories.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "One family, one idea: travel should feel effortless, honest and personal.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "22ffcitd",
+        "data": {
+          "items": [
+            {
+              "alt": "Ladakh",
+              "image": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2"
+            },
+            {
+              "alt": "Kashmir",
+              "image": "https://images.unsplash.com/photo-1598091383021-15ddea10925d"
+            },
+            {
+              "alt": "Kerala",
+              "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944"
+            }
+          ],
+          "stamp": true
+        },
+        "type": "photos"
+      },
+      {
+        "id": "32697hmq",
+        "data": {
+          "body": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "It started with a single bus to Kashmir and 32 travellers. Four decades later we've hosted 1.2 million guests — and we still answer the phone like it's our very first trip.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "link": {
+            "href": "/contact",
+            "label": "Come say hello"
+          },
+          "stats": [
+            {
+              "label": "travellers",
+              "value": "1.2M+"
+            },
+            {
+              "label": "tour leaders",
+              "value": "500+"
+            },
+            {
+              "label": "destinations",
+              "value": "60+"
+            },
+            {
+              "label": "rating",
+              "value": "4.9"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "A family business,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "grown one trip at a time.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "story"
+      },
+      {
+        "id": "nb2e42b2",
+        "data": {
+          "items": [
+            {
+              "text": "First group tour to Kashmir — one bus, 32 travellers",
+              "year": "1984"
+            },
+            {
+              "text": "Our first international departure, to Europe",
+              "year": "1996"
+            },
+            {
+              "text": "Launched Women's Special departures",
+              "year": "2008"
+            },
+            {
+              "text": "Welcomed our millionth traveller",
+              "year": "2018"
+            },
+            {
+              "text": "Opened the Personalised Holidays studio",
+              "year": "2026"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Four decades,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "a few milestones.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": ""
+        },
+        "type": "timeline"
+      },
+      {
+        "id": "wsk3odfw",
+        "data": {
+          "items": [
+            {
+              "icon": "phone",
+              "title": "Real humans, always",
+              "description": "Call, WhatsApp or email. The same team answers before and during your trip."
+            },
+            {
+              "icon": "heart",
+              "title": "Care for every traveller",
+              "description": "Elders, kids, solo travellers — we plan for the people, not just the places."
+            },
+            {
+              "icon": "rupee",
+              "title": "Honest by default",
+              "description": "All-inclusive prices. What you see is exactly what you pay."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Three promises",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "we keep.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "",
+          "testimonials": false
+        },
+        "type": "features"
+      },
+      {
+        "id": "1edyv5xz",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1598091383021-15ddea10925d",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Come travel",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "with us.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "primary": {
+            "href": "/tours",
+            "label": "Explore tours"
+          },
+          "secondary": {
+            "href": "/contact",
+            "label": "Come say hello"
+          },
+          "description": "Join 1.2 million travellers who've trusted Hidden Miles with their holidays."
+        },
+        "type": "cta"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "testimonials",
+    "title": "Guest Stories",
+    "description": "12,400 travellers in their own words — real Hidden Miles guest stories from Kashmir, Kerala, Europe and beyond.",
+    "blocks": [
+      {
+        "id": "koeyf6xc",
+        "data": {
+          "bars": [
+            {
+              "count": "11.3k",
+              "share": "91",
+              "stars": "5"
+            },
+            {
+              "count": "900",
+              "share": "7",
+              "stars": "4"
+            },
+            {
+              "count": "140",
+              "share": "1",
+              "stars": "3"
+            },
+            {
+              "count": "40",
+              "share": "0",
+              "stars": "2"
+            },
+            {
+              "count": "20",
+              "share": "0",
+              "stars": "1"
+            }
+          ],
+          "count": "12,400+ reviews",
+          "score": "4.9",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "12,400 travellers,",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "in their own words.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "reviews"
+      },
+      {
+        "id": "72nkvpj6",
+        "data": {
+          "image": "",
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Ready to write",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "your own story?",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "primary": {
+            "href": "/personalised",
+            "label": "Plan my trip"
+          },
+          "secondary": {
+            "href": "https://wa.me/919820412345",
+            "label": "Chat on WhatsApp"
+          },
+          "description": "Join the travellers who let us plan their holidays — and then came back for the next one."
+        },
+        "type": "cta"
+      }
+    ],
+    "published": 1
+  },
+  {
+    "slug": "contact",
+    "title": "Contact",
+    "description": "Talk to the Hidden Miles team — real people, Monday to Saturday, 9:30 am to 7:00 pm. We usually reply within the hour.",
+    "blocks": [
+      {
+        "id": "u4t5ra58",
+        "data": {
+          "form": "planner",
+          "image": "",
+          "stats": [],
+          "steps": [],
+          "layout": "text",
+          "buttons": [],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Let's plan something",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "wonderful.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Mon–Sat, 9:30 am – 7:00 pm. We usually reply within the hour.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          }
+        },
+        "type": "hero"
+      },
+      {
+        "id": "5uy81yun",
+        "data": {
+          "items": [
+            {
+              "icon": "phone",
+              "kind": "phone",
+              "link": {
+                "href": "tel:+919820412345",
+                "label": "Call now"
+              },
+              "label": "Call us",
+              "value": "+91 98204 12345"
+            },
+            {
+              "icon": "message",
+              "kind": "whatsapp",
+              "link": {
+                "href": "https://wa.me/919820412345",
+                "label": "Start a chat"
+              },
+              "label": "WhatsApp",
+              "value": "+91 98204 12345"
+            },
+            {
+              "icon": "mail",
+              "kind": "email",
+              "link": {
+                "href": "mailto:hello@hiddenmiles.in",
+                "label": "Write to us"
+              },
+              "label": "Email",
+              "value": "hello@hiddenmiles.in"
+            }
+          ]
+        },
+        "type": "contactCards"
+      },
+      {
+        "id": "9v8xo715",
+        "data": {
+          "pin": "Meridian House",
+          "link": {
+            "href": "https://maps.google.com/?q=Meridian+House+Andheri+East+Mumbai",
+            "label": "Get directions ↗"
+          },
+          "title": "302, Meridian House",
+          "address": "Andheri East, Mumbai 400069\nMon–Sat, 9:30 am – 7:00 pm"
+        },
+        "type": "office"
+      },
+      {
+        "id": "554o7re8",
+        "data": {
+          "form": "contact",
+          "points": [
+            {
+              "icon": "clock",
+              "title": "Replies within the hour",
+              "description": "During office hours, Monday to Saturday."
+            },
+            {
+              "icon": "users",
+              "title": "A real specialist",
+              "description": "Not a call centre — someone who has done the trip."
+            },
+            {
+              "icon": "wallet",
+              "title": "No obligation",
+              "description": "Ideas and quotes are always free."
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Or send us",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                },
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "a message.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 128
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "Tell us a little about your trip and we'll call you back."
+        },
+        "type": "form"
+      },
+      {
+        "id": "mwxlh3zq",
+        "data": {
+          "image": "https://images.unsplash.com/photo-1581793745862-99fde7fa73d2",
+          "items": [
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Pick a departure online and pay 25% to reserve, or call us and we'll book it for you. The balance is due 30 days before travel.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "How do I book a Hidden Miles holiday?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Yes. Every itinerary can be made private, extended or slowed down. Tell us what you'd change and we'll rework it within 24 hours.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Can you customise an existing tour?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "We guide visa documentation for every international destination and can arrange travel insurance as part of your booking.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Do you handle visas and travel insurance?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "You can change your departure date free up to 30 days before travel. Inside 30 days, we'll always try to find a solution.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "What if my plans change after booking?"
+            },
+            {
+              "answer": {
+                "root": {
+                  "type": "root",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "type": "paragraph",
+                      "format": "",
+                      "indent": 0,
+                      "version": 1,
+                      "children": [
+                        {
+                          "mode": "normal",
+                          "text": "Yes — no-cost EMI for 3 to 6 months is available on major credit cards, and longer tenures on request.",
+                          "type": "text",
+                          "style": "",
+                          "detail": 0,
+                          "format": 0,
+                          "version": 1
+                        }
+                      ],
+                      "direction": null,
+                      "textStyle": "",
+                      "textFormat": 0
+                    }
+                  ],
+                  "direction": null
+                }
+              },
+              "question": "Is there an EMI option?"
+            }
+          ],
+          "heading": {
+            "root": {
+              "type": "root",
+              "format": "",
+              "indent": 0,
+              "version": 1,
+              "children": [
+                {
+                  "type": "paragraph",
+                  "format": "",
+                  "indent": 0,
+                  "version": 1,
+                  "children": [
+                    {
+                      "mode": "normal",
+                      "text": "Questions, ",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 0,
+                      "version": 1
+                    },
+                    {
+                      "mode": "normal",
+                      "text": "answered.",
+                      "type": "text",
+                      "style": "",
+                      "detail": 0,
+                      "format": 128,
+                      "version": 1
+                    }
+                  ],
+                  "direction": null,
+                  "textStyle": "",
+                  "textFormat": 0
+                }
+              ],
+              "direction": null
+            }
+          },
+          "description": "Can't find yours? Call us — it's what we're here for."
+        },
+        "type": "faq"
+      }
+    ],
+    "published": 1
+  }
+]

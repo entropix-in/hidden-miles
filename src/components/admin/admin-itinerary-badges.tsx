@@ -125,7 +125,6 @@ export function AdminItineraryBadges({ badges, automatic, onChange }: {
     <div>
       <div className="mb-1 flex flex-wrap items-center gap-2">
         <span className="field-label m-0!">Badges</span>
-        {automatic && badges.length > 0 && <span className="admin-editor-help">Suggested</span>}
         {!automatic && <button type="button" className="admin-text-action"
           onClick={() => onChange(undefined)}>Use suggestions</button>}
       </div>

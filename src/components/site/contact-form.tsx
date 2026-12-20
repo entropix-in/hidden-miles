@@ -59,7 +59,7 @@ export function ContactForm() {
           <CheckCircle2 className="h-7 w-7" />
         </span>
         <h2 className="type-h3 mt-5 text-ink">Message received.</h2>
-        <p className="type-small mx-auto mt-2 max-w-md text-navy-700">
+        <p className="type-small mx-auto mt-2 max-w-md text-stone-600">
           Thank you, {form.name.split(" ")[0] || "traveller"}. We usually reply
           within the hour, Monday to Saturday.
         </p>
@@ -169,7 +169,7 @@ export function ContactForm() {
       ) : null}
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[13px] font-medium text-navy-500">
+        <p className="text-[13px] font-medium text-stone-500">
           We never share your details.
         </p>
         <button

@@ -122,7 +122,7 @@ export function LoginForm({
           />
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-navy-700">
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-stone-600">
           <input
             type="checkbox"
             checked={remember}
@@ -145,7 +145,7 @@ export function LoginForm({
         <span className="btn-dot">→</span>
       </Link>
 
-      <p className="mt-5 text-center text-[13px] font-medium leading-5 text-navy-600">
+      <p className="mt-5 text-center text-[13px] font-medium leading-5 text-stone-500">
         Booking for a group? You can add every traveller&apos;s details after
         you sign in.
       </p>

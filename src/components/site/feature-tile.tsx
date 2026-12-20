@@ -50,7 +50,7 @@ export function FeatureTile({
           className={cn(
             "type-small",
             "mt-1.5",
-            dark ? "text-navy-200" : "text-navy-500",
+            dark ? "text-navy-200" : "text-stone-500",
           )}
         >
           {description}

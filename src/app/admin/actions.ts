@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { count, eq, and, ne, inArray, sql } from "drizzle-orm";
+import { count, eq, and, ne, inArray, isNull, sql } from "drizzle-orm";
 import {
   adminConfigured,
   createAdminSession,
@@ -11,9 +11,10 @@ import {
   requireAdmin,
 } from "@/lib/admin-auth";
 import { dbErrorMessage, getDb, type AppDb } from "@/db";
-import { FieldError, fieldOf } from "@/lib/field-error";
+import { FieldError, fieldOf, type ActionResult } from "@/lib/field-error";
 import {
   bookings as bookingsTable,
+  bookingNotes as bookingNotesTable,
   destinations as destinationsTable,
   discounts as discountsTable,
   discountTours as discountToursTable,
@@ -38,10 +39,13 @@ import { isBadgeIconKey } from "@/lib/badge-icons";
 import type { EnquiryStatus } from "@/lib/types";
 import { parseTourCities } from "@/lib/tour-cities";
 import { parseTourAddons } from "@/lib/addons";
+import { parsePaymentPlans } from "@/lib/payment-plans";
 import { parseTourHotels, withLibraryFields, type TourHotel } from "@/lib/tour-hotels";
 import { toLibraryHotel } from "@/lib/hotel-library";
 import { normalizeCode } from "@/lib/discounts";
 import { parseItineraryDayFields } from "@/lib/itinerary-day";
+import { isTierKey, tierLabels, type TourTier } from "@/lib/tour-tiers";
+import { sendBookingStatusEmail } from "@/lib/booking-mail";
 import {
   ensureContentSeeded,
   markContentSeeded,
@@ -287,25 +291,18 @@ export async function logoutAction() {
 
 type TourSaveMode = "publish" | "draft";
 
-/** Read the package form. Drafts may leave out the destination, cover photo and departure cities. */
-async function readTourForm(db: AppDb, formData: FormData, id: string, mode: TourSaveMode) {
-  const strict = mode === "publish";
-  const title = getString(formData, "title");
-  if (!title) throw new FieldError("title", strict ? "Package title is required." : "Give the package a title to save a draft.");
-  const destinationSlug = getString(formData, "destinationSlug");
-  if (strict && !destinationSlug) throw new FieldError("destinationSlug", "Choose a destination.");
-
-  const days = formData.getAll("itineraryDay").map(String);
-  const itineraryTitles = formData.getAll("itineraryTitle").map(String);
-  const itineraryBadges = formData.getAll("itineraryBadges").map(String);
-  const itineraryFields = formData.getAll("itineraryFields").map(String);
-  const itinerary = itineraryTitles.flatMap((rawTitle, index) => {
+function readItinerary(formData: FormData, prefix: string, strict: boolean) {
+  const days = formData.getAll(`${prefix}itineraryDay`).map(String);
+  const itineraryTitles = formData.getAll(`${prefix}itineraryTitle`).map(String);
+  const itineraryBadges = formData.getAll(`${prefix}itineraryBadges`).map(String);
+  const itineraryFields = formData.getAll(`${prefix}itineraryFields`).map(String);
+  return itineraryTitles.flatMap((rawTitle, index) => {
     const title = rawTitle.trim();
     const fields = parseItineraryDayFields(itineraryFields[index] ?? "");
     const badges = parseItineraryBadges(itineraryBadges[index] ?? "");
     if (!title) {
       const hasContent = Object.values(fields).some((value) => Array.isArray(value) ? value.length : Boolean(value));
-      if (strict && (hasContent || badges.length)) throw new FieldError("itineraryTitle", `Add a title for itinerary day ${index + 1}.`);
+      if (strict && (hasContent || badges.length)) throw new FieldError(`${prefix}itineraryTitle`, `Add a title for itinerary day ${index + 1}.`);
       return [];
     }
     return [{
@@ -316,6 +313,44 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
       manualBadges: itineraryBadges[index] !== "",
     }];
   });
+}
+
+/** Private tours: Deluxe and Premium from the `tier_<key>_` fields. */
+async function readTiers(db: AppDb, formData: FormData, strict: boolean): Promise<TourTier[]> {
+  const tiers: TourTier[] = [];
+  for (const key of ["deluxe", "premium"] as const) {
+    const prefix = `tier_${key}_`;
+    const enabled = getBoolean(formData, `${prefix}enabled`);
+    const price = Math.max(0, Math.round(getNumber(formData, `${prefix}price`)));
+    if (strict && enabled && !price) throw new FieldError(`${prefix}price`, `Add a price for the ${tierLabels[key]} tier, or switch it off.`);
+    const optional = (name: string) => {
+      const raw = getString(formData, `${prefix}${name}`);
+      const value = raw ? Number(raw) : NaN;
+      return Number.isFinite(value) ? Math.max(0, Math.round(value)) : undefined;
+    };
+    tiers.push({
+      key, enabled, price,
+      childPrice: optional("childPrice"),
+      oldPrice: optional("oldPrice"),
+      itinerary: readItinerary(formData, prefix, strict && enabled),
+      hotels: await withCurrentLibraryHotels(db, parseTourHotels(getString(formData, `${prefix}hotels`))),
+      inclusions: getList(formData, `${prefix}inclusions`),
+      exclusions: getList(formData, `${prefix}exclusions`),
+    });
+  }
+  return tiers;
+}
+
+/** Read the package form. Drafts may leave out the destination, cover photo and departure cities. */
+async function readTourForm(db: AppDb, formData: FormData, id: string, mode: TourSaveMode) {
+  const strict = mode === "publish";
+  const title = getString(formData, "title");
+  if (!title) throw new FieldError("title", strict ? "Package title is required." : "Give the package a title to save a draft.");
+  const destinationSlug = getString(formData, "destinationSlug");
+  if (strict && !destinationSlug) throw new FieldError("destinationSlug", "Choose a destination.");
+
+  const itinerary = readItinerary(formData, "", strict);
+  const tourType = getString(formData, "tourType") === "private" ? "private" : "group";
 
   const oldPriceRaw = getString(formData, "oldPrice");
   const oldPrice = oldPriceRaw ? Number(oldPriceRaw) : undefined;
@@ -330,17 +365,27 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     throw new FieldError("departureCities", "Add at least one departure city.");
   }
   const addons = parseTourAddons(getString(formData, "addons"));
+  const paymentPlans = parsePaymentPlans(getString(formData, "paymentPlans"));
   const hotels = await withCurrentLibraryHotels(db, parseTourHotels(getString(formData, "hotels")));
   const gallery = parseGallery(getString(formData, "gallery"));
   const mobileImageInput = getString(formData, "mobileImage");
   const mobileImage = mediaPathPattern.test(mobileImageInput) ? mobileImageInput : undefined;
+  const optionalPhoto = (name: string) => {
+    const value = getString(formData, name);
+    return mediaPathPattern.test(value) ? value : undefined;
+  };
+  const pdfCover = optionalPhoto("pdfCover");
+  const pdfBackImage = optionalPhoto("pdfBackImage");
+  // Kept for group tours too, so switching a package to Group never wipes its tiers.
+  const tiers = await readTiers(db, formData, strict && tourType === "private");
 
   await ensureContentSeeded(db);
   const [existing] = id ? await db.select({
     image: toursTable.image, destinationSlug: toursTable.destinationSlug, destinationName: toursTable.destinationName,
-    region: toursTable.region, status: toursTable.status,
+    region: toursTable.region, status: toursTable.status, deletedAt: toursTable.deletedAt,
   }).from(toursTable).where(eq(toursTable.id, parseId(id))).limit(1) : [];
   if (id && !existing) throw new Error("Package not found.");
+  if (existing?.deletedAt) throw new Error(deletedTourMessage);
   const [destination] = destinationSlug ? await db.select({
     name: destinationsTable.name, region: destinationsTable.region,
   }).from(destinationsTable).where(eq(destinationsTable.slug, destinationSlug)).limit(1) : [];
@@ -371,6 +416,10 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     departure: "", // Shown on cards from departure dates (see loadTours), not edited here.
     groupSize: getString(formData, "groupSize"),
     bookingCutoffDays: Math.min(365, Math.max(0, Math.floor(getNumber(formData, "bookingCutoffDays")) || 0)),
+    tourType,
+    tiers,
+    pdfCover,
+    pdfBackImage,
     summary: summary.text,
     highlights: highlights.text,
     inclusions: inclusions.text,
@@ -378,6 +427,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     itinerary,
     departureCities,
     addons,
+    paymentPlans,
     hotels,
     gallery,
     mobileImage,
@@ -386,8 +436,31 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
   };
 
   await requireSavedPhotos(data.image, data.contentBlocks ?? [],
-    [...hotels.flatMap((hotel) => hotel.photos), ...itinerary.flatMap((day) => day.photos ?? []), ...gallery, ...(mobileImage ? [mobileImage] : [])]);
+    [...hotels.flatMap((hotel) => hotel.photos), ...itinerary.flatMap((day) => day.photos ?? []), ...gallery, ...(mobileImage ? [mobileImage] : []),
+      ...tiers.flatMap((tier) => [...tier.hotels.flatMap((hotel) => hotel.photos), ...tier.itinerary.flatMap((day) => day.photos ?? [])]),
+      ...(pdfCover ? [pdfCover] : []), ...(pdfBackImage ? [pdfBackImage] : [])]);
   return { data, status: existing?.status };
+}
+
+const deletedTourMessage = "This package was deleted and can no longer be edited. Restore it first.";
+
+/** Deleted packages are read-only: every edit path calls this first. */
+async function requireEditableTour(db: AppDb, where: { id: number } | { slug: string }) {
+  const [tour] = await db.select({ id: toursTable.id, slug: toursTable.slug, deletedAt: toursTable.deletedAt }).from(toursTable)
+    .where("id" in where ? eq(toursTable.id, where.id) : eq(toursTable.slug, where.slug)).limit(1);
+  if (!tour) throw new Error("Package not found.");
+  if (tour.deletedAt) throw new Error(deletedTourMessage);
+  return tour;
+}
+
+/** A deleted package gives up its slug so a new package can use it: `kashmir` becomes `kashmir-deleted-17`. */
+function deletedSlug(slug: string, id: number) {
+  const suffix = `-deleted-${id}`;
+  return `${slug.slice(0, 190 - suffix.length)}${suffix}`;
+}
+
+function originalSlug(slug: string, id: number) {
+  return slug.replace(new RegExp(`-deleted-${id}$`), "");
 }
 
 /**
@@ -467,28 +540,87 @@ export async function discardTourDraftAction(formData: FormData) {
   await requireAdmin();
   const id = getString(formData, "id");
   try {
-    await requireDb().update(toursTable).set({ pendingChanges: null }).where(eq(toursTable.id, parseId(id)));
+    const db = requireDb();
+    await requireEditableTour(db, { id: parseId(id) });
+    await db.update(toursTable).set({ pendingChanges: null }).where(eq(toursTable.id, parseId(id)));
   } catch (error) {
     fail(`/admin/tours/${id}/edit`, error);
   }
   succeed(`/admin/tours/${id}/edit`, "Draft changes discarded.");
 }
 
+/**
+ * Delete a package. One with no bookings is removed for good. One with bookings is soft-deleted:
+ * hidden from the website and admin lists, read-only, and its slug freed for reuse, so travellers
+ * still see the trip in their account and admins still see it on the booking.
+ */
 export async function deleteTourAction(formData: FormData) {
   await requireAdmin();
+  let soft = false;
 
   try {
     const db = requireDb();
-    const [result] = await db
-      .delete(toursTable)
-      .where(eq(toursTable.id, parseId(getString(formData, "id"))));
-    if (!result.affectedRows) throw new Error("Package not found.");
+    const numericId = parseId(getString(formData, "id"));
+    await db.transaction(async (tx) => {
+      const [tour] = await tx.select({ slug: toursTable.slug, deletedAt: toursTable.deletedAt }).from(toursTable)
+        .where(eq(toursTable.id, numericId)).for("update");
+      if (!tour) throw new Error("Package not found.");
+      if (tour.deletedAt) throw new Error("This package is already deleted.");
+      const [booked] = await tx.select({ value: count() }).from(bookingsTable).where(eq(bookingsTable.tourSlug, tour.slug));
+      if (!booked?.value) {
+        await tx.delete(toursTable).where(eq(toursTable.id, numericId));
+        return;
+      }
+      soft = true;
+      const slug = deletedSlug(tour.slug, numericId);
+      await tx.update(toursTable).set({ deletedAt: new Date(), status: "archived", featured: 0, pendingChanges: null, slug })
+        .where(eq(toursTable.id, numericId));
+      await tx.update(tourDeparturesTable).set({ tourSlug: slug }).where(eq(tourDeparturesTable.tourSlug, tour.slug));
+      await tx.update(bookingsTable).set({ tourSlug: slug }).where(eq(bookingsTable.tourSlug, tour.slug));
+    });
   } catch (error) {
     fail("/admin/tours", error);
   }
 
   revalidateContent();
-  succeed("/admin/tours", "Package deleted.");
+  succeed("/admin/tours", soft
+    ? "Package deleted. It has bookings, so it is kept read-only for travellers and your records."
+    : "Package deleted.");
+}
+
+/** Bring a soft-deleted package back as an archived draft, taking its old slug back when it is still free. */
+export async function restoreTourAction(formData: FormData) {
+  await requireAdmin();
+  const id = getString(formData, "id");
+  let renamed = false;
+
+  try {
+    const db = requireDb();
+    const numericId = parseId(id);
+    await db.transaction(async (tx) => {
+      const [tour] = await tx.select({ slug: toursTable.slug, deletedAt: toursTable.deletedAt }).from(toursTable)
+        .where(eq(toursTable.id, numericId)).for("update");
+      if (!tour) throw new Error("Package not found.");
+      if (!tour.deletedAt) throw new Error("This package is not deleted.");
+      const wanted = originalSlug(tour.slug, numericId);
+      const [taken] = wanted === tour.slug ? [] : await tx.select({ id: toursTable.id }).from(toursTable)
+        .where(eq(toursTable.slug, wanted)).limit(1);
+      const slug = taken ? tour.slug : wanted;
+      renamed = Boolean(taken);
+      await tx.update(toursTable).set({ deletedAt: null, status: "archived", slug }).where(eq(toursTable.id, numericId));
+      if (slug !== tour.slug) {
+        await tx.update(tourDeparturesTable).set({ tourSlug: slug }).where(eq(tourDeparturesTable.tourSlug, tour.slug));
+        await tx.update(bookingsTable).set({ tourSlug: slug }).where(eq(bookingsTable.tourSlug, tour.slug));
+      }
+    });
+  } catch (error) {
+    fail("/admin/tours?status=deleted", error);
+  }
+
+  revalidateContent();
+  succeed(`/admin/tours/${id}`, renamed
+    ? "Package restored as archived. Its old URL is used by another package, so give it a new one before publishing."
+    : "Package restored as archived. Publish it when it is ready.");
 }
 
 /** Copy a package as a new draft (departures and bookings stay with the original), then open it for editing. */
@@ -501,7 +633,7 @@ export async function duplicateTourAction(formData: FormData) {
     const [source] = await db.select().from(toursTable)
       .where(eq(toursTable.id, parseId(getString(formData, "id")))).limit(1);
     if (!source) throw new Error("Package not found.");
-    const base = `${source.slug.replace(/-copy(?:-\d+)?$/, "")}-copy`.slice(0, 180);
+    const base = `${originalSlug(source.slug, Number(source.id)).replace(/-copy(?:-\d+)?$/, "")}-copy`.slice(0, 180);
     const taken = new Set((await db.select({ slug: toursTable.slug }).from(toursTable)
       .where(sql`${toursTable.slug} LIKE ${`${base}%`}`)).map((row) => row.slug));
     let slug = base;
@@ -539,6 +671,7 @@ export async function setTourStatusAction(formData: FormData) {
     const numericId = parseId(id);
     const [tour] = await db.select().from(toursTable).where(eq(toursTable.id, numericId)).limit(1);
     if (!tour) throw new Error("Package not found.");
+    if (tour.deletedAt) throw new Error(deletedTourMessage);
     if (status === "published") {
       const missing = [
         !tour.destinationSlug && "a destination",
@@ -966,6 +1099,10 @@ export async function saveDepartureAction(formData: FormData) {
     const note = getString(formData, "note");
     const bookingOpensOn = getString(formData, "bookingOpensOn") || null;
     const bookingPaused = getBoolean(formData, "bookingPaused");
+    if (tourSlug) {
+      const [tour] = await db.select({ deletedAt: toursTable.deletedAt }).from(toursTable).where(eq(toursTable.slug, tourSlug)).limit(1);
+      if (tour?.deletedAt) throw new Error(deletedTourMessage);
+    }
 
     if (!tourSlug) throw new FieldError("tourSlug", "Choose a tour package first.");
     if (bookingOpensOn && (!/^\d{4}-\d{2}-\d{2}$/.test(bookingOpensOn) || bookingOpensOn > dates[dates.length - 1])) {
@@ -1077,6 +1214,7 @@ export async function setDeparturePausedAction(formData: FormData) {
     const [departure] = await db.select({ tourSlug: tourDeparturesTable.tourSlug }).from(tourDeparturesTable)
       .where(eq(tourDeparturesTable.id, numericId)).limit(1);
     if (!departure) throw new Error("Departure not found.");
+    await requireEditableTour(db, { slug: departure.tourSlug });
     tourSlug = departure.tourSlug;
     await db.update(tourDeparturesTable).set({ bookingPaused: paused }).where(eq(tourDeparturesTable.id, numericId));
   } catch (error) {
@@ -1104,6 +1242,7 @@ export async function deleteDepartureAction(formData: FormData) {
       .where(eq(tourDeparturesTable.id, numericId))
       .limit(1);
     if (!departure) throw new Error("Departure not found.");
+    await requireEditableTour(db, { slug: departure.tourSlug });
 
     const [activeBookings] = await db
       .select({ value: count() })
@@ -1148,12 +1287,16 @@ export async function updateBookingStatusAction(formData: FormData) {
     }
 
     const numericId = parseId(getString(formData, "id"));
-    const [result] = await db
+    const [before] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, numericId)).limit(1);
+    if (!before) throw new Error("Booking not found.");
+    await db
       .update(bookingsTable)
       .set({ status })
       .where(eq(bookingsTable.id, numericId));
-
-    if (!result.affectedRows) throw new Error("Booking not found.");
+    if (before.status !== status) {
+      await sendBookingStatusEmail({ ...before, id: Number(before.id), status, travellers: Number(before.travellers),
+        amount: Number(before.amount), paidAmount: Number(before.paidAmount) }).catch(() => false);
+    }
   } catch (error) {
     fail(backPath, error);
   }
@@ -1180,6 +1323,7 @@ export async function deleteBookingAction(formData: FormData) {
     await db
       .delete(bookingsTable)
       .where(eq(bookingsTable.id, parseId(getString(formData, "id"))));
+    await db.delete(bookingNotesTable).where(eq(bookingNotesTable.bookingId, parseId(getString(formData, "id"))));
 
     revalidatePath(`/tours/${booking.tourSlug}`);
   } catch (error) {
@@ -1189,6 +1333,101 @@ export async function deleteBookingAction(formData: FormData) {
   revalidatePath("/admin/bookings");
   revalidatePath("/admin/departures");
   succeed(backPath, "Booking deleted.");
+}
+
+/** Adds a note to a booking request's timeline. Returns it, so the page can show it without reloading. */
+export async function addBookingNoteAction(bookingId: string, text: string):
+  Promise<{ error: string; note?: { _id: string; body: string; createdAt: number } }> {
+  await requireAdmin();
+  try {
+    const body = text.trim().slice(0, 5000);
+    if (!body) throw new Error("Write a note first.");
+    const db = requireDb();
+    const [booking] = await db.select({ id: bookingsTable.id }).from(bookingsTable).where(eq(bookingsTable.id, parseId(bookingId))).limit(1);
+    if (!booking) throw new Error("Booking not found.");
+    const [result] = await db.insert(bookingNotesTable).values({ bookingId: booking.id, body });
+    return { error: "", note: { _id: String(result.insertId), body, createdAt: Date.now() } };
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+}
+
+export async function deleteBookingNoteAction(bookingId: string, id: string): Promise<{ error: string }> {
+  await requireAdmin();
+  try {
+    await requireDb().delete(bookingNotesTable).where(and(
+      eq(bookingNotesTable.id, parseId(id)), eq(bookingNotesTable.bookingId, parseId(bookingId))));
+    return { error: "" };
+  } catch (error) {
+    return { error: messageFor(error) };
+  }
+}
+
+/** Admin edits to a booking request. Seats follow automatically, since they are counted from bookings. */
+export async function saveBookingAction(formData: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const id = getString(formData, "id");
+  try {
+    const db = requireDb();
+    const numericId = parseId(id);
+    const [before] = await db.select().from(bookingsTable).where(eq(bookingsTable.id, numericId)).limit(1);
+    if (!before) throw new Error("Booking not found.");
+
+    const name = getString(formData, "name");
+    if (!name) throw new FieldError("name", "Add the traveller's name.");
+    const email = getString(formData, "email");
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new FieldError("email", "Enter a valid email address.");
+    const travellers = optionalWhole(formData, "travellers", "Guests", 1);
+    if (travellers === null) throw new FieldError("travellers", "Add the number of guests.");
+    const amount = optionalWhole(formData, "amount", "Amount") ?? 0;
+    const optional = (key: string, max: number) => getString(formData, key).slice(0, max) || null;
+
+    let departureId = before.departureId;
+    let startDate = before.startDate;
+    let tier = before.tier;
+    if (before.tier) {
+      startDate = optionalDate(formData, "startDate");
+      if (!startDate) throw new FieldError("startDate", "Pick a travel date.");
+      const picked = getString(formData, "tier");
+      if (!isTierKey(picked)) throw new FieldError("tier", "Choose a category.");
+      tier = picked;
+    } else if (formData.has("departureId")) {
+      const raw = getString(formData, "departureId");
+      if (!raw) {
+        departureId = null;
+        startDate = null;
+      } else {
+        const [departure] = await db.select().from(tourDeparturesTable)
+          .where(and(eq(tourDeparturesTable.id, parseId(raw)), eq(tourDeparturesTable.tourSlug, before.tourSlug))).limit(1);
+        if (!departure) throw new FieldError("departureId", "Choose a departure of this package.");
+        const status = before.status;
+        if (status !== "cancelled") {
+          const [taken] = await db.select({ seats: sql<number>`coalesce(sum(${bookingsTable.travellers}), 0)` }).from(bookingsTable)
+            .where(and(eq(bookingsTable.departureId, departure.id), ne(bookingsTable.status, "cancelled"), ne(bookingsTable.id, numericId)));
+          const left = Number(departure.capacity) - Number(taken?.seats ?? 0);
+          if (travellers > left) {
+            throw new FieldError(raw === String(before.departureId) ? "travellers" : "departureId",
+              `Only ${Math.max(0, left)} ${left === 1 ? "seat is" : "seats are"} left on that date.`);
+          }
+        }
+        departureId = departure.id;
+        startDate = departure.startDate;
+      }
+    }
+
+    await db.update(bookingsTable).set({
+      name: name.slice(0, 120), email: email.slice(0, 190), phone: getString(formData, "phone").slice(0, 40),
+      originCity: optional("originCity", 120), originState: optional("originState", 120), city: optional("city", 120),
+      travellers, amount, departureId, startDate, tier, notes: getString(formData, "notes") || null,
+    }).where(eq(bookingsTable.id, numericId));
+    revalidatePath(`/tours/${before.tourSlug}`);
+  } catch (error) {
+    return { error: messageFor(error), field: fieldOf(error) };
+  }
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin/departures");
+  // The form navigates back itself; an empty error means saved.
+  return { error: "" };
 }
 
 function optionalWhole(formData: FormData, key: string, label: string, min = 0) {
@@ -1278,7 +1517,8 @@ export async function saveDiscountAction(formData: FormData) {
       }
 
       if (scope === "selected") {
-        const found = await tx.select({ id: toursTable.id }).from(toursTable).where(inArray(toursTable.id, tourIds));
+        const found = await tx.select({ id: toursTable.id }).from(toursTable)
+          .where(and(inArray(toursTable.id, tourIds), isNull(toursTable.deletedAt)));
         if (!found.length) throw new FieldError("tourIds", "Choose at least one existing package.");
         await tx.insert(discountToursTable).values(found.map((tour) => ({ discountId, tourId: Number(tour.id) })));
       }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import SiteLayout from "@/app/(site)/layout";
 import SiteNotFound from "@/app/(site)/not-found";
 
-// Root title template is "%s · Hidden Miles", so this yields "Page not found · Hidden Miles".
+// Root title template is "%s — Hidden Miles", so this yields "Page not found — Hidden Miles".
 export const metadata: Metadata = {
   title: "Page not found",
 };

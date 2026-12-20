@@ -1,7 +1,7 @@
 import type { Tour } from "@/data/tours";
-import { buildPdfTour } from "@/lib/itinerary-pdf";
+import { buildPdfTour, type PdfExtras } from "@/lib/itinerary-pdf";
 
-export type ItineraryPdfSource = Pick<Tour, "slug" | "title" | "destinationName" | "days" | "nights" | "image" | "itinerary" | "hotels">;
+export type ItineraryPdfSource = Pick<Tour, "slug" | "title" | "destinationName" | "days" | "nights" | "image" | "itinerary" | "hotels"> & PdfExtras;
 
 /** Builds the itinerary PDF in the browser. The PDF library loads only when this runs. */
 export async function renderItineraryPdf(tour: ItineraryPdfSource) {
@@ -14,6 +14,6 @@ export async function renderItineraryPdf(tour: ItineraryPdfSource) {
   return pdf(<ItineraryDocument tour={buildPdfTour(tour, origin)} />).toBlob();
 }
 
-export function itineraryFileName(tour: Pick<Tour, "slug">) {
-  return `${tour.slug || "hidden-miles"}-itinerary.pdf`;
+export function itineraryFileName(tour: Pick<Tour, "slug"> & { tierLabel?: string }) {
+  return `${tour.slug || "hidden-miles"}${tour.tierLabel ? `-${tour.tierLabel.toLowerCase()}` : ""}-itinerary.pdf`;
 }

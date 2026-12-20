@@ -6,6 +6,12 @@ import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const autoDismissMs = 5000;
+const toastEvent = "admin-toast";
+
+/** Shows the snackbar from client code that saves without navigating. */
+export function showAdminToast(message: string, tone: "success" | "error" = "success") {
+  window.dispatchEvent(new CustomEvent(toastEvent, { detail: { message, tone } }));
+}
 
 /**
  * Floating confirmation snackbar for admin actions.
@@ -19,27 +25,37 @@ export function AdminSnackbar() {
   const searchParams = useSearchParams();
   const [closingKey, setClosingKey] = useState<string | null>(null);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const [local, setLocal] = useState<{ id: number; message: string; tone: "error" | "success" } | null>(null);
+
+  useEffect(() => {
+    const show = (event: Event) => {
+      const { message, tone } = (event as CustomEvent<{ message: string; tone: "error" | "success" }>).detail;
+      setLocal({ id: Date.now(), message, tone });
+    };
+    window.addEventListener(toastEvent, show);
+    return () => window.removeEventListener(toastEvent, show);
+  }, []);
 
   const notice = searchParams.get("notice") ?? "";
   const error = searchParams.get("error") ?? "";
   const flash = searchParams.get("flash") ?? "";
-  const message = error || notice;
-  const activeKey = message
-    ? `${pathname}|${flash || message}|${error ? "error" : "notice"}`
-    : null;
+  const message = local?.message || error || notice;
+  const tone = local ? local.tone : error ? "error" : "success";
+  const activeKey = local
+    ? `local|${local.id}`
+    : message
+      ? `${pathname}|${flash || message}|${error ? "error" : "notice"}`
+      : null;
 
   const active =
     activeKey && activeKey !== dismissedKey
-      ? {
-          key: activeKey,
-          message,
-          tone: (error ? "error" : "success") as "error" | "success",
-        }
+      ? { key: activeKey, message, tone }
       : null;
 
   const dismiss = useCallback((key: string) => {
     setDismissedKey(key);
     setClosingKey(null);
+    setLocal((current) => (current && `local|${current.id}` === key ? null : current));
 
     const url = new URL(window.location.href);
     const removed = ["notice", "error", "flash"].filter((param) =>

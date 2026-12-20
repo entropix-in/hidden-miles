@@ -26,6 +26,7 @@ import type { Testimonial } from "@/data/site";
 import type { Tour } from "@/data/tours";
 import type { ContentBlock } from "@/lib/content-blocks";
 import { ACCENT_FORMAT, richPlainText, type LinkValue, type PageBlock } from "@/lib/page-blocks";
+import { commaJoin } from "@/lib/text";
 import { cn, imageUrl } from "@/lib/utils";
 
 export type BlockCatalog = {
@@ -110,7 +111,7 @@ function Heading({ data, dark, right }: { data: Data; dark: boolean; right?: Rea
       <div className="max-w-2xl">
         {hasHeading ? <h2 className={cn("type-h2", dark ? "text-paper" : "text-ink")}><HeadingText value={data.heading} /></h2> : null}
         {s(data.description) ? (
-          <p className={cn("type-body mt-2.5 max-w-xl", dark ? "text-navy-200" : "text-navy-700")}>{s(data.description)}</p>
+          <p className={cn("type-body mt-2.5 max-w-xl", dark ? "text-navy-200" : "text-stone-600")}>{s(data.description)}</p>
         ) : null}
       </div>
       {action}
@@ -152,7 +153,7 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
         <HeadingText value={data.heading} />
       </Title>
       {description ? (
-        <div className="type-lead mt-5 max-w-[480px] text-navy-700"><RichFieldText editor={description} fallback="" /></div>
+        <div className="type-lead mt-5 max-w-[480px] text-stone-600"><RichFieldText editor={description} fallback="" /></div>
       ) : null}
       {buttons.length ? (
         <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
@@ -168,7 +169,7 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
           stats.length === 4 ? "grid-cols-2 sm:grid-cols-4" : stats.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
           {stats.map((stat, index) => (
             <div key={index} className={cn("flex flex-col-reverse px-4 py-4 sm:px-5", index > 0 && "border-l border-sand-300")}>
-              <dt className="mt-1 text-[13px] font-medium text-navy-600">{s(stat.label)}</dt>
+              <dt className="mt-1 text-[13px] font-medium text-stone-500">{s(stat.label)}</dt>
               <dd className="text-2xl font-semibold tracking-tight text-ink">{s(stat.value)}</dd>
             </div>
           ))}
@@ -181,7 +182,7 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-semibold text-gold-400">{index + 1}</span>
               <span>
                 <span className="type-title block text-ink">{s(step.title)}</span>
-                <span className="type-small mt-1 block text-navy-700">{s(step.description)}</span>
+                <span className="type-small mt-1 block text-stone-600">{s(step.description)}</span>
               </span>
             </li>
           ))}
@@ -230,7 +231,7 @@ function StatsBlock({ data }: { data: Data }) {
         {list(data.items).map((stat, index) => (
           <div key={index} className={cn("md:pr-8", index > 0 && (dark ? "md:border-l md:border-white/15 md:pl-8" : "md:border-l md:border-sand-300 md:pl-8"))}>
             <p className={cn("type-h2", dark ? "text-paper" : "text-ink")}>{s(stat.value)}</p>
-            <p className={cn("type-small mt-2", dark ? "text-navy-200" : "text-navy-500")}>{s(stat.label)}</p>
+            <p className={cn("type-small mt-2", dark ? "text-navy-200" : "text-stone-500")}>{s(stat.label)}</p>
           </div>
         ))}
       </div>
@@ -307,8 +308,8 @@ function ExperiencesBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
                 <Image src={imageUrl(experience.image, 900)} alt={experience.title} fill
                   sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-700 group-hover:scale-[1.04]" />
               </div>
-              <h3 className={cn("type-h4 mt-4 transition", dark ? "text-paper" : "text-ink group-hover:text-navy-700")}>{experience.title}</h3>
-              <p className={cn("type-small mt-1.5 line-clamp-2", dark ? "text-navy-200" : "text-navy-500")}>{experience.description}</p>
+              <h3 className={cn("type-h4 mt-4 transition", dark ? "text-paper" : "text-ink group-hover:text-stone-600")}>{experience.title}</h3>
+              <p className={cn("type-small mt-1.5 line-clamp-2", dark ? "text-navy-200" : "text-stone-500")}>{experience.description}</p>
             </Link>
           ))}
         </div>
@@ -329,7 +330,7 @@ function ExperiencesBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
               </div>
               <h3 className={cn("type-h4 mt-4", dark ? "text-paper" : "text-ink")}>{experience.shortTitle} tours</h3>
-              <p className={cn("type-small mt-1", dark ? "text-navy-200" : "text-navy-500")}>{count} {count === 1 ? "trip" : "trips"}</p>
+              <p className={cn("type-small mt-1", dark ? "text-navy-200" : "text-stone-500")}>{count} {count === 1 ? "trip" : "trips"}</p>
             </Link>
           );
         })}
@@ -348,7 +349,7 @@ function IconList({ items, dark }: { items: Data[]; dark: boolean }) {
           </span>
           <span>
             <span className={cn("type-title block", dark ? "text-paper" : "text-ink")}>{s(point.title)}</span>
-            <span className={cn("type-small mt-1 block", dark ? "text-navy-200" : "text-navy-700")}>{s(point.description)}</span>
+            <span className={cn("type-small mt-1 block", dark ? "text-navy-200" : "text-stone-600")}>{s(point.description)}</span>
           </span>
         </div>
       ))}
@@ -393,7 +394,7 @@ function StepsBlock({ data }: { data: Data }) {
             </span>
             <span>
               <span className={cn("type-title block", dark ? "text-paper" : "text-ink")}>{s(step.title)}</span>
-              <span className={cn("type-small mt-1 block", dark ? "text-navy-200" : "text-navy-700")}>{s(step.description)}</span>
+              <span className={cn("type-small mt-1 block", dark ? "text-navy-200" : "text-stone-600")}>{s(step.description)}</span>
             </span>
           </li>
         ))}
@@ -420,7 +421,7 @@ function StoryBlock({ data }: { data: Data }) {
               {stats.map((stat, index) => (
                 <div key={index}>
                   <p className={cn("type-h3", dark ? "text-paper" : "text-ink")}>{s(stat.value)}</p>
-                  <p className={cn("type-small mt-1", dark ? "text-navy-200" : "text-navy-500")}>{s(stat.label)}</p>
+                  <p className={cn("type-small mt-1", dark ? "text-navy-200" : "text-stone-500")}>{s(stat.label)}</p>
                 </div>
               ))}
             </div>
@@ -449,7 +450,7 @@ function TimelineBlock({ data }: { data: Data }) {
                 <span className={cn("h-px flex-1 border-t-[1.5px] border-dashed", last ? "border-transparent" : "border-navy-300")} />
               </div>
               <p className={cn("mt-4 text-[22px] font-semibold leading-7", last ? "text-gold-700" : dark ? "text-paper" : "text-ink")}>{s(item.year)}</p>
-              <p className={cn("type-small mt-2", dark ? "text-navy-200" : "text-navy-700")}>{s(item.text)}</p>
+              <p className={cn("type-small mt-2", dark ? "text-navy-200" : "text-stone-600")}>{s(item.text)}</p>
             </div>
           );
         })}
@@ -526,7 +527,7 @@ function TestimonialsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
               </span>
               <span>
                 <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
-                <span className="mt-0.5 block text-[13px] font-medium leading-5 text-navy-500">{testimonial.tour} · {testimonial.city}</span>
+                <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{commaJoin([testimonial.tour, testimonial.city])}</span>
               </span>
             </div>
           </article>
@@ -600,7 +601,7 @@ function ReviewsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
                     </span>
                     <span>
                       <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
-                      <span className="mt-0.5 block text-[13px] font-medium leading-5 text-navy-500">{testimonial.tour} · {testimonial.city}</span>
+                      <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{commaJoin([testimonial.tour, testimonial.city])}</span>
                     </span>
                   </div>
                 </article>
@@ -630,7 +631,7 @@ function FaqBlock({ data }: { data: Data }) {
                 </span>
               </summary>
               {rich(faq.answer) ? (
-                <div className={cn("type-small mt-4 max-w-2xl page-rich-text", dark ? "text-navy-200" : "text-navy-700")}>
+                <div className={cn("type-small mt-4 max-w-2xl page-rich-text", dark ? "text-navy-200" : "text-stone-600")}>
                   <PageContentBlocks blocks={[{ type: "text", editor: rich(faq.answer)! }]} />
                 </div>
               ) : null}
@@ -672,7 +673,7 @@ function ContactCardsBlock({ data }: { data: Data }) {
           const content = (
             <>
               <span className={`grid h-[52px] w-[52px] place-items-center rounded-[14px] text-paper ${style.bg}`}>{custom ? <BlockIcon name={item.icon} className="h-6 w-6" /> : <style.icon className="h-6 w-6" />}</span>
-              <p className="type-small mt-4 text-navy-500">{s(item.label)}</p>
+              <p className="type-small mt-4 text-stone-500">{s(item.label)}</p>
               <p className="type-title mt-1 text-ink">{s(item.value)}</p>
               {button ? <p className="mt-4 text-sm font-semibold text-blue-700 group-hover:text-blue-800">{button.label} →</p> : null}
             </>

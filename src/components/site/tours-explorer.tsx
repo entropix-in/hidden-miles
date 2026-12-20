@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpDown,
+  Check,
   Headset,
   LayoutGrid,
   List,
+  Search,
   SearchX,
   SlidersHorizontal,
+  UserRound,
+  UsersRound,
   X,
 } from "lucide-react";
 import { TourCard, TourListCard } from "@/components/site/tour-card";
@@ -39,6 +45,89 @@ const regions = ["All", "India", "International"] as const;
 type Region = (typeof regions)[number];
 
 const PAGE_SIZE = 6;
+
+const PRICE_FLOOR = 25000;
+const PRICE_CEIL = 300000;
+const DAYS_FLOOR = 5;
+const DAYS_CEIL = 16;
+
+type FilterState = {
+  destination: string;
+  experience: string;
+  region: Region;
+  month: string;
+  priceMin: number;
+  priceMax: number;
+  durationMin: number;
+  durationMax: number;
+  sort: string;
+  query: string;
+  view: "grid" | "list";
+};
+
+const legacyPriceMax: Record<string, number> = {
+  under50: 49999,
+  "50to100": 100000,
+  "100to200": 200000,
+};
+
+function clampInt(value: string | null, min: number, max: number, fallback: number) {
+  const n = Number(value);
+  return value && Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
+}
+
+function resolveSlug(options: { slug: string; urlAliases?: string[] }[], value: string) {
+  if (!value || options.some((item) => item.slug === value)) return value;
+  return options.find((item) => item.urlAliases?.includes(value))?.slug ?? value;
+}
+
+/** Reads every filter from the URL; unknown or missing values fall back to defaults. */
+function readFilters(
+  params: URLSearchParams,
+  destinations: Destination[],
+  experiences: Experience[],
+): FilterState {
+  const region = params.get("region");
+  const month = params.get("month") ?? "";
+  const sort = params.get("sort") ?? "";
+  const priceMax = params.has("maxPrice")
+    ? clampInt(params.get("maxPrice"), PRICE_FLOOR, PRICE_CEIL, PRICE_CEIL)
+    : legacyPriceMax[params.get("price") ?? ""] ?? PRICE_CEIL;
+  return {
+    destination: resolveSlug(destinations, params.get("destination") ?? ""),
+    experience: resolveSlug(experiences, params.get("experience") ?? ""),
+    region: region === "India" || region === "International" ? region : "All",
+    month: months.includes(month) ? month : "Any month",
+    priceMin: clampInt(params.get("minPrice"), PRICE_FLOOR, PRICE_CEIL, PRICE_FLOOR),
+    priceMax,
+    durationMin: clampInt(params.get("minDays"), DAYS_FLOOR, DAYS_CEIL, DAYS_FLOOR),
+    durationMax: clampInt(params.get("maxDays"), DAYS_FLOOR, DAYS_CEIL, DAYS_CEIL),
+    sort: sortOptions.some((option) => option.value === sort) ? sort : "recommended",
+    query: params.get("q") ?? "",
+    view: params.get("view") === "list" ? "list" : "grid",
+  };
+}
+
+/** Writes filters into params, dropping defaults so URLs stay short. Leaves other keys (type) alone. */
+function writeFilters(params: URLSearchParams, f: FilterState) {
+  const set = (key: string, value: string, isDefault: boolean) => {
+    if (isDefault) params.delete(key);
+    else params.set(key, value);
+  };
+  params.delete("price");
+  set("q", f.query, !f.query.trim());
+  set("destination", f.destination, !f.destination);
+  set("experience", f.experience, !f.experience);
+  set("region", f.region, f.region === "All");
+  set("month", f.month, f.month === "Any month");
+  set("minPrice", String(f.priceMin), f.priceMin <= PRICE_FLOOR);
+  set("maxPrice", String(f.priceMax), f.priceMax >= PRICE_CEIL);
+  set("minDays", String(f.durationMin), f.durationMin <= DAYS_FLOOR);
+  set("maxDays", String(f.durationMax), f.durationMax >= DAYS_CEIL);
+  set("sort", f.sort, f.sort === "recommended");
+  set("view", f.view, f.view === "grid");
+  return params;
+}
 
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -174,39 +263,73 @@ export function ToursExplorer({
   tours,
   destinations,
   experiences,
-  initialDestination = "",
-  initialExperience = "",
-  initialMonth = "",
-  initialRegion = "All",
-  initialQuery = "",
-  initialPriceMax = 300000,
+  tourType = "all",
 }: {
+  /** Group / private filter; lives in ?type= so the page heading follows it. */
+  tourType?: "all" | "group" | "private";
   tours: Tour[];
   destinations: Destination[];
   experiences: Experience[];
-  initialDestination?: string;
-  initialExperience?: string;
-  initialMonth?: string;
-  initialRegion?: Region;
-  initialQuery?: string;
-  initialPriceMax?: number;
 }) {
   // 96px matches lg:top-24 (clears the fixed header); 24px breathing room below.
   const sidebarRef = useScrollSticky<HTMLElement>(96, 24);
-  const [destination, setDestination] = useState(initialDestination);
-  const [experience, setExperience] = useState(initialExperience);
-  const [region, setRegion] = useState<Region>(initialRegion);
-  const [month, setMonth] = useState(
-    months.includes(initialMonth) ? initialMonth : "Any month",
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [initial] = useState(() =>
+    readFilters(new URLSearchParams(searchParams.toString()), destinations, experiences),
   );
-  const [priceMin, setPriceMin] = useState(25000);
-  const [priceMax, setPriceMax] = useState(initialPriceMax);
-  const [durationMin, setDurationMin] = useState(5);
-  const [durationMax, setDurationMax] = useState(16);
-  const [sort, setSort] = useState("recommended");
+  const [destination, setDestination] = useState(initial.destination);
+  const [experience, setExperience] = useState(initial.experience);
+  const [region, setRegion] = useState<Region>(initial.region);
+  const [month, setMonth] = useState(initial.month);
+  const [priceMin, setPriceMin] = useState(initial.priceMin);
+  const [priceMax, setPriceMax] = useState(initial.priceMax);
+  const [durationMin, setDurationMin] = useState(initial.durationMin);
+  const [durationMax, setDurationMax] = useState(initial.durationMax);
+  const [sort, setSort] = useState(initial.sort);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [query, setQuery] = useState(initialQuery);
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const [query, setQuery] = useState(initial.query);
+  const [view, setView] = useState<"grid" | "list">(initial.view);
+  function setTourType(next: "all" | "group" | "private") {
+    const params = new URLSearchParams(window.location.search);
+    if (next === "all") params.delete("type");
+    else params.set("type", next);
+    const qs = params.toString();
+    router.replace(qs ? `?${qs}` : "?", { scroll: false });
+  }
+
+  // URL -> filters: applies params when they change from outside (back/forward, links).
+  const searchString = searchParams.toString();
+  const lastWrittenRef = useRef(searchString);
+  useEffect(() => {
+    if (searchString === lastWrittenRef.current) return;
+    lastWrittenRef.current = searchString;
+    const next = readFilters(new URLSearchParams(searchString), destinations, experiences);
+    setDestination(next.destination);
+    setExperience(next.experience);
+    setRegion(next.region);
+    setMonth(next.month);
+    setPriceMin(next.priceMin);
+    setPriceMax(next.priceMax);
+    setDurationMin(next.durationMin);
+    setDurationMax(next.durationMax);
+    setSort(next.sort);
+    setQuery(next.query);
+    setView(next.view);
+  }, [searchString, destinations, experiences]);
+
+  // Filters -> URL: replaceState keeps it instant (no server round trip, no history spam).
+  useEffect(() => {
+    const params = writeFilters(new URLSearchParams(window.location.search), {
+      destination, experience, region, month, priceMin, priceMax,
+      durationMin, durationMax, sort, query, view,
+    });
+    const qs = params.toString();
+    if (qs === window.location.search.replace(/^\?/, "")) return;
+    lastWrittenRef.current = qs;
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [destination, experience, region, month, priceMin, priceMax, durationMin, durationMax, sort, query, view]);
+
   const [pagination, setPagination] = useState<{
     key: string;
     page: number;
@@ -232,12 +355,17 @@ export function ToursExplorer({
     if (region !== "All") {
       list = list.filter((tour) => tour.region === region);
     }
+    if (tourType !== "all") {
+      list = list.filter((tour) => (tour.tourType ?? "group") === tourType);
+    }
     if (experience) {
       list = list.filter((tour) => tour.experiences.includes(experience));
     }
     if (month !== "Any month") {
       list = list.filter(
         (tour) => {
+          // Private tours run any day.
+          if (tour.tourType === "private") return true;
           if (tour.departureDates) {
             const index = months.indexOf(month);
             return tour.departureDates.some((date) => Number(date.slice(5, 7)) === index);
@@ -289,6 +417,7 @@ export function ToursExplorer({
     query,
     region,
     sort,
+    tourType,
     tours,
   ]);
 
@@ -304,6 +433,7 @@ export function ToursExplorer({
     sort,
     query,
     view,
+    tourType,
   ].join("|");
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(
@@ -338,13 +468,6 @@ export function ToursExplorer({
   }, [filterKey, pageTours.length]);
 
   const activeFilters: Array<{ key: string; label: string; clear: () => void }> = [];
-  if (query) {
-    activeFilters.push({
-      key: "query",
-      label: `“${query}”`,
-      clear: () => setQuery(""),
-    });
-  }
   if (region !== "All") {
     activeFilters.push({
       key: "region",
@@ -405,18 +528,7 @@ export function ToursExplorer({
     const isDesktop = idPrefix === "desktop";
     return (
       <div className="rounded-[20px] border border-sand-300 bg-paper p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="type-title text-ink">Filters</p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="inline-flex min-h-8 items-center text-sm font-semibold text-blue-700 transition hover:text-blue-800"
-          >
-            Reset
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-4">
+        <div className="space-y-4">
           <section>
             <p className="type-label mb-2 text-navy-500">Region</p>
             <div className="flex flex-wrap gap-1.5">
@@ -451,6 +563,7 @@ export function ToursExplorer({
                   <button
                     key={item.slug}
                     type="button"
+                    aria-pressed={checked}
                     onClick={() =>
                       setExperience(checked ? "" : item.slug)
                     }
@@ -458,18 +571,19 @@ export function ToursExplorer({
                   >
                     <span
                       className={cn(
-                        "grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border-[1.5px] text-[11px] font-semibold",
+                        "grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border-[1.5px] transition-colors",
                         checked
                           ? "border-ink bg-ink text-gold-400"
                           : "border-sand-300 bg-paper text-transparent",
                       )}
+                      aria-hidden
                     >
-                      ✓
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
                     <span className="flex-1 text-sm font-medium text-ink">
                       {item.shortTitle}
                     </span>
-                    <span className="text-[13px] font-medium text-navy-500">
+                    <span className="text-[13px] font-medium text-stone-500">
                       {count}
                     </span>
                   </button>
@@ -534,7 +648,7 @@ export function ToursExplorer({
               minLabel="Minimum budget"
               maxLabel="Maximum budget"
             />
-            <div className="mt-1 flex justify-between text-[13px] font-medium text-navy-500">
+            <div className="mt-1 flex justify-between text-[13px] font-medium text-stone-500">
               <span>{formatINR(priceMin)}</span>
               <span>{formatINR(priceMax)}</span>
             </div>
@@ -554,7 +668,7 @@ export function ToursExplorer({
               minLabel="Minimum duration"
               maxLabel="Maximum duration"
             />
-            <div className="mt-1 flex justify-between text-[13px] font-medium text-navy-500">
+            <div className="mt-1 flex justify-between text-[13px] font-medium text-stone-500">
               <span>{durationMin} days</span>
               <span>{durationMax} days</span>
             </div>
@@ -581,17 +695,37 @@ export function ToursExplorer({
         </aside>
 
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="type-title text-ink">
-              {filtered.length} tours
-              {region !== "All" ? ` in ${region}` : ""}
-            </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[240px] flex-1 basis-[240px] sm:max-w-md">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search tours..."
+                aria-label="Search tours"
+                className="h-10 w-full rounded-full border border-sand-300 bg-paper pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-stone-500 focus:border-ink [&::-webkit-search-cancel-button]:appearance-none"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-stone-500 transition hover:bg-sand-100 hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
+            </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setFiltersOpen((open) => !open)}
-                className="btn btn-light btn-sm lg:hidden"
+                className="btn btn-light btn-sm h-10 lg:hidden"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
@@ -602,56 +736,73 @@ export function ToursExplorer({
                 ) : null}
               </button>
 
-              <div className="relative flex h-9 items-center gap-1.5 rounded-full border border-sand-300 bg-paper pl-4 pr-3">
-                <label
-                  htmlFor="tour-sort"
-                  className="text-[13px] font-medium text-navy-500"
-                >
-                  Sort by
-                </label>
-                <Select
-                  id="tour-sort"
-                  value={sort}
-                  onValueChange={setSort}
-                  triggerClassName="flex min-h-9 cursor-pointer items-center gap-1.5 bg-transparent px-1 text-sm font-semibold text-ink outline-none"
-                  menuMinWidth={190}
-                >
-                  {sortOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
+              <Select
+                id="tour-sort"
+                value={sort}
+                onValueChange={setSort}
+                aria-label={`Sort by: ${sortOptions.find((option) => option.value === sort)?.label ?? "Recommended"}`}
+                triggerContent={<ArrowUpDown className="h-4 w-4" aria-hidden />}
+                triggerClassName="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-sand-300 bg-paper text-ink outline-none transition hover:border-ink focus-visible:border-ink"
+                menuMinWidth={190}
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+
+              <div className="flex h-10 items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Tour type">
+                {([
+                  ["group", "Group", UsersRound],
+                  ["private", "Private", UserRound],
+                ] as const).map(([value, label, Icon]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setTourType(tourType === value ? "all" : value)}
+                    aria-pressed={tourType === value}
+                    className={cn(
+                      "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition",
+                      tourType === value ? "bg-ink text-paper" : "text-stone-600 hover:text-ink",
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                    {label}
+                  </button>
+                ))}
               </div>
 
-              <div className="flex items-center gap-1 rounded-full bg-sand-200 p-1">
+              <div className="flex h-10 items-center gap-1 rounded-full bg-sand-200 p-1" role="group" aria-label="Layout">
                 <button
                   type="button"
                   onClick={() => setView("grid")}
                   aria-pressed={view === "grid"}
+                  aria-label="Grid view"
+                  title="Grid view"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
+                    "grid h-8 w-8 place-items-center rounded-full transition",
                     view === "grid"
                       ? "bg-ink text-paper"
-                      : "text-navy-700 hover:text-ink",
+                      : "text-stone-600 hover:text-ink",
                   )}
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" />
-                  Grid
+                  <LayoutGrid className="h-4 w-4" aria-hidden />
                 </button>
                 <button
                   type="button"
                   onClick={() => setView("list")}
                   aria-pressed={view === "list"}
+                  aria-label="List view"
+                  title="List view"
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition",
+                    "grid h-8 w-8 place-items-center rounded-full transition",
                     view === "list"
                       ? "bg-ink text-paper"
-                      : "text-navy-700 hover:text-ink",
+                      : "text-stone-600 hover:text-ink",
                   )}
                 >
-                  <List className="h-3.5 w-3.5" />
-                  List
+                  <List className="h-4 w-4" aria-hidden />
                 </button>
               </div>
             </div>
@@ -676,13 +827,6 @@ export function ToursExplorer({
                   <X className="h-3 w-3" />
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="inline-flex min-h-8 items-center text-[13px] font-semibold text-navy-500 transition hover:text-ink"
-              >
-                Clear all
-              </button>
             </div>
           ) : null}
 
@@ -714,13 +858,13 @@ export function ToursExplorer({
             </>
           ) : (
             <div className="mt-6 rounded-[20px] border border-dashed border-sand-300 bg-paper px-6 py-12 text-center">
-              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-200 text-navy-500">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-200 text-stone-500">
                 <SearchX className="h-6 w-6" />
               </span>
               <h3 className="type-h3 mt-5 text-ink">
                 Nothing matches those filters — yet.
               </h3>
-              <p className="type-small mx-auto mt-2 max-w-md text-navy-500">
+              <p className="type-small mx-auto mt-2 max-w-md text-stone-500">
                 Try a different budget, duration or month, or let our team build
                 something entirely around you.
               </p>
@@ -744,12 +888,12 @@ export function ToursExplorer({
                 </span>
                 <div className="flex-1">
                   <p className="type-title text-ink">Can&apos;t find the right dates?</p>
-                  <p className="type-small mt-1 text-navy-700">
+                  <p className="type-small mt-1 text-stone-600">
                     We run private departures for groups of 6 or more — any date, any
                     route.
                   </p>
                 </div>
-                <Link href="/contact" className="btn btn-ink btn-sm shrink-0 gap-2 px-3.5 text-[13px] [&_.btn-dot]:h-6 [&_.btn-dot]:w-6">
+                <Link href="/contact" className="btn btn-ink btn-sm shrink-0">
                   Ask a specialist
                   <span className="btn-dot">→</span>
                 </Link>

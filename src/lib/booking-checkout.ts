@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, ne, sum } from "drizzle-orm";
+import { and, eq, isNull, ne, sum } from "drizzle-orm";
 import type { AppDb } from "@/db";
 import { bookings, tourDepartures, tours } from "@/db/schema";
 import { dbErrorMessage } from "@/db";
@@ -8,8 +8,11 @@ import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discou
 import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pricing";
 import { resolveTourCities } from "@/lib/tour-cities";
 import type { SessionUser } from "@/lib/user-auth";
+import { normalizePaymentPlans, payNowFor, planLabel, resolvePlan } from "@/lib/payment-plans";
+import { earliestPrivateDate, leadDays, resolveTiers } from "@/lib/tour-tiers";
 
-export type BookingPlan = "25" | "full" | "emi";
+/** "full" or a deposit percentage allowed by the tour (e.g. "25"). */
+export type BookingPlan = string;
 
 export type BookingPayload = {
   tourSlug?: string;
@@ -28,6 +31,9 @@ export type BookingPayload = {
   addons?: unknown;
   promoCode?: string;
   plan?: string;
+  /** Private tours: chosen category and travel date. */
+  tier?: string;
+  travelDate?: string;
   company?: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
@@ -58,6 +64,7 @@ export type PreparedBooking = {
   total: number;
   plan: BookingPlan;
   payNow: number;
+  tier: string | null;
 };
 
 export type PrepareBookingResult =
@@ -68,14 +75,8 @@ export function cleanField(value: unknown, max = 500) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-export function paymentSchedule(total: number, rawPlan?: unknown) {
-  const plan: BookingPlan = rawPlan === "full" || rawPlan === "emi" ? rawPlan : "25";
-  const due = Math.round(total * 0.25);
-  const fullPayment = Math.round(total * 0.98);
-  const emi = Math.round(total / 6);
-  const payNow = plan === "full" ? fullPayment : plan === "emi" ? emi : due;
-  return { plan, due, fullPayment, emi, payNow: Math.max(0, payNow) };
-}
+/** Re-exported so API routes and mails keep one import for booking helpers. */
+export { planLabel };
 
 export async function prepareBooking(
   db: AppDb,
@@ -118,11 +119,17 @@ export async function prepareBooking(
         price: tours.price,
         childPrice: tours.childPrice,
         addons: tours.addons,
+        paymentPlans: tours.paymentPlans,
         departureCities: tours.departureCities,
         bookingCutoffDays: tours.bookingCutoffDays,
+        tourType: tours.tourType,
+        tiers: tours.tiers,
+        oldPrice: tours.oldPrice,
+        itinerary: tours.itinerary,
+        hotels: tours.hotels,
       })
       .from(tours)
-      .where(eq(tours.slug, tourSlug))
+      .where(and(eq(tours.slug, tourSlug), isNull(tours.deletedAt)))
       .limit(1);
     if (!tour) return fail(404, "That tour package is no longer available.");
 
@@ -135,8 +142,30 @@ export async function prepareBooking(
     let departureId: number | null = null;
     let startDate: string | null = null;
     let adultFare = Number(tour.price ?? 0);
+    let childFareSetting: number | null = tour.childPrice === null ? null : Number(tour.childPrice);
+    let tier: string | null = null;
     const rawDepartureId = Number(payload.departureId);
-    if (Number.isInteger(rawDepartureId) && rawDepartureId > 0) {
+    if (tour.tourType === "private") {
+      const privateTour = { ...tour, tourType: "private" as const, tiers: tour.tiers ?? [], hotels: tour.hotels ?? [], childPrice: tour.childPrice ?? undefined, oldPrice: tour.oldPrice ?? undefined };
+      const requestedTier = cleanField(payload.tier, 20) || "standard";
+      const chosen = resolveTiers(privateTour).find((item) => item.key === requestedTier);
+      if (!chosen) return fail(409, "That tour category is no longer offered. Please pick another one.");
+      const travelDate = cleanField(payload.travelDate, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(travelDate) || Number.isNaN(Date.parse(`${travelDate}T00:00:00Z`))) {
+        return fail(400, "Please choose your travel date.");
+      }
+      const earliest = earliestPrivateDate(leadDays(privateTour));
+      if (travelDate < earliest) {
+        return fail(409, `Private tours need at least ${leadDays(privateTour) || 1} days' notice. The earliest date you can book is ${earliest}.`);
+      }
+      if (travelDate > earliestPrivateDate(730)) {
+        return fail(400, "Private tours can be booked up to two years ahead.");
+      }
+      startDate = travelDate;
+      tier = chosen.key;
+      adultFare = chosen.price;
+      childFareSetting = chosen.childPrice ?? null;
+    } else if (Number.isInteger(rawDepartureId) && rawDepartureId > 0) {
       const [departure] = await db
         .select()
         .from(tourDepartures)
@@ -191,7 +220,7 @@ export async function prepareBooking(
       return fail(400, "That departure city is not offered for this tour.");
     }
 
-    const childFare = tour.childPrice === null ? Math.round(adultFare * 0.75) : Number(tour.childPrice);
+    const childFare = childFareSetting === null ? adultFare : childFareSetting;
     const selectedAddonIds = Array.isArray(payload.addons)
       ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
       : [];
@@ -206,7 +235,9 @@ export async function prepareBooking(
     });
     const total = Math.max(0, quote.total);
     const discount = quote.discount;
-    const schedule = paymentSchedule(total, payload.plan);
+    // Only plans this tour offers are accepted; anything else is charged in full.
+    const plans = normalizePaymentPlans(tour.paymentPlans);
+    const plan = resolvePlan(payload.plan, plans, total, travellers);
 
     return {
       ok: true,
@@ -231,12 +262,13 @@ export async function prepareBooking(
         discountCode: discount?.rule.code ?? null,
         discountAmount: discount?.amount ?? 0,
         total,
-        plan: schedule.plan,
-        payNow: schedule.payNow,
+        plan,
+        payNow: payNowFor(total, plan, plans, travellers),
+        tier,
       },
     };
   } catch (error) {
-    console.error("[hidden-miles] failed to prepare booking quote", error instanceof Error ? error.message : error);
+    console.error("[hidden-miles] failed to prepare booking quote", error instanceof Error ? error.stack ?? error.message : error);
     return fail(500, dbErrorMessage(error));
   }
 }

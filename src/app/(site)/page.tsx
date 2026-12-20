@@ -135,7 +135,7 @@ export default async function HomePage() {
                 <span className="accent-line">led from day one</span>
               </h1>
 
-              <p className="type-lead mt-6 max-w-[440px] text-navy-700">
+              <p className="type-lead mt-6 max-w-[440px] text-stone-600">
                 Thoughtfully planned group tours and personalised trips, from
                 Kashmir and Kerala to Japan and Europe.
               </p>
@@ -235,7 +235,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="w-full text-sm font-semibold text-navy-500 sm:w-auto">
+            <span className="w-full text-sm font-semibold text-stone-500 sm:w-auto">
               Popular:
             </span>
             {[
@@ -277,7 +277,7 @@ export default async function HomePage() {
                   {stat.suffix === "yrs" ? " years" : stat.suffix}
                 </span>
               </p>
-              <p className="type-small mt-2 text-navy-500">{stat.label}</p>
+              <p className="type-small mt-2 text-stone-500">{stat.label}</p>
             </div>
           ))}
         </div>
@@ -436,10 +436,10 @@ export default async function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent" />
                 </div>
                 <div className="mt-4">
-                  <h3 className="type-h4 text-ink transition group-hover:text-navy-700">
+                  <h3 className="type-h4 text-ink transition group-hover:text-stone-600">
                     {`${experience.shortTitle} tours`}
                   </h3>
-                  <p className="type-small mt-1 text-navy-500">
+                  <p className="type-small mt-1 text-stone-500">
                     {count} {count === 1 ? "trip" : "trips"}
                   </p>
                 </div>

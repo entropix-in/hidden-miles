@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Download, LoaderCircle } from "lucide-react";
+import { getSelectedDeparture } from "@/lib/selected-departure";
 import { itineraryFileName, renderItineraryPdf, type ItineraryPdfSource } from "@/components/pdf/render-itinerary";
 
 export function DownloadItineraryButton({ tour }: { tour: ItineraryPdfSource }) {
@@ -12,7 +13,7 @@ export function DownloadItineraryButton({ tour }: { tour: ItineraryPdfSource }) 
     setBusy(true);
     setFailed(false);
     try {
-      const url = URL.createObjectURL(await renderItineraryPdf(tour));
+      const url = URL.createObjectURL(await renderItineraryPdf({ ...tour, selectedDeparture: getSelectedDeparture() }));
       const link = document.createElement("a");
       link.href = url;
       link.download = itineraryFileName(tour);

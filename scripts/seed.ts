@@ -1,8 +1,4 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import mysql from "mysql2/promise";
-import { drizzle } from "drizzle-orm/mysql2";
-import * as schema from "@/db/schema";
+import { connect } from "./db-env";
 import {
   markContentSeeded,
   seedSampleActivity,
@@ -15,36 +11,7 @@ import { experiences } from "@/data/experiences";
 import { tours } from "@/data/tours";
 import { mediaDir } from "@/lib/media";
 import { localiseSeedPhotos } from "@/lib/seed-photos";
-
-function loadEnv() {
-  try {
-    const contents = readFileSync(resolve(process.cwd(), ".env"), "utf8");
-
-    for (const line of contents.split("\n")) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("#")) continue;
-
-      const separator = trimmed.indexOf("=");
-      if (separator === -1) continue;
-
-      const key = trimmed.slice(0, separator).trim();
-      let value = trimmed.slice(separator + 1).trim();
-
-      if (
-        (value.startsWith('"') && value.endsWith('"')) ||
-        (value.startsWith("'") && value.endsWith("'"))
-      ) {
-        value = value.slice(1, -1);
-      }
-
-      if (key && process.env[key] === undefined) {
-        process.env[key] = value;
-      }
-    }
-  } catch {
-    // No .env file: rely on environment variables already being set.
-  }
-}
+import { loadSnapshot, restoreSnapshotPhotos, seedFromSnapshot } from "@/lib/seed-snapshot";
 
 function line(label: string, count: SeedCount) {
   return `${label.padEnd(14)} added ${String(count.added).padStart(3)}   updated ${String(
@@ -53,39 +20,19 @@ function line(label: string, count: SeedCount) {
 }
 
 async function main() {
-  loadEnv();
-
-  if (!process.env.DB_HOST) {
-    console.error(
-      "DB_HOST is not set. Add your MySQL credentials to .env before seeding.",
-    );
-    process.exit(1);
-  }
-
   const force = process.argv.includes("--force");
   const usersOnly = process.argv.includes("--users");
-  const port = Number(process.env.DB_PORT ?? 3306);
-
-  const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    port,
-    database: process.env.DB_NAME ?? "hiddenmiles",
-    user: process.env.DB_USER ?? "hiddenmiles",
-    password: process.env.DB_PASSWORD ?? "",
-    waitForConnections: true,
-    connectionLimit: 4,
-    charset: "utf8mb4",
-  });
+  const demo = process.argv.includes("--demo");
+  const starter = process.argv.includes("--starter");
+  const { pool, db, label } = connect();
 
   try {
-    const db = drizzle(pool, { schema, mode: "default" });
+    const snapshot = usersOnly || starter ? null : await loadSnapshot();
 
-    console.log(
-      `Seeding hard-coded content into MySQL at ${process.env.DB_HOST}:${port} (${process.env.DB_NAME ?? "hiddenmiles"})`,
-    );
+    console.log(`Seeding MySQL at ${label}`);
     console.log(
       force
-        ? "Mode: force — existing starter rows will be overwritten.\n"
+        ? "Mode: force — existing rows will be overwritten.\n"
         : "Mode: safe — only missing rows will be added.\n",
     );
 
@@ -93,6 +40,37 @@ async function main() {
       const usersSummary = await seedUsers(db, { force });
       console.log(line("Users", usersSummary));
       console.log("\nDone. Traveller accounts are ready in the database.");
+      return;
+    }
+
+    if (snapshot) {
+      console.log(`Using content snapshot from ${snapshot.exportedAt} (src/data/snapshot).`);
+      const photos = await restoreSnapshotPhotos(snapshot);
+      console.log(`Photos: ${photos.restored} of ${photos.total} copied into ${mediaDir()}.`);
+      if (photos.missing.length) {
+        console.warn(`Warning: ${photos.missing.length} photos are missing from src/data/seed-media.`);
+      }
+      const summary = await seedFromSnapshot(db, snapshot, { force });
+      await markContentSeeded(db);
+      console.log("");
+      console.log(line("Tours", summary.tours));
+      console.log(line("Destinations", summary.destinations));
+      console.log(line("Specialities", summary.experiences));
+      console.log(line("Reviews", summary.testimonials));
+      console.log(line("Pages", summary.pages));
+      console.log(line("Saved blocks", summary.savedBlocks));
+      console.log(line("Hotels", summary.libraryHotels));
+      console.log(line("Site options", summary.siteOptions));
+      console.log(line("Departures", summary.departures));
+      console.log(line("Discounts", summary.discounts));
+
+      if (demo) {
+        const activity = await seedSampleActivity(db, { force });
+        console.log(line("Demo bookings", activity.bookings));
+        console.log(line("Demo enquiries", activity.enquiries));
+        console.log(line("Demo users", activity.users));
+      }
+      console.log("\nDone. Site content is ready in the database.");
       return;
     }
 

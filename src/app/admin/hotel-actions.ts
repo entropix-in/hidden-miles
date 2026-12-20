@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, isNull } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin-auth";
 import { dbErrorMessage, getDb } from "@/db";
 import { libraryHotels as libraryHotelsTable, tours as toursTable } from "@/db/schema";
@@ -33,7 +33,7 @@ async function requirePhotos(photos: string[]) {
 async function syncPackages(id: number, library: LibraryHotel | null) {
   const db = requireDb();
   const rows = await db.select({ id: toursTable.id, slug: toursTable.slug, hotels: toursTable.hotels, pending: toursTable.pendingChanges })
-    .from(toursTable);
+    .from(toursTable).where(isNull(toursTable.deletedAt)); // deleted packages are read-only
   const update = (hotels: TourHotel[] = []) => hotels.map((hotel) => {
     if (hotel.libraryId !== id) return hotel;
     if (library) return withLibraryFields(hotel, library);
@@ -57,7 +57,8 @@ export async function createLibraryHotelAction(input: Record<string, unknown>): 
   await requireAdmin();
   try {
     const db = requireDb();
-    const fields = parseLibraryHotelFields(input);
+    // A package hotel brings its one room type along as the library's first.
+    const fields = parseLibraryHotelFields({ ...input, roomTypes: input.roomTypes ?? [input.roomType] });
     if (!fields.name) throw new Error("Name the hotel before saving it to the library.");
     await requirePhotos(fields.photos);
     const [result] = await db.insert(libraryHotelsTable).values(fields);
@@ -77,6 +78,7 @@ export async function saveLibraryHotelAction(formData: FormData): Promise<Action
     const fields = parseLibraryHotelFields({
       name: formData.get("name"), location: formData.get("location"), stars: formData.get("stars"),
       description: formData.get("description"), photos: JSON.parse(String(formData.get("photos") || "[]")),
+      roomTypes: formData.getAll("roomTypes"),
     });
     if (!fields.name) throw new FieldError("name", "Name the hotel.");
     await requirePhotos(fields.photos);

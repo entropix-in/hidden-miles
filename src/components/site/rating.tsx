@@ -32,7 +32,7 @@ export function Rating({
         <span
           className={cn(
             "text-sm font-medium",
-            dark ? "text-navy-200" : "text-navy-500",
+            dark ? "text-navy-200" : "text-stone-500",
           )}
         >
           ({count})

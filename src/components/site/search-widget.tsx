@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Compass, MapPin, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { cn, imageUrl } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
+import { DestinationPicker } from "@/components/site/destination-picker";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
 
@@ -25,7 +27,7 @@ const months = [
 ];
 
 const inlineTriggerClassName =
-  "flex min-h-8 w-full cursor-pointer items-center justify-between gap-2 bg-transparent text-left text-sm font-semibold text-ink outline-none";
+  "flex min-h-6 w-full cursor-pointer items-center justify-between gap-2 bg-transparent text-left text-sm font-semibold text-ink outline-none";
 
 export function SearchWidget({
   destinations,
@@ -41,6 +43,7 @@ export function SearchWidget({
   const [experience, setExperience] = useState("");
   const [month, setMonth] = useState("Any month");
   const [travellers, setTravellers] = useState("2");
+  const selectedDestination = destinations.find((item) => item.slug === destination);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,31 +64,34 @@ export function SearchWidget({
       )}
     >
       <div className="grid flex-1 gap-1 md:grid-cols-2 lg:flex lg:items-center">
-        <label className="group flex flex-1 items-center gap-3 rounded-[14px] px-4 py-2.5 transition hover:bg-sand-100">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand-200 text-ink">
-            <MapPin className="h-4 w-4" />
+        <div
+          data-picker-field
+          // Whole field opens the picker, like the label-wrapped fields beside it. Portal clicks bubble here through React, so only DOM descendants count.
+          onClick={(event) => {
+            const field = event.currentTarget;
+            const target = event.target as Node;
+            const trigger = field.querySelector("button");
+            if (!field.contains(target) || trigger?.contains(target)) return;
+            trigger?.click();
+          }}
+          className="group flex flex-1 cursor-pointer items-center gap-3 rounded-[14px] px-4 py-2.5 transition hover:bg-sand-100"
+        >
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-sand-200 text-ink">
+            {selectedDestination ? (
+              <Image src={imageUrl(selectedDestination.image, 96)} alt="" fill sizes="36px" className="object-cover" />
+            ) : (
+              <MapPin className="h-4 w-4" />
+            )}
           </span>
           <span className="min-w-0 flex-1">
             <span className="type-label block text-navy-500">
               Where to
             </span>
-            <span className="relative mt-1 block">
-              <Select
-                value={destination}
-                onValueChange={setDestination}
-                aria-label="Destination"
-                triggerClassName={inlineTriggerClassName}
-              >
-                <option value="">Search destinations</option>
-                {destinations.map((item) => (
-                  <option key={item.slug} value={item.slug}>
-                    {item.name}
-                  </option>
-                ))}
-              </Select>
+            <span className="relative mt-0.5 block">
+              <DestinationPicker destinations={destinations} value={destination} onValueChange={setDestination} />
             </span>
           </span>
-        </label>
+        </div>
 
         <span className="route-line my-1 hidden lg:block lg:h-9 lg:w-0 lg:border-l lg:border-t-0" />
 
@@ -95,7 +101,7 @@ export function SearchWidget({
           </span>
           <span className="min-w-0 flex-1">
             <span className="type-label block text-navy-500">When</span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={month}
                 onValueChange={setMonth}
@@ -122,7 +128,7 @@ export function SearchWidget({
             <span className="type-label block text-navy-500">
               Trip style
             </span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={experience}
                 onValueChange={setExperience}
@@ -150,7 +156,7 @@ export function SearchWidget({
             <span className="type-label block text-navy-500">
               Travellers
             </span>
-            <span className="relative mt-1 block">
+            <span className="relative mt-0.5 block">
               <Select
                 value={travellers}
                 onValueChange={setTravellers}

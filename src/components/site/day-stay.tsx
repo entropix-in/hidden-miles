@@ -38,9 +38,9 @@ export function DayStay({ hotel }: { hotel: TourHotel }) {
         <PhotoStack hotel={hotel} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-ink decoration-gold-400 underline-offset-4 group-hover:underline">
-            {hotel.name}{hotel.orSimilar && <span className="font-normal text-navy-500"> or similar</span>}
+            {hotel.name}{hotel.orSimilar && <span className="font-normal text-stone-500"> or similar</span>}
           </span>
-          <span className="mt-0.5 flex items-center gap-2 text-xs text-navy-600">
+          <span className="mt-0.5 flex items-center gap-2 text-xs text-stone-500">
             <Stars count={hotel.stars} />
             {hotel.location && <span className="truncate">{hotel.location}</span>}
           </span>
@@ -62,12 +62,12 @@ export function DayStay({ hotel }: { hotel: TourHotel }) {
             <div className="p-4">
               {!!hotel.nights.length && <p className="text-[11px] font-semibold tracking-wide text-gold-700">{nightsLabel(hotel.nights)}</p>}
               <p className="mt-0.5 font-semibold text-ink">{hotel.name}</p>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-700">
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600">
                 <Stars count={hotel.stars} />
                 {hotel.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3" aria-hidden />{hotel.location}</span>}
               </p>
               {hotel.roomType && <p className="mt-2 text-xs font-medium text-ink">{hotel.roomType}</p>}
-              {hotel.description && <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-navy-700">{hotel.description}</p>}
+              {hotel.description && <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-stone-600">{hotel.description}</p>}
               <p className="mt-3 text-xs font-semibold text-ink">See all stays →</p>
             </div>
           </PreviewCard.Popup>

@@ -1,8 +1,10 @@
 import type { RichFields } from "@/lib/rich-fields";
 import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
+import type { PaymentPlans } from "@/lib/payment-plans";
 import type { TourHotel } from "@/lib/tour-hotels";
 import type { BookingAddon } from "@/lib/pricing";
+import type { TourTier } from "@/lib/tour-tiers";
 import {
   bigint,
   boolean,
@@ -67,6 +69,13 @@ export const tours = mysqlTable(
     groupSize: varchar("group_size", { length: 80 }).notNull().default(""),
     /** Online booking for a date closes this many days before it departs (0 = open until the day). */
     bookingCutoffDays: int("booking_cutoff_days", { unsigned: true }).notNull().default(0),
+    /** Group tours run on fixed departures; private tours are bookable any day in Standard/Deluxe/Premium tiers. */
+    tourType: mysqlEnum("tour_type", ["group", "private"]).notNull().default("group"),
+    /** Private tours: the Deluxe and Premium tiers. Standard uses the package's own price, itinerary and hotels. */
+    tiers: json("tiers").$type<TourTier[]>(),
+    /** Itinerary PDF: full-page cover photo and closing-page photo. */
+    pdfCover: varchar("pdf_cover", { length: 1000 }),
+    pdfBackImage: varchar("pdf_back_image", { length: 1000 }),
     summary: text("summary").notNull(),
     highlights: json("highlights").$type<string[]>().notNull(),
     inclusions: json("inclusions").$type<string[]>().notNull(),
@@ -74,6 +83,8 @@ export const tours = mysqlTable(
     itinerary: json("itinerary").$type<ItineraryDay[]>().notNull(),
     departureCities: json("departure_cities").$type<Array<{ name: string }>>(),
     addons: json("addons").$type<TourAddon[]>(),
+    /** Deposit options and pay-in-full discount. Null = full payment only. */
+    paymentPlans: json("payment_plans").$type<PaymentPlans>(),
     hotels: json("hotels").$type<TourHotel[]>(),
     /** Optional portrait cover shown on phones instead of the main cover. */
     mobileImage: varchar("mobile_image", { length: 1000 }),
@@ -86,6 +97,8 @@ export const tours = mysqlTable(
       .default("published"),
     /** Unpublished edits to a live package (saved as draft or autosaved). Cleared when changes are saved. */
     pendingChanges: json("pending_changes").$type<{ savedAt: number; tour: Tour }>(),
+    /** Soft delete: set when a package with bookings is deleted. Hidden everywhere except past bookings. */
+    deletedAt: timestamp("deleted_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -97,6 +110,7 @@ export const tours = mysqlTable(
     index("idx_tours_status").on(table.status),
     index("idx_tours_destination").on(table.destinationSlug),
     index("idx_tours_featured").on(table.featured),
+    index("idx_tours_deleted").on(table.deletedAt),
   ],
 );
 
@@ -305,6 +319,13 @@ export const settings = mysqlTable("settings", {
     .onUpdateNow(),
 });
 
+/** Editable site-wide values, e.g. the itinerary terms and notification settings. */
+export const siteOptions = mysqlTable("site_options", {
+  optionKey: varchar("option_key", { length: 64 }).primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+});
+
 export const tourDepartures = mysqlTable(
   "tour_departures",
   {
@@ -363,6 +384,10 @@ export const bookings = mysqlTable(
     paymentMethod: varchar("payment_method", { length: 40 }),
     paymentPlan: varchar("payment_plan", { length: 20 }),
     paidAmount: int("paid_amount", { unsigned: true }).notNull().default(0),
+    /** Private tours: standard, deluxe or premium. */
+    tier: varchar("tier", { length: 20 }),
+    /** When the pre-trip reminder email went out. */
+    reminderSentAt: timestamp("reminder_sent_at"),
     notes: text("notes"),
     status: mysqlEnum("status", ["pending", "confirmed", "cancelled"])
       .notNull()
@@ -531,6 +556,18 @@ export const pages = mysqlTable(
   (table) => [uniqueIndex("uniq_pages_slug").on(table.slug)],
 );
 
+/** Admin notes on a booking request, shown as a timeline. */
+export const bookingNotes = mysqlTable(
+  "booking_notes",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    bookingId: bigint("booking_id", { mode: "number", unsigned: true }).notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("idx_booking_notes_booking").on(table.bookingId)],
+);
+
 /**
  * Hotel library: hotels reused across packages. Packages keep a copy of the shared fields
  * (with libraryId); saving a library hotel rewrites those copies so every package stays in sync.
@@ -542,6 +579,8 @@ export const libraryHotels = mysqlTable("library_hotels", {
   stars: int("stars").notNull().default(0),
   description: text("description").notNull(),
   photos: json("photos").$type<string[]>().notNull(),
+  /** Room categories a package can pick from. */
+  roomTypes: json("room_types").$type<string[]>(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 });

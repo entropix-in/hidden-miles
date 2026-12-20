@@ -10,6 +10,7 @@ import { PageContentBlocks } from "./page-content-blocks";
 import { GalleryCarousel } from "./gallery-carousel";
 import { dayPhotos, filledSlots } from "@/lib/itinerary-day";
 import { cn, imageUrl } from "@/lib/utils";
+import { normalizeDots } from "@/lib/text";
 
 export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[]; hotels?: TourHotel[] }) {
   return (
@@ -30,7 +31,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                   "grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-semibold",
                   index === 0
                     ? "bg-ink text-gold-400"
-                    : "border-[1.5px] border-sand-300 bg-paper text-navy-700",
+                    : "border-[1.5px] border-sand-300 bg-paper text-stone-600",
                 )}
               >
                 {String(day.day).padStart(2, "0")}
@@ -46,7 +47,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
             >
               <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
                 <span className="type-title mt-1 block text-ink">
-                  {day.title}
+                  {normalizeDots(day.title)}
                 </span>
                 <span className="mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sand-100 text-ink transition group-open:bg-ink group-open:text-gold-400">
                   <Plus className="h-4 w-4 group-open:hidden" />
@@ -54,7 +55,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                 </span>
               </summary>
 
-              <div className="mt-3">
+              <div className="mt-4">
                 <DayBody day={day} />
                 {stay && <DayStay hotel={stay} />}
                 {badges.length ? (
@@ -64,7 +65,7 @@ export function ItineraryTimeline({ days, hotels = [] }: { days: ItineraryDay[];
                       return (
                         <span
                           key={`${badge.kind}-${badge.label}`}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-xs font-semibold text-navy-700"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-xs font-semibold text-stone-600"
                         >
                           {Icon && <Icon className="h-3.5 w-3.5 shrink-0 text-gold-700" aria-hidden />}
                           {badge.label}
@@ -90,7 +91,7 @@ function DayBody({ day }: { day: ItineraryDay }) {
   const legacyText = !slots.length && !glance && day.contentBlocks?.some((block) => block.type === "text");
 
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       {glance && day.timeLine ? (
         <p className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <Clock className="h-4 w-4 text-gold-700" aria-hidden /> {day.timeLine}
@@ -99,20 +100,20 @@ function DayBody({ day }: { day: ItineraryDay }) {
       {legacyText ? (
         <PageContentBlocks blocks={day.contentBlocks?.filter((block) => block.type === "text")} />
       ) : day.description ? (
-        <p className="type-body text-navy-950">{day.description}</p>
+        <p className="type-body leading-[1.8] text-navy-950">{day.description}</p>
       ) : null}
       {slots.length ? (
-        <dl className="grid gap-3">
+        <dl className="grid gap-4">
           {slots.map((slot) => (
-            <div key={slot.label} className="grid gap-1 sm:grid-cols-[96px_1fr] sm:gap-4">
+            <div key={slot.label} className="grid gap-1 sm:grid-cols-[96px_1fr] sm:gap-5">
               <dt className="type-label pt-0.5 text-gold-700">{slot.label}</dt>
-              <dd className="type-body text-navy-950">{slot.text}</dd>
+              <dd className="type-body leading-[1.8] text-navy-950">{slot.text}</dd>
             </div>
           ))}
         </dl>
       ) : null}
       {glance && day.bullets?.length ? (
-        <ul className="grid list-disc gap-1.5 pl-5 type-body text-navy-950 marker:text-gold-600">
+        <ul className="grid list-disc gap-2.5 pl-5 type-body leading-[1.8] text-navy-950 marker:text-gold-600">
           {day.bullets.map((bullet, index) => <li key={index}>{bullet}</li>)}
         </ul>
       ) : null}

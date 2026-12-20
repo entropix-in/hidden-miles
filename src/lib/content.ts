@@ -1,8 +1,9 @@
 import { cache } from "react";
-import { and, asc, desc, eq, gte, ne, or, sum } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, ne, or, sum } from "drizzle-orm";
 import { dbErrorMessage, getDb, type AppDb } from "@/db";
 import {
   bookings as bookingsTable,
+  bookingNotes as bookingNotesTable,
   destinations as destinationsTable,
   discounts as discountsTable,
   discountTours as discountToursTable,
@@ -49,6 +50,7 @@ import { testimonials as staticTestimonials } from "@/data/site";
 import type { Testimonial } from "@/data/site";
 import { tours as staticTours } from "@/data/tours";
 import type { Tour } from "@/data/tours";
+import { normalizePaymentPlans } from "@/lib/payment-plans";
 
 export type AdminResult<T> = {
   data: T[];
@@ -80,6 +82,10 @@ function mapTour(row: TourRow): AdminTour {
     departure: row.departure,
     groupSize: row.groupSize,
     bookingCutoffDays: Number(row.bookingCutoffDays),
+    tourType: row.tourType ?? "group",
+    tiers: row.tiers ?? [],
+    pdfCover: row.pdfCover || undefined,
+    pdfBackImage: row.pdfBackImage || undefined,
     summary: row.summary,
     highlights: row.highlights,
     inclusions: row.inclusions,
@@ -87,12 +93,14 @@ function mapTour(row: TourRow): AdminTour {
     itinerary: row.itinerary,
     departureCities: row.departureCities ?? undefined,
     addons: row.addons ?? [],
+    paymentPlans: normalizePaymentPlans(row.paymentPlans),
     hotels: row.hotels ?? [],
     gallery: row.gallery ?? [],
     mobileImage: row.mobileImage || undefined,
     featured: Boolean(row.featured),
     status: row.status,
     pendingChanges: row.pendingChanges ?? undefined,
+    deletedAt: row.deletedAt ? row.deletedAt.getTime() : undefined,
   };
 }
 
@@ -182,7 +190,10 @@ export const getContentStatus = cache(async (): Promise<ContentStatus> => {
   }
 });
 
-/** Published packages only, unless `includeUnlisted` (e.g. to show a traveller's past bookings). */
+/**
+ * Published packages only, unless `includeUnlisted` (e.g. to show a traveller's past bookings),
+ * which also returns drafts, archived and deleted packages.
+ */
 export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[]> {
   const status = await getContentStatus();
   if (!status.configured || !status.seeded) return staticTours;
@@ -194,7 +205,7 @@ export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[
     const rows = await db
       .select()
       .from(toursTable)
-      .where(includeUnlisted ? undefined : eq(toursTable.status, "published"))
+      .where(includeUnlisted ? undefined : and(eq(toursTable.status, "published"), isNull(toursTable.deletedAt)))
       .orderBy(
         desc(toursTable.featured),
         desc(toursTable.rating),
@@ -218,7 +229,7 @@ function departureLabel(dates: TourDeparture[]) {
   const next = dates.find((date) => date.bookable);
   if (!next) return dates.some((date) => date.availability === "soldout") ? "Sold out" : "";
   const label = nextDateFormatter.format(new Date(`${next.startDate}T00:00:00Z`));
-  return next.seatsLeft <= 5 ? `${label} · Only ${next.seatsLeft} left` : label;
+  return next.seatsLeft <= 5 ? `${label} (only ${next.seatsLeft} left)` : label;
 }
 
 /** Upcoming departures for every tour, earliest first, with seats left. */
@@ -430,6 +441,7 @@ function mapBooking(row: BookingRow): TourBooking {
     paymentMethod: row.paymentMethod ?? undefined,
     paymentPlan: (row.paymentPlan as TourBooking["paymentPlan"]) ?? undefined,
     paidAmount: Number(row.paidAmount ?? 0),
+    tier: row.tier ?? undefined,
     notes: row.notes ?? undefined,
     status: row.status,
     createdAt: row.createdAt.getTime(),
@@ -523,6 +535,7 @@ async function adminResult<Row, T>(
   }
 }
 
+/** Every package, deleted ones included (bookings and reports still need them). Pickers should filter `deletedAt`. */
 export async function loadAdminTours(): Promise<AdminResult<AdminTour>> {
   return adminResult(
     (db) => db.select().from(toursTable).orderBy(asc(toursTable.id)),
@@ -635,6 +648,20 @@ export async function loadAdminCollaboration(id: string): Promise<AdminResult<Ad
           .limit(1)
       : Promise.resolve([]),
     mapEnquiry,
+  );
+}
+
+export type BookingNote = { _id: string; body: string; createdAt: number };
+
+/** A booking request's admin notes, newest first. */
+export function loadBookingNotes(id: string): Promise<AdminResult<BookingNote>> {
+  const numericId = Number(id);
+  return adminResult(
+    (db) => /^\d+$/.test(id) && Number.isSafeInteger(numericId) && numericId > 0
+      ? db.select().from(bookingNotesTable).where(eq(bookingNotesTable.bookingId, numericId))
+        .orderBy(desc(bookingNotesTable.createdAt), desc(bookingNotesTable.id))
+      : Promise.resolve([]),
+    (row) => ({ _id: String(row.id), body: row.body, createdAt: row.createdAt.getTime() }),
   );
 }
 

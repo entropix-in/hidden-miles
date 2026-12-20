@@ -17,7 +17,7 @@ export function ExpiredResetLink({ next }: { next: string }) {
         <span className="grid h-11 w-11 place-items-center rounded-full bg-ink text-gold-400">
           <KeyRound className="h-5 w-5" aria-hidden />
         </span>
-        <p className="type-small mt-4 text-navy-700">
+        <p className="type-small mt-4 text-stone-600">
           Reset links work for one hour and can only be used once. Request a
           fresh one and we will email it straight away.
         </p>
@@ -127,7 +127,7 @@ export function ResetPasswordForm({ token, next }: { token: string; next: string
           <KeyRound className="h-4 w-4" aria-hidden />
           Update my password
         </SubmitButton>
-        <p className="text-center text-xs font-medium text-navy-500">
+        <p className="text-center text-xs font-medium text-stone-500">
           This signs you out on every other device.
         </p>
       </form>

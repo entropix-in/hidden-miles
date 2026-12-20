@@ -15,7 +15,7 @@ export default function SiteNotFound() {
       <div className="container-page relative">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Page not found" }]} />
         <h1 className="type-h1 mt-5 text-ink">Off the map.</h1>
-        <p className="type-lead mt-4 max-w-lg text-navy-700">
+        <p className="type-lead mt-4 max-w-lg text-stone-600">
           This page took a detour. Let&apos;s get you back on route.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">

@@ -49,7 +49,7 @@ function today() {
  * Automatic discounts (no code) are always returned; a coded one only when `code` matches.
  */
 export async function availableDiscounts(db: AppDb, tourSlug: string, code?: string): Promise<DiscountRow[]> {
-  const [tour] = await db.select({ id: tours.id }).from(tours).where(eq(tours.slug, tourSlug)).limit(1);
+  const [tour] = await db.select({ id: tours.id }).from(tours).where(and(eq(tours.slug, tourSlug), isNull(tours.deletedAt))).limit(1);
   if (!tour) return [];
   const date = today();
   const linked = db.select({ id: discountTours.discountId }).from(discountTours)

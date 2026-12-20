@@ -52,12 +52,12 @@ export function ForgotPasswordForm({
             <MailCheck className="h-5 w-5" aria-hidden />
           </span>
           <h2 className="type-h4 mt-4 text-ink">Check your inbox</h2>
-          <p className="type-small mt-2 text-navy-700">
+          <p className="type-small mt-2 text-stone-600">
             If an account exists for{" "}
             <span className="font-semibold text-ink">{email.trim()}</span>, a
             reset link is on its way. It works for one hour and can be used once.
           </p>
-          <p className="mt-3 text-[13px] font-medium text-navy-600">
+          <p className="mt-3 text-[13px] font-medium text-stone-500">
             Nothing arrived? Check spam, then{" "}
             <button
               type="button"

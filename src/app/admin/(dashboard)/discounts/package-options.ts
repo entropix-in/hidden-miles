@@ -4,6 +4,7 @@ import type { AdminTour, TourDeparture } from "@/lib/types";
 
 export function discountPackageOptions(tours: AdminTour[]): DiscountPackageOption[] {
   return tours
+    .filter((tour) => !tour.deletedAt)
     .map((tour) => ({ id: tour._id, title: tour.title, destinationName: tour.destinationName, image: tour.image, price: tour.price }))
     .sort((a, b) => a.title.localeCompare(b.title));
 }
@@ -11,7 +12,7 @@ export function discountPackageOptions(tours: AdminTour[]): DiscountPackageOptio
 /** Upcoming departures (plus any the discount already uses), grouped later by package in the form. */
 export function discountDepartureOptions(tours: AdminTour[], departures: TourDeparture[], keep: string[] = []): DiscountDepartureOption[] {
   const today = calendarToday();
-  const bySlug = new Map(tours.map((tour) => [tour.slug, tour]));
+  const bySlug = new Map(tours.filter((tour) => !tour.deletedAt).map((tour) => [tour.slug, tour]));
   return departures
     .filter((departure) => departure.startDate >= today || keep.includes(departure._id))
     .flatMap((departure) => {

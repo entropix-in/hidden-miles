@@ -8,7 +8,8 @@ import { saveLibraryHotelAction } from "@/app/admin/hotel-actions";
 import { AdminAuthoringForm } from "./admin-authoring-form";
 import { AdminSelect } from "./admin-select";
 import { AdminPhotoUpload } from "./admin-photo-upload";
-import { MAX_HOTEL_PHOTOS, type LibraryHotel } from "@/lib/tour-hotels";
+import { AdminHighlightsField } from "./admin-highlights-field";
+import { MAX_ROOM_TYPES, MAX_HOTEL_PHOTOS, type LibraryHotel } from "@/lib/tour-hotels";
 
 /** Edits a hotel in the library. Saving updates every package that uses it. */
 export function AdminLibraryHotelForm({ hotel, usedBy = [] }: { hotel?: LibraryHotel; usedBy?: string[] }) {
@@ -55,6 +56,8 @@ export function AdminLibraryHotelForm({ hotel, usedBy = [] }: { hotel?: LibraryH
           <textarea id="description" name="description" maxLength={600} rows={3} className="field"
             defaultValue={hotel?.description} placeholder="A line or two about the property and its setting" />
         </div>
+        <AdminHighlightsField name="roomTypes" label="Room types" itemLabel="room type" emptyText="No room types yet."
+          initial={hotel?.roomTypes} limit={MAX_ROOM_TYPES} placeholder="e.g. Palace View room" />
       </section>
 
       <section className="admin-form-panel" data-field="photos">

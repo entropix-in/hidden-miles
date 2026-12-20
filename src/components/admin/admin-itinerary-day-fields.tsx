@@ -8,8 +8,7 @@ import {
   type ItineraryDayFields, type ItineraryLayout,
 } from "@/lib/itinerary-day";
 import { AdminPhotoUpload } from "./admin-photo-upload";
-
-const lines = (value: string) => value.split("\n").slice(0, DAY_LIST_LIMIT);
+import { AdminHighlightsField } from "./admin-highlights-field";
 
 const layouts: { value: ItineraryLayout; label: string; help: string }[] = [
   { value: "slots", label: "Morning · Afternoon · Evening", help: "A paragraph for each part of the day." },
@@ -56,21 +55,20 @@ export function AdminItineraryDayFields({ value, onChange }: {
       </div>
 
       {layout === "slots" ? (
-        daySlots.map((slot) => (
-          <div key={slot.key}>
-            <label className="field-label" htmlFor={`${id}-${slot.key}`}>{slot.label}</label>
-            <textarea className="field" id={`${id}-${slot.key}`} rows={3} maxLength={DAY_TEXT_LIMIT}
-              value={value[slot.key] ?? ""} onChange={(event) => onChange({ [slot.key]: event.target.value })} />
-          </div>
-        ))
+        <div className="grid gap-4 md:grid-cols-3">
+          {daySlots.map((slot) => (
+            <div key={slot.key} className="flex min-w-0 flex-col">
+              <label className="field-label" htmlFor={`${id}-${slot.key}`}>{slot.label}</label>
+              <textarea className="field flex-1" id={`${id}-${slot.key}`} rows={6} maxLength={DAY_TEXT_LIMIT}
+                value={value[slot.key] ?? ""} onChange={(event) => onChange({ [slot.key]: event.target.value })} />
+            </div>
+          ))}
+        </div>
       ) : (
         <>
-          <div>
-            <label className="field-label" htmlFor={`${id}-bullets`}>Key points <span className="admin-editor-help">(one per line)</span></label>
-            <textarea className="field" id={`${id}-bullets`} rows={5}
-              placeholder={"Cross Sela Pass – approx. 13,700 ft\nVisit Tawang Monastery in the evening"}
-              value={(value.bullets ?? []).join("\n")} onChange={(event) => onChange({ bullets: lines(event.target.value) })} />
-          </div>
+          <AdminHighlightsField label="Key points" itemLabel="point" emptyText="No key points yet."
+            initial={value.bullets} limit={DAY_LIST_LIMIT} placeholder="Cross Sela Pass – approx. 13,700 ft"
+            onItemsChange={(bullets) => onChange({ bullets })} />
           <div className="admin-day-pair">
             <div>
               <label className="field-label" htmlFor={`${id}-stat`}>Highlight figure</label>
@@ -86,18 +84,14 @@ export function AdminItineraryDayFields({ value, onChange }: {
         </>
       )}
 
-      <div className="admin-day-pair">
-        <div>
-          <label className="field-label" htmlFor={`${id}-sights`}>Sightseeing <span className="admin-editor-help">(one per line)</span></label>
-          <textarea className="field" id={`${id}-sights`} rows={4} placeholder={"Umiam Lake\nWard's Lake"}
-            value={(value.sightseeing ?? []).join("\n")} onChange={(event) => onChange({ sightseeing: lines(event.target.value) })} />
-        </div>
-        <div>
-          <label className="field-label" htmlFor={`${id}-overnight`}>Overnight stay</label>
-          <input className="field" id={`${id}-overnight`} value={value.overnight ?? ""} maxLength={40}
-            placeholder="Town from the hotel list" onChange={(event) => onChange({ overnight: event.target.value })} />
-          <p className="admin-editor-help mt-1">Leave blank to use the town of the hotel booked for this night.</p>
-        </div>
+      <AdminHighlightsField label="Sightseeing" itemLabel="place" emptyText="No places yet."
+        initial={value.sightseeing} limit={DAY_LIST_LIMIT} placeholder="Umiam Lake"
+        onItemsChange={(sightseeing) => onChange({ sightseeing })} />
+
+      <div>
+        <label className="field-label" htmlFor={`${id}-overnight`}>Overnight stay</label>
+        <input className="field" id={`${id}-overnight`} value={value.overnight ?? ""} maxLength={40}
+          placeholder="Town from the hotel list" onChange={(event) => onChange({ overnight: event.target.value })} />
       </div>
 
       <div>

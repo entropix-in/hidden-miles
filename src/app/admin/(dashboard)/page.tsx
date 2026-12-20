@@ -249,7 +249,8 @@ export default async function AdminDashboardPage() {
   }
   const topTour = [...revenueByTour.entries()].sort((a, b) => b[1] - a[1])[0];
 
-  const toursWithoutDepartures = tours.data.filter(
+  const liveTours = tours.data.filter((tour) => !tour.deletedAt);
+  const toursWithoutDepartures = liveTours.filter(
     (tour) => !departures.data.some((d) => d.tourSlug === tour.slug),
   );
 
@@ -339,7 +340,7 @@ export default async function AdminDashboardPage() {
   const catalog = [
     {
       label: "Packages",
-      value: tours.data.length,
+      value: liveTours.length,
       href: "/admin/tours",
       icon: Package,
     },

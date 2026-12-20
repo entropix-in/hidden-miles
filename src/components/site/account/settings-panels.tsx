@@ -39,7 +39,7 @@ export function Panel({
           {aside}
         </div>
         {description ? (
-          <p className="type-small mt-1 text-navy-600">{description}</p>
+          <p className="type-small mt-1 text-stone-500">{description}</p>
         ) : null}
       </div>
       <div className="min-w-0">{children}</div>
@@ -125,7 +125,7 @@ export function ProfilePanel({ name, phone }: { name: string; phone: string }) {
         </div>
         <div>
           <label htmlFor="profile-phone" className="field-label">
-            Phone <span className="font-medium text-navy-500">(optional)</span>
+            Phone <span className="font-medium text-stone-500">(optional)</span>
           </label>
           <input
             id="profile-phone"
@@ -410,7 +410,7 @@ function ChangePasswordPanel() {
           />
           <FieldError id="confirm-password-error" message={confirmError} />
         </div>
-        <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-navy-700">
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-stone-600">
           <input
             type="checkbox"
             checked={signOutOthers}
@@ -481,7 +481,7 @@ export function SessionsPanel({ sessions }: { sessions: DeviceSession[] }) {
           const Icon = session.mobile ? Smartphone : Monitor;
           return (
             <li key={session.token} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <Icon className="h-5 w-5 shrink-0 text-navy-500" aria-hidden />
+              <Icon className="h-5 w-5 shrink-0 text-stone-500" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
                   {session.device}
@@ -489,8 +489,9 @@ export function SessionsPanel({ sessions }: { sessions: DeviceSession[] }) {
                     <span className="badge badge-success">This device</span>
                   ) : null}
                 </p>
-                <p className="text-[13px] font-medium text-navy-600">
-                  {[session.ipAddress, session.lastActive].filter(Boolean).join(" · ")}
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] font-medium text-stone-500">
+                  {session.ipAddress ? <span>{session.ipAddress}</span> : null}
+                  {session.lastActive ? <span>{session.lastActive}</span> : null}
                 </p>
               </div>
               {session.current ? null : (
@@ -564,7 +565,7 @@ export function DeleteAccountPanel({
       description="Permanent. This can't be undone"
     >
       {hasUpcomingTrips ? (
-        <p className="mb-4 rounded-[14px] border border-gold-300 bg-gold-50 px-4 py-3 text-sm font-medium text-navy-700">
+        <p className="mb-4 rounded-[14px] border border-gold-300 bg-gold-50 px-4 py-3 text-sm font-medium text-stone-600">
           You have upcoming trips. Your bookings stay with our team, but you
           won&apos;t be able to see them online. Call us to change or cancel a
           booking.
@@ -589,7 +590,7 @@ export function DeleteAccountPanel({
               />
             </div>
           ) : (
-            <p className="type-small text-navy-700">
+            <p className="type-small text-stone-600">
               Are you sure? Your account and saved details will be removed
               straight away.
             </p>

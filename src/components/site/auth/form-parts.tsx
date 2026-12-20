@@ -78,7 +78,7 @@ export function PasswordStrength({ password, id }: { password: string; id: strin
           />
         ))}
       </div>
-      <p className="mt-1.5 text-[13px] font-medium leading-5 text-navy-600">
+      <p className="mt-1.5 text-[13px] font-medium leading-5 text-stone-500">
         <span className="font-semibold text-ink">{strengthLabels[score]}.</span>{" "}
         {score < 2 ? PASSWORD_HINT : score < 4 ? "Longer, or add a symbol, to make it stronger." : "Nice one."}
       </p>
@@ -137,7 +137,7 @@ export function CheckInbox({
           <MailCheck className="h-5 w-5" aria-hidden />
         </span>
         <h2 className="type-h4 mt-4 text-ink">{title}</h2>
-        <p className="type-small mt-2 text-navy-700">
+        <p className="type-small mt-2 text-stone-600">
           {children ?? (
             <>
               We sent a confirmation link to{" "}
@@ -146,13 +146,13 @@ export function CheckInbox({
             </>
           )}
         </p>
-        <p className="mt-3 text-[13px] font-medium text-navy-600">
+        <p className="mt-3 text-[13px] font-medium text-stone-500">
           Nothing arrived? Check spam, or{" "}
           <button
             type="button"
             onClick={resend}
             disabled={state !== "idle"}
-            className="font-semibold text-blue-700 underline-offset-4 hover:text-blue-800 hover:underline disabled:cursor-default disabled:text-navy-500 disabled:no-underline"
+            className="font-semibold text-blue-700 underline-offset-4 hover:text-blue-800 hover:underline disabled:cursor-default disabled:text-stone-500 disabled:no-underline"
           >
             {state === "sending"
               ? "sending…"

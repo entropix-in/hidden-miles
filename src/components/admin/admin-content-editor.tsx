@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DraggableBlockPlugin_EXPERIMENTAL } from "@lexical/react/LexicalDraggableBlockPlugin";
 import { Bold, GripVertical, Heading, Images, Italic, List, ListChecks, ListOrdered, Pilcrow, Quote, Redo2, Underline, Undo2 } from "lucide-react";
 import {
@@ -25,7 +25,7 @@ import { isContentLink, type ContentBlock } from "@/lib/content-blocks";
 import { AdminEditorLink } from "./admin-editor-link";
 import { $insertGallery, GalleryNode, type SerializedGalleryNode } from "./admin-gallery-node";
 
-function EditorToolbar({ compact, gallery }: { compact: boolean; gallery: boolean }) {
+function EditorToolbar({ compact, gallery, plain }: { compact: boolean; gallery: boolean; plain: boolean }) {
   const [editor] = useLexicalComposerContext();
   const [active, setActive] = useState<string[]>([]);
   useEffect(() => editor.registerUpdateListener(({ editorState }) => {
@@ -45,10 +45,10 @@ function EditorToolbar({ compact, gallery }: { compact: boolean; gallery: boolea
   const blocks = [
     ["Paragraph", Pilcrow, () => editor.update(() => $setBlocksType($getSelection(), $createParagraphNode))],
     ["Heading", Heading, () => editor.update(() => $setBlocksType($getSelection(), () => $createHeadingNode("h3")))],
-    ["Quote", Quote, () => editor.update(() => $setBlocksType($getSelection(), $createQuoteNode))],
+    ...(plain ? [] : [["Quote", Quote, () => editor.update(() => $setBlocksType($getSelection(), $createQuoteNode))]] as const),
     ["Bullets", List, () => editor.dispatchCommand(INSERT_UNORDERED_LIST_COMMAND, undefined)],
     ["Numbered list", ListOrdered, () => editor.dispatchCommand(INSERT_ORDERED_LIST_COMMAND, undefined)],
-    ["Checklist", ListChecks, () => editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined)],
+    ...(plain ? [] : [["Checklist", ListChecks, () => editor.dispatchCommand(INSERT_CHECK_LIST_COMMAND, undefined)]] as const),
   ] as const;
   const history = [
     ["Undo", Undo2, () => editor.dispatchCommand(UNDO_COMMAND, undefined)],
@@ -69,7 +69,7 @@ function EditorToolbar({ compact, gallery }: { compact: boolean; gallery: boolea
           <Icon size={17} aria-hidden />
         </button>
       ))}
-      <AdminEditorLink />
+      {!plain && <AdminEditorLink />}
       {!compact && blocks.map(([label, Icon, action]) => (
         <button key={label} type="button" title={label} aria-label={label}
           onMouseDown={(event) => event.preventDefault()} onClick={() => withSelection(action)}>
@@ -112,13 +112,15 @@ function BlockDragPlugin({ anchor }: { anchor: HTMLElement }) {
   );
 }
 
-export function RichTextBlock({ value, onChange, label, compact = false, gallery = false }: {
+export function RichTextBlock({ value, onChange, label, compact = false, gallery = false, plain = false }: {
   value: SerializedEditorState | null;
   onChange: (value: SerializedEditorState, text: string) => void;
   label: string;
   compact?: boolean;
   /** Allow embedding photo galleries in the document. */
   gallery?: boolean;
+  /** Headings, paragraphs and lists only: no links, quotes or checklists. */
+  plain?: boolean;
 }) {
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   return (
@@ -129,7 +131,7 @@ export function RichTextBlock({ value, onChange, label, compact = false, gallery
       onError: (error) => { throw error; },
       editorState: value ? JSON.stringify(value) : undefined,
     }}>
-      <EditorToolbar compact={compact} gallery={gallery} />
+      <EditorToolbar compact={compact} gallery={gallery} plain={plain} />
       <div className="admin-editor-area" ref={setAnchor} data-draggable={gallery || undefined}>
         <RichTextPlugin contentEditable={<ContentEditable aria-label={label} className="admin-editor-input" />}
           ErrorBoundary={LexicalErrorBoundary} />
@@ -179,7 +181,7 @@ export function stateToBlocks(state: SerializedEditorState): ContentBlock[] {
   return blocks;
 }
 
-export function AdminContentEditor({ initialBlocks = [] }: { initialBlocks?: ContentBlock[] }) {
+export function AdminContentEditor({ initialBlocks = [], children }: { initialBlocks?: ContentBlock[]; children?: ReactNode }) {
   const id = useId();
   const [initialState] = useState(() => blocksToState(initialBlocks));
   const [state, setState] = useState(initialState);
@@ -193,6 +195,7 @@ export function AdminContentEditor({ initialBlocks = [] }: { initialBlocks?: Con
         <RichTextBlock value={state} label="Page content" gallery
           onChange={(next) => { setState(next); setBlocks(stateToBlocks(next)); }} />
       </div>
+      {children ? <div className="mt-5">{children}</div> : null}
     </section>
   );
 }

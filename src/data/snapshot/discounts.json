@@ -1,0 +1,69 @@
+[
+  {
+    "name": "Early bird",
+    "code": "EARLYBIRD",
+    "kind": "percent",
+    "value": 10,
+    "maxAmount": 10000,
+    "scope": "all",
+    "minTravellers": 1,
+    "startsOn": null,
+    "endsOn": null,
+    "usageLimit": null,
+    "active": true,
+    "tourSlugs": [],
+    "departures": []
+  },
+  {
+    "name": "Group of 6 or more",
+    "code": null,
+    "kind": "percent",
+    "value": 5,
+    "maxAmount": null,
+    "scope": "all",
+    "minTravellers": 6,
+    "startsOn": null,
+    "endsOn": null,
+    "usageLimit": null,
+    "active": true,
+    "tourSlugs": [],
+    "departures": []
+  },
+  {
+    "name": "Honeymoon special",
+    "code": "HONEYMOON",
+    "kind": "fixed",
+    "value": 7500,
+    "maxAmount": null,
+    "scope": "selected",
+    "minTravellers": 1,
+    "startsOn": null,
+    "endsOn": null,
+    "usageLimit": null,
+    "active": true,
+    "tourSlugs": [
+      "magical-kashmir",
+      "bali-bliss-honeymoon",
+      "maldives-overwater-escape"
+    ],
+    "departures": []
+  },
+  {
+    "name": "Kerala monsoon offer",
+    "code": "MONSOON",
+    "kind": "percent",
+    "value": 12,
+    "maxAmount": 8000,
+    "scope": "selected",
+    "minTravellers": 1,
+    "startsOn": null,
+    "endsOn": "2027-09-30",
+    "usageLimit": 50,
+    "active": true,
+    "tourSlugs": [
+      "kerala-backwaters-kanyakumari",
+      "keralam-womens-special"
+    ],
+    "departures": []
+  }
+]

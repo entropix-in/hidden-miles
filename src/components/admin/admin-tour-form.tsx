@@ -7,103 +7,117 @@ import { AdminAuthoringForm } from "./admin-authoring-form";
 import { AdminContentEditor } from "./admin-content-editor";
 import { DestinationPicker, type DestinationOption } from "./admin-destination-picker";
 import { AdminPageUrl } from "./admin-page-url";
-import { CoverPhotoField, MobileCoverPhotoField } from "./admin-photo-upload";
-import { useState } from "react";
+import { CoverPhotoField, MobileCoverPhotoField, OptionalPhotoField } from "./admin-photo-upload";
+import { AdminTourTiers } from "./admin-tour-tiers";
+import { DEFAULT_PRIVATE_LEAD_DAYS, type TourType } from "@/lib/tour-tiers";
+import { useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { Plus, Trash2 } from "lucide-react";
+import { GripVertical, Plus, Trash2 } from "lucide-react";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
-import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourAddons } from "./admin-tour-addons";
-import { AdminTourHotels } from "./admin-tour-hotels";
+import { AdminTourPayments } from "./admin-tour-payments";
 import type { LibraryHotel } from "@/lib/tour-hotels";
 import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
 
-function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
-  const [cities, setCities] = useState<TourCity[]>(
-    initial.length ? initial : defaultTourCities,
-  );
+type CityDraft = TourCity & { id: number };
 
-  function update(index: number, value: string) {
-    setCities((current) =>
-      current.map((city, cityIndex) =>
-        cityIndex === index ? { name: value } : city,
-      ),
-    );
-  }
-
-  function addCity() {
-    if (cities.length >= 12) return;
-    setCities((current) => [...current, { name: "" }]);
-  }
-
-  function removeCity(index: number) {
-    if (cities.length <= 1) return;
-    setCities((current) =>
-      current.filter((_, cityIndex) => cityIndex !== index),
-    );
-  }
+function SortableCityRow({ city, index, focusIdRef, onChange, onRemove }: {
+  city: CityDraft;
+  index: number;
+  focusIdRef: RefObject<number | null>;
+  onChange: (name: string) => void;
+  onRemove: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: city.id });
 
   return (
-    <div>
+    <li ref={setNodeRef} className="admin-highlight-row" data-dragging={isDragging || undefined}
+      style={{ transform: CSS.Translate.toString(transform), transition }}>
+      <button type="button" ref={setActivatorNodeRef} className="admin-icon-button admin-drag-handle"
+        {...attributes} {...listeners} title="Drag to reorder"
+        aria-label={`Drag departure city ${index + 1} to reorder`}><GripVertical size={15} aria-hidden /></button>
+      <label className="admin-highlight-input">
+        <span className="sr-only">Departure city {index + 1}</span>
+        <input value={city.name} maxLength={120} className="field"
+          ref={(input) => {
+            if (input && focusIdRef.current === city.id) {
+              focusIdRef.current = null;
+              input.focus();
+            }
+          }}
+          onChange={(event) => onChange(event.target.value)} />
+      </label>
+      <div className="admin-highlight-actions">
+        <button type="button" className="admin-icon-button admin-button-danger" title="Remove city"
+          aria-label={`Remove departure city ${index + 1}`} onClick={onRemove}><Trash2 size={15} aria-hidden /></button>
+      </div>
+    </li>
+  );
+}
+
+function DepartureCitiesEditor({ initial }: { initial: TourCity[] }) {
+  const dndId = useId();
+  const start = initial.length ? initial : defaultTourCities;
+  const [cities, setCities] = useState<CityDraft[]>(() =>
+    start.map((city, id) => ({ id, name: city.name })),
+  );
+  const nextId = useRef(start.length);
+  const focusIdRef = useRef<number | null>(null);
+  const add = useRef<HTMLButtonElement>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  return (
+    <div className="admin-rich-list admin-highlights-field">
       <input
         type="hidden"
         name="departureCities"
-        value={JSON.stringify(cities)}
+        value={JSON.stringify(cities.map(({ name }) => ({ name })))}
       />
-
-      <div className="mt-4 space-y-3">
-        {cities.map((city, index) => (
-          <div
-            key={index}
-            className="rounded-2xl border border-stone-200 bg-sand-50 p-5"
-          >
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-              <div>
-                <label htmlFor={`city-name-${index}`} className="field-label">
-                  City
-                </label>
-                <input
-                  id={`city-name-${index}`}
-                  value={city.name}
-                  onChange={(event) => update(index, event.target.value)}
-                  placeholder="Mumbai"
-                  maxLength={120}
-                  className="field h-10"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => removeCity(index)}
-                disabled={cities.length <= 1}
-                aria-label={`Remove ${city.name || "departure city"}`}
-                className="btn-outline admin-icon-button admin-button-danger"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        ))}
+      <div className="admin-rich-list-heading">
+        <span className="field-label">Departure cities</span>
+        <button ref={add} type="button" className="btn-outline" disabled={cities.length >= 12}
+          onClick={() => {
+            const id = nextId.current++;
+            focusIdRef.current = id;
+            setCities((current) => (current.length >= 12 ? current : [...current, { id, name: "" }]));
+          }}><Plus size={15} aria-hidden /> Add city</button>
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm text-stone-600">
-          Cities travellers can start their tour from. All cities share the
-          same per-person package price.
-        </p>
-        <button
-          type="button"
-          onClick={addCity}
-          disabled={cities.length >= 12}
-          className="btn-outline"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add city
-        </button>
-      </div>
+      {cities.length ? (
+        <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter}
+          onDragEnd={({ active, over }) => {
+            if (!over || active.id === over.id) return;
+            setCities((current) => arrayMove(
+              current,
+              current.findIndex((city) => city.id === active.id),
+              current.findIndex((city) => city.id === over.id),
+            ));
+          }}>
+          <SortableContext items={cities.map((city) => city.id)} strategy={verticalListSortingStrategy}>
+            <ol className="admin-highlight-list">
+              {cities.map((city, index) => (
+                <SortableCityRow key={city.id} city={city} index={index} focusIdRef={focusIdRef}
+                  onChange={(name) => setCities((current) => current.map((entry) =>
+                    entry.id === city.id ? { ...entry, name } : entry))}
+                  onRemove={() => {
+                    setCities((current) => current.filter((entry) => entry.id !== city.id));
+                    add.current?.focus();
+                  }} />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      ) : <p className="admin-editor-help">No departure cities yet.</p>}
     </div>
   );
 }
@@ -120,6 +134,8 @@ export function AdminTourForm({
   destinationOptions: DestinationOption[];
 }) {
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
+  const [tourType, setTourType] = useState<TourType>(tour?.tourType ?? "group");
+  const isPrivate = tourType === "private";
   const status = tour?.status ?? "draft";
   return (
     <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
@@ -155,6 +171,31 @@ export function AdminTourForm({
               />
             </div>
 
+            <fieldset className="sm:col-span-2">
+              <legend className="field-label">Package type</legend>
+              <input type="hidden" name="tourType" value={tourType} />
+              <div className="grid gap-2 sm:grid-cols-2">
+                {([
+                  ["group", "Group tour", "Fixed departure dates with limited seats."],
+                  ["private", "Private tour", "Any day, in Standard, Deluxe and Premium categories."],
+                ] as const).map(([value, label, hint]) => (
+                  <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition ${tourType === value ? "border-(--studio-text) bg-sand-50" : "border-stone-200 hover:border-stone-300"}`}>
+                    <input type="radio" name="tourTypeChoice" value={value} checked={tourType === value}
+                      onChange={() => {
+                        setTourType(value);
+                        const cutoff = document.getElementById("bookingCutoffDays");
+                        if (cutoff instanceof HTMLInputElement && value === "private" && cutoff.value === "0") cutoff.value = String(DEFAULT_PRIVATE_LEAD_DAYS);
+                      }}
+                      className="mt-1 h-4 w-4 accent-(--studio-pine)" />
+                    <span>
+                      <span className="block text-sm font-medium text-(--studio-text)">{label}</span>
+                      <span className="block text-[13px] text-stone-600">{hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             <div className="sm:col-span-2">
               <AdminPageUrl prefix="/tours/" title={pageTitle} savedSlug={tour?.slug} />
             </div>
@@ -186,18 +227,8 @@ export function AdminTourForm({
             <MobileCoverPhotoField initialValue={tour?.mobileImage} />
           </div>
         </div>
-      </section>
 
-      <AdminTourGallery initial={tour?.gallery} />
-
-      <AdminContentEditor initialBlocks={tour?.contentBlocks} />
-
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Trip details & pricing
-        </h2>
-
-        <div className="admin-detail-groups">
+        <div className="admin-detail-groups border-t border-stone-200 pt-4">
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
@@ -211,39 +242,14 @@ export function AdminTourForm({
                   defaultValue={tour?.days ?? 6} className="field" />
               </div>
               <div>
-                <label htmlFor="groupSize" className="field-label">Group size</label>
+                <label htmlFor="groupSize" className="field-label">{isPrivate ? "Ideal for" : "Group size"}</label>
                 <input id="groupSize" name="groupSize" defaultValue={tour?.groupSize ?? ""}
-                  placeholder="16–26 guests" className="field" />
+                  placeholder={isPrivate ? "2–6 guests" : "16–26 guests"} className="field" />
               </div>
               <div>
-                <label htmlFor="bookingCutoffDays" className="field-label">Close bookings (days before)</label>
+                <label htmlFor="bookingCutoffDays" className="field-label">{isPrivate ? "Book at least (days ahead)" : "Close bookings (days before)"}</label>
                 <input id="bookingCutoffDays" name="bookingCutoffDays" type="number" min="0" max="365"
-                  defaultValue={tour?.bookingCutoffDays ?? 0} className="field" aria-describedby="bookingCutoffDays-hint" />
-                <p id="bookingCutoffDays-hint" className="admin-field-hint">0 keeps a date open until the day it departs.</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="admin-detail-group">
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label htmlFor="price" className="field-label">Adult price (INR)</label>
-                <input id="price" name="price" type="number" min="0" required
-                  defaultValue={tour?.price ?? 0} className="field" />
-                <p className="admin-field-hint">10 years and up.</p>
-              </div>
-              <div>
-                <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
-                <input id="childPrice" name="childPrice" type="number" min="0"
-                  defaultValue={tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : "")}
-                  className="field" />
-                <p className="admin-field-hint">Below 10 years. Blank uses 75% of adult.</p>
-              </div>
-              <div>
-                <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>
-                <input id="oldPrice" name="oldPrice" type="number" min="0"
-                  defaultValue={tour?.oldPrice ?? ""} className="field" />
-                <p className="admin-field-hint">Shown struck through. Optional.</p>
+                  defaultValue={tour?.bookingCutoffDays ?? 0} className="field" />
               </div>
             </div>
           </div>
@@ -251,16 +257,14 @@ export function AdminTourForm({
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="rating" className="field-label">Rating</label>
+                <label htmlFor="rating" className="field-label">Rating (out of 5)</label>
                 <input id="rating" name="rating" type="number" min="0" max="5" step="0.1"
                   defaultValue={tour?.rating ?? 4.8} className="field" />
-                <p className="admin-field-hint">Out of 5.</p>
               </div>
               <div>
-                <label htmlFor="reviews" className="field-label">Reviews</label>
+                <label htmlFor="reviews" className="field-label">Number of reviews</label>
                 <input id="reviews" name="reviews" type="number" min="0"
                   defaultValue={tour?.reviews ?? 0} className="field" />
-                <p className="admin-field-hint">Number of reviews.</p>
               </div>
               <div className="sm:pt-7">
                 <AdminCheckbox name="featured" defaultChecked={Boolean(tour?.featured)}
@@ -271,44 +275,53 @@ export function AdminTourForm({
         </div>
       </section>
 
+      <AdminTourGallery initial={tour?.gallery} />
+
+      <AdminContentEditor initialBlocks={tour?.contentBlocks}>
+        <AdminHighlightsField initial={tour?.highlights} />
+      </AdminContentEditor>
+
+      <AdminTourTiers
+        isPrivate={isPrivate}
+        tiers={tour?.tiers}
+        nights={tour?.nights ?? 5}
+        library={hotelLibrary}
+        destinationName={tour?.destinationName ?? ""}
+        standard={{
+          price: tour?.price,
+          childPrice: tour?.childPrice,
+          oldPrice: tour?.oldPrice,
+          inclusions: tour?.inclusions ?? [],
+          exclusions: tour?.exclusions ?? [],
+          itinerary: tour?.itinerary ?? [],
+          hotels: tour?.hotels ?? [],
+        }}
+      />
+
+      <AdminTourAddons initial={tour?.addons} />
+
+      <AdminTourPayments initial={tour?.paymentPlans} />
+
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">
           Where travellers can join
         </h2>
-        <p className="mt-1 text-sm text-stone-600">
-          These cities appear in the departure-city dropdown on the package
-          page and on the booking form for this package.
-        </p>
         <DepartureCitiesEditor
           initial={tour?.departureCities ?? defaultTourCities}
         />
       </section>
 
-      <AdminTourAddons initial={tour?.addons} />
+      <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
 
       <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Highlights & inclusions
-        </h2>
-
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="lg:col-span-2">
-            <AdminHighlightsField initial={tour?.highlights} />
-          </div>
-          <div>
-            <AdminHighlightsField name="inclusions" label="Inclusions" itemLabel="inclusion"
-              initial={tour?.inclusions} />
-          </div>
-          <div>
-            <AdminHighlightsField name="exclusions" label="Exclusions" itemLabel="exclusion"
-              initial={tour?.exclusions} />
-          </div>
+        <h2 className="text-base font-medium text-(--studio-text)">Itinerary PDF</h2>
+        <div className="mt-4 grid gap-5 md:grid-cols-2">
+          <OptionalPhotoField name="pdfCover" label="Cover page" initialValue={tour?.pdfCover}
+            hint="Fills the whole first page (A4 portrait). Use a tall photo or a finished cover design, 1240 × 1754 px or larger." />
+          <OptionalPhotoField name="pdfBackImage" label="Last page photo" initialValue={tour?.pdfBackImage}
+            hint="Shown on the closing page, behind the contact details." />
         </div>
       </section>
-
-      <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
-      <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName} />
-      <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary} />
 
     </AdminAuthoringForm>
   );

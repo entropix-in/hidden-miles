@@ -4,6 +4,8 @@ import { BookingFlow } from "@/components/site/booking-flow";
 import { loadAutomaticDiscounts, loadDepartures, loadTour } from "@/lib/content";
 import { resolveTourCities } from "@/lib/tour-cities";
 import { requireUser } from "@/lib/user-auth";
+import { earliestPrivateDate, isPrivateTour, leadDays, resolveTiers } from "@/lib/tour-tiers";
+import { normalizePaymentPlans } from "@/lib/payment-plans";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +41,9 @@ export default async function BookTourPage({
   const nextPath = `/tours/${slug}/book${nextParams.size ? `?${nextParams}` : ""}`;
   const user = await requireUser(nextPath);
 
+  const isPrivate = isPrivateTour(tour);
   const [{ departures, hasHidden }, automaticDiscounts] = await Promise.all([
-    loadDepartures(tour.slug),
+    isPrivate ? Promise.resolve({ departures: [], hasHidden: false }) : loadDepartures(tour.slug),
     loadAutomaticDiscounts(tour.slug),
   ]);
 
@@ -73,12 +76,17 @@ export default async function BookTourPage({
       departures={departures}
       sampleDates={!hasHidden}
       addons={tour.addons ?? []}
+      paymentPlans={normalizePaymentPlans(tour.paymentPlans)}
       automaticDiscounts={automaticDiscounts}
       cities={resolveTourCities(tour.departureCities)}
       initialDate={readParam("date")}
       initialCity={readParam("city")}
       initialAdults={readNumber("adults")}
       initialChildren={readNumber("children")}
+      tourType={isPrivate ? "private" : "group"}
+      tiers={isPrivate ? resolveTiers(tour).map(({ key, label, price, childPrice }) => ({ key, label, price, childPrice })) : []}
+      initialTier={readParam("tier")}
+      minDate={isPrivate ? earliestPrivateDate(leadDays(tour)) : undefined}
       account={{
         name: user.name,
         email: user.email,

@@ -35,6 +35,8 @@ export function AdminItineraryPdfPreview({ days, destinationName }: { days: Itin
       image: String(data.get("image") ?? ""),
       hotels: parseTourHotels(String(data.get("hotels") ?? "")),
       itinerary: days.filter((day) => day.title.trim()),
+      cover: String(data.get("pdfCover") ?? ""),
+      backImage: String(data.get("pdfBackImage") ?? ""),
     };
     setBusy(true);
     setError("");

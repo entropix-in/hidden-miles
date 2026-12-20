@@ -50,7 +50,7 @@ export default async function AdminDestinationsPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {result.data.map((destination) => {
             const count = tours.data.filter(
-              (tour) => tour.destinationSlug === destination.slug,
+              (tour) => !tour.deletedAt && tour.destinationSlug === destination.slug,
             ).length;
 
             return (
