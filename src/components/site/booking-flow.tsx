@@ -10,7 +10,6 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  Clock,
   Loader2,
   Lock,
   Minus,
@@ -334,7 +333,7 @@ export function BookingFlow({
           email: lead.email,
           contact: lead.phone,
         },
-        notes: { tour: tour.slug, plan },
+        notes: { tour: tour.slug, plan: activePlan },
       });
 
       const response = await fetch("/api/bookings", {
@@ -517,17 +516,6 @@ export function BookingFlow({
                       : "Pay part now or the full amount to confirm your seats. Any balance is due 30 days before departure."}
           </p>
 
-          {step === 3 && !isPrivate ? (
-            <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[14px] border border-sand-300 bg-paper px-5 py-3.5">
-              <Clock className="h-4 w-4 text-gold-600" />
-              <span className="text-sm font-semibold text-ink">
-                We&apos;re holding {travellers} seats for you
-              </span>
-              <span className="ml-auto text-sm font-semibold text-danger">
-                18:42 left
-              </span>
-            </div>
-          ) : null}
 
           <div className="mt-6 space-y-5">
             {step === 0 ? (
@@ -1248,7 +1236,7 @@ export function BookingFlow({
               {[
                 "Free date change up to 30 days before travel",
                 "Full refund if we cancel — no questions",
-                isPrivate ? "Just your group, with your own vehicle" : "Your seats are held for 20 minutes",
+                isPrivate ? "Just your group, with your own vehicle" : "Secure payment · UPI, cards, net banking",
               ].map((point) => (
                 <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-stone-600">
                   <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />

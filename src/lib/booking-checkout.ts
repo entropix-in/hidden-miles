@@ -268,7 +268,7 @@ export async function prepareBooking(
       },
     };
   } catch (error) {
-    console.error("[hidden-miles] failed to prepare booking quote", error instanceof Error ? error.message : error);
+    console.error("[hidden-miles] failed to prepare booking quote", error instanceof Error ? error.stack ?? error.message : error);
     return fail(500, dbErrorMessage(error));
   }
 }
