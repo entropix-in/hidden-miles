@@ -28,16 +28,19 @@ export default async function AdminToursPage({ searchParams }: {
   const query = typeof params.q === "string" ? params.q.trim() : "";
   const region = params.region === "India" || params.region === "International" ? params.region : "";
   const featured = params.featured === "yes" || params.featured === "no" ? params.featured : "";
+  const type = params.type === "group" || params.type === "private" ? params.type : "";
   const status = params.status === "published" || params.status === "draft" || params.status === "archived" ? params.status : "";
   const search = query.toLowerCase();
   const matched = tours.filter((tour) =>
     (status ? tour.status === status : tour.status !== "archived") &&
     (!region || tour.region === region) &&
+    (!type || (tour.tourType === "private" ? "private" : "group") === type) &&
     (!featured || Boolean(tour.featured) === (featured === "yes")) &&
     (!search || `${tour.title} ${tour.destinationName} ${tour.slug}`.toLowerCase().includes(search)));
   const filters = new URLSearchParams();
   if (query) filters.set("q", query);
   if (region) filters.set("region", region);
+  if (type) filters.set("type", type);
   if (featured) filters.set("featured", featured);
   if (status) filters.set("status", status);
   const archivedCount = tours.filter((tour) => tour.status === "archived").length;
@@ -83,8 +86,8 @@ export default async function AdminToursPage({ searchParams }: {
 
       {!!tours.length && (
         <search className="admin-filter-panel mb-4">
-          <form action="/admin/tours" method="get" className="admin-list-filters" key={filters.toString()}>
-            <label><span className="field-label">Search packages</span>
+          <form action="/admin/tours" method="get" className="admin-list-filters admin-tour-filters" key={filters.toString()}>
+            <label className="admin-tour-filters-search"><span className="field-label">Search packages</span>
               <span className="admin-search-field"><Search size={16} aria-hidden />
                 <input className="field" type="search" name="q" defaultValue={query} placeholder="Name or destination" />
               </span>
@@ -92,6 +95,11 @@ export default async function AdminToursPage({ searchParams }: {
             <label><span className="field-label">Region</span>
               <AdminSelect name="region" defaultValue={region}><option value="">All regions</option>
                 <option value="India">India</option><option value="International">International</option>
+              </AdminSelect>
+            </label>
+            <label><span className="field-label">Tour type</span>
+              <AdminSelect name="type" defaultValue={type}><option value="">All types</option>
+                <option value="group">Group tours</option><option value="private">Private tours</option>
               </AdminSelect>
             </label>
             <label><span className="field-label">Status</span>

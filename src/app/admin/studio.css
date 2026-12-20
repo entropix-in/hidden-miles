@@ -1963,3 +1963,8 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 }
 .admin-pdf-dialog iframe { flex: 1; width: 100%; border: 0; }
 .admin-pdf-dialog[open] { margin: auto; inset: 0; }
+
+.admin-tour-filters-search { grid-column: 1 / -1; }
+@media (min-width: 68rem) {
+  .admin-tour-filters { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
+}
