@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourHotels } from "./admin-tour-hotels";
 import { AdminHighlightsField } from "./admin-highlights-field";
+import { AdminCheckbox } from "./admin-checkbox";
 
 type ExtraTier = Exclude<TierKey, "standard">;
 const extraTiers: ExtraTier[] = ["deluxe", "premium"];
@@ -114,6 +115,7 @@ function ExtraTierPanel({ tier, initial, onEnabledChange, nights, library, desti
   const prefix = `tier_${tier}_`;
   const label = tierLabels[tier];
   const [enabled, setEnabled] = useState(initial?.enabled ?? false);
+  const toggle = useRef<HTMLDivElement>(null);
   const [content, setContent] = useState<{ value: Partial<TierContent>; version: number }>({ value: initial ?? {}, version: 0 });
   const isEmpty = !content.value.itinerary?.length && !content.value.hotels?.length
     && !content.value.inclusions?.length && !content.value.exclusions?.length;
@@ -125,18 +127,15 @@ function ExtraTierPanel({ tier, initial, onEnabledChange, nights, library, desti
     <>
       <section className="admin-form-panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2.5 text-base font-medium text-(--studio-text)">
-            <input type="checkbox" name={`${prefix}enabled`} checked={enabled}
-              onChange={(event) => {
-                const next = event.target.checked;
+          <div ref={toggle}>
+            <AdminCheckbox name={`${prefix}enabled`} label={`Enable ${label}`} checked={enabled}
+              onCheckedChange={(next) => {
                 // First switch-on starts from Standard, so only the differences need editing.
-                if (next && isEmpty) copyStandard(event.currentTarget.form);
+                if (next && isEmpty) copyStandard(toggle.current?.closest("form") ?? null);
                 setEnabled(next);
                 onEnabledChange(next);
-              }}
-              className="h-4 w-4 accent-(--studio-pine)" />
-            Offer {label}
-          </label>
+              }} />
+          </div>
           {enabled ? (
             <button type="button" className="btn-outline"
               onClick={(event) => {
@@ -192,16 +191,19 @@ export function AdminTourTiers({ isPrivate, tiers = [], standard, nights, librar
     <div className="space-y-4">
       {isPrivate ? (
         <div ref={bar} role="tablist" aria-label="Category"
-          className="sticky top-0 z-20 flex gap-1 rounded-2xl border border-stone-200 bg-white p-1 shadow-sm">
+          className="sticky top-3 z-20 flex w-fit gap-0.5 rounded-full border border-stone-200 bg-white p-1 shadow-[0_4px_16px_rgb(18_35_27/0.08)]">
           {tierKeys.map((key) => {
             const off = key !== "standard" && !enabled[key];
+            const selected = current === key;
             return (
-              <button key={key} type="button" role="tab" aria-selected={current === key} id={`tier-tab-${key}`}
+              <button key={key} type="button" role="tab" aria-selected={selected} id={`tier-tab-${key}`}
                 aria-controls={`tier-panel-${key}`} onClick={() => select(key)}
-                className={cn("flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition",
-                  current === key ? "bg-(--studio-text) text-white" : "text-stone-600 hover:bg-sand-50 hover:text-(--studio-text)")}>
-                <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full",
-                  off ? "bg-stone-300" : current === key ? "bg-white" : "bg-(--studio-pine)")} />
+                className={cn("inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors",
+                  selected ? "bg-(--studio-pine) text-white"
+                    : off ? "text-stone-400 hover:bg-sand-50 hover:text-stone-600"
+                      : "text-(--studio-text) hover:bg-sand-50")}>
+                <span aria-hidden className={cn("h-2 w-2 rounded-full",
+                  off ? (selected ? "bg-red-300" : "bg-red-500") : (selected ? "bg-emerald-300" : "bg-emerald-500"))} />
                 {tierLabels[key]}
                 {off ? <span className="sr-only">(off)</span> : null}
               </button>
