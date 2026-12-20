@@ -227,7 +227,7 @@ export async function prepareBooking(
       return fail(400, "That departure city is not offered for this tour.");
     }
 
-    const childFare = childFareSetting === null ? Math.round(adultFare * 0.75) : childFareSetting;
+    const childFare = childFareSetting === null ? adultFare : childFareSetting;
     const selectedAddonIds = Array.isArray(payload.addons)
       ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
       : [];

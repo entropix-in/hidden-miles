@@ -51,7 +51,6 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove, prefix }: {
                 const title = event.target.value;
                 onUpdate((current) => ({ ...current, title }));
               }} />
-            <p className="admin-editor-help mt-1">Shown on the website and as the big headline on the PDF page.</p>
           </div>
           <AdminItineraryDayFields value={fieldsOf(day)}
             onChange={(patch) => onUpdate((current) => ({ ...current, ...patch }))} />
@@ -71,7 +70,7 @@ function ItineraryDayCard({ day, open, onToggle, onUpdate, onRemove, prefix }: {
   );
 }
 
-export function AdminItineraryEditor({ initialDays = [], destinationName = "", prefix = "", title = "Itinerary", help = "The same days appear on the website and in the downloadable PDF." }: {
+export function AdminItineraryEditor({ initialDays = [], destinationName = "", prefix = "", title = "Itinerary", help }: {
   initialDays?: ItineraryDay[]; destinationName?: string;
   /** Field-name prefix, for a private tour's Deluxe and Premium itineraries. */
   prefix?: string; title?: string; help?: string;
@@ -97,7 +96,7 @@ export function AdminItineraryEditor({ initialDays = [], destinationName = "", p
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-medium">{title}</h2>
-          <p className="admin-editor-help">{help}</p>
+          {help ? <p className="admin-editor-help">{help}</p> : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <AdminItineraryPdfPreview days={days} destinationName={destinationName} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { DraggableBlockPlugin_EXPERIMENTAL } from "@lexical/react/LexicalDraggableBlockPlugin";
 import { Bold, GripVertical, Heading, Images, Italic, List, ListChecks, ListOrdered, Pilcrow, Quote, Redo2, Underline, Undo2 } from "lucide-react";
 import {
@@ -179,7 +179,7 @@ export function stateToBlocks(state: SerializedEditorState): ContentBlock[] {
   return blocks;
 }
 
-export function AdminContentEditor({ initialBlocks = [] }: { initialBlocks?: ContentBlock[] }) {
+export function AdminContentEditor({ initialBlocks = [], children }: { initialBlocks?: ContentBlock[]; children?: ReactNode }) {
   const id = useId();
   const [initialState] = useState(() => blocksToState(initialBlocks));
   const [state, setState] = useState(initialState);
@@ -193,6 +193,7 @@ export function AdminContentEditor({ initialBlocks = [] }: { initialBlocks?: Con
         <RichTextBlock value={state} label="Page content" gallery
           onChange={(next) => { setState(next); setBlocks(stateToBlocks(next)); }} />
       </div>
+      {children ? <div className="mt-5">{children}</div> : null}
     </section>
   );
 }

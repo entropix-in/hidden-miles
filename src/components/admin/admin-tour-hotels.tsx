@@ -111,9 +111,6 @@ export function AdminTourHotels({ initial = [], initialNights, library: initialL
   return (
     <section className="admin-form-panel" data-field={`${prefix}hotels`}>
       <h2 className="text-base font-medium text-(--studio-text)">{title}</h2>
-      <p className="mt-1 text-sm text-stone-600">
-        Add each hotel, then pick the nights the group sleeps there. Night 1 is the night after day 1.
-      </p>
       <input type="hidden" name={`${prefix}hotels`} value={JSON.stringify(hotels.map((hotel) => ({
         ...hotel, nights: hotel.nights.filter((night) => night <= nightCount),
       })))} />

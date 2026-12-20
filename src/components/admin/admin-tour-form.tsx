@@ -8,8 +8,8 @@ import { AdminContentEditor } from "./admin-content-editor";
 import { DestinationPicker, type DestinationOption } from "./admin-destination-picker";
 import { AdminPageUrl } from "./admin-page-url";
 import { CoverPhotoField, MobileCoverPhotoField, OptionalPhotoField } from "./admin-photo-upload";
-import { AdminTourCategories, AdminTourItinerary } from "./admin-tour-tiers";
-import { DEFAULT_PRIVATE_LEAD_DAYS, type TierKey, type TourType } from "@/lib/tour-tiers";
+import { AdminTourTiers } from "./admin-tour-tiers";
+import { DEFAULT_PRIVATE_LEAD_DAYS, type TourType } from "@/lib/tour-tiers";
 import { useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
@@ -20,9 +20,7 @@ import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
-import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourAddons } from "./admin-tour-addons";
-import { AdminTourHotels } from "./admin-tour-hotels";
 import type { LibraryHotel } from "@/lib/tour-hotels";
 import { AdminTourGallery } from "./admin-tour-gallery";
 import { AdminTourExperiences, type ExperienceOption } from "./admin-tour-experiences";
@@ -137,7 +135,6 @@ export function AdminTourForm({
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
   const [tourType, setTourType] = useState<TourType>(tour?.tourType ?? "group");
   const isPrivate = tourType === "private";
-  const [activeTier, setActiveTier] = useState<TierKey>("standard");
   const status = tour?.status ?? "draft";
   return (
     <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
@@ -229,68 +226,8 @@ export function AdminTourForm({
             <MobileCoverPhotoField initialValue={tour?.mobileImage} />
           </div>
         </div>
-      </section>
 
-      <AdminTourGallery initial={tour?.gallery} />
-
-      <AdminContentEditor initialBlocks={tour?.contentBlocks} />
-
-      {isPrivate ? (
-        <AdminTourCategories
-          active={activeTier}
-          onActiveChange={setActiveTier}
-          tiers={tour?.tiers}
-          standardPrice={{
-            price: tour?.price ?? 0,
-            childPrice: tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : undefined),
-            oldPrice: tour?.oldPrice,
-          }}
-        />
-      ) : null}
-
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Highlights & inclusions
-        </h2>
-
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="lg:col-span-2">
-            <AdminHighlightsField initial={tour?.highlights} />
-          </div>
-          <div>
-            <AdminHighlightsField name="inclusions" label="Inclusions" itemLabel="inclusion"
-              initial={tour?.inclusions} />
-          </div>
-          <div>
-            <AdminHighlightsField name="exclusions" label="Exclusions" itemLabel="exclusion"
-              initial={tour?.exclusions} />
-          </div>
-        </div>
-      </section>
-
-      <AdminTourItinerary
-        isPrivate={isPrivate}
-        active={activeTier}
-        tiers={tour?.tiers}
-        nights={tour?.nights ?? 5}
-        library={hotelLibrary}
-        destinationName={tour?.destinationName ?? ""}
-        standard={<>
-          <AdminItineraryEditor initialDays={tour?.itinerary} destinationName={tour?.destinationName}
-            title={isPrivate ? "Standard itinerary" : "Itinerary"} />
-          <AdminTourHotels initial={tour?.hotels} initialNights={tour?.nights ?? 5} library={hotelLibrary}
-            title={isPrivate ? "Standard hotels & stays" : "Hotels & stays"} />
-        </>}
-      />
-
-      <AdminTourAddons initial={tour?.addons} />
-
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Trip details & pricing
-        </h2>
-
-        <div className="admin-detail-groups">
+        <div className="admin-detail-groups border-t border-stone-200 pt-4">
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
@@ -311,51 +248,22 @@ export function AdminTourForm({
               <div>
                 <label htmlFor="bookingCutoffDays" className="field-label">{isPrivate ? "Book at least (days ahead)" : "Close bookings (days before)"}</label>
                 <input id="bookingCutoffDays" name="bookingCutoffDays" type="number" min="0" max="365"
-                  defaultValue={tour?.bookingCutoffDays ?? 0} className="field" aria-describedby="bookingCutoffDays-hint" />
-                <p id="bookingCutoffDays-hint" className="admin-field-hint">{isPrivate ? "Earliest travel date is this many days from today." : "0 keeps a date open until the day it departs."}</p>
+                  defaultValue={tour?.bookingCutoffDays ?? 0} className="field" />
               </div>
             </div>
           </div>
 
-          {!isPrivate ? (
-            <div className="admin-detail-group">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label htmlFor="price" className="field-label">Adult price (INR)</label>
-                  <input id="price" name="price" type="number" min="0" required
-                    defaultValue={tour?.price ?? 0} className="field" />
-                  <p className="admin-field-hint">10 years and up.</p>
-                </div>
-                <div>
-                  <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
-                  <input id="childPrice" name="childPrice" type="number" min="0"
-                    defaultValue={tour?.childPrice ?? (tour ? Math.round(tour.price * 0.75) : "")}
-                    className="field" />
-                  <p className="admin-field-hint">Below 10 years. Blank uses 75% of adult.</p>
-                </div>
-                <div>
-                  <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>
-                  <input id="oldPrice" name="oldPrice" type="number" min="0"
-                    defaultValue={tour?.oldPrice ?? ""} className="field" />
-                  <p className="admin-field-hint">Shown struck through. Optional.</p>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="rating" className="field-label">Rating</label>
+                <label htmlFor="rating" className="field-label">Rating (out of 5)</label>
                 <input id="rating" name="rating" type="number" min="0" max="5" step="0.1"
                   defaultValue={tour?.rating ?? 4.8} className="field" />
-                <p className="admin-field-hint">Out of 5.</p>
               </div>
               <div>
-                <label htmlFor="reviews" className="field-label">Reviews</label>
+                <label htmlFor="reviews" className="field-label">Number of reviews</label>
                 <input id="reviews" name="reviews" type="number" min="0"
                   defaultValue={tour?.reviews ?? 0} className="field" />
-                <p className="admin-field-hint">Number of reviews.</p>
               </div>
               <div className="sm:pt-7">
                 <AdminCheckbox name="featured" defaultChecked={Boolean(tour?.featured)}
@@ -366,14 +274,35 @@ export function AdminTourForm({
         </div>
       </section>
 
+      <AdminTourGallery initial={tour?.gallery} />
+
+      <AdminContentEditor initialBlocks={tour?.contentBlocks}>
+        <AdminHighlightsField initial={tour?.highlights} />
+      </AdminContentEditor>
+
+      <AdminTourTiers
+        isPrivate={isPrivate}
+        tiers={tour?.tiers}
+        nights={tour?.nights ?? 5}
+        library={hotelLibrary}
+        destinationName={tour?.destinationName ?? ""}
+        standard={{
+          price: tour?.price,
+          childPrice: tour?.childPrice,
+          oldPrice: tour?.oldPrice,
+          inclusions: tour?.inclusions ?? [],
+          exclusions: tour?.exclusions ?? [],
+          itinerary: tour?.itinerary ?? [],
+          hotels: tour?.hotels ?? [],
+        }}
+      />
+
+      <AdminTourAddons initial={tour?.addons} />
+
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">
           Where travellers can join
         </h2>
-        <p className="mt-1 text-sm text-stone-600">
-          These cities appear in the departure-city dropdown on the package
-          page and on the booking form for this package.
-        </p>
         <DepartureCitiesEditor
           initial={tour?.departureCities ?? defaultTourCities}
         />
@@ -383,9 +312,6 @@ export function AdminTourForm({
 
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">Itinerary PDF</h2>
-        <p className="mt-1 text-sm text-stone-600">
-          Optional photos for the downloadable itinerary. Without them the PDF uses the standard Hidden Miles artwork.
-        </p>
         <div className="mt-4 grid gap-5 md:grid-cols-2">
           <OptionalPhotoField name="pdfCover" label="Cover page" initialValue={tour?.pdfCover}
             hint="Fills the whole first page (A4 portrait). Use a tall photo or a finished cover design, 1240 × 1754 px or larger." />

@@ -93,9 +93,6 @@ export function AdminTourAddons({ initial = [] }: { initial?: TourAddon[] }) {
   return (
     <section className="admin-form-panel" data-field="addons">
       <h2 className="text-base font-medium text-(--studio-text)">Add-ons</h2>
-      <p className="mt-1 text-sm text-stone-600">
-        Optional extras travellers can switch on at checkout for this package. Leave empty to skip the step&apos;s extras.
-      </p>
       <input type="hidden" name="addons" value={JSON.stringify(addons)} />
 
       {addons.length ? (

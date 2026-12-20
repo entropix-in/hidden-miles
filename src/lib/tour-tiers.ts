@@ -20,9 +20,18 @@ export type TourTier = {
   oldPrice?: number;
   itinerary: ItineraryDay[];
   hotels: TourHotel[];
+  inclusions?: string[];
+  exclusions?: string[];
 };
 
-export type ResolvedTier = Omit<TourTier, "enabled"> & { label: string };
+export type ResolvedTier = Omit<TourTier, "enabled" | "inclusions" | "exclusions"> & {
+  label: string;
+  highlights: string[];
+  inclusions: string[];
+  exclusions: string[];
+  /** Rich text of the lists; only when they are the package's own (Standard) lists. */
+  richFields?: Tour["richFields"];
+};
 
 /** Private tours: days ahead a travel date must be (used when the package has no value). */
 export const DEFAULT_PRIVATE_LEAD_DAYS = 7;
@@ -37,7 +46,8 @@ export function isTierKey(value: unknown): value is TierKey {
 
 /** Every bookable tier of a private tour, Standard first. Group tours return Standard only. */
 export function resolveTiers(
-  tour: Pick<Tour, "tourType" | "tiers" | "price" | "childPrice" | "oldPrice" | "itinerary" | "hotels">,
+  tour: Pick<Tour, "tourType" | "tiers" | "price" | "childPrice" | "oldPrice" | "itinerary" | "hotels">
+    & Partial<Pick<Tour, "highlights" | "inclusions" | "exclusions" | "richFields">>,
 ): ResolvedTier[] {
   const standard: ResolvedTier = {
     key: "standard",
@@ -47,6 +57,10 @@ export function resolveTiers(
     oldPrice: tour.oldPrice,
     itinerary: tour.itinerary,
     hotels: tour.hotels ?? [],
+    highlights: tour.highlights ?? [],
+    inclusions: tour.inclusions ?? [],
+    exclusions: tour.exclusions ?? [],
+    richFields: tour.richFields,
   };
   if (!isPrivateTour(tour)) return [standard];
   const extra = tierKeys.slice(1).flatMap((key) => {
@@ -61,6 +75,18 @@ export function resolveTiers(
       // An empty tier itinerary or hotel list falls back to Standard's.
       itinerary: tier.itinerary?.length ? tier.itinerary : tour.itinerary,
       hotels: tier.hotels?.length ? tier.hotels : tour.hotels ?? [],
+      highlights: standard.highlights,
+      ...(["inclusions", "exclusions"] as const).reduce((lists, name) => {
+        const own = tier[name] ?? [];
+        lists[name] = own.length ? own : standard[name];
+        return lists;
+      }, {} as Record<"inclusions" | "exclusions", string[]>),
+      // Rich text only matches Standard's lists; a tier's own inclusions/exclusions use plain text.
+      richFields: {
+        ...tour.richFields,
+        inclusions: tier.inclusions?.length ? undefined : tour.richFields?.inclusions,
+        exclusions: tier.exclusions?.length ? undefined : tour.richFields?.exclusions,
+      },
     }];
   });
   return [standard, ...extra];
@@ -100,6 +126,12 @@ export function parseTourTiers(raw: unknown): TourTier[] {
       oldPrice: Number.isFinite(Number(tier.oldPrice)) && tier.oldPrice !== undefined && tier.oldPrice !== null ? Math.max(0, Math.round(Number(tier.oldPrice))) : undefined,
       itinerary: Array.isArray(tier.itinerary) ? tier.itinerary : [],
       hotels: Array.isArray(tier.hotels) ? tier.hotels : [],
+      inclusions: stringList(tier.inclusions),
+      exclusions: stringList(tier.exclusions),
     }];
   });
+}
+
+function stringList(raw: unknown) {
+  return Array.isArray(raw) ? raw.map(String).filter(Boolean) : [];
 }

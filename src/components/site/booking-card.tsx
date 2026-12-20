@@ -99,7 +99,7 @@ export function BookingCard({
   const selected = allDates.find((date) => date._id === selectedId) ?? allDates[0];
   const cityOption = cities.find((item) => item.name === city) ?? cities[0];
   const adultPrice = isPrivate ? tier?.price ?? basePrice : selected?.price ?? basePrice;
-  const childPrice = (isPrivate ? tier?.childPrice : childPriceSetting) ?? Math.round(adultPrice * 0.75);
+  const childPrice = (isPrivate ? tier?.childPrice : childPriceSetting) ?? adultPrice;
   const shownOldPrice = isPrivate ? tier?.oldPrice : oldPrice;
   const travellers = adults + children;
   const total = adultPrice * adults + childPrice * children;

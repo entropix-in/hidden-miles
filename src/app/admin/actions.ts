@@ -332,6 +332,8 @@ async function readTiers(db: AppDb, formData: FormData, strict: boolean): Promis
       oldPrice: optional("oldPrice"),
       itinerary: readItinerary(formData, prefix, strict && enabled),
       hotels: await withCurrentLibraryHotels(db, parseTourHotels(getString(formData, `${prefix}hotels`))),
+      inclusions: getList(formData, `${prefix}inclusions`),
+      exclusions: getList(formData, `${prefix}exclusions`),
     });
   }
   return tiers;

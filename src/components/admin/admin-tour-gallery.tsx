@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { AdminPhotoUpload } from "./admin-photo-upload";
 
 const MAX_PHOTOS = 24;
@@ -52,11 +52,7 @@ export function AdminTourGallery({ initial = [] }: { initial?: string[] }) {
             </li>
           ))}
         </ol>
-      ) : (
-        <p className="admin-editor-help mt-3 flex items-center gap-2">
-          <Images size={16} aria-hidden /> No banner photos yet. The banner shows the cover and photos from the destination.
-        </p>
-      )}
+      ) : null}
     </section>
   );
 }

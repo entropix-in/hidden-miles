@@ -1,21 +1,34 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { Copy } from "lucide-react";
 import type { ItineraryDay } from "@/data/tours";
 import type { LibraryHotel, TourHotel } from "@/lib/tour-hotels";
-import { tierLabels, type TierKey, type TourTier } from "@/lib/tour-tiers";
+import { tierKeys, tierLabels, type TierKey, type TourTier } from "@/lib/tour-tiers";
 import { parseItineraryDayFields } from "@/lib/itinerary-day";
 import { cn } from "@/lib/utils";
 import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourHotels } from "./admin-tour-hotels";
+import { AdminHighlightsField } from "./admin-highlights-field";
 
-const extraTiers = ["deluxe", "premium"] as const;
+type ExtraTier = Exclude<TierKey, "standard">;
+const extraTiers: ExtraTier[] = ["deluxe", "premium"];
 
-/** Reads the Standard itinerary and hotels currently in the form, so a tier can start from them. */
-function readStandard(form: HTMLFormElement | null): { itinerary: ItineraryDay[]; hotels: TourHotel[] } {
-  if (!form) return { itinerary: [], hotels: [] };
+type TierContent = {
+  inclusions: string[];
+  exclusions: string[];
+  itinerary: ItineraryDay[];
+  hotels: TourHotel[];
+};
+
+type Prices = { price?: number; childPrice?: number; oldPrice?: number };
+
+/** Reads the Standard content currently in the form, so a tier can start from it. */
+function readStandard(form: HTMLFormElement | null): TierContent {
+  const empty = { inclusions: [], exclusions: [], itinerary: [], hotels: [] };
+  if (!form) return empty;
   const data = new FormData(form);
+  const list = (name: string) => data.getAll(name).map(String).map((item) => item.trim()).filter(Boolean);
   const titles = data.getAll("itineraryTitle").map(String);
   const fields = data.getAll("itineraryFields").map(String);
   const badges = data.getAll("itineraryBadges").map(String);
@@ -30,162 +43,191 @@ function readStandard(form: HTMLFormElement | null): { itinerary: ItineraryDay[]
   let hotels: TourHotel[] = [];
   try { hotels = JSON.parse(String(data.get("hotels") ?? "[]")); } catch { hotels = []; }
   return {
+    inclusions: list("inclusions"),
+    exclusions: list("exclusions"),
     itinerary,
     hotels: hotels.map((hotel) => ({ ...hotel, id: `h${Math.random().toString(36).slice(2, 10)}` })),
   };
 }
 
-function TierPriceFields({ tier, initial }: { tier: (typeof extraTiers)[number]; initial?: TourTier }) {
-  const prefix = `tier_${tier}_`;
-  const [enabled, setEnabled] = useState(initial?.enabled ?? false);
-  const label = tierLabels[tier];
-
+function PriceFields({ prefix, initial }: { prefix: string; initial?: Prices }) {
   return (
-    <div className="space-y-4">
-      <label className="inline-flex items-center gap-2 text-sm font-medium text-(--studio-text)">
-        <input type="checkbox" name={`${prefix}enabled`} checked={enabled} onChange={(event) => setEnabled(event.target.checked)}
-          className="h-4 w-4 accent-(--studio-pine)" />
-        Offer {label}
-      </label>
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor={`${prefix}price`} className="field-label">Adult price (INR)</label>
-          <input id={`${prefix}price`} name={`${prefix}price`} type="number" min="0"
-            defaultValue={initial?.price || ""} className="field" />
-        </div>
-        <div>
-          <label htmlFor={`${prefix}childPrice`} className="field-label">Child price (INR)</label>
-          <input id={`${prefix}childPrice`} name={`${prefix}childPrice`} type="number" min="0"
-            defaultValue={initial?.childPrice ?? ""} className="field" />
-          <p className="admin-field-hint">Blank uses 75% of adult.</p>
-        </div>
-        <div>
-          <label htmlFor={`${prefix}oldPrice`} className="field-label">Old price (INR)</label>
-          <input id={`${prefix}oldPrice`} name={`${prefix}oldPrice`} type="number" min="0"
-            defaultValue={initial?.oldPrice ?? ""} className="field" />
-        </div>
+    <div className="mt-4 grid gap-4 sm:grid-cols-3">
+      <div>
+        <label htmlFor={`${prefix}price`} className="field-label">Adult price (INR)</label>
+        <input id={`${prefix}price`} name={`${prefix}price`} type="number" min="0"
+          defaultValue={initial?.price || ""} className="field" />
+      </div>
+      <div>
+        <label htmlFor={`${prefix}childPrice`} className="field-label">Child price (INR)</label>
+        <input id={`${prefix}childPrice`} name={`${prefix}childPrice`} type="number" min="0"
+          defaultValue={initial?.childPrice ?? ""} className="field" />
+      </div>
+      <div>
+        <label htmlFor={`${prefix}oldPrice`} className="field-label">Previous price (INR)</label>
+        <input id={`${prefix}oldPrice`} name={`${prefix}oldPrice`} type="number" min="0"
+          defaultValue={initial?.oldPrice ?? ""} className="field" />
       </div>
     </div>
   );
 }
 
-/**
- * Private tours pick Standard / Deluxe / Premium here. Group tours stay on
- * Standard and do not show this section at all.
- */
-export function AdminTourCategories({ active, onActiveChange, tiers = [], standardPrice }: {
-  active: TierKey;
-  onActiveChange: (key: TierKey) => void;
-  tiers?: TourTier[];
-  standardPrice?: { price?: number; childPrice?: number; oldPrice?: number };
+function TierSections({ prefix, content, version, label, nights, library, destinationName }: {
+  prefix: string;
+  content: Partial<TierContent>;
+  version: number;
+  label?: string;
+  nights: number;
+  library: LibraryHotel[];
+  destinationName: string;
 }) {
+  const named = (name: string) => `${prefix}${name}`;
+  const empty = prefix ? "Uses Standard's." : undefined;
+  const titled = (title: string) => (label ? `${label} ${title.toLowerCase()}` : title);
   return (
-    <section className="admin-form-panel">
-      <h2 className="text-base font-medium text-(--studio-text)">Tour categories</h2>
-      <p className="mt-1 text-sm text-stone-600">
-        Travellers choose a category on the package page. Each category can have its own price, itinerary and hotels.
-      </p>
-      <div role="tablist" aria-label="Tour category" className="mt-4 inline-flex rounded-full border border-stone-200 bg-sand-50 p-1">
-        {(["standard", ...extraTiers] as TierKey[]).map((key) => (
-          <button key={key} type="button" role="tab" aria-selected={active === key} id={`tier-tab-${key}`}
-            aria-controls={`tier-panel-${key}`} onClick={() => onActiveChange(key)}
-            className={cn("rounded-full px-4 py-1.5 text-sm font-medium transition",
-              active === key ? "bg-(--studio-text) text-white" : "text-stone-600 hover:text-(--studio-text)")}>
-            {tierLabels[key]}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4" hidden={active !== "standard"}>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <label htmlFor="price" className="field-label">Standard adult price (INR)</label>
-            <input id="price" name="price" type="number" min="0"
-              defaultValue={standardPrice?.price ?? 0} className="field" />
-            <p className="admin-field-hint">10 years and up.</p>
-          </div>
-          <div>
-            <label htmlFor="childPrice" className="field-label">Child price (INR)</label>
-            <input id="childPrice" name="childPrice" type="number" min="0"
-              defaultValue={standardPrice?.childPrice ?? ""} className="field" />
-            <p className="admin-field-hint">Below 10 years. Blank uses 75% of adult.</p>
-          </div>
-          <div>
-            <label htmlFor="oldPrice" className="field-label">Old price (INR)</label>
-            <input id="oldPrice" name="oldPrice" type="number" min="0"
-              defaultValue={standardPrice?.oldPrice ?? ""} className="field" />
-            <p className="admin-field-hint">Shown struck through. Optional.</p>
-          </div>
+    <>
+      <section className="admin-form-panel">
+        <h2 className="text-base font-medium text-(--studio-text)">{titled("Inclusions & exclusions")}</h2>
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+          <AdminHighlightsField key={`in-${version}`} name={named("inclusions")} label="Inclusions" itemLabel="inclusion"
+            initial={content.inclusions} emptyText={empty} />
+          <AdminHighlightsField key={`ex-${version}`} name={named("exclusions")} label="Exclusions" itemLabel="exclusion"
+            initial={content.exclusions} emptyText={empty} />
         </div>
-      </div>
-
-      {extraTiers.map((key) => (
-        <div key={key} className="mt-4" hidden={active !== key}>
-          <TierPriceFields tier={key} initial={tiers.find((tier) => tier.key === key)} />
-        </div>
-      ))}
-    </section>
+      </section>
+      <AdminItineraryEditor key={`it-${version}`} prefix={prefix} initialDays={content.itinerary}
+        destinationName={destinationName} title={titled("Itinerary")} />
+      <AdminTourHotels key={`ht-${version}`} prefix={prefix} initial={content.hotels} initialNights={nights}
+        library={library} title={titled("Hotels & stays")} />
+    </>
   );
 }
 
-function TierItinerary({ tier, initial, nights, library, destinationName }: {
-  tier: (typeof extraTiers)[number];
+function ExtraTierPanel({ tier, initial, onEnabledChange, nights, library, destinationName }: {
+  tier: ExtraTier;
   initial?: TourTier;
+  onEnabledChange: (enabled: boolean) => void;
   nights: number;
   library: LibraryHotel[];
   destinationName: string;
 }) {
   const prefix = `tier_${tier}_`;
-  const [content, setContent] = useState({ itinerary: initial?.itinerary ?? [], hotels: initial?.hotels ?? [], version: 0 });
   const label = tierLabels[tier];
+  const [enabled, setEnabled] = useState(initial?.enabled ?? false);
+  const [content, setContent] = useState<{ value: Partial<TierContent>; version: number }>({ value: initial ?? {}, version: 0 });
+  const isEmpty = !content.value.itinerary?.length && !content.value.hotels?.length
+    && !content.value.inclusions?.length && !content.value.exclusions?.length;
+
+  const copyStandard = (form: HTMLFormElement | null) =>
+    setContent((current) => ({ value: { ...current.value, ...readStandard(form) }, version: current.version + 1 }));
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 bg-sand-50 p-4">
-        <button type="button" className="btn-outline"
-          onClick={(event) => {
-            const standard = readStandard(event.currentTarget.closest("form"));
-            setContent((current) => ({ ...standard, version: current.version + 1 }));
-          }}>
-          <Copy className="h-3.5 w-3.5" aria-hidden /> Copy Standard itinerary & hotels
-        </button>
-        <p className="text-[13px] text-stone-600">Replaces this category&apos;s days and hotels with a copy you can edit.</p>
+    <>
+      <section className="admin-form-panel">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 text-base font-medium text-(--studio-text)">
+            <input type="checkbox" name={`${prefix}enabled`} checked={enabled}
+              onChange={(event) => {
+                const next = event.target.checked;
+                // First switch-on starts from Standard, so only the differences need editing.
+                if (next && isEmpty) copyStandard(event.currentTarget.form);
+                setEnabled(next);
+                onEnabledChange(next);
+              }}
+              className="h-4 w-4 accent-(--studio-pine)" />
+            Offer {label}
+          </label>
+          {enabled ? (
+            <button type="button" className="btn-outline"
+              onClick={(event) => {
+                if (isEmpty || window.confirm(`Replace ${label} inclusions, exclusions, itinerary and hotels with Standard's?`)) {
+                  copyStandard(event.currentTarget.form);
+                }
+              }}>
+              <Copy className="h-3.5 w-3.5" aria-hidden /> Copy from Standard
+            </button>
+          ) : null}
+        </div>
+        <div hidden={!enabled}>
+          <PriceFields prefix={prefix} initial={initial} />
+        </div>
+      </section>
+      {/* Kept mounted while off so the tier's content is still saved. */}
+      <div hidden={!enabled} className="space-y-4">
+        <TierSections prefix={prefix} content={content.value} version={content.version} label={label}
+          nights={nights} library={library} destinationName={destinationName} />
       </div>
-      <AdminItineraryEditor key={`it-${content.version}`} prefix={prefix} initialDays={content.itinerary}
-        destinationName={destinationName} title={`${label} itinerary`}
-        help={`Days shown when a traveller picks ${label}. Usually the same number of days as Standard.`} />
-      <AdminTourHotels key={`ht-${content.version}`} prefix={prefix} initial={content.hotels} initialNights={nights}
-        library={library} title={`${label} hotels & stays`} />
-    </div>
+    </>
   );
 }
 
 /**
- * Itineraries and hotels for the active category. All panels stay mounted
- * (only hidden) so every category is posted with the form.
+ * Price, inclusions, exclusions, itinerary and hotels.
+ * Group tours: one set. Private tours: one set per category, behind tabs.
+ * Every panel stays mounted (only hidden) so all categories post with the form.
  */
-export function AdminTourItinerary({ isPrivate, active, standard, tiers = [], nights, library, destinationName }: {
+export function AdminTourTiers({ isPrivate, tiers = [], standard, nights, library, destinationName }: {
   isPrivate: boolean;
-  active: TierKey;
-  standard: ReactNode;
   tiers?: TourTier[];
+  standard: TierContent & Prices;
   nights: number;
   library: LibraryHotel[];
   destinationName: string;
 }) {
+  const [active, setActive] = useState<TierKey>("standard");
+  const [enabled, setEnabled] = useState<Record<ExtraTier, boolean>>(() => ({
+    deluxe: Boolean(tiers.find((tier) => tier.key === "deluxe")?.enabled),
+    premium: Boolean(tiers.find((tier) => tier.key === "premium")?.enabled),
+  }));
+  const current = isPrivate ? active : "standard";
+  const bar = useRef<HTMLDivElement>(null);
+  const select = (key: TierKey) => {
+    setActive(key);
+    // Start the chosen category from its top, not mid-way through another's itinerary.
+    const top = bar.current?.parentElement?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollBy({ top: top - 8 });
+  };
+
   return (
     <div className="space-y-4">
+      {isPrivate ? (
+        <div ref={bar} role="tablist" aria-label="Category"
+          className="sticky top-0 z-20 flex gap-1 rounded-2xl border border-stone-200 bg-white p-1 shadow-sm">
+          {tierKeys.map((key) => {
+            const off = key !== "standard" && !enabled[key];
+            return (
+              <button key={key} type="button" role="tab" aria-selected={current === key} id={`tier-tab-${key}`}
+                aria-controls={`tier-panel-${key}`} onClick={() => select(key)}
+                className={cn("flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition",
+                  current === key ? "bg-(--studio-text) text-white" : "text-stone-600 hover:bg-sand-50 hover:text-(--studio-text)")}>
+                <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full",
+                  off ? "bg-stone-300" : current === key ? "bg-white" : "bg-(--studio-pine)")} />
+                {tierLabels[key]}
+                {off ? <span className="sr-only">(off)</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
       <div role={isPrivate ? "tabpanel" : undefined} id="tier-panel-standard"
         aria-labelledby={isPrivate ? "tier-tab-standard" : undefined}
-        hidden={isPrivate && active !== "standard"} className="space-y-4">
-        {standard}
+        hidden={current !== "standard"} className="space-y-4">
+        <section className="admin-form-panel">
+          <h2 className="text-base font-medium text-(--studio-text)">{isPrivate ? "Standard price" : "Price"}</h2>
+          <PriceFields prefix="" initial={standard} />
+        </section>
+        <TierSections prefix="" content={standard} version={0} label={isPrivate ? "Standard" : undefined}
+          nights={nights} library={library} destinationName={destinationName} />
       </div>
+
       {extraTiers.map((key) => (
         <div key={key} role={isPrivate ? "tabpanel" : undefined} id={`tier-panel-${key}`}
           aria-labelledby={isPrivate ? `tier-tab-${key}` : undefined}
-          hidden={!isPrivate || active !== key}>
-          <TierItinerary tier={key} initial={tiers.find((tier) => tier.key === key)} nights={nights}
-            library={library} destinationName={destinationName} />
+          hidden={current !== key} className="space-y-4">
+          <ExtraTierPanel tier={key} initial={tiers.find((tier) => tier.key === key)}
+            onEnabledChange={(on) => setEnabled((state) => ({ ...state, [key]: on }))}
+            nights={nights} library={library} destinationName={destinationName} />
         </div>
       ))}
     </div>

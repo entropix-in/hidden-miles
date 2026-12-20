@@ -1968,3 +1968,39 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 @media (min-width: 68rem) {
   .admin-tour-filters { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; }
 }
+
+/* Radios: ring that fills with pine, matching the studio palette. */
+.admin-studio input[type="radio"]:not(.sr-only) {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-inline: 0;
+  border: 1.5px solid var(--color-stone-300, #d6d3d1);
+  border-radius: 999px;
+  background: #fff;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-studio input[type="radio"]:not(.sr-only)::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--studio-pine);
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+.admin-studio input[type="radio"]:not(.sr-only):hover { border-color: var(--studio-pine); }
+.admin-studio input[type="radio"]:not(.sr-only):checked { border-color: var(--studio-pine); }
+.admin-studio input[type="radio"]:not(.sr-only):checked::before { transform: scale(1); }
+.admin-studio input[type="radio"]:not(.sr-only):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--studio-pine-wash);
+}
+
+/* Fieldsets default to min-content width, which pushed the icon grid past the popover. */
+.admin-editor-popover fieldset { min-inline-size: 0; }
+.admin-editor-popover { overflow-x: hidden; }

@@ -176,7 +176,7 @@ export function BookingFlow({
   const selectedDate = dates.find((date) => date._id === dateId) ?? dates[0];
   const travellers = adults + children;
   const adultPrice = isPrivate ? tier?.price ?? tour.price : selectedDate?.price ?? tour.price;
-  const childPrice = (isPrivate ? tier?.childPrice : tour.childPrice) ?? Math.round(adultPrice * 0.75);
+  const childPrice = (isPrivate ? tier?.childPrice : tour.childPrice) ?? adultPrice;
   const startDate = isPrivate ? travelDate : selectedDate?.startDate;
   const quote = quoteBooking({
     adultFare: adultPrice,

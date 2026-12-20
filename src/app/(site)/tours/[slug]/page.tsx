@@ -182,12 +182,12 @@ export default async function TourDetailPage({
             <DownloadItineraryButton tour={{
               slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
               nights: tour.nights, image: tour.image, itinerary, hotels,
-              summary: tour.summary, contentBlocks: tour.contentBlocks, highlights: tour.highlights, inclusions: tour.inclusions, exclusions: tour.exclusions,
+              summary: tour.summary, contentBlocks: tour.contentBlocks, highlights: tier.highlights, inclusions: tier.inclusions, exclusions: tier.exclusions,
               region: tour.region, groupSize: tour.groupSize, tourType: tour.tourType ?? "group",
               tierLabel: isPrivate ? tier.label : undefined,
               pricing: isPrivate
-                ? tiers.map((item) => ({ label: item.label, price: item.price, childPrice: item.childPrice ?? Math.round(item.price * 0.75), selected: item.key === tier.key }))
-                : [{ label: "Group tour", price: tour.price, childPrice: tour.childPrice ?? Math.round(tour.price * 0.75), selected: true,
+                ? tiers.map((item) => ({ label: item.label, price: item.price, childPrice: item.childPrice ?? item.price, selected: item.key === tier.key }))
+                : [{ label: "Group tour", price: tour.price, childPrice: tour.childPrice ?? tour.price, selected: true,
                     dates: departures.filter((date) => date.bookable).slice(0, 6).map((date) => ({ date: date.startDate, price: date.price })) }],
               cover: tour.pdfCover, backImage: tour.pdfBackImage, terms: options.itineraryTerms,
               contact: { phone: options.expertPhone, whatsapp: options.whatsappNumber },
@@ -263,13 +263,13 @@ export default async function TourDetailPage({
               <PageContentBlocks blocks={tour.contentBlocks} />
 
               <div className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                {tour.highlights.map((highlight, index) => (
+                {tier.highlights.map((highlight, index) => (
                   <div key={index} className="flex items-center gap-3.5">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-600">
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                     </span>
                     <span className="text-sm font-semibold text-ink">
-                      <RichFieldText editor={tour.richFields?.highlights?.[index]} fallback={highlight} />
+                      <RichFieldText editor={tier.richFields?.highlights?.[index]} fallback={highlight} />
                     </span>
                   </div>
                 ))}
@@ -299,13 +299,13 @@ export default async function TourDetailPage({
                 <div className="rounded-[20px] border border-sand-300 bg-paper p-6">
                   <h2 className="type-title text-ink">What&apos;s included</h2>
                   <ul className="mt-4 space-y-3">
-                    {tour.inclusions.map((item, index) => (
+                    {tier.inclusions.map((item, index) => (
                       <li key={index} className="flex items-start gap-3">
                         <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-success-soft text-success">
                           <Check className="h-3 w-3" strokeWidth={3} />
                         </span>
                         <span className="text-sm leading-6 text-navy-700">
-                          <RichFieldText editor={tour.richFields?.inclusions?.[index]} fallback={item} />
+                          <RichFieldText editor={tier.richFields?.inclusions?.[index]} fallback={item} />
                         </span>
                       </li>
                     ))}
@@ -314,13 +314,13 @@ export default async function TourDetailPage({
                 <div className="rounded-[20px] border border-sand-300 bg-sand-100 p-6">
                   <h2 className="type-title text-ink">Not included</h2>
                   <ul className="mt-4 space-y-3">
-                    {tour.exclusions.map((item, index) => (
+                    {tier.exclusions.map((item, index) => (
                       <li key={index} className="flex items-start gap-3">
                         <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-danger-soft text-danger">
                           <X className="h-3 w-3" strokeWidth={3} />
                         </span>
                         <span className="text-sm leading-6 text-navy-700">
-                          <RichFieldText editor={tour.richFields?.exclusions?.[index]} fallback={item} />
+                          <RichFieldText editor={tier.richFields?.exclusions?.[index]} fallback={item} />
                         </span>
                       </li>
                     ))}
