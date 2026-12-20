@@ -496,6 +496,32 @@ export async function loadUserBookings(userId: number): Promise<TourBooking[]> {
   }
 }
 
+export async function loadUserBooking(
+  userId: number,
+  id: string,
+): Promise<TourBooking | undefined> {
+  const db = getDb();
+  if (!db) return undefined;
+
+  const numericId = Number(id);
+  if (!/^\d+$/.test(id) || !Number.isSafeInteger(numericId) || numericId <= 0) {
+    return undefined;
+  }
+
+  try {
+    const rows = await db
+      .select()
+      .from(bookingsTable)
+      .where(and(eq(bookingsTable.id, numericId), eq(bookingsTable.userId, userId)))
+      .limit(1);
+
+    return rows[0] ? mapBooking(rows[0]) : undefined;
+  } catch (error) {
+    console.error("[hidden-miles] failed to load traveller booking", error);
+    return undefined;
+  }
+}
+
 export async function loadTestimonials(): Promise<Testimonial[]> {
   const status = await getContentStatus();
   if (!status.configured || !status.seeded) return staticTestimonials;

@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import {
   Check,
   Clock,
-  Heart,
   MapPin,
   Minus,
   Mountain,
@@ -20,6 +19,7 @@ import { BookingCard, BookingCardDock } from "@/components/site/booking-card";
 import { ReserveNowButton } from "@/components/site/reserve-now-button";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ItineraryTimeline } from "@/components/site/itinerary-timeline";
+import { SaveTourButton } from "@/components/site/save-tour-button";
 import { DownloadItineraryButton } from "@/components/site/download-itinerary-button";
 import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -175,9 +175,7 @@ export default async function TourDetailPage({
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            <button type="button" className="btn btn-light btn-sm">
-              <Heart className="h-4 w-4" /> Save
-            </button>
+            <SaveTourButton slug={tour.slug} title={tour.title} variant="button" />
             <button type="button" className="btn btn-light btn-sm">
               <Share2 className="h-4 w-4" /> Share
             </button>

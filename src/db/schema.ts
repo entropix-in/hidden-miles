@@ -631,3 +631,15 @@ export const agentRegistrations = mysqlTable(
 );
 
 export type AgentRegistrationRow = typeof agentRegistrations.$inferSelect;
+
+export const savedTours = mysqlTable(
+  "saved_tours",
+  {
+    userId: bigint("user_id", { mode: "number", unsigned: true })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tourSlug: varchar("tour_slug", { length: 190 }).notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.tourSlug] })],
+);

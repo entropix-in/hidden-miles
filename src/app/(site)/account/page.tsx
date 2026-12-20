@@ -11,6 +11,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { SignOutButton } from "@/components/site/account/sign-out-button";
+import { SavedToursSection } from "@/components/site/account/saved-tours-section";
+import { loadSavedTourSlugs } from "@/lib/saved-tours";
 import { VerifyEmailBanner } from "@/components/site/account/verify-email-banner";
 import { requireUser } from "@/lib/user-auth";
 import { loadTours, loadUserBookings } from "@/lib/content";
@@ -52,10 +54,13 @@ function formatDate(value?: string) {
 
 export default async function AccountPage() {
   const user = await requireUser("/account");
-  const [bookings, tours] = await Promise.all([
+  const [bookings, tours, savedSlugs] = await Promise.all([
     loadUserBookings(user.id),
     loadTours({ includeUnlisted: true }),
+    loadSavedTourSlugs(user.id),
   ]);
+  // Only tours a traveller can still open belong in the saved list.
+  const savableTours = tours.filter((tour) => tour.status === "published" && !tour.deletedAt);
   const toursBySlug = new Map(tours.map((tour) => [tour.slug, tour]));
 
   const today = new Date().toISOString().slice(0, 10);
@@ -194,21 +199,23 @@ export default async function AccountPage() {
                         </div>
                       </div>
 
-                      {offered ? <div className="flex shrink-0 flex-wrap gap-2">
+                      <div className="flex shrink-0 flex-wrap gap-2">
                         <Link
-                          href={`/tours/${booking.tourSlug}`}
+                          href={`/account/bookings/${booking._id}`}
                           className="btn btn-outline btn-sm"
                         >
-                          View tour
+                          View details
                           <span className="btn-dot">→</span>
                         </Link>
-                      </div> : null}
+                      </div>
                     </div>
                   </article>
                 );
               })}
             </div>
           )}
+
+          <SavedToursSection tours={savableTours} initialSlugs={savedSlugs} />
         </section>
 
         <aside className="space-y-4">
