@@ -6,6 +6,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
+  Car,
+  Gem,
+  Globe,
+  Heart,
+  Landmark,
+  MapPinned,
+  Mountain,
+  Plane,
+  Sparkles,
+  UsersRound,
+  WandSparkles,
+  type LucideIcon,
   ChevronDown,
   Menu,
   Phone,
@@ -319,62 +331,40 @@ export function SiteHeader({
                         panelState,
                       )}
                     >
-                      <div className="rounded-[20px] border border-sand-300 bg-paper p-5 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
-                        <div className="grid grid-cols-[1.05fr_1fr] gap-6">
-                          <div className="flex flex-col">
-                            <MegaMenuHeading label="Speciality Tours" href="/speciality-tours" />
-                            <div className="mt-2.5 grid gap-0.5">
-                              {link.children?.filter((child) => child.group === "Speciality Tours" && child.href !== "/speciality-tours").map((child) => (
-                                <Link
-                                  key={child.label}
-                                  href={child.href}
-                                  className="block rounded-[10px] px-3 py-2 transition hover:bg-sand-100"
-                                >
-                                  <span className="block text-sm font-semibold text-ink">{child.label}</span>
-                                  {child.description ? (
-                                    <span className="block text-[13px] font-medium text-navy-500">{child.description}</span>
-                                  ) : null}
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="flex flex-col gap-5 border-l border-sand-200 pl-6">
-                            {([
-                              ["Group Tours", "/tours?type=group"],
-                              ["Private Tours", "/tours?type=private"],
-                            ] as const).map(([group, viewAllHref], index) => (
-                              <div
-                                key={group}
-                                className={cn("flex flex-col", index > 0 && "border-t border-sand-200 pt-5")}
-                              >
-                                <MegaMenuHeading label={group} href={viewAllHref} />
-                                <div className="mt-2.5 grid gap-0.5">
-                                  {link.children?.filter((child) => child.group === group).map((child) => (
-                                    <Link
-                                      key={child.label}
-                                      href={child.href}
-                                      className="block rounded-[10px] px-3 py-2 transition hover:bg-sand-100"
-                                    >
-                                      <span className="block text-sm font-semibold text-ink">{child.label}</span>
-                                      {child.description ? (
-                                        <span className="block text-[13px] font-medium text-navy-500">{child.description}</span>
-                                      ) : null}
-                                    </Link>
+                      <div className="rounded-[20px] border border-sand-300 bg-paper p-3 shadow-[0_32px_64px_-24px_rgba(11,39,53,0.25)]">
+                        <div className="grid grid-cols-3 gap-3">
+                          {([
+                            ["Speciality Tours", "/speciality-tours"],
+                            ["Group Tours", "/tours?type=group"],
+                            ["Private Tours", "/tours?type=private"],
+                          ] as const).map(([group, viewAllHref]) => (
+                            <div key={group} className="flex flex-col rounded-[16px] bg-sand-100 p-3">
+                              <MegaMenuHeading label={group} href={viewAllHref} />
+                              <div className="mt-2 grid gap-0.5">
+                                {link.children
+                                  ?.filter((child) => child.group === group && child.href !== viewAllHref)
+                                  .map((child) => (
+                                    <MegaMenuItem key={child.label} item={child} />
                                   ))}
-                                </div>
                               </div>
-                            ))}
-                          </div>
+                              {group === "Private Tours" ? (
+                                <Link
+                                  href="/personalised"
+                                  className="group/cta mt-auto flex items-center gap-3 rounded-[12px] bg-ink p-3 text-paper transition hover:bg-navy-900"
+                                >
+                                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-gold-400 text-ink">
+                                    <WandSparkles className="h-4 w-4" aria-hidden />
+                                  </span>
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block text-sm font-semibold">Personalise your tour</span>
+                                    <span className="block text-[12px] font-medium text-paper/70">Tell us your plans, we design it</span>
+                                  </span>
+                                  <ArrowRight className="h-4 w-4 shrink-0 text-gold-400 transition-transform group-hover/cta:translate-x-0.5" aria-hidden />
+                                </Link>
+                              ) : null}
+                            </div>
+                          ))}
                         </div>
-
-                        <Link
-                          href="/personalised"
-                          className="mt-5 flex items-center justify-between rounded-[14px] bg-sand-100 px-4 py-3 transition hover:bg-sand-200"
-                        >
-                          <span className="text-sm font-semibold text-ink">Personalised Your Tour</span>
-                          <span aria-hidden className="text-base font-semibold text-gold-600">→</span>
-                        </Link>
                       </div>
                     </div>
                   ) : null}
@@ -753,16 +743,49 @@ export function SiteHeader({
 
 function MegaMenuHeading({ label, href }: { label: string; href: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-3">
-      <p className="type-label text-gold-600">{label}</p>
-      <Link
-        href={href}
-        aria-label={`View all ${label}`}
-        className="group/viewall inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold text-blue-700 transition hover:bg-sand-100 hover:text-blue-800"
-      >
-        View all
-        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/viewall:translate-x-0.5" aria-hidden />
-      </Link>
-    </div>
+    <Link
+      href={href}
+      aria-label={`View all ${label}`}
+      className="group/heading flex items-center justify-between gap-2 rounded-[12px] px-2 py-1.5 transition hover:bg-paper"
+    >
+      <span className="type-label text-gold-600">{label}</span>
+      <ArrowRight
+        className="h-3.5 w-3.5 text-gold-600 opacity-0 transition group-hover/heading:translate-x-0.5 group-hover/heading:opacity-100 group-focus-visible/heading:opacity-100"
+        aria-hidden
+      />
+    </Link>
+  );
+}
+
+const megaMenuIcons: Record<string, LucideIcon> = {
+  "/speciality-tours/honeymoon": Heart,
+  "/speciality-tours/spiritual": Landmark,
+  "/speciality-tours/family": UsersRound,
+  "/speciality-tours/adventure": Mountain,
+  "/speciality-tours/luxury": Gem,
+  "/tours?type=group&region=India": MapPinned,
+  "/tours?type=group&region=International": Globe,
+  "/tours?experience=women": Sparkles,
+  "/tours?type=private&region=India": Car,
+  "/tours?type=private&region=International": Plane,
+};
+
+function MegaMenuItem({ item }: { item: { label: string; href: string; description?: string } }) {
+  const Icon = megaMenuIcons[item.href] ?? MapPinned;
+  return (
+    <Link
+      href={item.href}
+      className="group/item flex items-center gap-3 rounded-[12px] p-2 transition hover:bg-paper hover:shadow-[0_4px_14px_-6px_rgba(11,39,53,0.18)]"
+    >
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-paper text-gold-600 ring-1 ring-sand-200 transition group-hover/item:bg-ink group-hover/item:text-gold-400 group-hover/item:ring-ink">
+        <Icon className="h-4 w-4" aria-hidden />
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-semibold text-ink">{item.label}</span>
+        {item.description ? (
+          <span className="block truncate text-[12px] font-medium text-stone-500">{item.description}</span>
+        ) : null}
+      </span>
+    </Link>
   );
 }
