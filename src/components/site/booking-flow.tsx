@@ -1280,9 +1280,10 @@ export function BookingFlow({
                     type="button"
                     onClick={() => setStep(hasAddons ? 2 : 1)}
                     aria-label={hasAddons ? "Back to add-ons" : "Back to lead traveller"}
-                    className="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-stone-600"
+                    className="inline-flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold leading-5 text-stone-600"
                   >
-                    ← <span className="sm:hidden">Back</span>
+                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+                    <span className="sm:hidden">Back</span>
                     <span className="hidden sm:inline">
                       {hasAddons ? "Back to add-ons" : "Back to lead traveller"}
                     </span>

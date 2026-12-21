@@ -189,7 +189,7 @@ export function PhoneInput({
   return (
     <div className={cn("min-w-0", className)} data-field={name || undefined}>
       {name ? <input type="hidden" name={name} value={value} /> : null}
-      <div className="flex min-w-0 gap-2">
+      <div className="field phone-field" data-invalid={invalid || undefined}>
       <button
         ref={triggerRef}
         type="button"
@@ -200,7 +200,7 @@ export function PhoneInput({
         aria-controls={open ? listboxId : undefined}
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : openMenu())}
-        className="field flex w-[114px] shrink-0 cursor-pointer items-center justify-between gap-1 px-2.5 text-left disabled:cursor-not-allowed disabled:opacity-50"
+        className="phone-field-select"
       >
         <span className="flex min-w-0 items-center gap-1.5">
           <span aria-hidden>{country.flag}</span>
@@ -228,7 +228,7 @@ export function PhoneInput({
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         aria-describedby={ariaDescribedBy}
-        className="field min-w-0 flex-1"
+        className="phone-field-input"
       />
       </div>
 
