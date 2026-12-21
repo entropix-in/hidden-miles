@@ -6,6 +6,7 @@ import { LoaderCircle, Monitor, Smartphone } from "lucide-react";
 import { AuthError, AuthNotice } from "@/components/site/auth-card";
 import { FieldError, PasswordStrength } from "@/components/site/auth/form-parts";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import {
   isValidEmail,
@@ -127,16 +128,13 @@ export function ProfilePanel({ name, phone }: { name: string; phone: string }) {
           <label htmlFor="profile-phone" className="field-label">
             Phone <span className="font-medium text-stone-500">(optional)</span>
           </label>
-          <input
+          <PhoneInput
             id="profile-phone"
-            type="tel"
-            autoComplete="tel"
-            maxLength={40}
-            placeholder="+91"
             value={values.phone}
-            onChange={(event) => setValues((v) => ({ ...v, phone: event.target.value }))}
-            aria-invalid={phoneError ? true : undefined}
-            className="field"
+            onChange={(value) => setValues((v) => ({ ...v, phone: value }))}
+            placeholder="98765 43210"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "profile-phone-error" : undefined}
           />
           <FieldError id="profile-phone-error" message={phoneError} />
         </div>

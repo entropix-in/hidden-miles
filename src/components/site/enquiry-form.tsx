@@ -9,6 +9,8 @@ import {
 } from "@/data/destinations";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 
 const months = [
   "Not decided",
@@ -53,13 +55,21 @@ export function EnquiryForm({
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
     "idle",
   );
+  const [phoneError, setPhoneError] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "phone" && phoneError) setPhoneError("");
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const problem = phoneProblem(form.phone, { required: true });
+    setPhoneError(problem);
+    if (problem) {
+      document.getElementById("enquiry-phone")?.focus();
+      return;
+    }
     setStatus("sending");
 
     try {
@@ -151,16 +161,19 @@ export function EnquiryForm({
           <label htmlFor="enquiry-phone" className="field-label">
             Phone number
           </label>
-          <input
+          <PhoneInput
             id="enquiry-phone"
-            required
             value={form.phone}
-            onChange={(event) => update("phone", event.target.value)}
-            placeholder="+91 98765 43210"
-            className="field"
-            inputMode="tel"
-            autoComplete="tel"
+            onChange={(value) => update("phone", value)}
+            placeholder="98765 43210"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "enquiry-phone-error" : undefined}
           />
+          {phoneError ? (
+            <p id="enquiry-phone-error" className="field-error" role="alert">
+              {phoneError}
+            </p>
+          ) : null}
         </div>
 
         <div>

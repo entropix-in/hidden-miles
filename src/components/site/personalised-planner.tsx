@@ -5,6 +5,8 @@ import { CheckCircle2, Loader2, Mail, MessageCircle } from "lucide-react";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 
 const styles = [
   "Honeymoon",
@@ -305,20 +307,15 @@ export function PersonalisedPlanner() {
               <label htmlFor="planner-phone" className="field-label">
                 WhatsApp number
               </label>
-              <input
+              <PhoneInput
                 id="planner-phone"
-                type="tel"
-                inputMode="tel"
-                required
+                value={contact.phone}
+                onChange={(value) =>
+                  setContact((current) => ({ ...current, phone: value }))
+                }
+                placeholder="98765 43210"
                 aria-invalid={Boolean(errorFor("phone"))}
                 aria-describedby={errorFor("phone") ? "planner-phone-error" : undefined}
-                value={contact.phone}
-                onChange={(event) =>
-                  setContact((current) => ({ ...current, phone: event.target.value }))
-                }
-                placeholder="+91"
-                autoComplete="tel"
-                className="field"
               />
               <FieldError id="planner-phone-error" message={errorFor("phone")} />
             </div>
@@ -391,11 +388,8 @@ function validateContact(contact: { name: string; email: string; phone: string }
   const email = contact.email.trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "Enter a valid email.";
   const phone = contact.phone.trim();
-  const digits = phone.replace(/\D/g, "");
-  if (!digits) errors.phone = "Please enter your number.";
-  else if (/[^+\d\s()-]/.test(phone) || digits.length < 8 || digits.length > 15) {
-    errors.phone = "Enter a valid number.";
-  }
+  if (!phone) errors.phone = "Please enter your number.";
+  else errors.phone = phoneProblem(phone, { required: true });
   return errors;
 }
 

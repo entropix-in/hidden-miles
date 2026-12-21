@@ -47,6 +47,7 @@ import { normalizeCode } from "@/lib/discounts";
 import { parseItineraryDayFields } from "@/lib/itinerary-day";
 import { isTierKey, tierLabels, type TourTier } from "@/lib/tour-tiers";
 import { sendBookingStatusEmail } from "@/lib/booking-mail";
+import { phoneProblem } from "@/lib/phone";
 import {
   ensureContentSeeded,
   markContentSeeded,
@@ -984,9 +985,12 @@ export async function saveEnquiryAction(formData: FormData): Promise<ActionResul
 
     const email = getString(formData, "email").toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new FieldError("email", "Enter a valid email address.");
+    const phone = getString(formData, "phone").slice(0, 40);
+    const phoneError = phoneProblem(phone);
+    if (phoneError) throw new FieldError("phone", phoneError);
     const optional = (key: string, max: number) => getString(formData, key).slice(0, max) || null;
     const values: Partial<typeof enquiriesTable.$inferInsert> = {
-      name: getString(formData, "name").slice(0, 120), email: email.slice(0, 190), phone: getString(formData, "phone").slice(0, 40),
+      name: getString(formData, "name").slice(0, 120), email: email.slice(0, 190), phone,
     };
     if (before.type !== "newsletter") {
       const interest = getString(formData, "interest").replace(/[\r\n.]+/g, " ").trim().slice(0, 80);
@@ -1418,6 +1422,9 @@ export async function saveBookingAction(formData: FormData): Promise<ActionResul
     if (!name) throw new FieldError("name", "Add the traveller's name.");
     const email = getString(formData, "email");
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new FieldError("email", "Enter a valid email address.");
+    const phone = getString(formData, "phone").slice(0, 40);
+    const phoneError = phoneProblem(phone);
+    if (phoneError) throw new FieldError("phone", phoneError);
     const travellers = optionalWhole(formData, "travellers", "Guests", 1);
     if (travellers === null) throw new FieldError("travellers", "Add the number of guests.");
     const amount = optionalWhole(formData, "amount", "Amount") ?? 0;
@@ -1457,7 +1464,7 @@ export async function saveBookingAction(formData: FormData): Promise<ActionResul
     }
 
     await db.update(bookingsTable).set({
-      name: name.slice(0, 120), email: email.slice(0, 190), phone: getString(formData, "phone").slice(0, 40),
+      name: name.slice(0, 120), email: email.slice(0, 190), phone,
       originCity: optional("originCity", 120), originState: optional("originState", 120), city: optional("city", 120),
       travellers, amount, departureId, startDate, tier, notes: getString(formData, "notes") || null,
     }).where(eq(bookingsTable.id, numericId));

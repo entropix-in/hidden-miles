@@ -28,6 +28,8 @@ import { cn, formatINR, imageUrl } from "@/lib/utils";
 import { AddonIconView } from "@/components/site/addon-icon";
 import { DepartureCalendar } from "@/components/site/departure-calendar";
 import { openRazorpayCheckout } from "@/lib/razorpay-client";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 import type { TourAddon } from "@/lib/addons";
 import { payNowFor, paymentOptions, planLabel, type PaymentPlans } from "@/lib/payment-plans";
 import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
@@ -169,7 +171,7 @@ export function BookingFlow({
     ? {
         name: !lead.name.trim() ? "Add your full name as on your ID." : "",
         email: !lead.email.trim() ? "Add an email for tickets and invoices." : "",
-        phone: !lead.phone.trim() ? "Add a phone number we can reach you on." : "",
+        phone: phoneProblem(lead.phone, { required: true }),
         originCity: !lead.originCity.trim() ? "Add the city you are travelling from." : "",
         originState: !lead.originState.trim() ? "Add the state you are travelling from." : "",
       }
@@ -896,18 +898,15 @@ export function BookingFlow({
                         <label htmlFor="lead-phone" className="field-label">
                           Phone
                         </label>
-                        <input
+                        <PhoneInput
                           id="lead-phone"
-                          required
                           value={lead.phone}
-                          onChange={(event) =>
-                            setLead((current) => ({ ...current, phone: event.target.value }))
+                          onChange={(value) =>
+                            setLead((current) => ({ ...current, phone: value }))
                           }
-                          placeholder="+91"
-                          autoComplete="tel"
+                          placeholder="98765 43210"
                           aria-invalid={Boolean(leadErrors.phone)}
                           aria-describedby={leadErrors.phone ? "lead-phone-error" : undefined}
-                          className="field"
                         />
                         {leadErrors.phone ? <p id="lead-phone-error" className="field-error">{leadErrors.phone}</p> : null}
                       </div>
@@ -1026,7 +1025,11 @@ export function BookingFlow({
                   backLabel="Back to trip details"
                   backLabelShort="Back"
                   next={() => {
-                    const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) => !lead[key].trim());
+                    const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) =>
+                      key === "phone"
+                        ? Boolean(phoneProblem(lead.phone, { required: true }))
+                        : !lead[key].trim(),
+                    );
                     if (missing) {
                       setShowLeadErrors(true);
                       // Bring the first empty field into view and put the cursor in it.
