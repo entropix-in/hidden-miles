@@ -651,7 +651,15 @@ export function BookingFlow({
 
   return (
     <div className="bg-sand-100">
-      <CheckoutHeader step={step} email={account.email} hasAddons={hasAddons} />
+      <CheckoutHeader
+        step={step}
+        email={account.email}
+        hasAddons={hasAddons}
+        onStepSelect={(target) => {
+          setStep(target);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       <div className="container-page grid gap-8 py-6 md:py-10 xl:grid-cols-[1fr_400px] xl:items-start">
         <div>
@@ -1362,7 +1370,17 @@ export function BookingFlow({
   );
 }
 
-function CheckoutHeader({ step, email, hasAddons }: { step: number; email: string; hasAddons: boolean }) {
+function CheckoutHeader({
+  step,
+  email,
+  hasAddons,
+  onStepSelect,
+}: {
+  step: number;
+  email: string;
+  hasAddons: boolean;
+  onStepSelect?: (step: number) => void;
+}) {
   // Without add-ons the Add-ons step is hidden; positions keep their step numbers for done/current.
   const steps = STEPS.map((label, index) => ({ label, index })).filter((item) => hasAddons || item.label !== "Add-ons");
   return (
@@ -1372,16 +1390,8 @@ function CheckoutHeader({ step, email, hasAddons }: { step: number; email: strin
           {steps.map(({ label, index }, position) => {
             const done = index < step;
             const current = index === step;
-            return (
-              <div key={label} className="flex items-center gap-2.5">
-                {position ? (
-                  <span
-                    className={cn(
-                      "h-px w-5 border-t-[1.5px] border-dashed",
-                      index <= step ? "border-gold-600" : "border-sand-300",
-                    )}
-                  />
-                ) : null}
+            const stepBody = (
+              <>
                 <span
                   className={cn(
                     "grid h-8 w-8 place-items-center rounded-full text-xs font-semibold",
@@ -1403,6 +1413,30 @@ function CheckoutHeader({ step, email, hasAddons }: { step: number; email: strin
                 >
                   {label}
                 </span>
+              </>
+            );
+            return (
+              <div key={label} className="flex items-center gap-2.5">
+                {position ? (
+                  <span
+                    className={cn(
+                      "h-px w-5 border-t-[1.5px] border-dashed",
+                      index <= step ? "border-gold-600" : "border-sand-300",
+                    )}
+                  />
+                ) : null}
+                {done && onStepSelect ? (
+                  <button
+                    type="button"
+                    onClick={() => onStepSelect(index)}
+                    aria-label={`Go back to ${label}`}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-full text-left transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+                  >
+                    {stepBody}
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2.5">{stepBody}</div>
+                )}
               </div>
             );
           })}
