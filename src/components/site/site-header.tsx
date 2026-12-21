@@ -233,8 +233,9 @@ export function SiteHeader({
               href={site.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-gold-400 transition hover:text-gold-300"
+              className="flex items-center gap-1.5 font-semibold text-gold-400 transition hover:text-gold-300"
             >
+              <WhatsAppIcon className="h-3.5 w-3.5" />
               WhatsApp us
             </a>
           </div>

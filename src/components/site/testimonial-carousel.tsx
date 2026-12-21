@@ -1,7 +1,7 @@
 "use client";
 
 import { RichFieldText } from "@/components/site/page-content-blocks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Rating } from "@/components/site/rating";
 import type { Testimonial } from "@/data/site";
@@ -27,10 +27,23 @@ export function TestimonialCarousel({
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [hasNavigated, setHasNavigated] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const total = testimonials.length;
+
+  useEffect(() => {
+    if (total <= 1 || hovered || focused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      setDirection("next");
+      setHasNavigated(true);
+      setIndex((current) => (current + 1) % total);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [total, hovered, focused, index]);
 
   if (!testimonials.length) return null;
 
-  const total = testimonials.length;
   const active = testimonials[index % total];
 
   function goTo(next: number, step: "next" | "prev") {
@@ -44,6 +57,12 @@ export function TestimonialCarousel({
       className="flex flex-col gap-5 self-center rounded-[20px] bg-paper p-6 text-ink lg:p-8"
       aria-roledescription="carousel"
       aria-label="Guest reviews"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocusCapture={(event) => {
+        if ((event.target as HTMLElement).matches(":focus-visible")) setFocused(true);
+      }}
+      onBlurCapture={() => setFocused(false)}
     >
       <span className="type-display h-10 leading-none text-gold-400">“</span>
 
