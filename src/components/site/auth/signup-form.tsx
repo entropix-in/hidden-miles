@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { UserPlus } from "lucide-react";
 import { AuthError } from "@/components/site/auth-card";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import {
   isValidEmail,
@@ -159,13 +160,16 @@ export function SignupForm({
             <label htmlFor="phone" className="field-label">
               Phone <span className="font-medium text-stone-500">(optional)</span>
             </label>
-            <input
-              {...bind("phone")}
-              type="tel"
-              autoComplete="tel"
-              inputMode="tel"
-              placeholder="+91"
-              className="field"
+            <PhoneInput
+              id="phone"
+              value={values.phone}
+              onChange={(value) =>
+                setValues((current) => ({ ...current, phone: value }))
+              }
+              onBlur={() => setTouched((current) => ({ ...current, phone: true }))}
+              placeholder="98765 43210"
+              aria-invalid={Boolean(show("phone"))}
+              aria-describedby={show("phone") ? "phone-error" : undefined}
             />
             <FieldError id="phone-error" message={show("phone")} />
           </div>

@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, Mail, MessageCircle } from "lucide-react";
+import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 
 const styles = [
   "Honeymoon",
@@ -146,7 +149,7 @@ export function PersonalisedPlanner() {
             )}
             <div className="space-y-2 px-4 py-3 text-sm text-stone-600">
               <p className="flex items-center gap-2.5">
-                <MessageCircle className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-gold-700" />
                 <span className="min-w-0 truncate">
                   Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
                 </span>
@@ -305,20 +308,15 @@ export function PersonalisedPlanner() {
               <label htmlFor="planner-phone" className="field-label">
                 WhatsApp number
               </label>
-              <input
+              <PhoneInput
                 id="planner-phone"
-                type="tel"
-                inputMode="tel"
-                required
+                value={contact.phone}
+                onChange={(value) =>
+                  setContact((current) => ({ ...current, phone: value }))
+                }
+                placeholder="98765 43210"
                 aria-invalid={Boolean(errorFor("phone"))}
                 aria-describedby={errorFor("phone") ? "planner-phone-error" : undefined}
-                value={contact.phone}
-                onChange={(event) =>
-                  setContact((current) => ({ ...current, phone: event.target.value }))
-                }
-                placeholder="+91"
-                autoComplete="tel"
-                className="field"
               />
               <FieldError id="planner-phone-error" message={errorFor("phone")} />
             </div>
@@ -375,7 +373,7 @@ export function PersonalisedPlanner() {
         </p>
         <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
           className="btn btn-whatsapp shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
-          <MessageCircle className="h-4 w-4" aria-hidden /> Chat on WhatsApp
+          <WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp
         </a>
       </div>
     </div>
@@ -391,11 +389,8 @@ function validateContact(contact: { name: string; email: string; phone: string }
   const email = contact.email.trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "Enter a valid email.";
   const phone = contact.phone.trim();
-  const digits = phone.replace(/\D/g, "");
-  if (!digits) errors.phone = "Please enter your number.";
-  else if (/[^+\d\s()-]/.test(phone) || digits.length < 8 || digits.length > 15) {
-    errors.phone = "Enter a valid number.";
-  }
+  if (!phone) errors.phone = "Please enter your number.";
+  else errors.phone = phoneProblem(phone, { required: true });
   return errors;
 }
 

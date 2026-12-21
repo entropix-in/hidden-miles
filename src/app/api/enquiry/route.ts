@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { dbErrorMessage, getDb } from "@/db";
 import { enquiries } from "@/db/schema";
+import { phoneProblem } from "@/lib/phone";
 
 export const runtime = "nodejs";
 
@@ -52,9 +53,17 @@ export async function POST(request: Request) {
     );
   }
 
-  if (type !== "newsletter" && (!name || phone.replace(/\D/g, "").length < 8)) {
+  if (type !== "newsletter" && !name) {
     return NextResponse.json(
-      { ok: false, error: "Please share your name and a valid WhatsApp number." },
+      { ok: false, error: "Please share your name." },
+      { status: 400 },
+    );
+  }
+
+  const phoneProblemMessage = phoneProblem(phone, { required: type !== "newsletter" });
+  if (phoneProblemMessage) {
+    return NextResponse.json(
+      { ok: false, error: phoneProblemMessage },
       { status: 400 },
     );
   }

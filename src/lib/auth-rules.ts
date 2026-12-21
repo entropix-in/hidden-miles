@@ -3,6 +3,10 @@
  * Better Auth hooks (enforcement). Each returns an error message or "".
  */
 
+import { phoneProblem } from "@/lib/phone";
+
+export { phoneProblem };
+
 export const PASSWORD_HINT = "At least 8 characters, with a letter and a number.";
 
 export function passwordProblem(password: string) {
@@ -29,16 +33,6 @@ export function nameProblem(name: string) {
   const value = name.trim();
   if (value.length < 2) return "Please enter your full name.";
   if (value.length > 120) return "Please keep your name under 120 characters.";
-  return "";
-}
-
-/** Phone is optional; when given it must look like a real number. */
-export function phoneProblem(phone: string) {
-  const value = phone.trim();
-  if (!value) return "";
-  if (!/^\+?[\d\s()-]{7,20}$/.test(value) || value.replace(/\D/g, "").length < 7) {
-    return "Enter a valid phone number, for example +91 98204 12345.";
-  }
   return "";
 }
 

@@ -28,6 +28,8 @@ import { cn, formatINR, imageUrl } from "@/lib/utils";
 import { AddonIconView } from "@/components/site/addon-icon";
 import { DepartureCalendar } from "@/components/site/departure-calendar";
 import { openRazorpayCheckout } from "@/lib/razorpay-client";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 import type { TourAddon } from "@/lib/addons";
 import { payNowFor, paymentOptions, planLabel, type PaymentPlans } from "@/lib/payment-plans";
 import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
@@ -169,7 +171,7 @@ export function BookingFlow({
     ? {
         name: !lead.name.trim() ? "Add your full name as on your ID." : "",
         email: !lead.email.trim() ? "Add an email for tickets and invoices." : "",
-        phone: !lead.phone.trim() ? "Add a phone number we can reach you on." : "",
+        phone: phoneProblem(lead.phone, { required: true }),
         originCity: !lead.originCity.trim() ? "Add the city you are travelling from." : "",
         originState: !lead.originState.trim() ? "Add the state you are travelling from." : "",
       }
@@ -649,7 +651,15 @@ export function BookingFlow({
 
   return (
     <div className="bg-sand-100">
-      <CheckoutHeader step={step} email={account.email} hasAddons={hasAddons} />
+      <CheckoutHeader
+        step={step}
+        email={account.email}
+        hasAddons={hasAddons}
+        onStepSelect={(target) => {
+          setStep(target);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
 
       <div className="container-page grid gap-8 py-6 md:py-10 xl:grid-cols-[1fr_400px] xl:items-start">
         <div>
@@ -896,18 +906,15 @@ export function BookingFlow({
                         <label htmlFor="lead-phone" className="field-label">
                           Phone
                         </label>
-                        <input
+                        <PhoneInput
                           id="lead-phone"
-                          required
                           value={lead.phone}
-                          onChange={(event) =>
-                            setLead((current) => ({ ...current, phone: event.target.value }))
+                          onChange={(value) =>
+                            setLead((current) => ({ ...current, phone: value }))
                           }
-                          placeholder="+91"
-                          autoComplete="tel"
+                          placeholder="98765 43210"
                           aria-invalid={Boolean(leadErrors.phone)}
                           aria-describedby={leadErrors.phone ? "lead-phone-error" : undefined}
-                          className="field"
                         />
                         {leadErrors.phone ? <p id="lead-phone-error" className="field-error">{leadErrors.phone}</p> : null}
                       </div>
@@ -1026,7 +1033,11 @@ export function BookingFlow({
                   backLabel="Back to trip details"
                   backLabelShort="Back"
                   next={() => {
-                    const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) => !lead[key].trim());
+                    const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) =>
+                      key === "phone"
+                        ? Boolean(phoneProblem(lead.phone, { required: true }))
+                        : !lead[key].trim(),
+                    );
                     if (missing) {
                       setShowLeadErrors(true);
                       // Bring the first empty field into view and put the cursor in it.
@@ -1277,9 +1288,10 @@ export function BookingFlow({
                     type="button"
                     onClick={() => setStep(hasAddons ? 2 : 1)}
                     aria-label={hasAddons ? "Back to add-ons" : "Back to lead traveller"}
-                    className="inline-flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-stone-600"
+                    className="inline-flex min-h-8 shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold leading-5 text-stone-600"
                   >
-                    ← <span className="sm:hidden">Back</span>
+                    <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+                    <span className="sm:hidden">Back</span>
                     <span className="hidden sm:inline">
                       {hasAddons ? "Back to add-ons" : "Back to lead traveller"}
                     </span>
@@ -1358,7 +1370,17 @@ export function BookingFlow({
   );
 }
 
-function CheckoutHeader({ step, email, hasAddons }: { step: number; email: string; hasAddons: boolean }) {
+function CheckoutHeader({
+  step,
+  email,
+  hasAddons,
+  onStepSelect,
+}: {
+  step: number;
+  email: string;
+  hasAddons: boolean;
+  onStepSelect?: (step: number) => void;
+}) {
   // Without add-ons the Add-ons step is hidden; positions keep their step numbers for done/current.
   const steps = STEPS.map((label, index) => ({ label, index })).filter((item) => hasAddons || item.label !== "Add-ons");
   return (
@@ -1368,16 +1390,8 @@ function CheckoutHeader({ step, email, hasAddons }: { step: number; email: strin
           {steps.map(({ label, index }, position) => {
             const done = index < step;
             const current = index === step;
-            return (
-              <div key={label} className="flex items-center gap-2.5">
-                {position ? (
-                  <span
-                    className={cn(
-                      "h-px w-5 border-t-[1.5px] border-dashed",
-                      index <= step ? "border-gold-600" : "border-sand-300",
-                    )}
-                  />
-                ) : null}
+            const stepBody = (
+              <>
                 <span
                   className={cn(
                     "grid h-8 w-8 place-items-center rounded-full text-xs font-semibold",
@@ -1399,6 +1413,30 @@ function CheckoutHeader({ step, email, hasAddons }: { step: number; email: strin
                 >
                   {label}
                 </span>
+              </>
+            );
+            return (
+              <div key={label} className="flex items-center gap-2.5">
+                {position ? (
+                  <span
+                    className={cn(
+                      "h-px w-5 border-t-[1.5px] border-dashed",
+                      index <= step ? "border-gold-600" : "border-sand-300",
+                    )}
+                  />
+                ) : null}
+                {done && onStepSelect ? (
+                  <button
+                    type="button"
+                    onClick={() => onStepSelect(index)}
+                    aria-label={`Go back to ${label}`}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-full text-left transition hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700"
+                  >
+                    {stepBody}
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2.5">{stepBody}</div>
+                )}
               </div>
             );
           })}

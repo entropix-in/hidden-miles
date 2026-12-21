@@ -9,6 +9,7 @@ import type { TourBooking } from "@/lib/types";
 import { clearFieldErrors, showFieldError, validateFields } from "./admin-field-errors";
 import { AdminDatePicker } from "./admin-date-picker";
 import { AdminSelect } from "./admin-select";
+import { PhoneInput } from "@/components/ui/phone-input";
 
 export type BookingDepartureOption = { id: string; label: string };
 export type BookingTierOption = { key: string; label: string };
@@ -47,6 +48,7 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
   const router = useRouter();
   const [departureId, setDepartureId] = useState(booking.departureId ?? "");
   const [tier, setTier] = useState(booking.tier ?? "standard");
+  const [phone, setPhone] = useState(booking.phone);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
@@ -124,9 +126,10 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
         <label data-field="email"><span className="field-label">Email</span>
           <input className="field" name="email" type="email" maxLength={190} defaultValue={booking.email} />
         </label>
-        <label><span className="field-label">Phone</span>
-          <input className="field" name="phone" type="tel" maxLength={40} defaultValue={booking.phone} />
-        </label>
+        <div>
+          <span className="field-label">Phone</span>
+          <PhoneInput name="phone" value={phone} onChange={setPhone} aria-label="Phone" />
+        </div>
         <label><span className="field-label">City</span>
           <input className="field" name="originCity" maxLength={120} defaultValue={booking.originCity ?? ""} />
         </label>

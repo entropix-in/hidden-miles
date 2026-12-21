@@ -2,47 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/site/logo";
 import { NewsletterForm } from "@/components/site/newsletter-form";
 import { site } from "@/data/site";
-
-const columns = [
-  {
-    title: "Travel",
-    items: [
-      { label: "Group tours", href: "/tours" },
-      { label: "Destinations", href: "/destinations" },
-      { label: "Speciality tours", href: "/speciality-tours" },
-      { label: "Personalised holidays", href: "/personalised" },
-      { label: "Experiences", href: "/experiences" },
-    ],
-  },
-  {
-    title: "Business",
-    items: [
-      { label: "Corporate travel", href: "/corporate" },
-      { label: "MICE", href: "/mice" },
-      { label: "B2B partnerships", href: "/b2b-partnerships" },
-      { label: "Travel agent registration", href: "/travel-agent-registration" },
-    ],
-  },
-  {
-    title: "Company",
-    items: [
-      { label: "About us", href: "/about" },
-      { label: "Guest stories", href: "/testimonials" },
-      { label: "Careers", href: "/about" },
-      { label: "Contact", href: "/contact" },
-    ],
-  },
-  {
-    title: "Help",
-    items: [
-      { label: "Booking & payments", href: "/contact" },
-      { label: "Cancellations", href: "/contact" },
-      { label: "Visa assistance", href: "/contact" },
-      { label: "Travel insurance", href: "/contact" },
-      { label: "FAQs", href: "/contact" },
-    ],
-  },
-];
+import { defaultFooterMenu, type FooterMenu } from "@/lib/footer-menu";
 
 
 // Simple monochrome brand marks for the social links (lucide has no brand icons).
@@ -73,7 +33,7 @@ const socialIcons: Record<string, React.ReactNode> = {
   ),
 };
 
-export function SiteFooter() {
+export function SiteFooter({ menu = defaultFooterMenu }: { menu?: FooterMenu }) {
   return (
     <footer className="on-ink relative overflow-hidden border-t border-white/10 bg-ink text-paper">
       <div className="container-page">
@@ -123,12 +83,12 @@ export function SiteFooter() {
           </div>
 
           <div className="grid gap-7 sm:grid-cols-3 lg:grid-cols-5">
-            {columns.map((column) => (
-              <div key={column.title}>
+            {menu.columns.map((column) => (
+              <div key={column.id}>
                 <h3 className="type-label text-gold-400">{column.title}</h3>
                 <ul className="mt-3.5 space-y-2.5">
                   {column.items.map((item) => (
-                    <li key={item.label}>
+                    <li key={item.id}>
                       <Link
                         href={item.href}
                         className="type-small block w-fit text-navy-100 transition hover:text-gold-300"
