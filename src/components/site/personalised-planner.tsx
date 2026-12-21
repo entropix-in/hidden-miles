@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, Mail, MessageCircle } from "lucide-react";
+import { CheckCircle2, Loader2, Mail } from "lucide-react";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { phoneProblem } from "@/lib/phone";
 
@@ -148,7 +149,7 @@ export function PersonalisedPlanner() {
             )}
             <div className="space-y-2 px-4 py-3 text-sm text-stone-600">
               <p className="flex items-center gap-2.5">
-                <MessageCircle className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-gold-700" />
                 <span className="min-w-0 truncate">
                   Reply on WhatsApp <span className="font-semibold text-ink">{contact.phone}</span>
                 </span>
@@ -372,7 +373,7 @@ export function PersonalisedPlanner() {
         </p>
         <a href={site.whatsappHref} target="_blank" rel="noopener noreferrer"
           className="btn btn-whatsapp shrink-0" aria-label="Message Hidden Miles on WhatsApp (opens in a new tab)">
-          <MessageCircle className="h-4 w-4" aria-hidden /> Chat on WhatsApp
+          <WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp
         </a>
       </div>
     </div>

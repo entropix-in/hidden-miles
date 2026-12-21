@@ -6,7 +6,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
-  MessageCircle,
   WandSparkles,
   ChevronDown,
   Menu,
@@ -16,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/site/logo";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { site } from "@/data/site";
 import { defaultNavMenu, type NavMenu, type NavMenuItem } from "@/lib/nav-menu";
 import { NavIconView } from "@/components/site/nav-icon";
@@ -746,7 +746,7 @@ export function SiteHeader({
                 aria-label="WhatsApp us"
                 className="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full border border-sand-300 text-ink transition hover:bg-sand-100"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden />
+                <WhatsAppIcon className="h-4 w-4" />
               </a>
               <a
                 href={site.phoneHref}
