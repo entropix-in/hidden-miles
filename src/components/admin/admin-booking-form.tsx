@@ -107,9 +107,12 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
         </label>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <label data-field="travellers" data-required><span className="field-label">Guests</span>
-          <input className="field" name="travellers" type="number" min="1" required defaultValue={booking.travellers} />
+      <div className="grid grid-cols-3 gap-3">
+        <label data-field="adults" data-required><span className="field-label">Adults</span>
+          <input className="field" name="adults" type="number" min="1" required defaultValue={Math.max(1, booking.travellers - (booking.children ?? 0))} />
+        </label>
+        <label data-field="children"><span className="field-label">Children</span>
+          <input className="field" name="children" type="number" min="0" defaultValue={booking.children ?? ""} />
         </label>
         <label data-field="amount"><span className="field-label">Amount (₹)</span>
           <input className="field" name="amount" type="number" min="0" defaultValue={booking.amount || ""} />

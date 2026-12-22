@@ -90,6 +90,7 @@ export type TourBooking = {
   email: string;
   phone: string;
   travellers: number;
+  children?: number;
   amount: number;
   city?: string;
   originCity?: string;

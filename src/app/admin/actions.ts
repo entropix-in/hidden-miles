@@ -1339,7 +1339,7 @@ export async function updateBookingStatusAction(formData: FormData) {
       .set({ status })
       .where(eq(bookingsTable.id, numericId));
     if (before.status !== status) {
-      await sendBookingStatusEmail({ ...before, id: Number(before.id), status, travellers: Number(before.travellers),
+      await sendBookingStatusEmail({ ...before, id: Number(before.id), status, travellers: Number(before.travellers), children: before.children,
         amount: Number(before.amount), paidAmount: Number(before.paidAmount) }).catch(() => false);
     }
   } catch (error) {
@@ -1425,8 +1425,11 @@ export async function saveBookingAction(formData: FormData): Promise<ActionResul
     const phone = getString(formData, "phone").slice(0, 40);
     const phoneError = phoneProblem(phone);
     if (phoneError) throw new FieldError("phone", phoneError);
-    const travellers = optionalWhole(formData, "travellers", "Guests", 1);
-    if (travellers === null) throw new FieldError("travellers", "Add the number of guests.");
+    const adults = optionalWhole(formData, "adults", "Adults", 1);
+    if (adults === null) throw new FieldError("adults", "Add the number of adults.");
+    // Left blank, an older booking stays without a recorded split.
+    const children = optionalWhole(formData, "children", "Children");
+    const travellers = adults + (children ?? 0);
     const amount = optionalWhole(formData, "amount", "Amount") ?? 0;
     const optional = (key: string, max: number) => getString(formData, key).slice(0, max) || null;
 
@@ -1454,7 +1457,7 @@ export async function saveBookingAction(formData: FormData): Promise<ActionResul
             .where(and(eq(bookingsTable.departureId, departure.id), ne(bookingsTable.status, "cancelled"), ne(bookingsTable.id, numericId)));
           const left = Number(departure.capacity) - Number(taken?.seats ?? 0);
           if (travellers > left) {
-            throw new FieldError(raw === String(before.departureId) ? "travellers" : "departureId",
+            throw new FieldError(raw === String(before.departureId) ? "adults" : "departureId",
               `Only ${Math.max(0, left)} ${left === 1 ? "seat is" : "seats are"} left on that date.`);
           }
         }
@@ -1466,7 +1469,7 @@ export async function saveBookingAction(formData: FormData): Promise<ActionResul
     await db.update(bookingsTable).set({
       name: name.slice(0, 120), email: email.slice(0, 190), phone,
       originCity: optional("originCity", 120), originState: optional("originState", 120), city: optional("city", 120),
-      travellers, amount, departureId, startDate, tier, notes: getString(formData, "notes") || null,
+      travellers, children, amount, departureId, startDate, tier, notes: getString(formData, "notes") || null,
     }).where(eq(bookingsTable.id, numericId));
     revalidatePath(`/tours/${before.tourSlug}`);
   } catch (error) {

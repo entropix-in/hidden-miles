@@ -428,6 +428,7 @@ function mapBooking(row: BookingRow): TourBooking {
     email: row.email,
     phone: row.phone,
     travellers: Number(row.travellers),
+    children: row.children === null ? undefined : Number(row.children),
     amount: Number(row.amount),
     city: row.city ?? undefined,
     originCity: row.originCity ?? undefined,

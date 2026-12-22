@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarX2, X } from "lucide-react";
 import { AdminMonthGrid } from "./admin-month-grid";
+import { guestLabel } from "@/lib/guests";
 import { formatINR } from "@/lib/utils";
 
 export type Trip = {
-  id: string; date: string; name: string; travellers: number; amount: number;
+  id: string; date: string; name: string; travellers: number; children?: number; amount: number;
   tier: string; status: string; statusLabel: string;
 };
 
@@ -62,7 +63,7 @@ export function AdminTripCalendar({ today, trips }: { today: string; trips: Trip
                     <span className="admin-tour-departure-title">{trip.name}
                       <span className="sr-only">, {weekday.format(utc(trip.date))} {day.format(utc(trip.date))} {month.format(utc(trip.date))}</span></span>
                     <span className="admin-departure-meta">
-                      {trip.tier} · {trip.travellers} {trip.travellers === 1 ? "guest" : "guests"}{trip.amount ? ` · ${formatINR(trip.amount)}` : ""}
+                      {trip.tier}, {guestLabel(trip.travellers, trip.children, "guest")}{trip.amount ? `, ${formatINR(trip.amount)}` : ""}
                     </span>
                   </span>
                   <span className="admin-departure-status" data-status={trip.status}>{trip.statusLabel}</span>

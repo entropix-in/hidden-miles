@@ -368,6 +368,8 @@ export const bookings = mysqlTable(
     email: varchar("email", { length: 190 }).notNull(),
     phone: varchar("phone", { length: 40 }).notNull().default(""),
     travellers: int("travellers", { unsigned: true }).notNull().default(1),
+    /** Children among `travellers`. Null on bookings taken before the split was recorded. */
+    children: int("children", { unsigned: true }),
     amount: int("amount", { unsigned: true }).notNull().default(0),
     city: varchar("city", { length: 120 }),
     /** Where the lead traveller is travelling from (customer origin). */

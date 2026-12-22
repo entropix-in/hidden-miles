@@ -7,6 +7,7 @@ import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor"
 import { departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
+import { guestLabel } from "@/lib/guests";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTour } from "@/lib/content";
 import { bookingStatusLabels } from "@/lib/booking-status";
 import { calendarToday, dateLabel } from "@/lib/departure-dates";
@@ -116,7 +117,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
       <dl className="admin-tour-stats">
         {isPrivate ? <>
           <div><dt>Next trip</dt><dd>{trips[0] ? dateLabel(trips[0].startDate!) : "—"}</dd>
-            <p>{trips[0] ? `${trips[0].name} · ${trips[0].travellers} ${trips[0].travellers === 1 ? "guest" : "guests"}` : "Nothing booked"}</p></div>
+            <p>{trips[0] ? `${trips[0].name}, ${guestLabel(trips[0].travellers, trips[0].children, "guest")}` : "Nothing booked"}</p></div>
           <div><dt>Upcoming trips</dt><dd>{trips.length}</dd>
             <p>{notice ? `Book ${notice} ${notice === 1 ? "day" : "days"} ahead` : "Bookable any day"}</p></div>
         </> : <>
@@ -164,7 +165,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
         </header>
         <AdminTripCalendar today={today} trips={bookings.filter((item) => item.startDate && item.status !== "cancelled")
           .sort((a, b) => a.startDate!.localeCompare(b.startDate!))
-          .map((item) => ({ id: item._id, date: item.startDate!, name: item.name, travellers: item.travellers, amount: item.amount,
+          .map((item) => ({ id: item._id, date: item.startDate!, name: item.name, travellers: item.travellers, children: item.children, amount: item.amount,
             tier: tierLabels[isTierKey(item.tier) ? item.tier : "standard"], status: item.status, statusLabel: bookingStatusLabels[item.status] }))} />
       </section>
       ) : (
@@ -218,7 +219,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
                         ? <Link className="admin-tour-cell-link" href={`/admin/departures/${booking.departureId}`}>{dateLabel(date)}</Link>
                         : dateLabel(date)) : "Flexible"}</td>
                       {isPrivate && <td role="cell" data-mobile-label="Category">{tierLabels[isTierKey(booking.tier) ? booking.tier : "standard"]}</td>}
-                      <td role="cell" data-mobile-label="Guests">{booking.travellers}</td>
+                      <td role="cell" data-mobile-label="Guests">{guestLabel(booking.travellers, booking.children)}</td>
                       <td role="cell" data-mobile-label="Amount">{booking.amount ? formatINR(booking.amount) : "On request"}</td>
                       <td role="cell"><span className="admin-departure-status" data-status={booking.status}>{bookingStatusLabels[booking.status]}</span></td>
                     </tr>

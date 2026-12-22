@@ -28,6 +28,7 @@ import {
   DatabaseSetupNotice,
 } from "@/components/admin/admin-ui";
 import { seedContentAction } from "@/app/admin/actions";
+import { guestLabel } from "@/lib/guests";
 import {
   loadAdminBookings,
   loadAdminDepartures,
@@ -779,8 +780,7 @@ export default async function AdminDashboardPage() {
                                 {booking.tourTitle || booking.tourSlug}
                               </p>
                               <p className="text-sm text-stone-500">
-                                {booking.travellers}{" "}
-                                {booking.travellers === 1 ? "traveller" : "travellers"}
+                                {guestLabel(booking.travellers, booking.children, "traveller")}
                               </p>
                             </td>
                             <td className="whitespace-nowrap px-3 py-3 text-sm font-medium text-stone-600">

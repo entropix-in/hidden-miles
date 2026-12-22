@@ -11,6 +11,7 @@ import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminPackagePicker } from "@/components/admin/admin-package-picker";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
+import { guestLabel } from "@/lib/guests";
 import { bookingStatusLabels } from "@/lib/booking-status";
 import { calendarToday } from "@/lib/departure-dates";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTours } from "@/lib/content";
@@ -229,7 +230,7 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                               <Link className="admin-data-link" href={`/admin/departures/${booking.departureId}`}>{date}<ArrowUpRight size={13} aria-hidden /></Link>
                             ) : date}
                           </td>
-                          <td role="cell" data-mobile-label="Guests" className="admin-cell-number">{booking.travellers}</td>
+                          <td role="cell" data-mobile-label="Guests" className="admin-cell-number">{guestLabel(booking.travellers, booking.children)}</td>
                           <td role="cell" data-mobile-label="Amount" className="admin-cell-number whitespace-nowrap"><strong>{booking.amount ? formatINR(booking.amount) : "On request"}</strong></td>
                           <td role="cell" data-mobile-label="Received" className="whitespace-nowrap">{dateFormatter.format(new Date(booking.createdAt))}</td>
                           <td role="cell" className="admin-booking-status-cell">
