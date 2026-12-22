@@ -99,6 +99,8 @@ export const tours = mysqlTable(
     pendingChanges: json("pending_changes").$type<{ savedAt: number; tour: Tour }>(),
     /** Soft delete: set when a package with bookings is deleted. Hidden everywhere except past bookings. */
     deletedAt: timestamp("deleted_at"),
+    /** Position the admin dragged it to. New rows sort after the arranged ones. */
+    sortOrder: int("sort_order").notNull().default(1000000),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -133,6 +135,8 @@ export const destinations = mysqlTable(
     urlAliases: json("url_aliases").$type<string[]>(),
     bestTime: varchar("best_time", { length: 190 }).notNull().default(""),
     highlights: json("highlights").$type<string[]>().notNull(),
+    /** Position the admin dragged it to. New rows sort after the arranged ones. */
+    sortOrder: int("sort_order").notNull().default(1000000),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -158,6 +162,8 @@ export const experiences = mysqlTable(
     urlAliases: json("url_aliases").$type<string[]>(),
     icon: varchar("icon", { length: 32 }).notNull().default("sparkles"),
     highlights: json("highlights").$type<string[]>().notNull(),
+    /** Position the admin dragged it to. New rows sort after the arranged ones. */
+    sortOrder: int("sort_order").notNull().default(1000000),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()

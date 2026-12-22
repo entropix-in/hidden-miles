@@ -50,16 +50,10 @@ export default async function SpecialityTourPage({
   if (!experience) notFound();
   if (experience.slug !== slug) redirect(`/speciality-tours/${experience.slug}`);
 
-  const matchingTours = tours
-    .filter((tour) => tour.experiences.includes(experience.slug))
-    .sort(
-      (a, b) =>
-        Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-        b.rating - a.rating,
-    );
+  const matchingTours = tours.filter((tour) => tour.experiences.includes(experience.slug));
 
   // One rule for every speciality page: full rows of three, with any remainder
-  // leading as featured wide cards (top-rated first), so no row is ragged.
+  // leading as featured wide cards, so no row is ragged.
   const gridCount = matchingTours.length - (matchingTours.length % 3);
   const extraCount = matchingTours.length - gridCount;
   const extraTours = matchingTours.slice(0, extraCount);

@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteDestinationAction } from "@/app/admin/actions";
+import { AdminReorder } from "@/components/admin/admin-reorder";
 import { loadAdminDestinations, loadAdminTours } from "@/lib/content";
 import { imageUrl } from "@/lib/utils";
 
@@ -40,6 +41,8 @@ export default async function AdminDestinationsPage() {
         description="Manage destinations shown across tours, search, and the website."
         actionHref="/admin/destinations/new"
         actionLabel="New destination"
+        actions={<AdminReorder kind="destinations" noun="destinations"
+          items={result.data.map((item) => ({ id: item._id, label: item.name }))} />}
       />
 
       {result.status.error ? (

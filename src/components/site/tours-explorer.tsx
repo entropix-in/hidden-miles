@@ -408,12 +408,7 @@ export function ToursExplorer({
       case "rating":
         list.sort((a, b) => b.rating - a.rating);
         break;
-      default:
-        list.sort(
-          (a, b) =>
-            Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-            b.rating - a.rating,
-        );
+      // "Recommended" keeps the order set in the admin panel.
     }
 
     return list;

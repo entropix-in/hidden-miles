@@ -9,6 +9,7 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTourAction, restoreTourAction } from "@/app/admin/actions";
+import { AdminReorder } from "@/components/admin/admin-reorder";
 import { loadAdminTours } from "@/lib/content";
 import { formatINR, imageUrl } from "@/lib/utils";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
@@ -81,6 +82,8 @@ export default async function AdminToursPage({ searchParams }: {
             {!!tours.length && (
               <AdminFilterToggle key={String(showFilters)} controls="tour-filters" initialOpen={showFilters} count={filterCount} />
             )}
+            <AdminReorder kind="tours" noun="packages"
+              items={result.data.filter((tour) => !tour.deletedAt).map((tour) => ({ id: tour._id, label: tour.title }))} />
             <Link href="/admin/tours/new" className="btn-primary shrink-0">
               <Plus className="h-4 w-4" />
               New package

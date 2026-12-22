@@ -189,13 +189,15 @@ export function AdminPageHeader({
         </h1>
         {description ? <p className="admin-editor-help mt-1">{description}</p> : null}
       </div>
-      {actionHref && actionLabel ? (
-        <Link href={actionHref} className="btn-primary shrink-0">
-          <Plus className="h-4 w-4" />
-          {actionLabel}
-        </Link>
-      ) : null}
-      {actions ? <div className="shrink-0">{actions}</div> : null}
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {actions}
+        {actionHref && actionLabel ? (
+          <Link href={actionHref} className="btn-primary shrink-0">
+            <Plus className="h-4 w-4" />
+            {actionLabel}
+          </Link>
+        ) : null}
+      </div>
     </div>
   );
 }

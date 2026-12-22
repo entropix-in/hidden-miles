@@ -62,7 +62,7 @@ export function homeTemplate({ destinations }: Photos): PageTemplate {
         ],
       }),
       block("stats", {}),
-      block("destinations", { items: ["kashmir", "kerala", "rajasthan", "japan", "bali"] }),
+      block("destinations", {}),
       block("tours", {}),
       block("features", {
         testimonials: true,

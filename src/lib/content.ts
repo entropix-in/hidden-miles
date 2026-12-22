@@ -211,6 +211,7 @@ export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[
       .from(toursTable)
       .where(includeUnlisted ? undefined : and(eq(toursTable.status, "published"), isNull(toursTable.deletedAt)))
       .orderBy(
+        asc(toursTable.sortOrder),
         desc(toursTable.featured),
         desc(toursTable.rating),
         asc(toursTable.id),
@@ -270,7 +271,7 @@ export async function loadDestinations(): Promise<Destination[]> {
     const rows = await db
       .select()
       .from(destinationsTable)
-      .orderBy(asc(destinationsTable.id));
+      .orderBy(asc(destinationsTable.sortOrder), asc(destinationsTable.id));
     return rows.map(mapDestination);
   } catch {
     return staticDestinations;
@@ -296,7 +297,7 @@ export async function loadExperiences(): Promise<Experience[]> {
     const rows = await db
       .select()
       .from(experiencesTable)
-      .orderBy(asc(experiencesTable.id));
+      .orderBy(asc(experiencesTable.sortOrder), asc(experiencesTable.id));
     return rows.map(mapExperience);
   } catch {
     return staticExperiences;
@@ -570,7 +571,7 @@ async function adminResult<Row, T>(
 /** Every package, deleted ones included (bookings and reports still need them). Pickers should filter `deletedAt`. */
 export async function loadAdminTours(): Promise<AdminResult<AdminTour>> {
   return adminResult(
-    (db) => db.select().from(toursTable).orderBy(asc(toursTable.id)),
+    (db) => db.select().from(toursTable).orderBy(asc(toursTable.sortOrder), asc(toursTable.id)),
     mapTour,
   );
 }
@@ -587,7 +588,7 @@ export async function loadAdminDestinations(): Promise<
 > {
   return adminResult(
     (db) =>
-      db.select().from(destinationsTable).orderBy(asc(destinationsTable.id)),
+      db.select().from(destinationsTable).orderBy(asc(destinationsTable.sortOrder), asc(destinationsTable.id)),
     mapDestination,
   );
 }
@@ -604,7 +605,7 @@ export async function loadAdminExperiences(): Promise<
 > {
   return adminResult(
     (db) =>
-      db.select().from(experiencesTable).orderBy(asc(experiencesTable.id)),
+      db.select().from(experiencesTable).orderBy(asc(experiencesTable.sortOrder), asc(experiencesTable.id)),
     mapExperience,
   );
 }

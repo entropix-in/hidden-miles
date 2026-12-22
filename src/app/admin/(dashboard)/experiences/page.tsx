@@ -10,6 +10,7 @@ import {
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteExperienceAction } from "@/app/admin/actions";
 import { ExperienceIcon } from "@/components/site/experience-icon";
+import { AdminReorder } from "@/components/admin/admin-reorder";
 import { loadAdminExperiences } from "@/lib/content";
 import { imageUrl } from "@/lib/utils";
 
@@ -38,6 +39,8 @@ export default async function AdminExperiencesPage() {
         description="Manage the speciality travel themes shown across the website."
         actionHref="/admin/experiences/new"
         actionLabel="New experience"
+        actions={<AdminReorder kind="experiences" noun="experiences"
+          items={result.data.map((item) => ({ id: item._id, label: item.title }))} />}
       />
 
       {result.status.error ? (
