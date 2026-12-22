@@ -94,6 +94,27 @@ export const pageForms = [
 
 export const blockDefinitions: BlockDefinition[] = [
   {
+    type: "slider",
+    label: "Banner slider",
+    description: "Full-width photo slides with a headline and button.",
+    category: "Headers",
+    icon: "GalleryHorizontal",
+    fields: [
+      { key: "items", label: "Slides", kind: "list", itemLabel: "slide", max: 8, titleKey: "title", fields: [
+        { key: "image", label: "Photo", kind: "image" },
+        { key: "title", label: "Headline", kind: "text", placeholder: "Offbeat India and the world", max: 90 },
+        { key: "text", label: "Text", kind: "textarea", placeholder: "One short line under the headline.", max: 200 },
+        { key: "link", label: "Button", kind: "link", placeholder: "/tours" },
+      ] },
+      { key: "autoplay", label: "Change slides automatically", kind: "toggle" },
+      { key: "search", label: "Show the tour search under the slider", kind: "toggle" },
+    ],
+    defaults: () => ({
+      items: [{ image: "", title: "A new journey", text: "", link: { label: "Explore tours", href: "/tours" } }],
+      autoplay: true, search: false,
+    }),
+  },
+  {
     type: "hero",
     label: "Page header",
     description: "Big title with intro, buttons and a photo.",

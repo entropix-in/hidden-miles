@@ -40,6 +40,46 @@ export const sitePageSlugs = [
   "about", "testimonials", "contact",
 ] as const;
 
+/** The starting home page, served at "/" until an admin edits it. */
+export function homeTemplate({ destinations }: Photos): PageTemplate {
+  const photo = (slug: string, fallback: number) =>
+    destinations.find((item) => item.slug === slug)?.image ?? destinations[fallback]?.image ?? "";
+  const slide = (image: string, title: string, text: string, label: string, href: string) => ({ image, title, text, link: { label, href } });
+  return {
+    slug: "home",
+    title: "Home",
+    description: "",
+    blocks: [
+      block("slider", {
+        search: true,
+        items: [
+          slide(photo("kashmir", 0), "Offbeat India and the world, led from day one",
+            "Thoughtfully planned group tours and personalised trips.", "Explore tours", "/tours"),
+          slide(photo("kerala", 1), "Slow days on the backwaters",
+            "Houseboats, spice hills and an easy pace.", "See Kerala", "/destinations/kerala"),
+          slide(photo("rajasthan", 2), "Forts, palaces and desert evenings",
+            "Small groups with a tour leader from start to finish.", "See Rajasthan", "/destinations/rajasthan"),
+        ],
+      }),
+      block("stats", {}),
+      block("destinations", { items: ["kashmir", "kerala", "rajasthan", "japan", "bali"] }),
+      block("tours", {}),
+      block("features", {
+        testimonials: true,
+        heading: headingState("Four decades of\n*the little things.*"),
+        items: [
+          item("rupee", "Honest, all-inclusive prices", "Flights, stays, meals and guides, with no add-ons at checkout."),
+          item("badge", "A leader on every trip", "500+ trained leaders travel with you, day one to home."),
+          item("headset", "24×7 real-person support", "WhatsApp a human, whatever the hour or the time zone."),
+          item("shield", "Flexible, protected bookings", "Free date changes up to 30 days out. Payments protected."),
+        ],
+      }),
+      block("experiences", {}),
+      callCta("Not sure where to go?\n*Let's talk it through.*", "Get a free personalised itinerary within 24 hours.", photo("europe", 3)),
+    ],
+  };
+}
+
 export function sitePageTemplates({ destinations, experiences }: Photos): PageTemplate[] {
   const photo = (slug: string, fallback = 0) =>
     destinations.find((item) => item.slug === slug)?.image ?? destinations[fallback]?.image ?? "";

@@ -6,7 +6,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Menu } from "@base-ui/react/menu";
 import {
   BookOpen, Building2, ChartNoAxesColumn, ChevronDown, CircleHelp, ClipboardList, Copy, Eye, EyeOff, GripVertical,
-  Ellipsis, Images, LayoutGrid, Library, ListOrdered, MapPin, Megaphone, MessageSquareQuote, Milestone, Package, PanelTop,
+  Ellipsis, Images, LayoutGrid, Library, ListOrdered, MapPin, Megaphone, MessageSquareQuote, Milestone, Package, PanelTop, GalleryHorizontal,
   Pencil, Phone, Plus, Search, Sparkles, Star, Trash2, Type, Unlink, X, type LucideIcon,
 } from "lucide-react";
 import { DndContext, type Modifier, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
@@ -19,7 +19,7 @@ import {
 import { FieldsEditor, type BuilderCatalog } from "./block-fields";
 
 export const builderIcons: Record<string, LucideIcon> = {
-  PanelTop, Search, ChartNoAxesColumn, MapPin, Package, Sparkles, LayoutGrid, ListOrdered, BookOpen, Milestone,
+  GalleryHorizontal, PanelTop, Search, ChartNoAxesColumn, MapPin, Package, Sparkles, LayoutGrid, ListOrdered, BookOpen, Milestone,
   Images, Type, MessageSquareQuote, CircleHelp, Phone, ClipboardList, Building2, Megaphone, Star,
 };
 

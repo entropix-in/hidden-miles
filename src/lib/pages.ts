@@ -3,7 +3,9 @@ import { cache } from "react";
 import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { pages as pagesTable, savedBlocks as savedBlocksTable, type PageRow, type SavedBlockRow } from "@/db/schema";
+import { loadDestinations } from "./content";
 import { parseContentBlocks } from "./content-blocks";
+import { homeTemplate } from "./page-templates";
 import { blockDefinitionMap, cleanBlockData, newBlockId, type PageBlock } from "./page-blocks";
 
 export type AdminPage = Omit<PageRow, "createdAt" | "updatedAt"> & { updatedAt: string };
@@ -42,8 +44,8 @@ export function cleanSavedBlockData(type: string, data: unknown) {
   return cleanBlockData(type, data, cleaners, blockDefinitionMap.get(type)?.label ?? "Block");
 }
 
-function toAdminPage({ id, slug, title, description, blocks, published, updatedAt }: PageRow): AdminPage {
-  return { id, slug, title, description, blocks, published, updatedAt: updatedAt.toISOString() };
+function toAdminPage({ id, slug, title, description, blocks, published, isLanding, updatedAt }: PageRow): AdminPage {
+  return { id, slug, title, description, blocks, published, isLanding, updatedAt: updatedAt.toISOString() };
 }
 
 function toSavedBlock({ id, name, type, data, updatedAt }: SavedBlockRow): SavedBlock {
@@ -95,6 +97,28 @@ export const loadPublishedPage = cache(async (slug: string) => {
   return { ...row, blocks: await resolveBlocks(row.blocks) };
 });
 
+/** The page shown at "/", or undefined before one has been created. */
+export const loadLandingPage = cache(async () => {
+  const db = getDb();
+  if (!db) return undefined;
+  const [row] = await db.select().from(pagesTable).where(eq(pagesTable.isLanding, 1)).limit(1);
+  return row ? { ...row, blocks: await resolveBlocks(row.blocks) } : undefined;
+});
+
+/** Adds the home page to Pages the first time it is needed, so it can be edited. */
+export async function ensureLandingPage() {
+  const db = getDb();
+  if (!db) return;
+  const [landing] = await db.select({ id: pagesTable.id }).from(pagesTable).where(eq(pagesTable.isLanding, 1)).limit(1);
+  if (landing) return;
+  const template = homeTemplate({ destinations: await loadDestinations(), experiences: [] });
+  const slug = (await pageSlugTaken(template.slug)) ? `${template.slug}-${newBlockId()}` : template.slug;
+  await db.insert(pagesTable).values({
+    slug, title: template.title, description: template.description, published: 1, isLanding: 1,
+    blocks: cleanPageBlocks(JSON.stringify(template.blocks)),
+  });
+}
+
 /** True when any page (draft or published) owns this URL. */
 export async function pageSlugTaken(slug: string) {
   const db = getDb();
@@ -125,6 +149,6 @@ async function resolveBlocks(blocks: PageBlock[]) {
 export async function loadPublishedPageSlugs() {
   const db = getDb();
   if (!db) return [];
-  return db.select({ slug: pagesTable.slug, updatedAt: pagesTable.updatedAt })
+  return db.select({ slug: pagesTable.slug, updatedAt: pagesTable.updatedAt, isLanding: pagesTable.isLanding })
     .from(pagesTable).where(eq(pagesTable.published, 1));
 }

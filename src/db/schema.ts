@@ -549,6 +549,8 @@ export const pages = mysqlTable(
     description: varchar("description", { length: 320 }).notNull().default(""),
     blocks: json("blocks").$type<PageBlock[]>().notNull(),
     published: tinyint("published").notNull().default(0),
+    /** The page served at "/". Exactly one page carries it, and it cannot be deleted. */
+    isLanding: tinyint("is_landing").notNull().default(0),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()

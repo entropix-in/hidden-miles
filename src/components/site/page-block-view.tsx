@@ -13,6 +13,8 @@ import { CtaBand } from "./cta-band";
 import { DestinationCard } from "./destination-card";
 import { EnquiryForm } from "./enquiry-form";
 import { FeatureTile } from "./feature-tile";
+import { HeroSlider } from "./hero-slider";
+import { SearchWidget } from "./search-widget";
 import { NewsletterForm } from "./newsletter-form";
 import { PageContentBlocks, RichFieldText } from "./page-content-blocks";
 import { PersonalisedPlanner } from "./personalised-planner";
@@ -220,6 +222,23 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
         ) : null}
       </div>
     </section>
+  );
+}
+
+function SliderBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
+  const slides = list(data.items).map((item, index) => ({
+    image: photo(item.image, ctx.catalog, index), title: s(item.title), text: s(item.text), link: link(item.link),
+  })).filter((slide) => slide.image);
+  if (!slides.length) return null;
+  return (
+    <>
+      <HeroSlider slides={slides} autoplay={data.autoplay === true} heading={ctx.first} />
+      {data.search === true ? (
+        <div className="container-page pt-5">
+          <SearchWidget destinations={ctx.catalog.destinations} experiences={ctx.catalog.experiences} />
+        </div>
+      ) : null}
+    </>
   );
 }
 
@@ -748,6 +767,7 @@ const views: Record<string, (props: { data: Data; ctx: Ctx }) => ReactNode> = {
   story: StoryBlock,
   timeline: TimelineBlock,
   photos: PhotosBlock,
+  slider: SliderBlock,
   richText: RichTextBlock,
   testimonials: TestimonialsBlock,
   reviews: ReviewsBlock,
@@ -769,11 +789,13 @@ function toneFor(block: PageBlock) {
  * (its own gap above) but ends on its dark band.
  */
 function edges(block: PageBlock) {
+  // A full-bleed slider never shares a gap with its neighbour.
+  if (block.type === "slider") return { top: "band", bottom: "slider" };
   return block.type === "cta" ? { top: "paper", bottom: "band" } : { top: toneFor(block), bottom: toneFor(block) };
 }
 
 export function PageBlocks({ blocks, catalog, title }: { blocks: PageBlock[]; catalog: BlockCatalog; title: string }) {
-  const firstHero = blocks[0]?.type === "hero" || blocks[0]?.type === "reviews";
+  const firstHero = blocks[0]?.type === "slider" || blocks[0]?.type === "hero" || blocks[0]?.type === "reviews";
   const known = blocks.filter((block) => views[block.type]);
   return known.map((block, index) => {
     const View = views[block.type];

@@ -60,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...tourPages,
     ...destinationPages,
     ...specialityPages,
-    ...customPages.filter((page) => !staticPages.some((item) => item.url === `${site.url}/${page.slug}`)).map((page) => ({
+    ...customPages.filter((page) => !page.isLanding && !staticPages.some((item) => item.url === `${site.url}/${page.slug}`)).map((page) => ({
       url: `${site.url}/${page.slug}`,
       lastModified: page.updatedAt,
       changeFrequency: "monthly" as const,

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PageBlocks } from "@/components/site/page-block-view";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { loadDestinations, loadExperiences, loadTestimonials, loadTours } from "@/lib/content";
@@ -40,6 +40,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function CustomPage(props: Props) {
   const page = await loadPage(props);
   if (!page) notFound();
+  // The landing page has one address: the root.
+  if ("isLanding" in page && page.isLanding && !(await props.searchParams).preview) redirect("/");
 
   const [tours, destinations, experiences, testimonials] = await Promise.all([
     loadTours(), loadDestinations(), loadExperiences(), loadTestimonials(),

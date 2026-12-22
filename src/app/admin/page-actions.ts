@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/admin-auth";
 import { dbErrorMessage, getDb } from "@/db";
 import { pages as pagesTable, savedBlocks as savedBlocksTable } from "@/db/schema";
@@ -82,8 +82,11 @@ export async function savePageAction(formData: FormData): Promise<ActionResult> 
 
     if (id) {
       const numericId = parseId(id);
-      const [current] = await db.select({ slug: pagesTable.slug }).from(pagesTable).where(eq(pagesTable.id, numericId)).limit(1);
+      const [current] = await db.select({ slug: pagesTable.slug, isLanding: pagesTable.isLanding })
+        .from(pagesTable).where(eq(pagesTable.id, numericId)).limit(1);
       if (!current) throw new Error("Page not found.");
+      // The home page is always live.
+      if (current.isLanding) { values.published = 1; revalidatePath("/"); }
       await db.update(pagesTable).set(values).where(eq(pagesTable.id, numericId));
       revalidatePages(current.slug);
     } else {
@@ -101,10 +104,25 @@ export async function deletePageAction(formData: FormData) {
   await requireAdmin();
   const db = requireDb();
   const id = parseId(str(formData, "id"));
-  const [page] = await db.select({ slug: pagesTable.slug }).from(pagesTable).where(eq(pagesTable.id, id)).limit(1);
-  await db.delete(pagesTable).where(eq(pagesTable.id, id));
+  const [page] = await db.select({ slug: pagesTable.slug, isLanding: pagesTable.isLanding }).from(pagesTable).where(eq(pagesTable.id, id)).limit(1);
+  if (page?.isLanding) flash("/admin/pages", "The landing page cannot be deleted. Make another page the landing page first.");
+  await db.delete(pagesTable).where(and(eq(pagesTable.id, id), eq(pagesTable.isLanding, 0)));
   revalidatePages(page?.slug);
   flash("/admin/pages", "Page deleted.");
+}
+
+export async function setLandingPageAction(formData: FormData) {
+  await requireAdmin();
+  const db = requireDb();
+  const id = parseId(str(formData, "id"));
+  await db.transaction(async (tx) => {
+    const [page] = await tx.select({ id: pagesTable.id }).from(pagesTable).where(eq(pagesTable.id, id)).limit(1);
+    if (!page) throw new Error("Page not found.");
+    await tx.update(pagesTable).set({ isLanding: 0 }).where(eq(pagesTable.isLanding, 1));
+    await tx.update(pagesTable).set({ isLanding: 1, published: 1 }).where(eq(pagesTable.id, id));
+  });
+  revalidatePath("/");
+  flash("/admin/pages", "Landing page changed.");
 }
 
 /** Saves a block to the library. Returns its id so the editor can link it. */
