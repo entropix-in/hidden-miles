@@ -22,7 +22,7 @@ import { ReviewAvatar, ReviewMedia } from "./review-author";
 import { Stamp } from "./stamp";
 import { TestimonialCarousel } from "./testimonial-carousel";
 import { LightboxGroup } from "./lightbox";
-import { TourCard } from "./tour-card";
+import { TourGridCard } from "./tour-card";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
 import type { Testimonial } from "@/data/site";
@@ -306,8 +306,8 @@ function ToursBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   return (
     <Section tone={data.tone}>
       <Heading data={data} dark={data.tone === "ink"} />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((tour) => <TourCard key={tour.slug} tour={tour} />)}
+      <div className="grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((tour) => <TourGridCard key={tour.slug} tour={tour} />)}
       </div>
     </Section>
   );

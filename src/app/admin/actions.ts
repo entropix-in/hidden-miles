@@ -434,6 +434,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     gallery,
     mobileImage,
     featured: getBoolean(formData, "featured"),
+    featuredWidth: ["two", "full"].includes(getString(formData, "featuredWidth")) ? (getString(formData, "featuredWidth") as "two" | "full") : "normal",
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
   };
 

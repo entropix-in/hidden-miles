@@ -91,6 +91,8 @@ export const tours = mysqlTable(
     /** Extra banner photos after the cover, in display order. */
     gallery: json("gallery").$type<string[]>(),
     featured: tinyint("featured").notNull().default(0),
+    /** How wide a featured package's card is in grids: normal, two or full. */
+    featuredWidth: varchar("featured_width", { length: 8 }).notNull().default("normal"),
     /** Only published packages appear on the website. */
     status: mysqlEnum("status", ["draft", "published", "archived"])
       .notNull()

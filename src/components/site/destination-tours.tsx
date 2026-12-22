@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SectionHeading } from "@/components/site/section-heading";
-import { TourCard } from "@/components/site/tour-card";
+import { TourGridCard } from "@/components/site/tour-card";
 import {
   TourTypeToggle,
   type TourTypeFilter,
@@ -45,9 +45,9 @@ export function DestinationTours({
             ) : undefined
           }
         />
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.slice(0, 3).map((tour, index) => (
-            <TourCard key={tour.slug} tour={tour} priority={index === 0} />
+            <TourGridCard key={tour.slug} tour={tour} priority={index === 0} />
           ))}
         </div>
         {filtered.length > 3 ? (

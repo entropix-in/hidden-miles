@@ -268,8 +268,17 @@ export function AdminTourForm({
               </div>
               <div className="sm:pt-7">
                 <AdminCheckbox name="featured" defaultChecked={Boolean(tour?.featured)}
-                  label="Feature on the home page" />
+                  label="Featured package" />
               </div>
+              <label className="block">
+                <span className="field-label">Featured card width</span>
+                <select name="featuredWidth" className="field" defaultValue={tour?.featuredWidth ?? "normal"}>
+                  <option value="normal">Normal</option>
+                  <option value="two">2 columns</option>
+                  <option value="full">Full row</option>
+                </select>
+                <span className="admin-field-hint">Applies in grids while the package is featured.</span>
+              </label>
             </div>
           </div>
         </div>

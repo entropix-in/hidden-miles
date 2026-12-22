@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD `featured_width` varchar(8) DEFAULT 'normal' NOT NULL;

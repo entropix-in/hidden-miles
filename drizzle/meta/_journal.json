@@ -246,6 +246,13 @@
       "when": 1797980883827,
       "tag": "0034_public_famine",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "5",
+      "when": 1797981006937,
+      "tag": "0035_steady_sentinels",
+      "breakpoints": true
     }
   ]
 }

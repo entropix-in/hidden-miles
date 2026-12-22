@@ -98,6 +98,7 @@ function mapTour(row: TourRow): AdminTour {
     gallery: row.gallery ?? [],
     mobileImage: row.mobileImage || undefined,
     featured: Boolean(row.featured),
+    featuredWidth: row.featuredWidth === "two" || row.featuredWidth === "full" ? row.featuredWidth : "normal",
     status: row.status,
     pendingChanges: row.pendingChanges ?? undefined,
     deletedAt: row.deletedAt ? row.deletedAt.getTime() : undefined,
