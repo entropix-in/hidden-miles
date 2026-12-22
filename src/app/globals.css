@@ -890,6 +890,58 @@
 .hero-stagger > :nth-child(4) { animation-delay: 270ms; }
 .hero-stagger > :nth-child(5) { animation-delay: 360ms; }
 
+/* Hero slider: the image settles with a slow zoom, then the headline rises word by
+   word out of a mask and the other lines sharpen into place. */
+.hero-slide-image {
+  scale: 1.08;
+  transition: scale 0s 2s;
+}
+.hero-slide[data-state="in"] .hero-slide-image,
+.hero-slide[data-state="out"]:not([inert]) .hero-slide-image {
+  scale: 1;
+  transition: scale 9s var(--ease-out-soft);
+  @starting-style {
+    scale: 1.08;
+  }
+}
+
+/* The padding keeps descenders inside the mask. */
+.hero-word {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.hero-word > span {
+  display: inline-block;
+}
+
+.hero-slide[data-state="in"] .hero-word > span {
+  animation: hero-word-in 1100ms var(--ease-out-soft) both;
+  animation-delay: calc(700ms + var(--step) * 90ms);
+}
+.hero-slide[data-state="in"] .hero-line {
+  animation: hero-line-in 1000ms var(--ease-out-soft) both;
+  animation-delay: calc(900ms + var(--step) * 90ms);
+}
+.hero-slide[data-state="out"] :is(.hero-word > span, .hero-line) {
+  animation: hero-out 500ms ease-in both;
+}
+
+@keyframes hero-word-in {
+  from { opacity: 0; translate: 0 105%; filter: blur(6px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@keyframes hero-line-in {
+  from { opacity: 0; translate: 0 20px; filter: blur(8px); }
+  to { opacity: 1; translate: 0 0; filter: blur(0); }
+}
+@keyframes hero-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -14px; }
+}
+
 .hero-collage > * {
   animation: fade-pop 900ms var(--ease-out-soft) both;
 }
@@ -1029,6 +1081,14 @@
   main section > .container-page > *,
   main .reveal,
   main section .grid > * {
+    animation: none !important;
+  }
+
+  .hero-slide .hero-slide-image {
+    scale: 1;
+    transition: none;
+  }
+  .hero-slide :is(.hero-word > span, .hero-line) {
     animation: none !important;
   }
 

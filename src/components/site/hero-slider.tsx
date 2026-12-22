@@ -4,17 +4,55 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useAutoplay } from "./lightbox";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn, imageUrl } from "@/lib/utils";
 
 export type HeroSlide = { image: string; title: string; text: string; link: { label: string; href: string } | null };
 
-/** Edge-to-edge banner slider that opens a page. */
+/** How long a slide rests, and how long its copy takes to leave before the image moves. */
+const DWELL_MS = 8000;
+const EXIT_MS = 600;
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Position of a line in the reveal sequence. */
+const step = (value: number) => ({ "--step": value }) as CSSProperties;
+
+/**
+ * Edge-to-edge banner slider that opens a page. Each change runs in order: the copy
+ * leaves, the next image slides in, then its copy is revealed.
+ */
 export function HeroSlider({ slides, autoplay, heading }: { slides: HeroSlide[]; autoplay: boolean; heading: boolean }) {
-  const [viewport, embla] = useEmblaCarousel({ loop: true });
+  const [viewport, embla] = useEmblaCarousel({ loop: true, duration: 60 });
   const [selected, setSelected] = useState(0);
-  useAutoplay(autoplay ? embla : undefined, 5500);
+  const [leaving, setLeaving] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const exit = useRef(0);
+
+  const go = useCallback((index: number) => {
+    if (!embla) return;
+    window.clearTimeout(exit.current);
+    const still = reducedMotion();
+    const stay = index === embla.selectedScrollSnap();
+    setLeaving(!stay && !still);
+    if (stay) return;
+    if (still) return embla.scrollTo(index, true);
+    exit.current = window.setTimeout(() => {
+      setLeaving(false);
+      embla.scrollTo(index);
+    }, EXIT_MS);
+  }, [embla]);
+
+  useEffect(() => () => window.clearTimeout(exit.current), []);
+
+  // Waits from the latest slide change; never runs for people who prefer reduced motion.
+  useEffect(() => {
+    if (!autoplay || paused || slides.length < 2 || reducedMotion()) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) go((selected + 1) % slides.length);
+    }, DWELL_MS);
+    return () => window.clearInterval(timer);
+  }, [autoplay, paused, selected, slides.length, go]);
 
   useEffect(() => {
     if (!embla) return;
@@ -28,21 +66,35 @@ export function HeroSlider({ slides, autoplay, heading }: { slides: HeroSlide[];
 
   const many = slides.length > 1;
   return (
-    <section className="on-ink relative bg-ink" aria-roledescription="carousel" aria-label="Highlights" data-autoplay-scope>
+    <section className="on-ink relative bg-ink" aria-roledescription="carousel" aria-label="Highlights"
+      onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div ref={viewport} className="overflow-hidden">
         <div className="flex touch-pan-y">
           {slides.map((slide, index) => {
             const Title = heading && index === 0 ? "h1" : "h2";
+            const words = slide.title.split(/\s+/).filter(Boolean);
+            const after = Math.min(words.length, 8);
             return (
-              <div key={index} className="relative h-[clamp(440px,70svh,640px)] min-w-0 flex-[0_0_100%]" inert={index !== selected}
+              <div key={index} data-state={index === selected && !leaving ? "in" : "out"} className="hero-slide relative overflow-hidden h-[clamp(440px,70svh,640px)] min-w-0 flex-[0_0_100%]" inert={index !== selected}
                 role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`}>
-                <Image src={imageUrl(slide.image, 2000)} alt="" fill priority={index === 0} sizes="100vw" className="object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/35 to-ink/10" />
+                <Image src={imageUrl(slide.image, 2000)} alt="" fill priority={index === 0} sizes="100vw" className="hero-slide-image object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/10" />
+                {/* Darkens the side the copy sits on, so it stays readable over bright photos. */}
+                <div className="absolute inset-0 bg-ink/45 md:bg-transparent md:bg-gradient-to-r md:from-ink/80 md:via-ink/50 md:via-45% md:to-transparent md:to-80%" />
                 <div className="container-page relative flex h-full flex-col justify-end pb-20 md:pb-24">
-                  {slide.title ? <Title className="type-hero max-w-3xl text-paper">{slide.title}</Title> : null}
-                  {slide.text ? <p className="type-lead mt-4 max-w-xl text-paper/90">{slide.text}</p> : null}
+                  {words.length ? (
+                    <Title className="type-hero max-w-3xl text-paper">
+                      {words.map((word, at) => (
+                        <span key={at}>
+                          <span className="hero-word"><span style={step(at)}>{word}</span></span>{" "}
+                        </span>
+                      ))}
+                    </Title>
+                  ) : null}
+                  {slide.text ? <p className="hero-line type-lead mt-4 max-w-xl text-paper/90" style={step(after)}>{slide.text}</p> : null}
                   {slide.link ? (
-                    <div className="mt-7">
+                    <div className="hero-line mt-7" style={step(after + 2)}>
                       <Link href={slide.link.href} className="btn btn-primary btn-lg">
                         {slide.link.label}<span className="btn-dot">→</span>
                       </Link>
@@ -60,16 +112,16 @@ export function HeroSlider({ slides, autoplay, heading }: { slides: HeroSlide[];
           <div className="pointer-events-auto flex gap-2">
             {slides.map((_, index) => (
               <button key={index} type="button" aria-label={`Show slide ${index + 1}`} aria-current={index === selected}
-                onClick={() => embla?.scrollTo(index)}
+                onClick={() => go(index)}
                 className={cn("h-2 rounded-full transition-all", index === selected ? "w-7 bg-gold-400" : "w-2 bg-paper/60")} />
             ))}
           </div>
           <div className="pointer-events-auto hidden gap-2 md:flex">
-            <button type="button" aria-label="Previous slide" onClick={() => embla?.scrollPrev()}
+            <button type="button" aria-label="Previous slide" onClick={() => go((selected - 1 + slides.length) % slides.length)}
               className="grid h-11 w-11 place-items-center rounded-full border border-paper/40 text-paper hover:bg-paper/15">
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <button type="button" aria-label="Next slide" onClick={() => embla?.scrollNext()}
+            <button type="button" aria-label="Next slide" onClick={() => go((selected + 1) % slides.length)}
               className="grid h-11 w-11 place-items-center rounded-full border border-paper/40 text-paper hover:bg-paper/15">
               <ChevronRight className="h-5 w-5" />
             </button>
