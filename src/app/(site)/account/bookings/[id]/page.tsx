@@ -273,7 +273,7 @@ export default async function AccountBookingPage({
                   <Phone className="h-4 w-4 shrink-0 text-stone-500" />
                   <div>
                     <dt className="text-[11px] font-semibold text-stone-500">
-                      Phone
+                      WhatsApp no.
                     </dt>
                     <dd className="text-sm font-semibold text-ink">
                       {booking.phone || "Not added"}

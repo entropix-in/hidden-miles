@@ -107,7 +107,7 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
               <dl className="admin-booking-contact">
                 <div><dt>Email</dt><dd>{booking.email
                   ? <a className="admin-data-link" href={`mailto:${booking.email}`}>{booking.email}</a> : "Not provided"}</dd></div>
-                <div><dt>Phone</dt><dd>{booking.phone
+                <div><dt>WhatsApp no.</dt><dd>{booking.phone
                   ? <a className="admin-data-link" href={`tel:${booking.phone}`}>{booking.phone}</a> : "Not provided"}</dd></div>
                 <div><dt>Travelling from</dt><dd>
                   {[booking.originCity, booking.originState].filter(Boolean).join(", ") || "Not provided"}

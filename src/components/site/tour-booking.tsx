@@ -69,7 +69,7 @@ export function TourBooking({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const problem = phoneProblem(form.phone, { required: true });
+    const problem = phoneProblem(form.phone, { required: true, noun: "WhatsApp number" });
     setPhoneError(problem);
     if (problem) {
       document.getElementById("booking-phone")?.focus();
@@ -303,10 +303,11 @@ export function TourBooking({
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="booking-phone" className="field-label">
-                  Phone
+                  WhatsApp no.
                 </label>
                 <PhoneInput
                   id="booking-phone"
+                  required
                   value={form.phone}
                   onChange={(value) => update("phone", value)}
                   placeholder="98765 43210"

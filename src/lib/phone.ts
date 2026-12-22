@@ -6,6 +6,8 @@ export type PhoneParts = { country: Country; national: string };
 export type PhoneValidationOptions = {
   /** Reject an empty value when true. */
   required?: boolean;
+  /** What the field is called in messages. */
+  noun?: string;
   /** Country used when the value has no leading "+". */
   defaultCountry?: string;
 };
@@ -59,13 +61,14 @@ export function joinPhone(country: Country, national: string) {
  */
 export function phoneProblem(phone: string, options: PhoneValidationOptions = {}) {
   const value = phone.trim();
-  if (!value) return options.required ? "Enter your phone number." : "";
+  const noun = options.noun ?? "phone number";
+  if (!value) return options.required ? `Enter your ${noun}.` : "";
   if (!/^\+?[\d\s()-]+$/.test(value)) {
-    return "Enter a valid phone number using digits only.";
+    return `Enter a valid ${noun} using digits only.`;
   }
   const defaultCountry = (options.defaultCountry ?? DEFAULT_COUNTRY) as CountryCode;
   const parsed = parsePhoneNumberFromString(value, defaultCountry);
-  if (!parsed) return "Enter a valid phone number with its country code.";
-  if (!parsed.isValid()) return "Enter a valid phone number for the selected country.";
+  if (!parsed) return `Enter a valid ${noun} with its country code.`;
+  if (!parsed.isValid()) return `Enter a valid ${noun} for the selected country.`;
   return "";
 }

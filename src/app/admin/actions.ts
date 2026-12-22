@@ -1423,7 +1423,7 @@ export async function saveBookingAction(formData: FormData): Promise<ActionResul
     const email = getString(formData, "email");
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new FieldError("email", "Enter a valid email address.");
     const phone = getString(formData, "phone").slice(0, 40);
-    const phoneError = phoneProblem(phone);
+    const phoneError = phoneProblem(phone, { noun: "WhatsApp number" });
     if (phoneError) throw new FieldError("phone", phoneError);
     const adults = optionalWhole(formData, "adults", "Adults", 1);
     if (adults === null) throw new FieldError("adults", "Add the number of adults.");

@@ -197,6 +197,8 @@
   font-family: var(--font-sans);
 }
 .admin-studio textarea.field { resize: vertical; }
+.admin-studio .phone-field.field { padding: 0; }
+.admin-studio .phone-field :is(.phone-field-select, .phone-field-input) { min-height: 0; padding-block: 0.5rem; }
 .admin-form-panel, .admin-content-editor, .admin-form-footer {
   min-width: 0;
   padding: clamp(var(--space-4), 2.4vw, var(--space-5));

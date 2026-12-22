@@ -17,7 +17,7 @@ export function AdminEnquiryEditor({ enquiry, returnTo }: { enquiry: AdminEnquir
       <label><span className="field-label">Name</span>
         <input className="field" name="name" maxLength={120} defaultValue={enquiry.name} />
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label data-field="email" data-required><span className="field-label">Email</span>
           <input className="field" name="email" type="email" required maxLength={190} defaultValue={enquiry.email} />
         </label>
@@ -31,7 +31,7 @@ export function AdminEnquiryEditor({ enquiry, returnTo }: { enquiry: AdminEnquir
           <label><span className="field-label">Interested in</span>
             <input className="field" name="interest" maxLength={80} defaultValue={interest ?? ""} />
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label><span className="field-label">Package</span>
               <input className="field" name="tour" maxLength={190} defaultValue={enquiry.tour ?? ""} />
             </label>

@@ -29,7 +29,7 @@ export function AdminAgentEditor({ agent, returnTo }: { agent: Agent; returnTo: 
     <AdminRecordEditor title="Edit registration" id={String(agent.id)} action={saveAgentAction}
       returnTo={returnTo} notice="Registration updated.">
       <Text name="agency" label="Agency" value={agent.agency} max={160} required />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Text name="contactName" label="Contact name" value={agent.contactName} max={120} required />
         <Text name="email" label="Email" type="email" value={agent.email} max={190} required />
         <div>
@@ -40,7 +40,7 @@ export function AdminAgentEditor({ agent, returnTo }: { agent: Agent; returnTo: 
         <Text name="city" label="City" value={agent.city} max={80} required />
         <Text name="state" label="State" value={agent.state} max={80} />
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label data-field="agencyType">
           <span className="field-label">Business type</span>
           <input type="hidden" name="agencyType" value={agencyType} />

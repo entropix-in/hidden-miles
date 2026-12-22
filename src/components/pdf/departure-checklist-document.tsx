@@ -113,7 +113,7 @@ export function DepartureChecklistDocument({ data }: { data: ChecklistData }) {
         <View style={[s.tr, { paddingTop: 0 }]} fixed>
           <Text style={[s.th, { flex: col.n }]}>#</Text>
           <Text style={[s.th, { flex: col.name }]}>Lead traveller</Text>
-          <Text style={[s.th, { flex: col.phone }]}>Phone</Text>
+          <Text style={[s.th, { flex: col.phone }]}>WhatsApp no.</Text>
           <Text style={[s.th, { flex: col.pax }]}>Pax</Text>
           <Text style={[s.th, { flex: col.city }]}>Pickup</Text>
           <Text style={[s.th, { flex: col.mark }]}>Present</Text>
@@ -149,7 +149,7 @@ export function DepartureChecklistDocument({ data }: { data: ChecklistData }) {
               <Text style={s.label}>Booking #{booking.id}</Text>
             </View>
             <View style={s.row}>
-              <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Phone</Text><Text>{booking.phone || "—"}</Text></View>
+              <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>WhatsApp no.</Text><Text>{booking.phone || "—"}</Text></View>
               <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Email</Text><Text>{booking.email}</Text></View>
             </View>
             <View style={s.row}>

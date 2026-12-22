@@ -139,7 +139,7 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                 <div className="admin-booking-filters">
                   <label className="admin-booking-filters-search"><span className="field-label">Search requests</span>
                     <span className="admin-search-field"><Search size={16} aria-hidden />
-                      <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
+                      <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, WhatsApp no., city or state" />
                     </span>
                   </label>
                   <div className="admin-booking-filters-package">

@@ -318,7 +318,7 @@ export async function sendAdminNewBookingEmail(booking: MailBooking) {
     subject: `New booking #${booking.id}: ${booking.tourTitle} · ${inr.format(booking.paidAmount)} paid`,
     heading: "New booking",
     intro: [
-      `${booking.name} (${booking.email}, ${booking.phone}) booked ${booking.tourTitle}.`,
+      `${booking.name} (${booking.email}, WhatsApp no. ${booking.phone}) booked ${booking.tourTitle}.`,
       booking.status === "pending" ? "This private tour is waiting for confirmation. Confirm it in the admin once hotels are reserved." : "The booking is confirmed automatically.",
     ],
     booking,
