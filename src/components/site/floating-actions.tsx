@@ -1,4 +1,5 @@
-import { MessageCircle, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { site } from "@/data/site";
 
 export function FloatingActions() {
@@ -17,7 +18,7 @@ export function FloatingActions() {
         rel="noopener noreferrer"
         className="group flex items-center gap-2 rounded-full bg-[#1faa59] py-2.5 pl-3.5 pr-4 text-white shadow-xl shadow-emerald-950/20 transition hover:-translate-y-0.5 hover:bg-[#188f4a]"
       >
-        <MessageCircle className="h-5 w-5" />
+        <WhatsAppIcon className="h-5 w-5" />
         <span className="max-w-0 overflow-hidden whitespace-nowrap text-sm font-semibold transition-all duration-300 group-hover:max-w-[130px]">
           Chat with us
         </span>

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Select } from "@/components/ui/select";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 
 const interests = [
   "Group tour",
@@ -23,13 +25,21 @@ export function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
     "idle",
   );
+  const [phoneError, setPhoneError] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "phone" && phoneError) setPhoneError("");
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const problem = phoneProblem(form.phone, { required: true });
+    setPhoneError(problem);
+    if (problem) {
+      document.getElementById("contact-phone")?.focus();
+      return;
+    }
     setStatus("sending");
 
     try {
@@ -103,16 +113,19 @@ export function ContactForm() {
           <label htmlFor="contact-phone" className="field-label">
             Phone
           </label>
-          <input
+          <PhoneInput
             id="contact-phone"
-            required
             value={form.phone}
-            onChange={(event) => update("phone", event.target.value)}
-            placeholder="+91"
-            inputMode="tel"
-            autoComplete="tel"
-            className="field"
+            onChange={(value) => update("phone", value)}
+            placeholder="98765 43210"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "contact-phone-error" : undefined}
           />
+          {phoneError ? (
+            <p id="contact-phone-error" className="field-error" role="alert">
+              {phoneError}
+            </p>
+          ) : null}
         </div>
         <div>
           <label htmlFor="contact-email" className="field-label">

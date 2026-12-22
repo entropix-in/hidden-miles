@@ -7,11 +7,11 @@ import {
   CalendarDays,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   UserRound,
 } from "lucide-react";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
+import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { loadTours, loadUserBooking } from "@/lib/content";
 import { bookingStatusLabels } from "@/lib/booking-status";
 import { planLabel } from "@/lib/payment-plans";
@@ -381,7 +381,7 @@ export default async function AccountBookingPage({
                 rel="noopener noreferrer"
                 className="btn btn-outline mt-2 w-full"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <WhatsAppIcon className="h-4 w-4" />
                 Ask a question on WhatsApp
               </a>
             </div>

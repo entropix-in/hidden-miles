@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 import { agencyTypes, type AgentRegistrationInput } from "@/lib/agent-registration";
 
 type Field = keyof AgentRegistrationInput;
@@ -67,6 +69,14 @@ export function AgentRegistrationForm() {
     event.preventDefault();
     setError(null);
     if (step < steps.length - 1) {
+      if (step === 1) {
+        const problem = phoneProblem(form.phone, { required: true });
+        if (problem) {
+          setError({ message: problem, field: "phone" });
+          requestAnimationFrame(() => document.getElementById("agent-phone")?.focus());
+          return;
+        }
+      }
       setStep(step + 1);
       return;
     }
@@ -133,7 +143,17 @@ export function AgentRegistrationForm() {
             <>
               {input("contactName", "Your name", { placeholder: "Full name", autoComplete: "name", autoFocus: true })}
               <div className="grid gap-4 sm:grid-cols-2">
-                {input("phone", "Mobile", { type: "tel", placeholder: "+91 98xxx xxxxx", autoComplete: "tel" })}
+                <div>
+                  <label htmlFor="agent-phone" className="field-label">Mobile</label>
+                  <PhoneInput
+                    id="agent-phone"
+                    value={form.phone}
+                    onChange={(value) => update("phone", value)}
+                    placeholder="98765 43210"
+                    aria-invalid={error?.field === "phone"}
+                    aria-describedby={error?.field === "phone" ? "agent-error" : undefined}
+                  />
+                </div>
                 {input("email", "Work email", { type: "email", placeholder: "you@agency.com", autoComplete: "email" })}
               </div>
               <p className="field-hint">Your agent login and rate sheet will be sent to this email.</p>

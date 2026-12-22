@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { loadDestinations, loadTours } from "@/lib/content";
 import { getSessionUser } from "@/lib/user-auth";
+import { loadFooterMenu } from "@/lib/footer-menu-store";
 import { loadNavMenu } from "@/lib/nav-menu-store";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +14,12 @@ export default async function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [destinations, tours, user, menu] = await Promise.all([
+  const [destinations, tours, user, menu, footerMenu] = await Promise.all([
     loadDestinations(),
     loadTours(),
     getSessionUser(),
     loadNavMenu(),
+    loadFooterMenu(),
   ]);
   const tourCounts = tours.reduce<Record<string, number>>((counts, tour) => {
     counts[tour.destinationSlug] = (counts[tour.destinationSlug] ?? 0) + 1;
@@ -37,7 +39,7 @@ export default async function SiteLayout({
       <ViewTransition default="page">
         <main>{children}</main>
       </ViewTransition>
-      <SiteFooter />
+      <SiteFooter menu={footerMenu} />
     </>
   );
 }

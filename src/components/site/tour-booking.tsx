@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { CheckCircle2, Info, Loader2 } from "lucide-react";
 import type { TourDeparture } from "@/lib/types";
 import { normalizeDots } from "@/lib/text";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 import { cn, formatINR } from "@/lib/utils";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
@@ -53,6 +55,7 @@ export function TourBooking({
     "idle",
   );
   const [error, setError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
 
   const selected = departures.find((departure) => departure._id === selectedId);
   const maxTravellers = selected ? Math.max(1, selected.seatsLeft) : 10;
@@ -61,10 +64,17 @@ export function TourBooking({
 
   function update(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "phone" && phoneError) setPhoneError("");
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const problem = phoneProblem(form.phone, { required: true });
+    setPhoneError(problem);
+    if (problem) {
+      document.getElementById("booking-phone")?.focus();
+      return;
+    }
     setStatus("sending");
     setError("");
 
@@ -295,16 +305,19 @@ export function TourBooking({
                 <label htmlFor="booking-phone" className="field-label">
                   Phone
                 </label>
-                <input
+                <PhoneInput
                   id="booking-phone"
-                  required
                   value={form.phone}
-                  onChange={(event) => update("phone", event.target.value)}
-                  placeholder="+91 98765 43210"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  className="field"
+                  onChange={(value) => update("phone", value)}
+                  placeholder="98765 43210"
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phoneError ? "booking-phone-error" : undefined}
                 />
+                {phoneError ? (
+                  <p id="booking-phone-error" className="field-error" role="alert">
+                    {phoneError}
+                  </p>
+                ) : null}
               </div>
               <div>
                 <label htmlFor="booking-email" className="field-label">

@@ -9,6 +9,7 @@ import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pr
 import { resolveTourCities } from "@/lib/tour-cities";
 import type { SessionUser } from "@/lib/user-auth";
 import { normalizePaymentPlans, payNowFor, planLabel, resolvePlan } from "@/lib/payment-plans";
+import { phoneProblem } from "@/lib/phone";
 import { earliestPrivateDate, leadDays, resolveTiers } from "@/lib/tour-tiers";
 
 /** "full" or a deposit percentage allowed by the tour (e.g. "25"). */
@@ -105,8 +106,9 @@ export async function prepareBooking(
 
   if (!tourSlug) return fail(400, "Tour package is missing.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail)) return fail(400, "Please enter a valid email address.");
-  if (!leadName || leadPhone.replace(/\D/g, "").length < 8) {
-    return fail(400, "Please share your name and a valid phone number.");
+  const phoneError = phoneProblem(leadPhone, { required: true });
+  if (!leadName || phoneError) {
+    return fail(400, phoneError || "Please share your name and a valid phone number.");
   }
   if (!originCity || !originState) {
     return fail(400, "Please share the city and state you are travelling from.");

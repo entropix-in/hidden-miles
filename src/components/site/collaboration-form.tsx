@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Select } from "@/components/ui/select";
+import { PhoneInput } from "@/components/ui/phone-input";
+import { phoneProblem } from "@/lib/phone";
 
 const collaborationTypes = [
   "Brand collaboration",
@@ -24,13 +26,21 @@ export function CollaborationForm() {
   });
   const [honeypot, setHoneypot] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [phoneError, setPhoneError] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
+    if (field === "phone" && phoneError) setPhoneError("");
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const problem = phoneProblem(form.phone, { required: true });
+    setPhoneError(problem);
+    if (problem) {
+      document.getElementById("collab-phone")?.focus();
+      return;
+    }
     setStatus("sending");
 
     try {
@@ -100,17 +110,19 @@ export function CollaborationForm() {
           <label htmlFor="collab-phone" className="field-label">
             Phone
           </label>
-          <input
+          <PhoneInput
             id="collab-phone"
-            type="tel"
-            required
             value={form.phone}
-            onChange={(event) => update("phone", event.target.value)}
-            placeholder="+91 98xxx xxxxx"
-            inputMode="tel"
-            autoComplete="tel"
-            className="field"
+            onChange={(value) => update("phone", value)}
+            placeholder="98765 43210"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "collab-phone-error" : undefined}
           />
+          {phoneError ? (
+            <p id="collab-phone-error" className="field-error" role="alert">
+              {phoneError}
+            </p>
+          ) : null}
         </div>
         <div>
           <label htmlFor="collab-email" className="field-label">

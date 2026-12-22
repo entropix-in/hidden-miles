@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { saveEnquiryAction } from "@/app/admin/actions";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { splitEnquiryMessage } from "@/lib/enquiry-message";
 import type { AdminEnquiry } from "@/lib/types";
 import { AdminRecordEditor } from "./admin-record-editor";
@@ -8,6 +10,7 @@ import { AdminRecordEditor } from "./admin-record-editor";
 export function AdminEnquiryEditor({ enquiry, returnTo }: { enquiry: AdminEnquiry; returnTo: string }) {
   const { interest, message } = splitEnquiryMessage(enquiry.message);
   const newsletter = enquiry.type === "newsletter";
+  const [phone, setPhone] = useState(enquiry.phone);
   return (
     <AdminRecordEditor title={newsletter ? "Edit signup" : "Edit enquiry"} id={enquiry._id} action={saveEnquiryAction}
       returnTo={returnTo} notice="Enquiry updated.">
@@ -18,9 +21,10 @@ export function AdminEnquiryEditor({ enquiry, returnTo }: { enquiry: AdminEnquir
         <label data-field="email" data-required><span className="field-label">Email</span>
           <input className="field" name="email" type="email" required maxLength={190} defaultValue={enquiry.email} />
         </label>
-        <label><span className="field-label">Phone</span>
-          <input className="field" name="phone" type="tel" maxLength={40} defaultValue={enquiry.phone} />
-        </label>
+        <div>
+          <span className="field-label">Phone</span>
+          <PhoneInput name="phone" value={phone} onChange={setPhone} aria-label="Phone" />
+        </div>
       </div>
       {!newsletter && (
         <>

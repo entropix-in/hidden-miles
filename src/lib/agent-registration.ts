@@ -1,4 +1,5 @@
-/** Shared by the public form, the API route and the admin inbox. */
+import { phoneProblem } from "@/lib/phone";
+
 export const agencyTypes = [
   "Travel agency", "Tour operator", "Online travel company", "Corporate travel desk", "Freelance travel agent",
 ] as const;
@@ -30,7 +31,8 @@ export function cleanAgentRegistration(raw: Record<string, unknown>):
   if (!value.agency) return { ok: false, field: "agency", error: "Enter your agency or company name." };
   if (!value.contactName) return { ok: false, field: "contactName", error: "Enter the name of the main contact." };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, field: "email", error: "Enter a valid email address." };
-  if (value.phone.replace(/\D/g, "").length < 8) return { ok: false, field: "phone", error: "Enter a valid phone number." };
+  const phoneError = phoneProblem(value.phone, { required: true });
+  if (phoneError) return { ok: false, field: "phone", error: phoneError };
   if (!value.city) return { ok: false, field: "city", error: "Enter the city you operate from." };
   if (value.agencyType && !(agencyTypes as readonly string[]).includes(value.agencyType)) value.agencyType = "";
   if (value.gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(value.gstin)) {

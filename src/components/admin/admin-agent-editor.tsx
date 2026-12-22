@@ -5,6 +5,7 @@ import { saveAgentAction } from "@/app/admin/agent-actions";
 import { agencyTypes } from "@/lib/agent-registration";
 import { AdminRecordEditor } from "./admin-record-editor";
 import { AdminSelect } from "./admin-select";
+import { PhoneInput } from "@/components/ui/phone-input";
 
 type Agent = {
   id: number; agency: string; contactName: string; email: string; phone: string; city: string; state: string;
@@ -23,6 +24,7 @@ function Text({ name, label, value, max, required, type = "text" }: {
 
 export function AdminAgentEditor({ agent, returnTo }: { agent: Agent; returnTo: string }) {
   const [agencyType, setAgencyType] = useState(agent.agencyType);
+  const [phone, setPhone] = useState(agent.phone);
   return (
     <AdminRecordEditor title="Edit registration" id={String(agent.id)} action={saveAgentAction}
       returnTo={returnTo} notice="Registration updated.">
@@ -30,7 +32,10 @@ export function AdminAgentEditor({ agent, returnTo }: { agent: Agent; returnTo: 
       <div className="grid grid-cols-2 gap-3">
         <Text name="contactName" label="Contact name" value={agent.contactName} max={120} required />
         <Text name="email" label="Email" type="email" value={agent.email} max={190} required />
-        <Text name="phone" label="Phone" type="tel" value={agent.phone} max={40} required />
+        <div>
+          <span className="field-label">Phone</span>
+          <PhoneInput name="phone" value={phone} onChange={setPhone} required aria-label="Phone" />
+        </div>
         <Text name="website" label="Website" value={agent.website} max={190} />
         <Text name="city" label="City" value={agent.city} max={80} required />
         <Text name="state" label="State" value={agent.state} max={80} />
