@@ -11,6 +11,7 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTourAction, restoreTourAction } from "@/app/admin/actions";
 import { AdminReorder } from "@/components/admin/admin-reorder";
 import { loadAdminTours } from "@/lib/content";
+import { commaJoin } from "@/lib/text";
 import { formatINR, imageUrl } from "@/lib/utils";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge } from "@/components/admin/admin-tour-status";
@@ -81,7 +82,18 @@ export default async function AdminToursPage({ searchParams }: {
               <AdminFilterToggle key={String(showFilters)} controls="tour-filters" initialOpen={showFilters} count={filterCount} />
             )}
             <AdminReorder kind="tours" noun="packages"
-              items={result.data.filter((tour) => !tour.deletedAt).map((tour) => ({ id: tour._id, label: tour.title }))} />
+              initial={{ q: query, region, type, featured, status: status === "deleted" ? "" : status }}
+              filters={[
+                { key: "region", label: "Region", all: "All regions", options: [["India", "India"], ["International", "International"]] },
+                { key: "type", label: "Tour type", all: "All types", options: [["group", "Group tours"], ["private", "Private tours"]] },
+                { key: "status", label: "Status", all: "All statuses", options: [["published", "Published"], ["draft", "Drafts"], ["archived", "Archived"]] },
+                { key: "featured", label: "Featured", all: "All packages", options: [["yes", "Featured"], ["no", "Not featured"]] },
+              ]}
+              items={result.data.filter((tour) => !tour.deletedAt).map((tour) => ({
+                id: tour._id, label: tour.title, image: tour.image, status: tour.status,
+                facets: { region: tour.region, type: tour.tourType === "private" ? "private" : "group", status: tour.status ?? "published", featured: tour.featured ? "yes" : "no" },
+                detail: commaJoin([tour.destinationName, `${tour.days} days`, formatINR(tour.price)]),
+              }))} />
             <Link href="/admin/tours/new" className="btn-primary shrink-0">
               <Plus className="h-4 w-4" />
               New package

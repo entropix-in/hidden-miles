@@ -38,7 +38,7 @@ export default async function AdminExperiencesPage() {
         actionHref="/admin/experiences/new"
         actionLabel="New experience"
         actions={<AdminReorder kind="experiences" noun="experiences"
-          items={result.data.map((item) => ({ id: item._id, label: item.title }))} />}
+          items={result.data.map((item) => ({ id: item._id, label: item.title, image: item.image, detail: item.description }))} />}
       />
 
       {result.status.error ? (
