@@ -21,10 +21,10 @@ function Row({ item, position }: { item: Item; position: number }) {
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }}
       className={cn("relative flex items-center gap-2 rounded-[0.75rem] border border-stone-200 bg-white p-2", isDragging && "z-10 shadow-lg")}>
       <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners}
-        className="admin-icon-button admin-drag-handle" title="Drag to reorder" aria-label={`Drag ${item.label} to reorder`}>
+        className="admin-icon-button admin-drag-handle -mr-1.5 w-6! min-w-0! px-0!" title="Drag to reorder" aria-label={`Drag ${item.label} to reorder`}>
         <GripVertical size={15} aria-hidden />
       </button>
-      <span className="w-5 shrink-0 text-right text-sm tabular-nums text-stone-500">{position}</span>
+      <span className="min-w-4 shrink-0 text-center text-sm tabular-nums text-stone-500">{position}</span>
       <span className="relative grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-[0.5rem] bg-sand-200 text-stone-500">
         {item.image ? <Image src={imageUrl(item.image, 160)} alt="" fill sizes="64px" className="object-cover" draggable={false} />
           : <ImageIcon size={16} aria-hidden />}
