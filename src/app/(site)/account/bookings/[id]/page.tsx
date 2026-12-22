@@ -107,7 +107,7 @@ export default async function AccountBookingPage({
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
           <div className="space-y-4">
             <section
               aria-labelledby="booking-summary"
