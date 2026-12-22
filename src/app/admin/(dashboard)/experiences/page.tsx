@@ -22,7 +22,6 @@ export default async function AdminExperiencesPage() {
       <div>
         <AdminPageHeader
           title="Experiences"
-          description="Manage the speciality travel themes shown across the website."
         />
         <DatabaseSetupNotice
           configured={result.status.configured}
@@ -36,7 +35,6 @@ export default async function AdminExperiencesPage() {
     <div>
       <AdminPageHeader
         title="Experiences"
-        description="Manage the speciality travel themes shown across the website."
         actionHref="/admin/experiences/new"
         actionLabel="New experience"
         actions={<AdminReorder kind="experiences" noun="experiences"

@@ -8,7 +8,7 @@ export default async function AdminFooterPage({ searchParams }: { searchParams: 
   const [menu, { flash }] = await Promise.all([loadFooterMenu(), searchParams]);
   return (
     <div>
-      <AdminPageHeader title="Footer" description="Everything in the website’s footer. Changes go live when you save." />
+      <AdminPageHeader title="Footer" />
       <AdminFooterEditor key={flash ?? "initial"} initial={menu} />
     </div>
   );

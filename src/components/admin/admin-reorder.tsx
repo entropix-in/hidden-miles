@@ -62,7 +62,6 @@ export function AdminReorder({ kind, items, noun }: { kind: OrderedKind; items: 
       <dialog ref={dialog} aria-label={`Reorder ${noun}`}
         className="admin-studio admin-confirm-popup m-0 flex-col gap-3 open:flex backdrop:bg-black/40">
         <h2 className="admin-confirm-title">Reorder {noun}</h2>
-        <p className="admin-confirm-description">Drag into the order the website should list them.</p>
         <div className="max-h-[55vh] overflow-y-auto">
           <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter}
             onDragEnd={({ active, over }) => {

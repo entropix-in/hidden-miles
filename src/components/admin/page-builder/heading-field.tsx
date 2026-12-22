@@ -59,7 +59,6 @@ export function HeadingField({ label, value, placeholder, onChange }: {
           onChange(text ? state.toJSON() : null);
         }} />
       </LexicalComposer>
-      <p className="admin-field-hint">Enter starts a new line. Select words, then Accent to highlight.</p>
     </div>
   );
 }

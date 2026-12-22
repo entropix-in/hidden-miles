@@ -277,7 +277,6 @@ export function AdminTourForm({
                   <option value="two">2 columns</option>
                   <option value="full">Full row</option>
                 </select>
-                <span className="admin-field-hint">Applies in grids while the package is featured.</span>
               </label>
             </div>
           </div>

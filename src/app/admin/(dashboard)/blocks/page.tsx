@@ -15,10 +15,6 @@ export default async function AdminBlocksPage() {
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Block library</h1>
-          <p className="admin-editor-help mt-1">
-            Reusable blocks stay in sync: edit one here and every page that uses it updates.
-            Save a block from any page’s editor to add it here.
-          </p>
         </div>
       </header>
 

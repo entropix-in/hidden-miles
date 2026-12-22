@@ -24,7 +24,6 @@ export default async function AdminDestinationsPage() {
       <div>
         <AdminPageHeader
           title="Destinations"
-          description="Manage destinations shown across tours, search, and the website."
         />
         <DatabaseSetupNotice
           configured={result.status.configured}
@@ -38,7 +37,6 @@ export default async function AdminDestinationsPage() {
     <div>
       <AdminPageHeader
         title="Destinations"
-        description="Manage destinations shown across tours, search, and the website."
         actionHref="/admin/destinations/new"
         actionLabel="New destination"
         actions={<AdminReorder kind="destinations" noun="destinations"

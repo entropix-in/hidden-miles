@@ -11,7 +11,7 @@ export default async function AdminSettingsPage() {
   const options = await loadSiteOptions();
   return (
     <div>
-      <AdminPageHeader title="Settings" description="Contact details, booking notifications and the terms printed on every itinerary PDF." />
+      <AdminPageHeader title="Settings" />
       <AdminValidatedForm action={saveSettingsAction} className="space-y-4">
         <section className="admin-form-panel">
           <h2 className="text-base font-medium text-(--studio-text)">Talk to our expert</h2>

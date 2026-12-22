@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, FilePlus2, House, Library, Plus, Search } from "lucide-react";
+import { ExternalLink, FilePlus2, House, Plus, Search } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
@@ -30,10 +30,6 @@ export default async function AdminPagesPage({ searchParams }: {
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Pages</h1>
-          <p className="admin-editor-help mt-1">
-            Build landing pages from blocks. Blocks you save as reusable live in the{" "}
-            <Link href="/admin/blocks" className="admin-data-link inline-flex items-center gap-1"><Library size={13} aria-hidden /> block library</Link>.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {missingSitePages ? (

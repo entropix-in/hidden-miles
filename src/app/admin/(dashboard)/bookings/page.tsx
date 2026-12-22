@@ -108,7 +108,6 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Booking requests</h1>
-          <p className="admin-editor-help mt-1">Review traveller details and confirm or cancel requests.</p>
         </div>
       </header>
       {!toursResult.status.configured ? (

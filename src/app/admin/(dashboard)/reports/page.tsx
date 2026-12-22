@@ -52,7 +52,7 @@ export default async function AdminReportsPage({ searchParams }: {
   if (!bundle.configured) {
     return (
       <div>
-        <AdminPageHeader title="Reports" description="Sales, payments, enquiries and departure performance reports." />
+        <AdminPageHeader title="Reports" />
         <DatabaseSetupNotice configured={false} error={bundle.error} />
       </div>
     );
@@ -64,7 +64,6 @@ export default async function AdminReportsPage({ searchParams }: {
     <div className="admin-departure-workspace">
       <AdminPageHeader
         title="Reports"
-        description="Track sales, payments, enquiries and departures over any period. Open a report to view it in full or download it as Excel or PDF."
         actions={<ReportRangeNav rangeValue={rangeValue} />}
       />
 

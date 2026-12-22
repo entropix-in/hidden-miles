@@ -39,14 +39,14 @@ function TextField({ label, value, onChange, placeholder, max, required, hint, h
   );
 }
 
-function TextArea({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint: string }) {
+function TextArea({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   const id = useId();
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="field-label">{label}</label>
-      <textarea id={id} value={value} rows={4} maxLength={FOOTER_LIMITS.block} aria-describedby={`${id}-hint`}
+      <textarea id={id} value={value} rows={4} maxLength={FOOTER_LIMITS.block} aria-describedby={hint ? `${id}-hint` : undefined}
         className="field h-auto py-2" onChange={(event) => onChange(event.target.value)} />
-      <p id={`${id}-hint`} className="admin-field-hint">{hint}</p>
+      {hint ? <p id={`${id}-hint`} className="admin-field-hint">{hint}</p> : null}
     </div>
   );
 }
@@ -252,7 +252,7 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
         }}>
         <input type="hidden" name="footer" value={JSON.stringify(menu)} />
 
-        <Panel title="Headline and newsletter" description="The top of the footer. Leave a box empty to hide that line.">
+        <Panel title="Headline and newsletter" description="Leave a box empty to hide it.">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <HeadingField key={revision} label="Headline" value={menu.heading}
@@ -265,7 +265,7 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
           </div>
         </Panel>
 
-        <Panel title="Logo area and social links" description="Shown beside the link columns.">
+        <Panel title="Logo area and social links">
           <div className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
               {field("Name beside the logo", "brandName")}
@@ -313,7 +313,7 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
 
         {menu.columns.map((column, index) => (
           <div key={column.id} role="tabpanel" id={`footer-panel-${column.id}`} aria-labelledby={`footer-tab-${column.id}`} hidden={tab !== column.id}>
-            <Panel title={column.title || `Column ${index + 1}`} description={`Column ${index + 1} of ${menu.columns.length}`}
+            <Panel title={column.title || `Column ${index + 1}`}
               action={
                 <div className="flex items-center gap-1">
                   <button type="button" className="admin-icon-button" title="Move left" aria-label={`Move ${column.title || "column"} left`}
@@ -329,7 +329,6 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
               <div className="grid gap-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField label="Column heading" required value={column.title} max={FOOTER_LIMITS.title} placeholder="Travel"
-                    hint="The gold heading above this column of footer links."
                     onChange={(title) => updateColumn(column.id, { title })} />
                 </div>
                 <LinkList items={column.items} emptyText="No links in this column yet." onChange={(items) => updateColumn(column.id, { items })} />
@@ -346,19 +345,19 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
           </button>
         </div>
 
-        <Panel title="Contact column" description="The last column, with your address, hours, phone and email.">
+        <Panel title="Contact column">
           <div className="grid gap-4 sm:grid-cols-2">
             {field("Heading", "contactTitle")}
-            <TextArea label="Address and hours" value={menu.text.contactLines} hint="One line each."
+            <TextArea label="Address and hours" value={menu.text.contactLines}
               onChange={(contactLines) => setMenu({ ...menu, text: { ...menu.text, contactLines } })} />
             {field("Phone", "phone")}
             {field("Email", "email")}
           </div>
         </Panel>
 
-        <Panel title="Bottom row" description="Copyright, registrations and legal links.">
+        <Panel title="Bottom row">
           <div className="grid gap-4">
-            <TextArea label="Notes" value={menu.text.notes} hint="One item per line. {year} shows the current year."
+            <TextArea label="Notes" value={menu.text.notes} hint="{year} shows the current year."
               onChange={(notes) => setMenu({ ...menu, text: { ...menu.text, notes } })} />
             <LinkList items={menu.bottomLinks} emptyText="No links in the bottom row."
               onChange={(bottomLinks) => setMenu({ ...menu, bottomLinks })} />

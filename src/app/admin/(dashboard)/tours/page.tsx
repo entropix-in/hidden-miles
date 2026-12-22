@@ -62,7 +62,6 @@ export default async function AdminToursPage({ searchParams }: {
       <div>
         <AdminPageHeader
           title="Tour packages"
-          description="Create and manage tour packages, departures, and pricing."
         />
         <DatabaseSetupNotice
           configured={result.status.configured}
@@ -76,7 +75,6 @@ export default async function AdminToursPage({ searchParams }: {
     <div>
       <AdminPageHeader
         title="Tour packages"
-        description="Create and manage tour packages, departures, and pricing."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!!tours.length && (
