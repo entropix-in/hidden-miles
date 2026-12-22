@@ -425,7 +425,6 @@ export default async function TourDetailPage({
                 selectedTier={tier.key}
                 minDate={isPrivate ? earliestPrivateDate(leadDays(tour)) : undefined}
                 contact={{ phone: options.expertPhone, whatsapp: options.whatsappNumber }}
-                paymentPlans={paymentPlans}
                 childPrice={tour.childPrice}
                 departures={departures}
                 sampleDates={!hasHidden}

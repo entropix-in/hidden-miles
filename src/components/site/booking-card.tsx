@@ -11,7 +11,6 @@ import {
   Minus,
   Phone,
   Plus,
-  ShieldCheck,
 } from "lucide-react";
 import type { TourDeparture } from "@/lib/types";
 import { fallbackDepartures } from "@/lib/tour-departures";
@@ -22,7 +21,6 @@ import type { TourCity } from "@/lib/tour-cities";
 import { Select } from "@/components/ui/select";
 import { DepartureCalendar } from "@/components/site/departure-calendar";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { paymentPlansShort, type PaymentPlans } from "@/lib/payment-plans";
 
 const dateFormatter = new Intl.DateTimeFormat("en-IN", {
   weekday: "short",
@@ -59,10 +57,8 @@ export function BookingCard({
   selectedTier,
   minDate,
   contact,
-  paymentPlans,
 }: {
   /** The tour's deposit options, for the reassurance line. */
-  paymentPlans: PaymentPlans;
   tourType?: "group" | "private";
   /** Private tours: every bookable category. */
   tiers?: BookingCardTier[];
@@ -375,22 +371,6 @@ export function BookingCard({
         <WhatsAppIcon className="h-4 w-4" />
         Ask a question on WhatsApp
       </a>
-
-      <div className="mt-4 space-y-2">
-        {[
-          isPrivate ? "Just your group, on the day you choose" : "Free date change up to 30 days before",
-          paymentPlansShort(paymentPlans),
-          "Secure payment via UPI, cards & net banking",
-        ].map((point) => (
-          <p
-            key={point}
-            className="flex items-center gap-2 text-[13px] font-medium text-stone-600"
-          >
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success" />
-            {point}
-          </p>
-        ))}
-      </div>
 
       <div className="mt-5 flex items-center gap-3 rounded-[14px] border border-sand-300 bg-sand-50 p-3.5">
         <span className="min-w-0 flex-1">
