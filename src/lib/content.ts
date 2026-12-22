@@ -150,6 +150,10 @@ function mapTestimonial(row: TestimonialRow): AdminTestimonial {
     quote: row.quote,
     richFields: row.richFields ?? undefined,
     createdAt: row.createdAt.getTime(),
+    authorPhoto: row.authorPhoto ?? undefined,
+    media: row.media ?? undefined,
+    fromGoogle: Boolean(row.externalId),
+    hidden: row.hidden === 1,
   };
 }
 
@@ -534,6 +538,7 @@ export async function loadTestimonials(): Promise<Testimonial[]> {
     const rows = await db
       .select()
       .from(testimonialsTable)
+      .where(eq(testimonialsTable.hidden, 0))
       .orderBy(asc(testimonialsTable.id));
     return rows.map(mapTestimonial);
   } catch {

@@ -18,6 +18,7 @@ import { SearchWidget } from "./search-widget";
 import { NewsletterForm } from "./newsletter-form";
 import { PageContentBlocks, RichFieldText } from "./page-content-blocks";
 import { PersonalisedPlanner } from "./personalised-planner";
+import { ReviewAvatar, ReviewMedia } from "./review-author";
 import { Stamp } from "./stamp";
 import { TestimonialCarousel } from "./testimonial-carousel";
 import { LightboxGroup } from "./lightbox";
@@ -612,12 +613,11 @@ function ReviewsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
                   <blockquote className="mt-3 text-[16px] leading-[1.55] text-ink">
                     “<RichFieldText editor={testimonial.richFields?.quote} fallback={testimonial.quote} />”
                   </blockquote>
+                  <ReviewMedia review={testimonial} />
                   <div className="flex-1" aria-hidden="true" />
                   <div className="route-line my-5" />
                   <div className="flex items-center gap-3.5">
-                    <span className={`grid h-11 w-11 place-items-center rounded-full text-xs font-semibold text-white ${wallColours[(columnIndex + index) % wallColours.length]}`}>
-                      {testimonial.name.split(" ").filter((word) => /[A-Za-z]/.test(word[0] ?? "")).map((word) => word[0]).join("").slice(0, 2)}
-                    </span>
+                    <ReviewAvatar review={testimonial} colour={wallColours[(columnIndex + index) % wallColours.length]} />
                     <span>
                       <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
                       <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{commaJoin([testimonial.tour, testimonial.city])}</span>

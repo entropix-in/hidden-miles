@@ -177,9 +177,14 @@ export const testimonials = mysqlTable("testimonials", {
   rating: tinyint("rating", { unsigned: true }).notNull().default(5),
   quote: text("quote").notNull(),
   richFields: json("rich_fields").$type<RichFields>(),
+  authorPhoto: varchar("author_photo", { length: 1000 }),
+  media: json("media").$type<Array<{ url: string; video?: string }>>(),
+  /** The Google review id, for imported reviews. */
+  externalId: varchar("external_id", { length: 190 }),
+  hidden: tinyint("hidden").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
-});
+}, (table) => [uniqueIndex("uniq_testimonials_external").on(table.externalId)]);
 
 export const enquiries = mysqlTable(
   "enquiries",

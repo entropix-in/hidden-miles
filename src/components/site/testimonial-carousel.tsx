@@ -4,20 +4,12 @@ import { RichFieldText } from "@/components/site/page-content-blocks";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Rating } from "@/components/site/rating";
+import { ReviewAvatar, ReviewMedia } from "@/components/site/review-author";
 import type { Testimonial } from "@/data/site";
 import { commaJoin } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 const avatarColours = ["bg-blue-600", "bg-gold-700", "bg-navy-500", "bg-danger"];
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter((word) => /[A-Za-z]/.test(word[0] ?? ""))
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2);
-}
 
 export function TestimonialCarousel({
   testimonials,
@@ -79,17 +71,10 @@ export function TestimonialCarousel({
           <blockquote className="text-[17px] leading-[1.5] font-medium text-ink">
             <RichFieldText editor={active.richFields?.quote} fallback={active.quote} />
           </blockquote>
+          <ReviewMedia review={active} />
 
           <div className="mt-5 flex items-center gap-3">
-            <span
-              className={cn(
-                "grid h-11 w-11 place-items-center rounded-full text-sm font-semibold text-white",
-                avatarColours[index % avatarColours.length],
-              )}
-              aria-hidden="true"
-            >
-              {initials(active.name)}
-            </span>
+            <ReviewAvatar review={active} colour={avatarColours[index % avatarColours.length]} />
             <span>
               <span className="block text-[15px] font-semibold text-ink">
                 {active.name}

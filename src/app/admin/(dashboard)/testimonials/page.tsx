@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Pencil, Star } from "lucide-react";
+import { Pencil, RefreshCw, Star } from "lucide-react";
 import {
   AdminEmptyState,
   AdminNotice,
@@ -8,7 +8,10 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTestimonialAction } from "@/app/admin/actions";
+import { setTestimonialHiddenAction, syncGoogleReviewsAction } from "@/app/admin/review-actions";
+import { commaJoin } from "@/lib/text";
 import { loadAdminTestimonials } from "@/lib/content";
+import { googleReviewsConfigured } from "@/lib/google-reviews";
 
 export default async function AdminTestimonialsPage() {
   const result = await loadAdminTestimonials();
@@ -34,6 +37,17 @@ export default async function AdminTestimonialsPage() {
         actionHref="/admin/testimonials/new"
         actionLabel="New testimonial"
       />
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <form action={syncGoogleReviewsAction}>
+          <button type="submit" className="btn-outline" disabled={!googleReviewsConfigured()}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden /> Sync Google reviews
+          </button>
+        </form>
+        <p className="admin-editor-help">
+          {googleReviewsConfigured() ? "Also runs once a day." : "Not connected: add the Google Business Profile keys to the server settings."}
+        </p>
+      </div>
 
       {result.status.error ? (
         <AdminNotice error={result.status.error} />
@@ -62,6 +76,11 @@ export default async function AdminTestimonialsPage() {
                     <Pencil className="h-3.5 w-3.5" />
                     Edit
                   </Link>
+                  <form action={setTestimonialHiddenAction}>
+                    <input type="hidden" name="id" value={testimonial._id} />
+                    <input type="hidden" name="hidden" value={testimonial.hidden ? "0" : "1"} />
+                    <button type="submit" className="btn-outline">{testimonial.hidden ? "Show" : "Hide"}</button>
+                  </form>
                   <AdminDeleteButton
                     action={deleteTestimonialAction}
                     id={testimonial._id}
@@ -75,7 +94,7 @@ export default async function AdminTestimonialsPage() {
               <p className="mt-4 border-t border-dashed border-stone-200 pt-3 text-sm font-medium text-(--studio-text)">
                 {testimonial.name}
                 <span className="ml-2 font-medium text-stone-500">
-                  {testimonial.city} · {testimonial.tour}
+                  {commaJoin([testimonial.fromGoogle && "Google review", testimonial.hidden && "Hidden", testimonial.city, testimonial.tour])}
                 </span>
               </p>
             </article>
