@@ -131,9 +131,9 @@ export function SiteFooter({ menu = defaultFooterMenu }: { menu?: FooterMenu }) 
             <span>GSTIN 27AAACH1234F1Z5</span>
           </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 font-medium text-navy-100">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Cookie settings</span>
+            <Link href="/privacy-policy" className="transition hover:text-gold-300">Privacy</Link>
+            <Link href="/terms" className="transition hover:text-gold-300">Terms</Link>
+            <Link href="/cancellation-policy" className="transition hover:text-gold-300">Cancellations</Link>
           </p>
         </div>
       </div>

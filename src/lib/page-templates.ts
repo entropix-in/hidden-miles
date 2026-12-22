@@ -5,6 +5,7 @@
  */
 import { site } from "@/data/site";
 import { createBlock, headingState, type PageBlock } from "./page-blocks";
+import { policyPageTemplates } from "./policy-pages";
 import { plainTextEditorState } from "./rich-fields";
 
 type Photos = {
@@ -37,7 +38,7 @@ const proposalPoints = [
 
 export const sitePageSlugs = [
   "personalised", "experiences", "corporate", "mice", "b2b-partnerships", "travel-agent-registration",
-  "about", "testimonials", "contact",
+  "about", "testimonials", "contact", "terms", "privacy-policy", "cancellation-policy",
 ] as const;
 
 /** The starting home page, served at "/" until an admin edits it. */
@@ -389,5 +390,6 @@ export function sitePageTemplates({ destinations, experiences }: Photos): PageTe
         }),
       ],
     },
+    ...policyPageTemplates(),
   ];
 }

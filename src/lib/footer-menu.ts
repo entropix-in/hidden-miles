@@ -52,7 +52,7 @@ export const defaultFooterMenu: FooterMenu = {
       title: "Help",
       items: [
         { id: "help-booking", label: "Booking & payments", href: "/contact" },
-        { id: "help-cancellations", label: "Cancellations", href: "/contact" },
+        { id: "help-cancellations", label: "Cancellations", href: "/cancellation-policy" },
         { id: "help-visa", label: "Visa assistance", href: "/contact" },
         { id: "help-insurance", label: "Travel insurance", href: "/contact" },
         { id: "help-faqs", label: "FAQs", href: "/contact" },

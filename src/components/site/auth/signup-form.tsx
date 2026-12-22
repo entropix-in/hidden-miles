@@ -213,8 +213,10 @@ export function SignupForm({
       </form>
 
       <p className="mt-4 text-center text-[12px] font-medium leading-5 text-stone-500">
-        By continuing you agree to our booking terms and privacy policy. We only
-        use your details to plan your trip.
+        By continuing you agree to our{" "}
+        <Link href="/terms" target="_blank" className="underline">booking terms</Link> and{" "}
+        <Link href="/privacy-policy" target="_blank" className="underline">privacy policy</Link>. We only use your details to
+        plan your trip.
       </p>
 
       <Divider label="Already with us?" />

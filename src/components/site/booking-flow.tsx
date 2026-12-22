@@ -1273,8 +1273,11 @@ export function BookingFlow({
                     onChange={(event) => setAgree(event.target.checked)}
                     className="mt-0.5 h-[22px] w-[22px] rounded-[6px] accent-ink"
                   />
-                  I agree to the booking terms, cancellation policy and privacy
-                  policy.
+                  <span>
+                    I agree to the <Link href="/terms" target="_blank" className="underline">booking terms</Link>,{" "}
+                    <Link href="/cancellation-policy" target="_blank" className="underline">cancellation policy</Link> and{" "}
+                    <Link href="/privacy-policy" target="_blank" className="underline">privacy policy</Link>.
+                  </span>
                 </label>
 
                 {status === "error" ? (
