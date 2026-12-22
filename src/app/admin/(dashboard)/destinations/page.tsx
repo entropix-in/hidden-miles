@@ -41,10 +41,9 @@ export default async function AdminDestinationsPage() {
         actionHref="/admin/destinations/new"
         actionLabel="New destination"
         actions={<AdminReorder kind="destinations" noun="destinations"
-          filters={[{ key: "region", label: "Region", all: "All regions", options: [["India", "India"], ["International", "International"]] }]}
           items={result.data.map((item) => {
             const count = tours.data.filter((tour) => !tour.deletedAt && tour.destinationSlug === item.slug).length;
-            return { id: item._id, label: item.name, facets: { region: item.region }, image: item.image, detail: commaJoin([item.region, `${count} ${count === 1 ? "package" : "packages"}`]) };
+            return { id: item._id, label: item.name, image: item.image, detail: commaJoin([item.region, `${count} ${count === 1 ? "package" : "packages"}`]) };
           })} />}
       />
 

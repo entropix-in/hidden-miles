@@ -4,18 +4,16 @@ import { useId, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
-import { ArrowUpDown, GripVertical, ImageIcon, Search, X } from "lucide-react";
+import { ArrowUpDown, GripVertical, ImageIcon, X } from "lucide-react";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { saveOrderAction, type OrderedKind } from "@/app/admin/order-actions";
 import { cn, imageUrl } from "@/lib/utils";
-import { AdminSelect } from "./admin-select";
 import { AdminTourStatusBadge } from "./admin-tour-status";
 import type { TourStatus } from "@/data/tours";
 
-type Item = { id: string; label: string; image?: string; detail?: string; status?: TourStatus; facets?: Record<string, string> };
-type Filter = { key: string; label: string; all: string; options: Array<[value: string, label: string]> };
+type Item = { id: string; label: string; image?: string; detail?: string; status?: TourStatus };
 
 function Row({ item, position }: { item: Item; position: number }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
@@ -40,35 +38,32 @@ function Row({ item, position }: { item: Item; position: number }) {
   );
 }
 
-export function AdminReorder({ kind, items, noun, filters = [], initial = {} }: {
-  kind: OrderedKind; items: Item[]; noun: string; filters?: Filter[];
-  /** The list page's current filters, keyed like `filters`, plus `q` for the search. */
-  initial?: Record<string, string>;
+export function AdminReorder({ kind, items, noun, shownIds }: {
+  kind: OrderedKind; items: Item[]; noun: string;
+  /** Ids the list page's filters are showing; all of them when left out. */
+  shownIds?: string[];
 }) {
   const [isOpen, setOpen] = useState(false);
   const dndId = useId();
   const router = useRouter();
   const [order, setOrder] = useState(items);
   const [error, setError] = useState("");
-  const [picked, setPicked] = useState(initial);
   const [pending, startTransition] = useTransition();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  if (items.length < 2) return null;
+  const shown = shownIds ? new Set(shownIds) : null;
+  const matches = (item: Item) => !shown || shown.has(item.id);
+  if (items.filter(matches).length < 2) return null;
 
-  const search = (picked.q ?? "").trim().toLowerCase();
-  const matches = (item: Item) =>
-    (!search || `${item.label} ${item.detail ?? ""}`.toLowerCase().includes(search)) &&
-    filters.every(({ key }) => !picked[key] || item.facets?.[key] === picked[key]);
   const visible = order.filter(matches);
 
   /** Rearranges the rows on screen among their own places; hidden ones stay put. */
   function move(from: string, to: string) {
     setOrder((current) => {
-      const shown = current.filter(matches);
-      const moved = arrayMove(shown, shown.findIndex((i) => i.id === from), shown.findIndex((i) => i.id === to));
+      const rows = current.filter(matches);
+      const moved = arrayMove(rows, rows.findIndex((i) => i.id === from), rows.findIndex((i) => i.id === to));
       let next = 0;
       return current.map((item) => (matches(item) ? moved[next++] : item));
     });
@@ -78,7 +73,6 @@ export function AdminReorder({ kind, items, noun, filters = [], initial = {} }: 
     if (next) {
       setOrder(items);
       setError("");
-      setPicked(initial);
     }
     setOpen(next);
   }
@@ -106,19 +100,6 @@ export function AdminReorder({ kind, items, noun, filters = [], initial = {} }: 
             <Dialog.Title>Reorder {noun}</Dialog.Title>
             <Dialog.Close className="admin-icon-button" aria-label="Close"><X size={18} /></Dialog.Close>
           </header>
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            <span className="admin-search-field col-span-2"><Search size={16} aria-hidden />
-              <input className="field" type="search" aria-label={`Search ${noun}`} placeholder={`Search ${noun}`}
-                value={picked.q ?? ""} onChange={(event) => setPicked({ ...picked, q: event.target.value })} />
-            </span>
-            {filters.map((filter) => (
-              <AdminSelect key={filter.key} aria-label={filter.label} value={picked[filter.key] ?? ""}
-                onValueChange={(value) => setPicked({ ...picked, [filter.key]: value })}>
-                <option value="">{filter.all}</option>
-                {filter.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </AdminSelect>
-            ))}
-          </div>
           <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
             <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter}
               onDragEnd={({ active, over }) => {
@@ -130,7 +111,6 @@ export function AdminReorder({ kind, items, noun, filters = [], initial = {} }: 
                 </ol>
               </SortableContext>
             </DndContext>
-            {!visible.length ? <p className="admin-editor-help py-6 text-center">No {noun} match.</p> : null}
           </div>
           {error ? <p role="alert" className="mt-3 text-sm text-red-700">{error}</p> : null}
           <div className="admin-form-footer mt-3 flex justify-end gap-2">
