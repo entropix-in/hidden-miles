@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { defaultFooterText } from "@/lib/footer-menu";
 
-export function NewsletterForm() {
+export function NewsletterForm({
+  placeholder = defaultFooterText.newsletterPlaceholder,
+  button = defaultFooterText.newsletterButton,
+  thanks = defaultFooterText.newsletterThanks,
+}: { placeholder?: string; button?: string; thanks?: string }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
     "idle",
@@ -37,7 +42,7 @@ export function NewsletterForm() {
     return (
       <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-3.5 text-sm font-semibold text-paper">
         <Check className="h-4 w-4 text-gold-400" />
-        You&apos;re on the list. We&apos;ll write when there&apos;s something worth reading.
+        {thanks}
       </div>
     );
   }
@@ -54,7 +59,7 @@ export function NewsletterForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@email.com"
+          placeholder={placeholder}
           className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm text-paper outline-none"
         />
         <button
@@ -62,7 +67,7 @@ export function NewsletterForm() {
           disabled={status === "sending"}
           className="btn btn-primary btn-sm shrink-0 disabled:opacity-60"
         >
-          {status === "sending" ? "Joining" : "Subscribe"}
+          {status === "sending" ? "Joining" : button || "Subscribe"}
         </button>
       </div>
       {status === "error" ? (

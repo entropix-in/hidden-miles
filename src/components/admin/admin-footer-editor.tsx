@@ -8,12 +8,13 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@/lib/utils";
 import {
-  FOOTER_LIMITS, defaultFooterMenu, newFooterId,
-  type FooterColumn, type FooterMenu, type FooterMenuItem,
+  FOOTER_LIMITS, SOCIAL_PLATFORMS, defaultFooterMenu, newFooterId,
+  type FooterColumn, type FooterMenu, type FooterMenuItem, type FooterSocial, type FooterText, type SocialPlatform,
 } from "@/lib/footer-menu";
 import { isSafeHref } from "@/lib/nav-menu";
 import { saveFooterMenuAction, resetFooterMenuAction } from "@/app/admin/footer-actions";
 import { AdminConfirmDialog } from "./admin-confirm-dialog";
+import { HeadingField } from "./page-builder/heading-field";
 
 const blankItem = (): FooterMenuItem => ({ id: newFooterId(), label: "", href: "" });
 const blankColumn = (): FooterColumn => ({ id: newFooterId(), title: "", items: [] });
@@ -34,6 +35,54 @@ function TextField({ label, value, onChange, placeholder, max, required, hint, h
         data-missing={missing || undefined} />
       {invalid ? <p id={`${id}-hint`} className="admin-field-hint text-red-700!">Start with “/”, “https://”, “tel:” or “mailto:”.</p>
         : hint ? <p id={`${id}-hint`} className="admin-field-hint">{hint}</p> : null}
+    </div>
+  );
+}
+
+function TextArea({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint: string }) {
+  const id = useId();
+  return (
+    <div className="min-w-0">
+      <label htmlFor={id} className="field-label">{label}</label>
+      <textarea id={id} value={value} rows={4} maxLength={FOOTER_LIMITS.block} aria-describedby={`${id}-hint`}
+        className="field h-auto py-2" onChange={(event) => onChange(event.target.value)} />
+      <p id={`${id}-hint`} className="admin-field-hint">{hint}</p>
+    </div>
+  );
+}
+
+function SocialList({ socials, onChange }: { socials: FooterSocial[]; onChange: (socials: FooterSocial[]) => void }) {
+  const update = (id: string, patch: Partial<FooterSocial>) =>
+    onChange(socials.map((social) => (social.id === id ? { ...social, ...patch } : social)));
+  return (
+    <div className="grid gap-2">
+      {socials.map((social) => (
+        <div key={social.id} className="flex items-start gap-2">
+          <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[12rem_1fr]">
+            <label className="min-w-0">
+              <span className="field-label">Network</span>
+              <select className="field h-10" value={social.platform}
+                onChange={(event) => update(social.id, { platform: event.target.value as SocialPlatform })}>
+                {SOCIAL_PLATFORMS.map((platform) => <option key={platform}>{platform}</option>)}
+              </select>
+            </label>
+            <TextField label="Link" required href value={social.href} max={FOOTER_LIMITS.href} placeholder="https://instagram.com/yourpage"
+              onChange={(href) => update(social.id, { href })} />
+          </div>
+          <div className="pt-[1.625rem]">
+            <button type="button" className="admin-icon-button admin-button-danger" title="Remove social link"
+              aria-label={`Remove ${social.platform}`} onClick={() => onChange(socials.filter((entry) => entry.id !== social.id))}>
+              <Trash2 size={15} aria-hidden />
+            </button>
+          </div>
+        </div>
+      ))}
+      <div className="flex justify-end">
+        <button type="button" className="btn-outline" disabled={socials.length >= FOOTER_LIMITS.socials}
+          onClick={() => onChange([...socials, { id: newFooterId(), platform: "Instagram", href: "" }])}>
+          <Plus size={15} aria-hidden /> Add social link
+        </button>
+      </div>
     </div>
   );
 }
@@ -144,6 +193,12 @@ function problems(menu: FooterMenu): Issue[] {
       }
     });
   });
+  if (menu.socials.some((social) => !isSafeHref(social.href.trim()))) {
+    found.push({ columnId: "", message: "Social links: each one needs a valid link." });
+  }
+  if (menu.bottomLinks.some((item) => !item.label.trim() || !isSafeHref(item.href.trim()))) {
+    found.push({ columnId: "", message: "Bottom row: each link needs a label and a valid link." });
+  }
   return found;
 }
 
@@ -152,6 +207,8 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
   const [tab, setTab] = useState(() => initial.columns[0]?.id ?? "");
   const [showErrors, setShowErrors] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  // The rich editor keeps its own state, so discarding has to remount it.
+  const [revision, setRevision] = useState(0);
   const [removeColumn, setRemoveColumn] = useState<FooterColumn | null>(null);
   const resetForm = useRef<HTMLFormElement>(null);
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
@@ -165,7 +222,11 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const setColumns = (columns: FooterColumn[]) => setMenu({ columns });
+  const setColumns = (columns: FooterColumn[]) => setMenu({ ...menu, columns });
+  const field = (label: string, key: keyof FooterText, hint?: string) => (
+    <TextField label={label} hint={hint} value={menu.text[key]} max={FOOTER_LIMITS.line}
+      onChange={(value) => setMenu({ ...menu, text: { ...menu.text, [key]: value } })} />
+  );
   const updateColumn = (id: string, patch: Partial<FooterColumn>) =>
     setColumns(menu.columns.map((column) => (column.id === id ? { ...column, ...patch } : column)));
   const moveColumn = (index: number, by: number) => setColumns(arrayMove(menu.columns, index, index + by));
@@ -184,12 +245,35 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
           if (issues.length) {
             event.preventDefault();
             setShowErrors(true);
-            setTab(issues[0].columnId);
+            if (issues[0].columnId) setTab(issues[0].columnId);
             return;
           }
           setSaved(JSON.stringify(menu));
         }}>
         <input type="hidden" name="footer" value={JSON.stringify(menu)} />
+
+        <Panel title="Headline and newsletter" description="The top of the footer. Leave a box empty to hide that line.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <HeadingField key={revision} label="Headline" value={menu.heading}
+                onChange={(heading) => setMenu((current) => ({ ...current, heading }))} />
+            </div>
+            {field("Newsletter title", "newsletterTitle")}
+            {field("Email box placeholder", "newsletterPlaceholder")}
+            {field("Button label", "newsletterButton")}
+            {field("Message after subscribing", "newsletterThanks")}
+          </div>
+        </Panel>
+
+        <Panel title="Logo area and social links" description="Shown beside the link columns.">
+          <div className="grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {field("Name beside the logo", "brandName")}
+              {field("Text below the logo", "tagline")}
+            </div>
+            <SocialList socials={menu.socials} onChange={(socials) => setMenu({ ...menu, socials })} />
+          </div>
+        </Panel>
 
         {/* Column switcher doubles as a preview of the footer columns. */}
         <div className="admin-form-panel flex flex-wrap items-center gap-3">
@@ -220,7 +304,7 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
             <p className="font-medium">Fix {issues.length === 1 ? "this" : `these ${issues.length}`} before saving:</p>
             <ul className="mt-1 list-disc pl-5">
               {issues.slice(0, 6).map((issue) => (
-                <li key={issue.message}><button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => setTab(issue.columnId)}>{issue.message}</button></li>
+                <li key={issue.message}><button type="button" className="text-left underline-offset-2 hover:underline" onClick={() => { if (issue.columnId) setTab(issue.columnId); }}>{issue.message}</button></li>
               ))}
               {issues.length > 6 ? <li>…and {issues.length - 6} more.</li> : null}
             </ul>
@@ -262,6 +346,25 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
           </button>
         </div>
 
+        <Panel title="Contact column" description="The last column, with your address, hours, phone and email.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {field("Heading", "contactTitle")}
+            <TextArea label="Address and hours" value={menu.text.contactLines} hint="One line each."
+              onChange={(contactLines) => setMenu({ ...menu, text: { ...menu.text, contactLines } })} />
+            {field("Phone", "phone")}
+            {field("Email", "email")}
+          </div>
+        </Panel>
+
+        <Panel title="Bottom row" description="Copyright, registrations and legal links.">
+          <div className="grid gap-4">
+            <TextArea label="Notes" value={menu.text.notes} hint="One item per line. {year} shows the current year."
+              onChange={(notes) => setMenu({ ...menu, text: { ...menu.text, notes } })} />
+            <LinkList items={menu.bottomLinks} emptyText="No links in the bottom row."
+              onChange={(bottomLinks) => setMenu({ ...menu, bottomLinks })} />
+          </div>
+        </Panel>
+
         <div className="admin-form-footer sticky bottom-3 z-20 flex items-center justify-between gap-3 shadow-[0_4px_16px_rgb(18_35_27/0.08)]">
           <button type="button" className="btn-outline" onClick={() => setResetOpen(true)}>
             <RotateCcw size={15} aria-hidden /> Restore defaults
@@ -272,6 +375,7 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
               <button type="button" className="btn-outline" onClick={() => {
                 const restored = JSON.parse(saved) as FooterMenu;
                 setMenu(restored);
+                setRevision((value) => value + 1);
                 setShowErrors(false);
                 if (!restored.columns.some((column) => column.id === tab)) setTab(restored.columns[0]?.id ?? "");
               }}>Discard</button>
@@ -284,7 +388,7 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
       <form ref={resetForm} action={resetFooterMenuAction} hidden />
       <AdminConfirmDialog open={resetOpen} onOpenChange={setResetOpen} destructive
         title="Restore the default footer?"
-        description="Every footer link goes back to how it shipped. Your current columns and links will be removed."
+        description="All footer text and links go back to how they shipped. Your changes will be removed."
         confirmLabel="Restore defaults"
         onConfirm={() => { setSaved(JSON.stringify(defaultFooterMenu)); resetForm.current?.requestSubmit(); }} />
       <AdminConfirmDialog open={Boolean(removeColumn)} onOpenChange={(open) => { if (!open) setRemoveColumn(null); }} destructive
