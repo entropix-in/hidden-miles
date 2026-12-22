@@ -1890,3 +1890,68 @@ body:has(.admin-dashboard) {
     animation: none;
   }
 }
+
+/* Loading states, see components/busy-indicator.tsx */
+[data-busy] {
+  cursor: progress !important;
+  opacity: 0.65;
+}
+
+[data-loading][data-busy-static] {
+  position: relative;
+}
+
+[data-loading] {
+  color: transparent !important;
+}
+
+[data-loading] > * {
+  visibility: hidden;
+}
+
+[data-loading]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.1em;
+  height: 1.1em;
+  border: 2px solid var(--busy-ink);
+  border-right-color: transparent;
+  border-radius: 999px;
+  animation: busy-spin 0.7s linear infinite;
+  visibility: visible;
+}
+
+.busy-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.busy-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: #d9a927;
+  animation: busy-slide 1.1s ease-in-out infinite;
+}
+
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes busy-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}

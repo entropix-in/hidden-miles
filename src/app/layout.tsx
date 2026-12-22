@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 import { site } from "@/data/site";
+import { BusyIndicator } from "@/components/busy-indicator";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -87,6 +88,7 @@ export default function RootLayout({
     >
       <body>
         {children}
+        <BusyIndicator />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
