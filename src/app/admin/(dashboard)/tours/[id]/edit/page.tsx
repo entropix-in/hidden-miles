@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { AdminPageHeader } from "@/components/admin/admin-ui";
+import { ExternalLink } from "lucide-react";
+import { AdminTourHeader } from "@/components/admin/admin-tour-header";
 import { AdminTourForm } from "@/components/admin/admin-tour-form";
 import { loadTourFormChoices } from "@/lib/tour-form-choices";
 import { loadLibraryHotels } from "@/lib/hotel-library";
@@ -33,27 +35,37 @@ export default async function EditTourPage({
 
   const draft = tour.pendingChanges;
   const formTour = draft ? { ...tour, ...draft.tour, status: tour.status } : tour;
+  const returnTo = `/admin/tours/${tour._id}/edit`;
   const options = experiences.data.length
     ? experiences.data
     : staticExperiences;
 
   return (
     <div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <AdminPageHeader
-          title={tour.title}
-        />
-        <div className="mb-6 flex shrink-0 flex-wrap items-center gap-2">
+      <AdminTourHeader
+        title={tour.title}
+        badges={<>
           <AdminTourStatusBadge status={tour.status} />
-          <AdminTourStatusControls id={tour._id} status={tour.status} returnTo={`/admin/tours/${tour._id}/edit`} />
+          {draft && <span className="tour-header-draft">Unpublished draft</span>}
+        </>}
+        actions={<>
+          {tour.status === "published" && (
+            <Link href={`/tours/${tour.slug}`} target="_blank" className="btn-outline">
+              <ExternalLink size={15} aria-hidden /> View page
+            </Link>
+          )}
+          <AdminTourStatusControls id={tour._id} status={tour.status} returnTo={returnTo} only="publishing" />
+        </>}
+        menu={<>
+          <AdminTourStatusControls id={tour._id} status={tour.status} returnTo={returnTo} only="archive" />
           <AdminTourDuplicateButton id={tour._id} title={tour.title} />
           <AdminDeleteButton
             action={deleteTourAction}
             id={tour._id}
             confirmText={`Delete "${tour.title}"? It moves to the deleted list and can be restored. Unbooked dates are removed; booked dates are kept for those travellers.`}
           />
-        </div>
-      </div>
+        </>}
+      />
 
       {draft && (
         <div className="admin-tour-draft-banner" role="status">

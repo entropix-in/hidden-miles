@@ -26,16 +26,18 @@ function StatusButton({ id, status, returnTo, primary, children }: {
 }
 
 /** Publish / unpublish / archive buttons for the package's current state. */
-export function AdminTourStatusControls({ id, status = "published", returnTo }: {
+export function AdminTourStatusControls({ id, status = "published", returnTo, only }: {
   id: string; status?: TourStatus; returnTo: string;
+  /** Splits the buttons between a header (publishing) and its menu (archive). */
+  only?: "publishing" | "archive";
 }) {
   const props = { id, returnTo };
   return (
     <>
-      {status === "published" && <StatusButton {...props} status="draft"><EyeOff size={15} aria-hidden /> Unpublish</StatusButton>}
-      {status === "archived" && <StatusButton {...props} status="draft"><ArchiveRestore size={15} aria-hidden /> Restore as draft</StatusButton>}
-      {status !== "archived" && <StatusButton {...props} status="archived"><Archive size={15} aria-hidden /> Archive</StatusButton>}
-      {status !== "published" && <StatusButton {...props} status="published" primary><Send size={15} aria-hidden /> Publish</StatusButton>}
+      {only !== "archive" && status === "published" && <StatusButton {...props} status="draft"><EyeOff size={15} aria-hidden /> Unpublish</StatusButton>}
+      {only !== "archive" && status === "archived" && <StatusButton {...props} status="draft"><ArchiveRestore size={15} aria-hidden /> Restore as draft</StatusButton>}
+      {only !== "publishing" && status !== "archived" && <StatusButton {...props} status="archived"><Archive size={15} aria-hidden /> Archive</StatusButton>}
+      {only !== "archive" && status !== "published" && <StatusButton {...props} status="published" primary><Send size={15} aria-hidden /> Publish</StatusButton>}
     </>
   );
 }

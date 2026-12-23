@@ -81,7 +81,8 @@
   background: var(--studio-pine);
 }
 .admin-nav-active svg { color: var(--studio-pine); }
-.admin-nav { display: grid; gap: var(--space-4); }
+.admin-nav { display: grid; gap: var(--space-2); }
+.admin-nav-section { border-top: 1px solid var(--studio-rule); padding-top: var(--space-2); }
 .admin-sidebar .admin-nav-link { min-height: 2.25rem; padding-block: 0.375rem; }
 .admin-brand { min-width: 0; flex: 1; }
 .admin-sidebar-toggle {
@@ -124,11 +125,12 @@
   width: 100%;
   padding: 0.25rem 0.625rem;
   border-radius: 0.375rem;
-  margin-bottom: 0.125rem;
-  color: var(--studio-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  margin-bottom: 0.25rem;
+  color: var(--studio-muted);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 .admin-nav-heading:hover { background: var(--studio-inset); }
@@ -2104,3 +2106,74 @@ th[aria-sort] .admin-sort-link svg { color: var(--studio-pine); }
 
 /* Page-header status menu matches the header buttons beside it. */
 .admin-workspace-header .admin-booking-status { box-sizing: border-box; height: 2.5rem; min-height: 0; padding: 0 0.75rem; font-weight: 500; }
+
+/* Package editor: seamless header, section list and collapsible sections */
+.admin-studio { --tour-head: 4.25rem; }
+.tour-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 1rem; padding-bottom: 0.75rem; background: var(--studio-canvas); }
+.tour-header-crumb { display: flex; align-items: center; gap: 0.25rem; color: var(--studio-muted); font-size: 0.8125rem; }
+.tour-header-crumb a:hover { color: var(--studio-pine); text-decoration: underline; }
+.tour-header-title { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; }
+.tour-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.tour-header-draft { border-radius: 999px; background: var(--color-gold-50); padding: 0.1875rem 0.625rem; color: var(--color-gold-800); font-size: 0.75rem; font-weight: 500; }
+.tour-header-menu { position: absolute; top: calc(100% + 0.375rem); right: 0; z-index: 30; display: grid; gap: 0.25rem; min-width: 13rem; padding: 0.375rem; border: 1px solid var(--studio-rule); border-radius: 0.75rem; background: var(--studio-paper); box-shadow: 0 12px 32px rgb(18 35 27 / 12%); }
+.tour-header-menu[hidden] { display: none; }
+.admin-studio .tour-header-menu :is(.btn-outline, .btn-primary) { width: 100%; justify-content: flex-start; }
+
+.tour-editor { display: grid; align-items: start; gap: 1.5rem; margin-top: 0; }
+.tour-editor-sections { display: grid; gap: 0.75rem; min-width: 0; }
+.tour-rail { display: none; }
+@media (min-width: 68rem) {
+  .tour-header { position: sticky; top: 0; z-index: 15; min-height: var(--tour-head); margin-block-start: -0.75rem; padding-block: 0.75rem; }
+  .tour-header[data-stuck] { align-items: center; }
+  .tour-header[data-stuck] .tour-header-crumb { display: none; }
+  .tour-header[data-stuck] .admin-page-title { font-size: 1.125rem; }
+  .tour-header[data-stuck]::after { content: ""; position: absolute; inset: 100% 0 auto; height: 0.75rem; background: linear-gradient(var(--studio-canvas), transparent); pointer-events: none; }
+  .tour-editor { grid-template-columns: 14rem minmax(0, 1fr); }
+  .tour-rail { display: block; position: sticky; top: calc(var(--tour-head) + 0.75rem); max-height: calc(100dvh - var(--tour-head) - 5rem); overflow-y: auto; scrollbar-width: thin; padding: 2px 2px 0.5rem; }
+}
+
+.tour-rail-search { display: flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding-inline: 0.75rem; border: 1px solid var(--studio-field); border-radius: 0.5rem; background: var(--studio-paper); color: var(--studio-muted); }
+.tour-rail-search:focus-within { outline: 2px solid var(--studio-pine); outline-offset: 0; }
+.admin-studio .tour-rail-search input { width: 100%; min-width: 0; border: 0; background: none; color: var(--studio-text); font-size: 0.8125rem; outline: none; }
+.tour-rail-search kbd { border-radius: 0.25rem; border: 1px solid var(--studio-rule); padding-inline: 0.375rem; font-size: 0.6875rem; }
+.tour-rail-group { margin-top: 0.625rem; }
+.tour-rail-group + .tour-rail-group { border-top: 1px solid var(--studio-rule); padding-top: 0.5rem; margin-top: 0.5rem; }
+.tour-rail-heading { margin-bottom: 0.25rem; padding-inline: 0.625rem; color: var(--studio-muted); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.tour-rail-item { display: flex; align-items: center; gap: 0.375rem; width: 100%; min-height: 1.625rem; padding: 0.0625rem 0.625rem; border-radius: 0.5rem; color: var(--studio-text); font-size: 0.875rem; text-align: start; cursor: pointer; }
+.tour-rail-item > span:first-child { flex: 1; }
+.tour-rail-item:hover { background: var(--studio-pine-wash); }
+.tour-rail-item[aria-current] { background: var(--studio-pine-wash); color: var(--studio-pine-dark); font-weight: 600; }
+.tour-rail-count { color: var(--studio-muted); font-size: 0.75rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+.tour-rail-warn { color: var(--color-gold-800); }
+
+.tour-section { min-width: 0; border: 1px solid var(--studio-rule); border-radius: 1rem; background: var(--studio-paper); scroll-margin-top: calc(var(--tour-head) + 0.75rem); }
+.tour-editor[data-private] .tour-section { scroll-margin-top: calc(var(--tour-head) + 4rem); }
+.tour-section-toggle { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3.5rem; padding: 0.5rem 1.25rem; border-radius: 1rem; text-align: start; cursor: pointer; }
+.tour-section-toggle svg { flex-shrink: 0; }
+.tour-section-title { font-size: 1rem; font-weight: 600; }
+.tour-section-summary { min-width: 0; overflow: hidden; color: var(--studio-muted); font-size: 0.8125rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.tour-section-warn { display: inline-flex; align-items: center; gap: 0.25rem; margin-inline-start: auto; border-radius: 999px; background: var(--color-gold-50); padding: 0.1875rem 0.5rem; color: var(--color-gold-800); font-size: 0.75rem; font-weight: 500; }
+.tour-section-body { padding: 0.25rem 1.25rem 1.25rem; }
+.tour-section-body[hidden] { display: none; }
+/* The card around a section replaces the panel's own frame and heading. */
+.admin-studio .tour-section-body > :is(.admin-form-panel, .admin-content-editor) { padding: 0; border: 0; border-radius: 0; background: none; }
+.tour-section-body > section > h2,
+.tour-section-body > section > div:first-child > h2,
+.tour-section-body > section > div:first-child > div > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tour-section-body > section > div:first-child > :last-child { margin-inline-start: auto; }
+/* A section's own action buttons sit on its title line, not on an empty row below it. */
+.tour-section { position: relative; }
+@media (min-width: 40rem) {
+  .tour-section:is([data-section="experiences"], [data-section="itinerary"], [data-section="payments"]) > .tour-section-body > section > div:first-child > :last-child:not(:first-child),
+  .tour-section:is([data-section="highlights"], [data-section="cities"]) .admin-rich-list-heading > button { position: absolute; inset: 0.5rem 1.25rem auto auto; }
+  .tour-section:is([data-section="highlights"], [data-section="cities"]) .admin-rich-list-heading > .field-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Short screens (720p): tighten the section list so all of it fits without its own scrollbar. */
+@media (min-width: 68rem) and (max-height: 50rem) {
+  .tour-rail-search { height: 2.25rem; }
+  .tour-rail-group { margin-top: 0.375rem; }
+  .tour-rail-group + .tour-rail-group { margin-top: 0.25rem; padding-top: 0.25rem; }
+  .tour-rail-heading { margin-bottom: 0; line-height: 1rem; }
+  .tour-rail-item { min-height: 1.375rem; font-size: 0.8125rem; line-height: 1.25rem; }
+}
