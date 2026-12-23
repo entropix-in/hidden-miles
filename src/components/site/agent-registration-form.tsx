@@ -142,11 +142,12 @@ export function AgentRegistrationForm() {
           ) : step === 1 ? (
             <>
               {input("contactName", "Your name", { placeholder: "Full name", autoComplete: "name", autoFocus: true })}
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-4">
                 <div>
                   <label htmlFor="agent-phone" className="field-label">Mobile</label>
                   <PhoneInput
                     id="agent-phone"
+                    required
                     value={form.phone}
                     onChange={(value) => update("phone", value)}
                     placeholder="98765 43210"

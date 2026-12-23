@@ -10,7 +10,6 @@ import {
   Mountain,
   Plane,
   Plus,
-  Share2,
   Star,
   Sun,
   X,
@@ -20,6 +19,7 @@ import { ReserveNowButton } from "@/components/site/reserve-now-button";
 import { Breadcrumbs } from "@/components/site/breadcrumbs";
 import { ItineraryTimeline } from "@/components/site/itinerary-timeline";
 import { SaveTourButton } from "@/components/site/save-tour-button";
+import { ShareButton } from "@/components/site/share-button";
 import { DownloadItineraryButton } from "@/components/site/download-itinerary-button";
 import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -127,7 +127,7 @@ export default async function TourDetailPage({
     { label: "Itinerary", href: "#itinerary" },
     ...(hotels.length ? [{ label: "Stays", href: "#stays" }] : []),
     { label: "Inclusions", href: "#inclusions" },
-    { label: "Reviews", href: "#reviews" },
+    ...(quote ? [{ label: "Reviews", href: "#reviews" }] : []),
     { label: "FAQs", href: "#faqs" },
   ];
 
@@ -176,9 +176,7 @@ export default async function TourDetailPage({
 
           <div className="flex flex-wrap gap-2.5">
             <SaveTourButton slug={tour.slug} title={tour.title} variant="button" />
-            <button type="button" className="btn btn-light btn-sm">
-              <Share2 className="h-4 w-4" /> Share
-            </button>
+            <ShareButton title={tour.title} text={tour.summary} />
             <DownloadItineraryButton tour={{
               slug: tour.slug, title: tour.title, destinationName: tour.destinationName, days: tour.days,
               nights: tour.nights, image: tour.image, itinerary, hotels, paymentPlans,
@@ -210,7 +208,7 @@ export default async function TourDetailPage({
 
       <div id="tour-content" className="container-page mt-12 pb-16 md:pb-20">
         <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_392px] lg:items-start lg:gap-8">
-          <main className="min-w-0 max-lg:contents">
+          <div className="min-w-0 max-lg:contents">
             <TourSectionTabs tabs={tabs} className="max-lg:order-2" />
 
             <div className="grid grid-cols-1 gap-0 rounded-[20px] border border-sand-300 bg-paper py-5 sm:grid-cols-2 md:grid-cols-4 max-lg:order-3 lg:mt-6">
@@ -342,7 +340,7 @@ export default async function TourDetailPage({
                 <div className="on-ink relative overflow-hidden rounded-[20px] bg-ink p-6 sm:p-7">
                   <div className="grid items-center gap-8 sm:grid-cols-[auto_1fr]">
                     <div>
-                      <p className="type-h1 text-paper">4.9</p>
+                      <p className="type-h1 text-paper">{tour.rating.toFixed(1)}</p>
                       <p className="text-sm font-semibold tracking-[0.1em] text-gold-400">
                         ★★★★★
                       </p>
@@ -412,7 +410,7 @@ export default async function TourDetailPage({
               </div>
             </section>
             </div>
-          </main>
+          </div>
 
           <aside id="book" className="order-1 scroll-mt-40 lg:order-none lg:col-start-2 lg:row-start-1 lg:self-stretch">
             <BookingCardDock>

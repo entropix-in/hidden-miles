@@ -619,11 +619,19 @@
     padding: 9px 12px;
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 20px;
+    /* 16px on phones stops iOS Safari zooming into focused fields. */
+    font-size: 16px;
+    line-height: 22px;
     transition:
       border-color 180ms ease,
       box-shadow 180ms ease;
+  }
+
+  @media (min-width: 640px) {
+    .field {
+      font-size: 14px;
+      line-height: 20px;
+    }
   }
 
   .field::placeholder {

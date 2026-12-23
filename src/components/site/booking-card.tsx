@@ -102,6 +102,9 @@ export function BookingCard({
   const childPrice = (isPrivate ? tier?.childPrice : childPriceSetting) ?? adultPrice;
   const shownOldPrice = isPrivate ? tier?.oldPrice : oldPrice;
   const travellers = adults + children;
+  const remainingSeats = isPrivate ? 40 : Math.max(0, selected?.bookable ? selected.seatsLeft : 0);
+  const maxAdults = Math.min(20, Math.max(1, remainingSeats - children));
+  const maxChildren = Math.min(20, Math.max(0, remainingSeats - adults));
   const total = adultPrice * adults + childPrice * children;
 
   // Sample dates are placeholders, so they never reach the PDF.
@@ -236,6 +239,14 @@ export function BookingCard({
                 onSelect={(id) => {
                   setSelectedId(id);
                   setPickerOpen(false);
+                  if (!isPrivate) {
+                    const nextDate = allDates.find((date) => date._id === id);
+                    const cap = nextDate?.bookable ? Math.min(40, Math.max(1, nextDate.seatsLeft)) : 1;
+                    const nextAdults = Math.min(adults, 20, cap);
+                    const nextChildren = Math.min(children, 20, Math.max(0, cap - nextAdults));
+                    setAdults(nextAdults);
+                    setChildren(nextChildren);
+                  }
                 }}
                 offerIds={new Set(offerDepartureIds)}
               />
@@ -307,8 +318,11 @@ export function BookingCard({
                 </span>
                 <button
                   type="button"
-                  onClick={() => traveller.set(traveller.value + 1)}
-                  className="grid h-[34px] w-[34px] place-items-center rounded-full bg-ink text-gold-400 transition hover:bg-navy-800"
+                  onClick={() =>
+                    traveller.set(Math.min(traveller.label === "Adults" ? maxAdults : maxChildren, traveller.value + 1))
+                  }
+                  disabled={traveller.value >= (traveller.label === "Adults" ? maxAdults : maxChildren)}
+                  className="grid h-[34px] w-[34px] place-items-center rounded-full bg-ink text-gold-400 transition hover:bg-navy-800 disabled:cursor-not-allowed disabled:opacity-40"
                   aria-label={`Add one ${traveller.label.toLowerCase()}`}
                 >
                   <Plus className="h-3.5 w-3.5" />

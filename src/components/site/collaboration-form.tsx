@@ -107,24 +107,6 @@ export function CollaborationForm() {
           />
         </div>
         <div>
-          <label htmlFor="collab-phone" className="field-label">
-            Phone
-          </label>
-          <PhoneInput
-            id="collab-phone"
-            value={form.phone}
-            onChange={(value) => update("phone", value)}
-            placeholder="98765 43210"
-            aria-invalid={Boolean(phoneError)}
-            aria-describedby={phoneError ? "collab-phone-error" : undefined}
-          />
-          {phoneError ? (
-            <p id="collab-phone-error" className="field-error" role="alert">
-              {phoneError}
-            </p>
-          ) : null}
-        </div>
-        <div>
           <label htmlFor="collab-email" className="field-label">
             Email <span className="font-normal text-stone-500">(optional)</span>
           </label>
@@ -138,7 +120,26 @@ export function CollaborationForm() {
             className="field"
           />
         </div>
-        <div>
+        <div className="sm:col-span-2">
+          <label htmlFor="collab-phone" className="field-label">
+            Phone
+          </label>
+          <PhoneInput
+            id="collab-phone"
+            required
+            value={form.phone}
+            onChange={(value) => update("phone", value)}
+            placeholder="98765 43210"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "collab-phone-error" : undefined}
+          />
+          {phoneError ? (
+            <p id="collab-phone-error" className="field-error" role="alert">
+              {phoneError}
+            </p>
+          ) : null}
+        </div>
+        <div className="sm:col-span-2">
           <label htmlFor="collab-organisation" className="field-label">
             Organisation / brand <span className="font-normal text-stone-500">(optional)</span>
           </label>

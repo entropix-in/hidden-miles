@@ -6,6 +6,7 @@ import { dbErrorMessage } from "@/db";
 import { departureAvailability } from "@/lib/departure-availability";
 import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discounts";
 import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pricing";
+import { loadSiteOptions } from "@/lib/site-options";
 import { resolveTourCities } from "@/lib/tour-cities";
 import type { SessionUser } from "@/lib/user-auth";
 import { normalizePaymentPlans, payNowFor, planLabel, resolvePlan } from "@/lib/payment-plans";
@@ -26,6 +27,8 @@ export type BookingPayload = {
   adults?: string | number;
   children?: string | number;
   notes?: string;
+  /** Optional GSTIN for the invoice; stored alongside the booking notes. */
+  gstin?: string;
   city?: string;
   originCity?: string;
   originState?: string;
@@ -89,7 +92,8 @@ export async function prepareBooking(
   const name = cleanField(payload.name, 120);
   const email = cleanField(payload.email, 190).toLowerCase();
   const phone = cleanField(payload.phone, 40);
-  const notes = cleanField(payload.notes, 2000);
+  const rawNotes = cleanField(payload.notes, 2000);
+  const gstin = cleanField(payload.gstin, 20).toUpperCase();
   const tourSlug = cleanField(payload.tourSlug, 190);
   const tourTitle = cleanField(payload.tourTitle, 190);
   const originCity = cleanField(payload.originCity, 120);
@@ -113,6 +117,10 @@ export async function prepareBooking(
   if (!originCity || !originState) {
     return fail(400, "Please share the city and state you are travelling from.");
   }
+  if (gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(gstin)) {
+    return fail(400, "Enter a valid 15-character GSTIN.");
+  }
+  const notes = [rawNotes, gstin ? `GSTIN: ${gstin}` : ""].filter(Boolean).join("\n").slice(0, 2000);
 
   try {
     const [tour] = await db
@@ -206,6 +214,8 @@ export async function prepareBooking(
       departureId = Number(departure.id);
       startDate = String(departure.startDate);
       adultFare = Number(departure.price);
+    } else {
+      return fail(409, "Please choose a valid departure date to book this tour.");
     }
 
     const discountRules = discountsForDeparture(
@@ -226,6 +236,7 @@ export async function prepareBooking(
     const selectedAddonIds = Array.isArray(payload.addons)
       ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
       : [];
+    const { gstPercent } = await loadSiteOptions();
     const quote = quoteBooking({
       adultFare,
       childFare,
@@ -234,6 +245,7 @@ export async function prepareBooking(
       addons: tour.addons ?? [],
       selectedAddonIds,
       discounts: discountRules,
+      gstPercent,
     });
     const total = Math.max(0, quote.total);
     const discount = quote.discount;

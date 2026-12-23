@@ -24,7 +24,7 @@ export function TourHotels({ hotels }: { hotels: TourHotel[] }) {
             )}
             <h3 className="type-title mt-1 text-ink">
               {hotel.name}
-              {hotel.orSimilar && <span className="ml-1.5 text-sm font-normal text-stone-500">or similar</span>}
+              {hotel.orSimilar && <span className="text-sm font-normal text-stone-500">{" or similar"}</span>}
             </h3>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
               {hotel.stars > 0 && (

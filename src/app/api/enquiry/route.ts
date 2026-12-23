@@ -60,7 +60,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const phoneProblemMessage = phoneProblem(phone, { required: type !== "newsletter" });
+  const phoneProblemMessage = phoneProblem(phone, {
+    required: type !== "newsletter" && type !== "corporate",
+  });
   if (phoneProblemMessage) {
     return NextResponse.json(
       { ok: false, error: phoneProblemMessage },

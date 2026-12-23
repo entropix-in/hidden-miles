@@ -44,6 +44,17 @@ export default async function AdminSettingsPage() {
         </section>
 
         <section className="admin-form-panel">
+          <h2 className="text-base font-medium text-(--studio-text)">Taxes</h2>
+          <p className="mt-1 text-sm text-stone-600">GST is added to every booking subtotal at checkout and on the booking total.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="gstPercent" className="field-label">GST percentage</label>
+              <input id="gstPercent" name="gstPercent" type="number" min={0} max={100} step="0.01" defaultValue={options.gstPercent} required className="field" />
+            </div>
+          </div>
+        </section>
+
+        <section className="admin-form-panel">
           <h2 className="text-base font-medium text-(--studio-text)">Itinerary terms & conditions</h2>
           <p className="mt-1 text-sm text-stone-600">Printed on the last pages of every itinerary PDF. Use headings for each section, with paragraphs and bullet or numbered lists under them.</p>
           <AdminTermsEditor name="itineraryTerms" initial={termsEditorState(options.itineraryTerms)} />

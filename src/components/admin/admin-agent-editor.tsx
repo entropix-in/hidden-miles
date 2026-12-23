@@ -12,11 +12,11 @@ type Agent = {
   agencyType: string; yearsInBusiness: string; gstin: string; licence: string; website: string; message: string | null;
 };
 
-function Text({ name, label, value, max, required, type = "text" }: {
-  name: string; label: string; value: string; max: number; required?: boolean; type?: string;
+function Text({ name, label, value, max, required, type = "text", className }: {
+  name: string; label: string; value: string; max: number; required?: boolean; type?: string; className?: string;
 }) {
   return (
-    <label data-field={name} data-required={required || undefined}><span className="field-label">{label}</span>
+    <label data-field={name} data-required={required || undefined} className={className}><span className="field-label">{label}</span>
       <input className="field" name={name} type={type} maxLength={max} required={required} defaultValue={value} />
     </label>
   );
@@ -32,11 +32,11 @@ export function AdminAgentEditor({ agent, returnTo }: { agent: Agent; returnTo: 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Text name="contactName" label="Contact name" value={agent.contactName} max={120} required />
         <Text name="email" label="Email" type="email" value={agent.email} max={190} required />
-        <div>
+        <div className="sm:col-span-2">
           <span className="field-label">Phone</span>
           <PhoneInput name="phone" value={phone} onChange={setPhone} required aria-label="Phone" />
         </div>
-        <Text name="website" label="Website" value={agent.website} max={190} />
+        <Text name="website" label="Website" value={agent.website} max={190} className="sm:col-span-2" />
         <Text name="city" label="City" value={agent.city} max={80} required />
         <Text name="state" label="State" value={agent.state} max={80} />
       </div>

@@ -110,24 +110,6 @@ export function ContactForm() {
           />
         </div>
         <div>
-          <label htmlFor="contact-phone" className="field-label">
-            Phone
-          </label>
-          <PhoneInput
-            id="contact-phone"
-            value={form.phone}
-            onChange={(value) => update("phone", value)}
-            placeholder="98765 43210"
-            aria-invalid={Boolean(phoneError)}
-            aria-describedby={phoneError ? "contact-phone-error" : undefined}
-          />
-          {phoneError ? (
-            <p id="contact-phone-error" className="field-error" role="alert">
-              {phoneError}
-            </p>
-          ) : null}
-        </div>
-        <div>
           <label htmlFor="contact-email" className="field-label">
             Email
           </label>
@@ -142,7 +124,26 @@ export function ContactForm() {
             className="field"
           />
         </div>
-        <div>
+        <div className="sm:col-span-2">
+          <label htmlFor="contact-phone" className="field-label">
+            Phone
+          </label>
+          <PhoneInput
+            id="contact-phone"
+            required
+            value={form.phone}
+            onChange={(value) => update("phone", value)}
+            placeholder="98765 43210"
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "contact-phone-error" : undefined}
+          />
+          {phoneError ? (
+            <p id="contact-phone-error" className="field-error" role="alert">
+              {phoneError}
+            </p>
+          ) : null}
+        </div>
+        <div className="sm:col-span-2">
           <label htmlFor="contact-interest" className="field-label">
             I&apos;m interested in
           </label>

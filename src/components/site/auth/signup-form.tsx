@@ -140,7 +140,7 @@ export function SignupForm({
           <FieldError id="name-error" message={show("name")} />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           <div>
             <label htmlFor="email" className="field-label">
               Email address
@@ -184,7 +184,11 @@ export function SignupForm({
             required
             autoComplete="new-password"
             placeholder="At least 8 characters"
-            aria-describedby="password-strength"
+            aria-describedby={
+              show("password") && values.password.length === 0
+                ? "password-error"
+                : "password-strength"
+            }
           />
           {show("password") && values.password.length === 0 ? (
             <FieldError id="password-error" message={show("password")} />

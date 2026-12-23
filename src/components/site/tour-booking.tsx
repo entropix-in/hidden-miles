@@ -300,7 +300,7 @@ export function TourBooking({
                 className="field"
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3">
               <div>
                 <label htmlFor="booking-phone" className="field-label">
                   WhatsApp no.

@@ -45,8 +45,8 @@ export default async function DestinationsPage({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
-  const query =
-    typeof params.q === "string" ? params.q.trim().toLowerCase() : "";
+  const rawQuery = typeof params.q === "string" ? params.q.trim() : "";
+  const query = rawQuery.toLowerCase();
 
   const [destinations, tours] = await Promise.all([
     loadDestinations(),
@@ -119,10 +119,10 @@ export default async function DestinationsPage({
           <Search className="h-5 w-5 text-stone-500" />
           <input
             name="q"
-            defaultValue={query}
+            defaultValue={rawQuery}
             placeholder="Search a destination…"
             aria-label="Search a destination"
-            className="h-10 min-w-0 flex-1 bg-transparent text-sm font-medium text-ink outline-none"
+            className="h-10 min-w-0 flex-1 bg-transparent text-base font-medium text-ink outline-none sm:text-sm"
           />
           <button type="submit" className="inline-flex h-9 items-center px-3 text-sm font-semibold text-blue-700">
             Search

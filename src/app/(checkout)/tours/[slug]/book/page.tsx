@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookingFlow } from "@/components/site/booking-flow";
 import { loadAutomaticDiscounts, loadDepartures, loadTour } from "@/lib/content";
+import { loadSiteOptions } from "@/lib/site-options";
 import { resolveTourCities } from "@/lib/tour-cities";
 import { requireUser } from "@/lib/user-auth";
 import { earliestPrivateDate, isPrivateTour, leadDays, resolveTiers } from "@/lib/tour-tiers";
@@ -42,9 +43,10 @@ export default async function BookTourPage({
   const user = await requireUser(nextPath);
 
   const isPrivate = isPrivateTour(tour);
-  const [{ departures, hasHidden }, automaticDiscounts] = await Promise.all([
+  const [{ departures, hasHidden }, automaticDiscounts, options] = await Promise.all([
     isPrivate ? Promise.resolve({ departures: [], hasHidden: false }) : loadDepartures(tour.slug),
     loadAutomaticDiscounts(tour.slug),
+    loadSiteOptions(),
   ]);
 
   const readParam = (key: string) => {
@@ -78,6 +80,7 @@ export default async function BookTourPage({
       addons={tour.addons ?? []}
       paymentPlans={normalizePaymentPlans(tour.paymentPlans)}
       automaticDiscounts={automaticDiscounts}
+      gstPercent={options.gstPercent}
       cities={resolveTourCities(tour.departureCities)}
       initialDate={readParam("date")}
       initialCity={readParam("city")}

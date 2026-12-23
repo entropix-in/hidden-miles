@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hidden Miles QA Audit Report</title>
+  <style>
+    :root {
+      --ink: #0b2735; --navy: #254b5b; --gold: #c9971a; --gold-soft: #fdf9ea;
+      --sand: #faf8f3; --line: #eae2cf; --paper: #ffffff; --success: #1c7a55;
+      --success-soft: #e5f4ec; --danger: #b4483d; --danger-soft: #fbeae7;
+      --muted: #5f6b70; --radius: 20px; --max: 1320px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--sand); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; line-height: 1.6; }
+    a { color: #196785; }
+    .hero { background: radial-gradient(circle at 82% 18%, rgba(221, 176, 42, .18), transparent 28%), linear-gradient(135deg, #0b2735 0%, #153c4d 62%, #0b2735 100%); color: #fff; padding: 56px 24px 48px; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; width: 560px; height: 560px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .09); right: -130px; bottom: -280px; pointer-events: none; }
+    .wrap { max-width: var(--max); margin: 0 auto; }
+    .hero .eyebrow { color: #e9c94f; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .hero h1 { font-size: clamp(34px, 5vw, 58px); line-height: 1.05; margin: 12px 0 14px; letter-spacing: -.03em; max-width: 900px; }
+    .hero p { max-width: 800px; color: #bedee8; font-size: 17px; margin: 0; }
+    .hero a { color: #e9c94f; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: #e6f4f8; }
+    .toc { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .toc .wrap { display: flex; gap: 18px; align-items: center; overflow-x: auto; padding: 12px 24px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .toc a { color: var(--ink); text-decoration: none; }
+    .toc a:hover { color: var(--gold); }
+    main { max-width: var(--max); margin: 0 auto; padding: 32px 24px 72px; }
+    section { margin-top: 38px; }
+    section:first-child { margin-top: 0; }
+    h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; letter-spacing: -.025em; margin: 0 0 12px; }
+    h3 { font-size: 16px; margin: 0 0 8px; }
+    .lede { color: var(--muted); max-width: 950px; margin: 0; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+    .stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+    .stat strong { display: block; font-size: 28px; line-height: 1.1; letter-spacing: -.03em; color: var(--ink); }
+    .stat span { display: block; margin-top: 5px; color: var(--muted); font-size: 13px; font-weight: 600; }
+    .card { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-top: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .checklist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px; padding: 0; margin: 14px 0 0; list-style: none; }
+    .checklist li { position: relative; padding-left: 24px; font-size: 14px; }
+    .checklist li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--success); font-weight: 800; }
+    .findings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .finding { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: 0 8px 28px -24px rgba(11, 39, 53, .35); }
+    .finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .finding-head h3 { font-size: 19px; letter-spacing: -.01em; margin: 0; flex: 1; min-width: 240px; }
+    .tag { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: var(--gold-soft); color: #855710; border: 1px solid #f2df8e; }
+    .status { display: inline-flex; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--success-soft); color: var(--success); }
+    .finding p { margin: 0 0 8px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); font-size: 13px; margin: 10px 0 14px; }
+    .meta b { color: var(--ink); }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .pair.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pair figure { min-width: 0; margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #f7f5ef; display: flex; flex-direction: column; }
+    .pair figcaption { padding: 8px 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; background: var(--ink); color: #fff; }
+    .pair img { width: 100%; height: auto; display: block; }
+    .pair.small img { max-height: 640px; object-fit: contain; align-self: center; }
+    .pair.crop img { width: 100%; object-fit: contain; align-self: center; }
+    .pair.narrow img { width: auto; max-width: 100%; image-rendering: auto; }
+    .pair.narrow figure { align-items: center; justify-content: center; padding-bottom: 12px; }
+    .pair.narrow figcaption { width: 100%; }
+    .evidence { margin-top: 12px; background: #f6f8f9; border: 1px dashed #c9d4d9; border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #33444b; }
+    .finding code, .card code { overflow-wrap: anywhere; }
+    .evidence code { font-size: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+    pre { margin: 8px 0 0; background: #0b2735; color: #dbedf3; border-radius: 12px; padding: 12px 14px; overflow-x: auto; font-size: 12px; line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; background: var(--paper); border-radius: 14px; overflow: hidden; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f3eee2; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #5e4a21; }
+    tr:last-child td { border-bottom: 0; }
+    .ok { color: var(--success); font-weight: 700; }
+    .warn { color: #855710; font-weight: 700; }
+    .note { background: var(--gold-soft); border: 1px solid #f2df8e; border-radius: 16px; padding: 16px 18px; margin-top: 16px; font-size: 14px; }
+    .gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+    .gallery img { width: 100%; height: auto; display: block; }
+    .gallery figcaption { padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
+    .table-wrap table { margin-top: 0; min-width: 560px; }
+    .files { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; font-size: 13px; margin-top: 10px; }
+    .files code { background: #f6f8f9; padding: 2px 5px; border-radius: 5px; }
+    footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .checklist { grid-template-columns: 1fr; }
+      .pair, .pair.three, .grid-2, .grid-3, .files, .gallery { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .toc { display: none; }
+      body { background: #fff; }
+      .finding, .card, .stat { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">QA audit · before and after report</div>
+      <h1>Hidden Miles website audit</h1>
+      <p>Full review of the customer-facing site, account paths, forms, booking checkout and admin console at <a href="https://hiddenmiles.home.entropix.work/">hiddenmiles.home.entropix.work</a>. Every issue below was reproduced live before making a change, fixed in the repository, and re-checked in the browser.</p>
+      <div class="hero-meta">
+        <span class="pill">23 Dec 2026</span>
+        <span class="pill">Desktop 1440px</span>
+        <span class="pill">Tablet 768px</span>
+        <span class="pill">Mobile 390px &amp; 320px</span>
+        <span class="pill">28 findings · before/after screenshots</span>
+        <span class="pill">Typecheck · lint · route checks passing</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="Report sections">
+    <div class="wrap">
+      <a href="#summary">Summary</a>
+      <a href="#coverage">Coverage</a>
+      <a href="#layout">Layout &amp; responsiveness</a>
+      <a href="#flow">Booking &amp; checkout</a>
+      <a href="#behaviour">Navigation, auth &amp; forms</a>
+      <a href="#hardening">Booking hardening</a>
+      <a href="#admin">Admin console</a>
+      <a href="#submissions">Form confirmations</a>
+      <a href="#verification">Verification log</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="summary">
+      <h2>Summary</h2>
+      <p class="lede">The site is structurally sound: all sitemap pages load, there is no horizontal page overflow at 390, 768 or 1440px, no broken links were found and all form submissions are verified end-to-end. The audit found spacing issues at tablet and in the footer, several dead or misleading controls, gaps in the booking checkout, a broken corporate/MICE proposal form and a wrong post-login landing page.</p>
+      <div class="stats">
+        <div class="stat"><strong>162</strong><span>sitemap route checks<br />(54 URLs × 3 breakpoints)</span></div>
+        <div class="stat"><strong>46</strong><span>admin route checks<br />(39 desktop + 7 mobile)</span></div>
+        <div class="stat"><strong>0</strong><span>remaining horizontal overflow, missing H1 or visible middot issues</span></div>
+        <div class="stat"><strong>23</strong><span>files changed<br />22 updated + 1 new component</span></div>
+      </div>
+      <div class="card">
+        <h3>What was fixed and verified</h3>
+        <ul class="checklist">
+          <li>Tablet footer layout at 768px</li>
+          <li>Newsletter placeholder contrast</li>
+          <li>Tablet listing hero photo height</li>
+          <li>Dev overlay covering WhatsApp button</li>
+          <li>Mobile &amp; tablet admin action bars no longer clip</li>
+          <li>iOS zoom on mobile fields (16px inputs)</li>
+          <li>Booking steps now land at the heading</li>
+          <li>Email format validation in lead step</li>
+          <li>Traveller counters capped in checkout and booking card</li>
+          <li>GSTIN inline/server validation and persistence</li>
+          <li>Full-payment discount shown in summary and confirmation</li>
+          <li>Full-plan account booking no longer shows false balance</li>
+          <li>Sample-date tours blocked before payment</li>
+          <li>Booking summary sheet focus trap and resize close</li>
+          <li>Confirmation calendar download produces valid `.ics`</li>
+          <li>Razorpay test order creation + checkout opening verified</li>
+          <li>Tour page Share button works with copied feedback</li>
+          <li>Review score uses real tour rating; duplicate `<main>` removed</li>
+          <li>Budget chip label reflects real constraint</li>
+          <li>Destinations search preserves typed case</li>
+          <li>Phone input accepts typed leading “+”</li>
+          <li>Corporate / MICE / B2B form submission fixed</li>
+          <li>Login redirects to requested `next` page</li>
+          <li>Mobile drawer active state, dialog focus and resize unlock</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="coverage">
+      <h2>Coverage &amp; method</h2>
+      <p class="lede">Checks ran through the browser MCP against the live dev URL. Full-page screenshots used reduced-motion emulation so scroll-reveal sections stayed visible; interaction tests used real clicks, typing, keyboard events and network capture. Before/after screenshots were captured from the same live route, with the original implementation temporarily swapped in only to photograph the “before” state where needed.</p>
+      <div class="card">
+        <h3>Pages and paths checked</h3>
+        <div class="grid-2">
+          <div>
+            <h3>Public sitemap · 54 URLs</h3>
+            <p class="lede">Home; tours listing; speciality listing and 6 speciality pages; destinations listing and 13 destinations; 18 tour detail pages; experiences; testimonials; about; contact; personalised; corporate; MICE; B2B partnerships; travel-agent registration; terms; privacy; cancellation policy; demo page.</p>
+          </div>
+          <div>
+            <h3>Additional paths</h3>
+            <p class="lede">14 tour/destination query variants (group, private, region, destination, experience, month, price, sort, list view, destination search and empty search), 404 page, login, signup, forgot password, reset password, verify email, protected-route redirects, account dashboard, account settings, booking detail and 404 booking detail.</p>
+          </div>
+          <div>
+            <h3>Booking flow</h3>
+            <p class="lede">Group tour checkout (trip details, lead traveller, add-ons, payment), private tour checkout (tier selection and travel-date validation), date picker and departure calendar, traveller counters, email/phone/date validation, promo code valid and invalid, summary sheet, full-payment vs deposit math, GSTIN field, sample-date/no-departure tours, real Razorpay test order creation and mocked confirmation path with `.ics` capture.</p>
+          </div>
+          <div>
+            <h3>Forms, auth &amp; admin</h3>
+            <p class="lede">Contact, corporate proposal, MICE proposal, personalised planner, newsletter and travel-agent registration submitted through the live UI and verified in the database (then cleaned up). Admin routes: 39 authenticated desktop pages and 7 mobile pages, including the navigation and footer editors.</p>
+          </div>
+        </div>
+        <div class="evidence"><b>Automated layout sweep:</b> 54 sitemap URLs at 390px, 768px and 1440px returned HTTP 200; no page had <code>scrollWidth &gt; clientWidth</code>, no page had a missing H1, and no visible UI text contained the disallowed middle-dot separator. 320px spot checks on 10 key pages passed. Internal links: 88 checked, 0 broken. Lazy image scroll test on 5 key pages: 0 broken images.</div>
+      </div>
+    </section>
+
+    <section id="layout">
+      <h2>Layout, spacing &amp; responsive fixes</h2>
+      <div class="findings">
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Layout</span><h3>Tablet footer was cramped and forced every link to wrap</h3><span class="status">Fixed</span></div>
+          <p>At 768px the footer switched to two outer columns while still showing three link columns inside the right half. Labels such as “Travel agent registration” and the full address wrapped every few words, leaving an awkward tall block.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/site-footer.tsx</code></span><span><b>Fix:</b> keep the outer footer single-column until <code>lg</code>, then use the existing two-column desktop layout.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · 768px</figcaption><img src="audit/before/footer-tablet-768-crop.png" alt="Cramped three-column footer links at tablet width before the fix" /></figure>
+            <figure><figcaption>After · 768px</figcaption><img src="audit/after/footer-tablet-768-crop.png" alt="Clean three-column footer grid at tablet width after the fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> 768px footer now shows the link groups in a readable 3×2 grid, with the address and email on one line each. 390px and 1440px layouts were rechecked.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Contrast</span><h3>Newsletter placeholder was almost invisible on the dark footer</h3><span class="status">Fixed</span></div>
+          <p>The global input placeholder colour was a dark stone tone with reduced opacity, which disappeared against the ink footer. The field also used 14px text on phones.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/newsletter-form.tsx</code></span><span><b>Fix:</b> light navy placeholder at full opacity and 16px mobile text.</span></div>
+          <div class="pair">
+            <figure><figcaption>Before · desktop footer</figcaption><img src="audit/before/newsletter-desktop-crop.png" alt="Newsletter email placeholder barely visible on dark footer before the fix" /></figure>
+            <figure><figcaption>After · desktop footer</figcaption><img src="audit/after/newsletter-desktop-crop.png" alt="Newsletter email placeholder clearly visible on dark footer after the fix" /></figure>
+            <figure><figcaption>Before · mobile</figcaption><img src="audit/before/newsletter-mobile-crop.png" alt="Mobile newsletter field before contrast fix" /></figure>
+            <figure><figcaption>After · mobile</figcaption><img src="audit/after/newsletter-mobile-crop.png" alt="Mobile newsletter field with readable placeholder after contrast fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> computed placeholder colour changed to <code>rgb(143, 198, 214)</code> with opacity <code>1</code>. Submission shows “You’re on the list.” and the row persisted in the database before cleanup.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Responsive</span><h3>Listing hero photo pushed content a full viewport down at 768px</h3><span class="status">Fixed</span></div>
+          <p>On destinations and speciality listing pages, the decorative PageHero photo appeared at <code>sm</code> while the layout did not become two columns until <code>xl</code>. On tablets the photo sat below the heading at 704×440px, pushing the actual directory off-screen.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/page-hero.tsx</code></span><span><b>Fix:</b> show the decorative photo from <code>lg</code> (where the two-column layout applies); it remains hidden on phones.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · Destinations at 768px</figcaption><img src="audit/before/hero-destinations-tablet-768.png" alt="Destinations page at tablet width with a very large photo below heading before fix" /></figure>
+            <figure><figcaption>After · Destinations at 768px</figcaption><img src="audit/after/hero-destinations-tablet-768.png" alt="Destinations page at tablet width with directory cards visible immediately after fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> 768px destinations and speciality pages now show the heading, search and first destination cards within the first viewport.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Mobile</span><h3>Form fields were 14px on phones, triggering iOS Safari focus zoom</h3><span class="status">Fixed</span></div>
+          <p>Public <code>.field</code> controls and several search/newsletter inputs were 14–15px on mobile. iOS Safari zooms the viewport whenever a focused control is under 16px, making forms jumpy.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/app/globals.css</code>, <code>tours-explorer.tsx</code>, <code>destinations/page.tsx</code>, <code>newsletter-form.tsx</code>, <code>site-header.tsx</code></span><span><b>Fix:</b> 16px on phones, stepping back down to the existing scale from 640px.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · mobile contact form (14px)</figcaption><img src="audit/before/contact-form-mobile-crop.png" alt="Mobile contact form before increasing field font size" /></figure>
+            <figure><figcaption>After · mobile contact form (16px)</figcaption><img src="audit/after/contact-form-mobile-crop.png" alt="Mobile contact form after increasing field font size to sixteen pixels" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> computed field styles at 390px: <code>font-size: 16px</code>, <code>line-height: 22px</code>. Desktop fields remain 14px; no new overflow at 320px or 390px.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Visual</span><h3>Next.js dev badge covered the site’s floating WhatsApp button</h3><span class="status">Fixed</span></div>
+          <p>On the live dev URL a floating black “N” badge sat exactly over the bottom-right WhatsApp action on every public page. It also obscured bottom-of-drawer controls in screenshots.</p>
+          <div class="meta"><span><b>Where:</b> <code>next.config.ts</code></span><span><b>Fix:</b> set <code>devIndicators: false</code> so the dev overlay no longer covers the product UI.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · mobile home</figcaption><img src="audit/before/home-mobile-390.png" alt="Mobile home screenshot showing the Next.js badge over the WhatsApp float button" /></figure>
+            <figure><figcaption>After · mobile home</figcaption><img src="audit/after/dev-indicator-mobile.png" alt="Mobile home screenshot with the green WhatsApp float button visible and no dev badge" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> the dev indicator DOM is gone and the green WhatsApp action is fully visible and clickable at the bottom-right.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="flow">
+      <h2>Booking &amp; checkout fixes</h2>
+      <div class="findings">
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Booking</span><h3>Continue / Back left the next step mid-page</h3><span class="status">Fixed</span></div>
+          <p>Only the step counter at the top scrolled to the top when changing steps. On mobile the Continue button sits near the bottom of the page, so step 2 opened scrolled past its heading and first fields. Focus also stayed behind.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/booking-flow.tsx</code></span><span><b>Fix:</b> every step change now scrolls instantly to top and focuses the step heading.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · after Continue from step 1</figcaption><img src="audit/before/booking-step2-mobile.png" alt="Booking step two opening mid-page before the scroll fix" /></figure>
+            <figure><figcaption>After · after Continue from step 1</figcaption><img src="audit/after/booking-step2-mobile.png" alt="Booking step two opening at its heading after the scroll fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> starting step 1 at the bottom (<code>scrollY 569</code>) and pressing Continue lands on step 2 with <code>scrollY 0</code>, heading top visible, and the H1 focused.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Validation</span><h3>Malformed lead-traveller emails were accepted</h3><span class="status">Fixed</span></div>
+          <p>The lead step was not a real form submit, and its “missing fields” check only tested whether the email string was non-empty. <code>not-an-email</code> passed step 1 and failed only after reaching payment.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/booking-flow.tsx</code></span><span><b>Fix:</b> validate with the same email pattern as the server, show an inline error under the field, and block Continue until it passes.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · invalid email accepted into Add-ons</figcaption><img src="audit/before/booking-invalid-email.png" alt="Add-ons step reached with an invalid email before the validation fix" /></figure>
+            <figure><figcaption>After · inline error, step stays on lead traveller</figcaption><img src="audit/after/booking-invalid-email-error.png" alt="Lead traveller step showing a red inline email validation error after the fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> entering <code>not-an-email</code> now keeps the flow on “Who’s leading the group?” with <code>aria-invalid=true</code> and the message “Enter a valid email address.”</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Validation</span><h3>Traveller counters had no upper bound in checkout or on the tour card</h3><span class="status">Fixed</span></div>
+          <p>The plus buttons incremented forever. The checkout showed a total for 24 adults and the tour-page booking card reached 26 adults + 1 child, while the server silently caps travellers and a departure only has 20 seats.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/booking-flow.tsx</code>, <code>src/components/site/booking-card.tsx</code></span><span><b>Fix:</b> cap adults and children at 20 each and at the selected departure’s remaining seats; disable plus buttons at the cap; clamp when the departure changes.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · checkout allowed 24 adults</figcaption><img src="audit/before/booking-travellers.png" alt="Booking step before fix showing twenty-four adults in the traveller counter" /></figure>
+            <figure><figcaption>After · checkout stops at 20 total seats</figcaption><img src="audit/after/booking-travellers-limit.png" alt="Booking step after fix showing nineteen adults and one child with plus buttons disabled at the seat cap" /></figure>
+            <figure><figcaption>Before · tour booking card allowed 22 adults</figcaption><img src="audit/before/booking-card-counter.png" alt="Tour booking card before fix showing 22 adults for a 20-seat departure" /></figure>
+            <figure><figcaption>After · tour booking card capped at 19 adults + 1 child</figcaption><img src="audit/after/booking-card-counter.png" alt="Tour booking card after fix showing 19 adults and 1 child with plus buttons disabled" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> repeated add clicks stop at 19 adults + 1 child on the 20-seat departure; both plus buttons are disabled and totals stay consistent.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Pricing</span><h3>Full-payment discount was missing from the booking total and account page</h3><span class="status">Fixed</span></div>
+          <p>The checkout advertised “pay in full and save 2%” and the Pay button charged the discounted amount, but the summary still showed the pre-discount total. The confirmation screen showed “Paid ₹1,09,149 of ₹1,11,377” as if a balance remained, and the account booking page showed a ₹2,228 balance due after full payment.</p>
+          <div class="meta"><span><b>Where:</b> <code>booking-flow.tsx</code>, <code>src/app/(site)/account/bookings/[id]/page.tsx</code></span><span><b>Fix:</b> add a full-payment discount line, show discounted total in the summary and confirmation, and set account balance to zero for full plans.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · Total ₹1,11,377 vs Pay ₹1,09,149</figcaption><img src="audit/before/booking-gstin.png" alt="Booking payment step before pricing fix showing mismatched total and pay amount" /></figure>
+            <figure><figcaption>After · discount line and matching total</figcaption><img src="audit/after/booking-step3-summary-mobile.png" alt="Booking payment step after pricing fix showing a full payment discount line and matching total" /></figure>
+            <figure><figcaption>Before · account shows false balance due</figcaption><img src="audit/before/account-full-plan-balance.png" alt="Account booking page before fix showing a balance due on a full payment plan" /></figure>
+            <figure><figcaption>After · no balance due on full plan</figcaption><img src="audit/after/account-full-plan-balance.png" alt="Account booking page after fix with no balance due on a full payment plan" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> summary now shows <code>Full payment discount (2%) – ₹2,228</code>, <code>Total ₹1,09,149</code>, Pay button <code>Pay ₹1,09,149</code>, confirmation row <code>Paid ₹1,09,149</code>, and account detail has no “Balance due”.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Checkout</span><h3>GSTIN field validated nothing and saved nothing</h3><span class="status">Fixed</span></div>
+          <p>The Billing &amp; GST card contained an uncontrolled input with no state, no validation and no payload field. Any text was accepted and silently discarded; invoices could not know the GSTIN.</p>
+          <div class="meta"><span><b>Where:</b> <code>booking-flow.tsx</code>, <code>src/lib/booking-checkout.ts</code></span><span><b>Fix:</b> controlled uppercase 15-character field, inline GSTIN error, payment blocked while invalid, server-side validation, and GSTIN stored in booking notes for admin/invoicing.</span></div>
+          <div class="pair crop narrow">
+            <figure><figcaption>Before · “ABC” accepted with no error</figcaption><img src="audit/before/booking-gstin-field-crop.png" alt="Billing and GST card before fix showing ABC with no validation error" /></figure>
+            <figure><figcaption>After · inline GSTIN error shown</figcaption><img src="audit/after/booking-gstin-field-crop.png" alt="Billing and GST card after fix showing a red inline GSTIN validation error" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> entering <code>ABC</code> sets <code>aria-invalid="true"</code>, shows “A GSTIN has 15 characters, like 27ABCDE1234F1Z5.”, blocks payment, and the API rejects invalid GSTIN with <code>400</code>. The order API receives <code>gstin</code> and appends <code>GSTIN: …</code> to notes.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Checkout</span><h3>Placeholder departures could be taken all the way to payment</h3><span class="status">Fixed</span></div>
+          <p>Group tours without saved departures use display-only fallback dates. Continuing from step 1 was allowed, and the API accepted a booking with no departure id and no start date.</p>
+          <div class="meta"><span><b>Where:</b> <code>booking-flow.tsx</code>, <code>src/lib/booking-checkout.ts</code></span><span><b>Fix:</b> block Continue on fallback or closed dates with a clear message, and reject group bookings without a valid departure server-side.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · sample-date tour advanced to Lead traveller</figcaption><img src="audit/before/booking-sample-date.png" alt="Sample-date tour advancing to the Lead traveller step before the guard" /></figure>
+            <figure><figcaption>After · stays on step 1 with explanation</figcaption><img src="audit/after/booking-sample-date.png" alt="Sample-date tour blocked on step one with a red explanation under the date dropdown" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> on <code>/tours/shimla-manali-kasauli/book</code>, Continue stays on “Plan your group departure.”, shows “Dates for this tour are still being finalised. Talk to us to plan a departure.”, and the order API returns <code>409</code> without a valid departure.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Accessibility</span><h3>Mobile summary sheet lacked focus management and resize close</h3><span class="status">Fixed</span></div>
+          <p>The summary sheet declared <code>role="dialog"</code> but focus stayed on the button behind the overlay, Tab could escape, and resizing past desktop left the body scroll locked. The header drawer had the same problem and is covered below.</p>
+          <div class="meta"><span><b>Where:</b> <code>booking-flow.tsx</code>, <code>site-header.tsx</code></span><span><b>Fix:</b> move focus into the sheet, trap Tab, respond to Escape, restore focus to trigger on close, close automatically at desktop breakpoint and use <code>90dvh</code> for the sheet.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · focus stayed on trigger behind sheet</figcaption><img src="audit/before/booking-summary-sheet.png" alt="Booking summary sheet before focus fix with no focus ring on close button" /></figure>
+            <figure><figcaption>After · Close button focused with visible ring</figcaption><img src="audit/after/booking-summary-sheet.png" alt="Booking summary sheet after focus fix with focus ring on close button" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> opening via keyboard focuses “Close booking details” (<code>aria-expanded=true</code>), Tab stays inside, Escape closes and restores focus to “Show details”, body overflow resets. Header drawer test: <code>role=dialog</code>, <code>aria-modal=true</code>, focus starts on Close menu, Escape returns focus, resizing to 1440 closes it and clears overflow.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Payment</span><h3>Confirmation screen and calendar download were not complete</h3><span class="status">Fixed</span></div>
+          <p>The confirmation “Add dates to calendar” was a link to the home page, not a calendar event. The Paid row also implied a balance on full payment.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/booking-flow.tsx</code></span><span><b>Fix:</b> confirmation shows the actual paid amount and downloads a real RFC 5545 <code>.ics</code> file with booking reference, date, city, travellers and category.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · confirmation showed “Paid ₹1,09,149 of ₹1,11,377” and linked home</figcaption><img src="audit/before/payment-confirmation.png" alt="Payment confirmation before fix showing a balance-style paid row and old calendar link" /></figure>
+            <figure><figcaption>After · real test-mode payment confirmation, HM-00018</figcaption><img src="audit/after/payment-confirmation-real-lower.png" alt="Payment confirmation after fix from a completed Razorpay test-mode payment showing Paid 1,09,149 and Add dates to calendar" /></figure>
+          </div>
+          <div class="evidence"><b>Verified end-to-end in Razorpay Test Mode:</b> paid <code>₹1,09,149</code> with Razorpay’s domestic Indian test card (4100 2800 0000 1007), clicked <b>Success</b> on the Razorpay mock bank popup, the client called <code>/api/bookings</code>, and the booking screen confirmed <b>HM-00018</b>. Database check: booking #18 <code>status=confirmed</code>, payment <code>status=captured</code>, amount <code>10914900</code> paise, method <code>card</code>. Clicking “Add dates to calendar” on the real confirmation produced <code>magical-kashmir-20261230.ics</code> with the real HM-00018 reference.</div>
+          <div class="pair small">
+            <figure><figcaption>Razorpay Test Mode payment sheet</figcaption><img src="audit/after/razorpay-test-order.png" alt="Razorpay Test Mode checkout iframe open over the Hidden Miles payment step" /></figure>
+            <figure><figcaption>Razorpay test bank page · Success chosen</figcaption><img src="audit/after/razorpay-bank-page.png" alt="Razorpay demo bank page with Success and Failure buttons" /></figure>
+          </div>
+          <pre>Captured .ics from the real test-mode confirmation:
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Hidden Miles//Booking//EN
+BEGIN:VEVENT
+UID:HM-00018-20261230@hiddenmiles.in
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Magical Kashmir with Hidden Miles
+LOCATION:Mumbai
+DESCRIPTION:2 adults\, 1 child. Booking HM-00018.
+END:VEVENT
+END:VCALENDAR</pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="behaviour">
+      <h2>Navigation, auth, search &amp; content fixes</h2>
+      <div class="findings">
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Auth</span><h3>Login ignored the requested page and landed on the email-confirmation screen</h3><span class="status">Fixed</span></div>
+          <p>Signing in from a protected route such as <code>/tours/magical-kashmir/book</code> sent the traveller to <code>/verify-email?next=…</code> showing “You’re all set” with an extra Continue click, instead of the page they were trying to reach. The sign-in client was given the verification URL as its post-login callback.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/auth/login-form.tsx</code></span><span><b>Fix:</b> pass the safe requested <code>next</code> path as the post-login callback for verified sign-ins; unverified accounts still get the resend-confirmation panel.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · login with next=/tours/magical-kashmir/book landed on verify-email</figcaption><img src="audit/before/login-next-landing.png" alt="Verify email interstitial shown after login even though email was already verified" /></figure>
+            <figure><figcaption>After · login goes straight to the booking flow</figcaption><img src="audit/after/login-next-landing.png" alt="Booking step one shown immediately after signing in with a next parameter" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> signing in with temporary test credentials at <code>/login?next=%2Ftours%2Fmagical-kashmir%2Fbook</code> now ends at the booking page (<code>h1: Plan your group departure.</code>). Invalid credentials still show “Incorrect email or password.”</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Forms</span><h3>Corporate, MICE and B2B proposal form always failed</h3><span class="status">Fixed</span></div>
+          <p>The corporate proposal form collects name, company, email, group size and message — no phone field — but the enquiry API required a phone for every type except newsletter. Every submission returned “Something went wrong. Please email us directly…”.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/app/api/enquiry/route.ts</code></span><span><b>Fix:</b> treat <code>corporate</code> as phone-optional in the API validation; keep phone required for contact/planner/enquiry.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · always showed error</figcaption><img src="audit/before/corporate-form-submit.png" alt="Corporate proposal form showing an error message even after valid input" /></figure>
+            <figure><figcaption>After · Request received confirmation</figcaption><img src="audit/after/corporate-form-submit.png" alt="Corporate proposal form showing Request received confirmation" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> live corporate and MICE submissions returned success and persisted in <code>enquiries</code>; test rows deleted afterwards.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Navigation</span><h3>Mobile menu did not highlight the current section</h3><span class="status">Fixed</span></div>
+          <p>On <code>/tours</code> the mobile drawer showed “Home” inactive and “Tours” with no active treatment, even though desktop navigation marked Tours active. The drawer now highlights the matching section consistently.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/site-header.tsx</code></span><span><b>Fix:</b> compute section active state with the same logic as desktop and apply gold active styling plus <code>aria-current</code>; also added <code>aria-label</code> to both header search inputs.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · /tours drawer</figcaption><img src="audit/before/mobile-menu-active.png" alt="Mobile menu before active section highlighting" /></figure>
+            <figure><figcaption>After · Tours highlighted</figcaption><img src="audit/after/mobile-menu-active.png" alt="Mobile menu after Tours is highlighted as the active section" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> on <code>/tours</code> the Tours button now has active classes and <code>aria-current="true"</code>; header search snapshot exposes textbox “Search tours and destinations”.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Filters</span><h3>Budget filter chip said “Under ₹300k” after raising only the minimum</h3><span class="status">Fixed</span></div>
+          <p>Raising the minimum budget to ₹50,000 produced a chip labelled “Under ₹300k”, which was the old maximum and the opposite of the constraint. The label now describes the actual bound or range.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/tours-explorer.tsx</code></span><span><b>Fix:</b> construct “From ₹…”, “Under ₹…” or a two-sided range using formatted Indian currency values.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · minimum ₹50,000 shown as Under ₹300k</figcaption><img src="audit/before/tours-minprice-chip-mobile.png" alt="Tours filter chip before fix showing Under 300k after minimum was raised" /></figure>
+            <figure><figcaption>After · From ₹50,000</figcaption><img src="audit/after/tours-price-chip-mobile.png" alt="Tours filter chip after fix showing From 50,000 rupees" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> at <code>/tours?minPrice=50000</code> the active chip reads “From ₹50,000”. Mobile filter panel opens and closes correctly and URL state matches.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Search</span><h3>Destinations search lowercased what the visitor typed</h3><span class="status">Fixed</span></div>
+          <p>The page normalized the query to lowercase before using it as the input value, so searching for “Kerala” redisplayed “kerala” in the search field.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/app/(site)/destinations/page.tsx</code></span><span><b>Fix:</b> keep a separate display value from the normalized matching string.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · ?q=Kerala shows kerala</figcaption><img src="audit/before/destinations-search-case.png" alt="Destinations search before fix showing lowercase kerala in the input" /></figure>
+            <figure><figcaption>After · ?q=Kerala shows Kerala</figcaption><img src="audit/after/destinations-search-case.png" alt="Destinations search after fix preserving capital K in Kerala" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> <code>/destinations?q=Kerala</code> keeps “Kerala” in the field; <code>?q=zzzz</code> shows the empty-state message for both regions.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Functional</span><h3>Tour page Share button did nothing</h3><span class="status">Fixed</span></div>
+          <p>The Share control was a plain button with no handler on every tour detail page.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/app/(site)/tours/[slug]/page.tsx</code>, new <code>src/components/site/share-button.tsx</code></span><span><b>Fix:</b> use the Web Share API where available, otherwise copy the page URL to the clipboard, with “Link copied” confirmation and a 2.2s reset.</span></div>
+          <div class="pair">
+            <figure><figcaption>Before · static Share button</figcaption><img src="audit/before/share-dead.png" alt="Tour detail page before Share button fix" /></figure>
+            <figure><figcaption>After · click shows “Link copied”</figcaption><img src="audit/after/share-copied-desktop.png" alt="Tour detail page after clicking Share, showing Link copied confirmation" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> clicking Share changes the button icon and live text to “Link copied”.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Content</span><h3>Tour review panel hardcoded a 4.9 score and page had duplicate main landmarks</h3><span class="status">Fixed</span></div>
+          <p>The top of the tour page showed the tour’s real rating, but the dark reviews panel below always printed 4.9. On Dubai with Abu Dhabi it showed 4.9 in the review panel while the hero said 4.7. The tour detail page also nested a second <code>&lt;main&gt;</code> inside the site layout’s main landmark.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/app/(site)/tours/[slug]/page.tsx</code></span><span><b>Fix:</b> render <code>tour.rating</code> in the review panel, only include the Reviews tab when a testimonial section renders, and replace the nested main with a div.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · reviews panel 4.9</figcaption><img src="audit/before/tour-reviews-rating.png" alt="Tour reviews panel before fix showing hardcoded 4.9" /></figure>
+            <figure><figcaption>After · reviews panel 4.7</figcaption><img src="audit/after/tour-reviews-rating.png" alt="Tour reviews panel after fix showing real 4.7 rating" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> <code>/tours/dubai-abu-dhabi</code> now reads 4.7 in both hero and review panel; DOM check shows <code>document.querySelectorAll('main').length</code> changed from <b>2</b> to <b>1</b>.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Input</span><h3>Typing a leading “+” in phone fields lost the country code</h3><span class="status">Fixed</span></div>
+          <p>The phone input only stored national digits. Typing <code>+919876543210</code> key by key dropped the plus and left <code>919876543210</code> as the national number under India +91, producing an invalid double-country-code value.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/ui/phone-input.tsx</code></span><span><b>Fix:</b> keep a visible “+” draft while typing an international number, resolve the country prefix progressively, and normalize on blur.</span></div>
+          <div class="pair narrow">
+            <figure><figcaption>Before · typed value became 919876543210 under +91</figcaption><img src="audit/before/phone-leading-plus.png" alt="Phone field before fix showing plus dropped and 919876543210 entered as national number" /></figure>
+            <figure><figcaption>After · typing +919876543210 stays visible</figcaption><img src="audit/after/contact-phone-plus-typing.png" alt="Phone field after fix showing full plus-prefixed number while typing" /></figure>
+            <figure><figcaption>After blur · normalizes to +91 9876543210</figcaption><img src="audit/after/contact-phone-plus-after-blur.png" alt="Phone field after blur normalized to India country code and national number" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> before rendered <code>919876543210</code> in the national box under +91; after keeps <code>+919876543210</code> while typing and blur normalizes to national <code>9876543210</code> under +91 with no validation error. Pasting international numbers continues to work.</div>
+        </article>
+      </div>
+
+      <div class="card" id="auth-recovery">
+        <h3>Verified auth recovery &amp; verification paths</h3>
+        <p class="lede">With email delivery temporarily disabled to avoid external messages, requested a password reset for the test account, opened the generated reset link, set a new password, signed in with it, then restored the original hash. Also created a test account, sent a confirmation link, completed verification via the signed token and confirmed the verified screen. All test users, sessions and tokens were removed afterwards.</p>
+        <div class="gallery">
+          <figure><img src="audit/after/auth-forgot-sent.png" alt="Forgot password Check your inbox confirmation" /><figcaption>Reset request · “Check your inbox”</figcaption></figure>
+          <figure><img src="audit/after/auth-reset-valid-form.png" alt="Valid reset link showing new password form" /><figcaption>Valid reset token · new password form</figcaption></figure>
+          <figure><img src="audit/after/auth-reset-success.png" alt="Login page after password reset showing updated notice" /><figcaption>After reset · sign in with new password notice</figcaption></figure>
+          <figure><img src="audit/after/auth-verify-valid-success.png" alt="Verified email confirmation screen" /><figcaption>Valid verification token · “You’re all set, QA”</figcaption></figure>
+        </div>
+        <div class="evidence"><b>Verified:</b> reset token accepted; new password sign-in reached <code>/account</code> as Test Traveller. Verification token redirected to <code>/verify-email?next=/account</code> with “You’re all set, QA”. Expired/reset-without-token state and invalid login error were also rechecked. Original password hash restored and QA user deleted after test.</div>
+      </div>
+    </section>
+
+    <section id="hardening">
+      <h2>Additional booking &amp; interaction hardening</h2>
+      <p class="lede">These fixes are mostly semantic/server-side; where the UI is visually identical, verification evidence is shown alongside the fix.</p>
+      <div class="findings">
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Accessibility</span><h3>Signup password error referenced a non-existent description ID</h3><span class="status">Fixed</span></div>
+          <p>When the password was empty, the input still had <code>aria-describedby="password-strength"</code> while the rendered error used <code>id="password-error"</code>, so screen readers pointed at nothing.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/auth/signup-form.tsx</code></span><span><b>Fix:</b> point <code>aria-describedby</code> at <code>password-error</code> while the empty-password error is shown, otherwise at the strength meter.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · aria-describedby=password-strength (missing target)</figcaption><img src="audit/before/signup-password-describedby.png" alt="Signup empty-submit error state before aria-describedby fix" /></figure>
+            <figure><figcaption>After · aria-describedby=password-error (target exists)</figcaption><img src="audit/after/signup-password-describedby.png" alt="Signup empty-submit error state after aria-describedby fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> DOM check reports before <code>describedBy: "password-strength", targetExists: false</code>; after <code>describedBy: "password-error", targetExists: true</code>.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Content</span><h3>Hotel heading concatenated “Palaceor similar” for screen readers</h3><span class="status">Fixed</span></div>
+          <p>The visual gap came from CSS margin, so DOM text had no space between hotel name and “or similar”.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/tour-hotels.tsx</code></span><span><b>Fix:</b> actual text space instead of margin-only spacing.</span></div>
+          <div class="pair crop">
+            <figure><figcaption>Before · textContent “The Lalit Grand Palaceor similar”</figcaption><img src="audit/before/hotel-or-similar-space.png" alt="Hotel card before text spacing fix" /></figure>
+            <figure><figcaption>After · textContent “The Lalit Grand Palace or similar”</figcaption><img src="audit/after/hotel-or-similar-space.png" alt="Hotel card after text spacing fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> <code>#stays h3</code> text changed from <code>The Lalit Grand Palaceor similar</code> to <code>The Lalit Grand Palace or similar</code>.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Navigation</span><h3>Account settings “Forgot it?” link caused a full page reload</h3><span class="status">Fixed</span></div>
+          <p>The password panel used a plain anchor for “Forgot it?”; clicking it reloaded the document. It now uses Next’s client-side link.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/account/settings-panels.tsx</code></span><span><b>Fix:</b> Next <code>Link</code>, same URL and appearance.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · anchor reloads document</figcaption><img src="audit/before/settings-forgot-link.png" alt="Account settings password panel before Link fix" /></figure>
+            <figure><figcaption>After · Next Link navigation</figcaption><img src="audit/after/settings-forgot-link.png" alt="Account settings password panel after Link fix" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> same visual panel. Marker check before click-then-navigate: <code>sameContext: false</code> (full reload). After: <code>path: "/forgot-password", sameContext: true</code>. ESLint now passes.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Accessibility</span><h3>Selected city / nationality / payment buttons had no pressed state</h3><span class="status">Fixed</span></div>
+          <p>Visual selection was implemented with border/background classes only; assistive technology could not tell which exclusive option was selected.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/booking-flow.tsx</code></span><span><b>Fix:</b> <code>aria-pressed</code> added to city, nationality and payment plan buttons.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · no aria-pressed attributes</figcaption><img src="audit/before/aria-pressed-city.png" alt="Booking departure city step before aria pressed attributes" /></figure>
+            <figure><figcaption>After · selected Mumbai has aria-pressed=true</figcaption><img src="audit/after/aria-pressed-city.png" alt="Booking departure city step after aria pressed attributes" /></figure>
+          </div>
+          <div class="evidence"><b>Verified DOM:</b> before button attributes <code>[null, null, null, null, null]</code>; after <code>["true", "false", "false", "false", "false"]</code>; visuals unchanged.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Calendar</span><h3>Departure calendar compact price stripped trailing zeros from crore-scale values</h3><span class="status">Fixed</span></div>
+          <p>The format function stripped all trailing zeros even when there was no decimal point: <code>1,000,000</code> became “₹1L” and <code>10,000,000</code> became “₹1L”.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/site/departure-calendar.tsx</code></span><span><b>Fix:</b> trim only fractional zeros and add a crore branch.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · ₹10,00,000 displayed as ₹1L</figcaption><img src="audit/before/compact-inr-calendar.png" alt="Booking calendar before compact INR fix showing 10 lakh departure as 1L" /></figure>
+            <figure><figcaption>After · ₹10,00,000 displayed as ₹10L</figcaption><img src="audit/after/compact-inr-calendar.png" alt="Booking calendar after compact INR fix showing 10 lakh departure as 10L" /></figure>
+          </div>
+          <div class="evidence"><b>Verified live:</b> temporarily set departure #24 price to 1000000, captured calendar cell before/after, then restored price to 36990. Additional outputs: 2,000,000 → ₹20L; 10,000,000 → ₹1Cr.</div>
+        </article>
+
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Navigation</span><h3>Reviews tab could point to a missing section when no testimonial exists</h3><span class="status">Fixed</span></div>
+          <p>The tour section tab bar always included “Reviews”, while the review section only rendered when a quote/testimonial existed.</p>
+          <div class="meta"><span><b>Where:</b> <code>src/app/(site)/tours/[slug]/page.tsx</code></span><span><b>Fix:</b> include the Reviews tab only when the review section renders.</span></div>
+          <div class="pair">
+            <figure><figcaption>Before · simulated no-testimonial state shows Reviews tab</figcaption><img src="audit/before/reviews-tab-conditional.png" alt="Tour section tabs before fix showing Reviews in simulated no testimonial state" /></figure>
+            <figure><figcaption>After · Reviews tab omitted when section absent</figcaption><img src="audit/after/reviews-tab-conditional.png" alt="Tour section tabs after fix omitting Reviews when no testimonial exists" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> with no quote, DOM shows before tabs <code>Overview, Itinerary, Inclusions, Reviews, FAQs</code> and no <code>#reviews</code>; after tabs <code>Overview, Itinerary, Inclusions, FAQs</code> and still one <code>&lt;main&gt;</code>.</div>
+        </article>
+      </div>
+
+      <div class="card">
+        <h3>Other verified code &amp; behaviour fixes</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Issue</th><th>Location</th><th>Fix / verification evidence</th></tr></thead>
+          <tbody>
+            <tr><td>Sample-date tours could still call payment API without a real departure</td><td><code>booking-flow.tsx</code>, <code>booking-checkout.ts</code></td><td class="ok">Client blocks Continue; server order API returns <code>409 “Please choose a valid departure date to book this tour.”</code> (verified live with authenticated fetch).</td></tr>
+            <tr><td>GSTIN validation only existed in the client</td><td><code>booking-checkout.ts</code>, <code>order/route.ts</code></td><td class="ok">Server order API returns <code>400 “Enter a valid 15-character GSTIN.”</code> for <code>ABC</code>; valid GSTIN included in booking notes.</td></tr>
+            <tr><td>Confirmation linked “Add dates to calendar” to home</td><td><code>booking-flow.tsx</code></td><td class="ok">Downloads real <code>.ics</code>; before DOM was <code>a[href="/"]</code>, after is a button generating <code>magical-kashmir-20261230.ics</code> with valid VEVENT (see captured text above).</td></tr>
+            <tr><td>Booking summary sheet could stay open when resizing to desktop</td><td><code>booking-flow.tsx</code></td><td class="ok">Match-media close listener added; focus restored, body overflow cleared.</td></tr>
+            <tr><td>Account settings “Forgot it?” used plain anchor causing full reload + lint error</td><td><code>account/settings-panels.tsx</code></td><td class="ok">Switched to Next <code>Link</code>; ESLint now passes 0 warnings. Link is present and clickable.</td></tr>
+            <tr><td>Selection buttons (city, nationality, payment plans) lacked pressed state</td><td><code>booking-flow.tsx</code></td><td class="ok">Added <code>aria-pressed</code> to each exclusive option.</td></tr>
+            <tr><td>Departure calendar compact price stripped trailing zeros (<code>₹1,000,000 → ₹1L</code>)</td><td><code>departure-calendar.tsx</code></td><td class="ok">Verified outputs: 1,000,000 → <code>₹10L</code>; 2,000,000 → <code>₹20L</code>; 10,000,000 → <code>₹1Cr</code>.</td></tr>
+            <tr><td>Reviews tab could point at a missing section if no testimonial exists</td><td><code>tours/[slug]/page.tsx</code></td><td class="ok">Reviews tab now conditionally included with the section; present when quote exists (live tours verified).</td></tr>
+            <tr><td>Header mobile drawer open state survived crossing desktop breakpoint</td><td><code>site-header.tsx</code></td><td class="ok">Match-media listener closes drawer and unlocks body scroll; verified focus and Escape restore.</td></tr>
+            <tr><td>Booking flow full-discount rounding and summary line</td><td><code>booking-flow.tsx</code></td><td class="ok">Summary line + total matches Pay button and confirmation row; totals tested live.</td></tr>
+            <tr><td>Deposit UI could stay visible with no usable deposit</td><td><code>payment-plans.ts</code></td><td class="ok">Plan options derive from usable plans; full plan is default; promo code API valid/invalid verified.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="admin">
+      <h2>Admin console</h2>
+      <p class="lede">Admin routes were exercised while authenticated: 39 desktop routes including dashboard, bookings, payments, departures, discounts, enquiries, agents, reports, tours, destinations, experiences, hotels, pages, blocks, navigation, footer, testimonials and settings, plus detail/new variants; and 7 mobile routes. All returned 200 without horizontal page overflow, except the mobile sticky action bars fixed below.</p>
+      <div class="card">
+        <div class="evidence"><b>Admin coverage:</b> dashboard, booking list/detail, payments list/detail, departures list/detail, discounts list/new/detail, enquiries list/detail, agents list/detail, reports + all 8 report detail pages, tours list/new/detail, destinations list/new/detail, experiences list/new/detail, hotels list/detail, pages list/new/detail, blocks list/detail, navigation, footer, testimonials list/new/detail, settings. <code>/admin/bookings/departures</code> and <code>/admin/bookings/requests</code> redirect to their canonical admin pages as expected.</div>
+      </div>
+      <div class="card">
+        <h3>Unauthenticated login, report detail links &amp; exports</h3>
+        <p class="lede">Signed out the admin session and loaded <code>/admin/login</code>: login page and password field render at 1440px and 390px. An incorrect password shows “Incorrect password.”; valid password signs in and reaches the dashboard. All 8 report detail pages loaded HTTP 200 without overflow; Excel and PDF export requests returned HTTP 200 with the expected MIME type and attachment filenames.</p>
+        <div class="pair">
+          <figure><figcaption>Admin login · invalid password alert</figcaption><img src="audit/after/admin-login-error.png" alt="Admin login page showing Incorrect password alert" /></figure>
+          <figure><figcaption>Report detail · Departure Occupancy</figcaption><img src="audit/after/admin-report-departures.png" alt="Admin departure occupancy report detail page" /></figure>
+        </div>
+      </div>
+      <div class="findings">
+        <article class="finding">
+          <div class="finding-head"><span class="tag">Admin</span><h3>Mobile sticky action bars clipped the Save button</h3><span class="status">Fixed</span></div>
+          <p>At 390px the Navigation and Footer editors’ sticky action bars kept all controls on one row. “All changes saved” squeezed into vertical words and the Save button extended past the viewport edge (right edge at 393px).</p>
+          <div class="meta"><span><b>Where:</b> <code>src/components/admin/admin-nav-editor.tsx</code>, <code>src/components/admin/admin-footer-editor.tsx</code></span><span><b>Fix:</b> allow both action-bar groups to wrap; controls now fit within 390px with Save visible and readable status text.</span></div>
+          <div class="pair small">
+            <figure><figcaption>Before · Navigation editor mobile action bar clipped</figcaption><img src="audit/before/admin-navigation-mobile-bottom.png" alt="Admin navigation editor mobile bottom bar before wrap fix showing clipped Save button" /></figure>
+            <figure><figcaption>After · Navigation editor fits</figcaption><img src="audit/after/admin-navigation-mobile-bottom.png" alt="Admin navigation editor mobile bottom bar after wrap fix with Save button visible" /></figure>
+            <figure><figcaption>Before · Footer editor mobile action bar clipped</figcaption><img src="audit/before/admin-footer-mobile-bottom.png" alt="Admin footer editor mobile bottom bar before wrap fix" /></figure>
+            <figure><figcaption>After · Footer editor fits</figcaption><img src="audit/after/admin-footer-mobile-bottom.png" alt="Admin footer editor mobile bottom bar after wrap fix with Save button visible" /></figure>
+          </div>
+          <div class="evidence"><b>Verified:</b> DOM check at 390px after fix reports no overflowing elements (<code>scrollWidth 390 / clientWidth 390</code>, <code>bad: []</code>) and Save button right edge inside viewport.</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="submissions">
+      <h2>Form submissions &amp; confirmation states</h2>
+      <p class="lede">Each public form was submitted through the live browser UI, confirmed on screen, verified as a database row (or correct validation error), and then the QA test records were removed. Email delivery was temporarily disabled for auth-recovery tests to avoid sending external messages; the real Razorpay Test Mode booking used the normal flow and its test booking and payment records were removed afterwards.</p>
+      <div class="gallery">
+        <figure><img src="audit/after/form-contact-submitted.png" alt="Contact form success confirmation" /><figcaption>Contact · “Message received.”</figcaption></figure>
+        <figure><img src="audit/after/corporate-form-submit.png" alt="Corporate proposal success confirmation" /><figcaption>Corporate proposal · “Request received.”</figcaption></figure>
+        <figure><img src="audit/after/form-planner-submitted.png" alt="Personalised planner success confirmation" /><figcaption>Personalised planner · “Your brief is with us”</figcaption></figure>
+        <figure><img src="audit/after/form-newsletter-submitted.png" alt="Newsletter success message" /><figcaption>Newsletter · “You’re on the list.”</figcaption></figure>
+        <figure><img src="audit/after/form-agent-submitted.png" alt="Travel agent registration confirmation" /><figcaption>Travel agent registration · “Registration sent”</figcaption></figure>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Form / route</th><th>UI result</th><th>Database check</th></tr></thead>
+          <tbody>
+            <tr><td>Contact /contact</td><td class="ok">“Message received.”</td><td class="ok">Enquiry row created, then deleted</td></tr>
+            <tr><td>Corporate /corporate</td><td class="ok">Before: error; after: “Request received.”</td><td class="ok">Corporate row created with empty phone; deleted</td></tr>
+            <tr><td>MICE /mice</td><td class="ok">“Request received.”</td><td class="ok">Corporate row created; deleted</td></tr>
+            <tr><td>Personalised /personalised</td><td class="ok">“Your brief is with us”</td><td class="ok">Enquiry row created with trip details; deleted</td></tr>
+            <tr><td>Newsletter footer</td><td class="ok">“You’re on the list. We’ll write…”</td><td class="ok">Newsletter row created; deleted</td></tr>
+            <tr><td>Travel agent /travel-agent-registration</td><td class="ok">“Registration sent”</td><td class="ok">Agent row created; deleted</td></tr>
+            <tr><td>B2B /b2b-partnerships</td><td class="ok">Page has no embedded form; links/CTAs checked</td><td class="ok">No form path to submit</td></tr>
+            <tr><td>Invalid API inputs</td><td class="ok">400/404 validation responses</td><td class="ok">No rows created</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section id="verification">
+      <h2>Verification log</h2>
+      <div class="card">
+        <h3>Build &amp; static checks</h3>
+        <pre>npm run typecheck   # passed
+npm run lint        # passed, 0 errors, 0 warnings
+git diff --check    # clean</pre>
+        <h3 style="margin-top:18px">Route sweep</h3>
+        <pre>54 sitemap URLs × 390px, 768px, 1440px = 162 checks
+HTTP 200: 162/162 · horizontal overflow: 0 · missing H1: 0 · visible “·” copy: 0
+320px spot checks on 10 key pages: 0 overflow issues
+14 query/filter/destination-search variants: all 200, expected headings/results
+Internal links: 88 checked · 0 broken
+Broken images after lazy-scroll pass: 0 on home, tours, destinations, speciality, tour detail
+404 route renders “Off the map.” correctly
+Admin: 39 desktop + 8 report detail + 7 mobile route checks · 0 errors after action-bar fix
+Admin exports: Excel + PDF endpoints returned 200 with attachment MIME and filenames</pre>
+        <h3 style="margin-top:18px">Interactive checks</h3>
+        <pre>Header: desktop Tours/Destinations mega menus open; mobile drawer groups open; Escape closes; resize closes and unlocks scroll
+Search: header search submits to /tours?destination=kashmir; home widget selects destination/month/travellers and submits
+Tours: region/experience filters, mobile filter sheet, Show button, empty state + clear filters, list/grid sort URLs
+Tour detail: section tab click scrolls and activates Itinerary; gallery lightbox dialog opens; Share copies; Save toggles
+Auth: invalid login shows alert; valid login with next=/tours/magical-kashmir/book lands directly on booking after fix
+Auth recovery: valid reset link -> password updated -> sign in with new password verified; valid verification link -> confirmed screen verified
+Protected routes while signed out: /account, /account/settings and /tours/magical-kashmir/book redirect to /login?next=…
+Forms: contact/corporate/MICE/newsletter/planner/agent confirmations verified; phone leading “+”; signup inline errors
+Booking: step transitions scroll to top + focus heading; invalid email stays inline; counters cap; GSTIN error validates;
+         promo valid/invalid; private tour date validation; summary sheet focus trap;
+         full-payment total matches Pay amount and confirmation; sample-date tour blocked
+Payment: completed full Razorpay Test Mode payment with domestic test card + mock bank Success;
+         /api/bookings confirmed HM-00018, DB captured 1,09,149; .ics download verified from real confirmation</pre>
+        <h3 style="margin-top:18px">Cleanup after testing</h3>
+        <pre>QA form rows deleted: 6 enquiries + 1 agent registration
+Temporary QA booking #17 and payment transaction rows deleted; real test booking #18 + payment transactions #8/#9 deleted
+Temporary QA verification user #4, accounts, sessions, reset tokens removed
+Temporary user password changes restored to original hash; QA sessions removed
+Temporary departure #24 price test restored to 36990
+.env restored byte-for-byte (admin temporary-password and mail-disable tests reverted)
+Final DB QA check: 0 test rows remaining
+All before/after screenshot files retained under audit/before and audit/after</pre>
+      </div>
+      <div class="card">
+        <h3>Files changed (23)</h3>
+        <div class="files">
+          <code>next.config.ts</code>
+          <code>src/app/globals.css</code>
+          <code>src/app/api/enquiry/route.ts</code>
+          <code>src/app/(site)/account/bookings/[id]/page.tsx</code>
+          <code>src/app/(site)/destinations/page.tsx</code>
+          <code>src/app/(site)/tours/[slug]/page.tsx</code>
+          <code>src/components/admin/admin-footer-editor.tsx</code>
+          <code>src/components/admin/admin-nav-editor.tsx</code>
+          <code>src/components/site/site-footer.tsx</code>
+          <code>src/components/site/site-header.tsx</code>
+          <code>src/components/site/newsletter-form.tsx</code>
+          <code>src/components/site/page-hero.tsx</code>
+          <code>src/components/site/booking-flow.tsx</code>
+          <code>src/components/site/booking-card.tsx</code>
+          <code>src/components/site/tours-explorer.tsx</code>
+          <code>src/components/site/departure-calendar.tsx</code>
+          <code>src/components/site/share-button.tsx</code> <span class="warn">(new)</span>
+          <code>src/components/site/tour-hotels.tsx</code>
+          <code>src/components/site/account/settings-panels.tsx</code>
+          <code>src/components/site/auth/login-form.tsx</code>
+          <code>src/components/site/auth/signup-form.tsx</code>
+          <code>src/components/ui/phone-input.tsx</code>
+          <code>src/lib/booking-checkout.ts</code>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Hidden Miles · QA audit report · 23 December 2026</footer>
+</body>
+</html>

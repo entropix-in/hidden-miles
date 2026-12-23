@@ -67,6 +67,7 @@ export function PhoneInput({
   const invalid = Boolean(ariaInvalid);
 
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [highlighted, setHighlighted] = useState(0);
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
@@ -143,20 +144,34 @@ export function PhoneInput({
 
   function choose(next: Country) {
     setIso(next.iso);
+    setDraft(null);
     setOpen(false);
     setQuery("");
     onChange(national ? joinPhone(next, national) : "");
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
+  function commitDraft() {
+    if (draft === null) return;
+    const parsed = splitPhone(draft, country.iso);
+    setIso(parsed.country.iso);
+    onChange(parsed.national ? joinPhone(parsed.country, parsed.national) : "");
+    setDraft(null);
+  }
+
   function handleInput(event: React.ChangeEvent<HTMLInputElement>) {
     const raw = event.target.value;
     if (raw.trim().startsWith("+")) {
-      const parsed = splitPhone(raw, country.iso);
+      // Keep the leading "+" visible while typing an international number; the
+      // parsed value updates underneath and normalises on blur.
+      const cleaned = `+${raw.replace(/\D/g, "").slice(0, 15)}`;
+      const parsed = splitPhone(cleaned, country.iso);
+      setDraft(cleaned);
       setIso(parsed.country.iso);
-      onChange(joinPhone(parsed.country, parsed.national));
+      onChange(parsed.national ? joinPhone(parsed.country, parsed.national) : "");
       return;
     }
+    setDraft(null);
     if (country.iso !== iso) setIso(country.iso);
     const digits = raw.replace(/\D/g, "").slice(0, 15);
     onChange(joinPhone(country, digits));
@@ -221,9 +236,12 @@ export function PhoneInput({
         autoFocus={autoFocus}
         required={required}
         disabled={disabled}
-        value={national}
+        value={draft ?? national}
         onChange={handleInput}
-        onBlur={onBlur}
+        onBlur={() => {
+          commitDraft();
+          onBlur?.();
+        }}
         placeholder={placeholder}
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}

@@ -43,7 +43,7 @@ export function LoginForm({
       email: email.trim(),
       password,
       rememberMe: remember,
-      callbackURL: `/verify-email?next=${encodeURIComponent(next)}`,
+      callbackURL: next,
     });
 
     if (error) {

@@ -157,12 +157,13 @@ export function EnquiryForm({
           />
         </div>
 
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="enquiry-phone" className="field-label">
             Phone number
           </label>
           <PhoneInput
             id="enquiry-phone"
+            required
             value={form.phone}
             onChange={(value) => update("phone", value)}
             placeholder="98765 43210"
@@ -176,7 +177,7 @@ export function EnquiryForm({
           ) : null}
         </div>
 
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="enquiry-email" className="field-label">
             Email address
           </label>

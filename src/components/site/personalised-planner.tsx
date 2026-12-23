@@ -284,7 +284,7 @@ export function PersonalisedPlanner() {
             />
             <FieldError id="planner-name-error" message={errorFor("name")} />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <div>
               <label htmlFor="planner-email" className="field-label">
                 Email
@@ -310,6 +310,7 @@ export function PersonalisedPlanner() {
               </label>
               <PhoneInput
                 id="planner-phone"
+                required
                 value={contact.phone}
                 onChange={(value) =>
                   setContact((current) => ({ ...current, phone: value }))
