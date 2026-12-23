@@ -18,6 +18,8 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
+import { AdminTourFaqs } from "./admin-tour-faqs";
+import type { Faq } from "@/lib/faqs";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
@@ -128,7 +130,11 @@ export function AdminTourForm({
   experienceOptions,
   destinationOptions,
   hotelLibrary = [],
+  standardFaqs,
+  testimonialOptions,
 }: {
+  standardFaqs: Faq[];
+  testimonialOptions: { id: string; label: string }[];
   hotelLibrary?: LibraryHotel[];
   tour?: AdminTour;
   experienceOptions: ExperienceOption[];
@@ -319,6 +325,20 @@ export function AdminTourForm({
           initial={tour?.departureCities ?? defaultTourCities}
         />
       </section>
+
+      <section className="admin-form-panel">
+        <h2 className="text-base font-medium text-(--studio-text)">Testimonial</h2>
+        <p className="admin-editor-help mt-1">The review quoted on this package page. Add or edit reviews under Testimonials.</p>
+        <label className="mt-3 block max-w-xl">
+          <span className="field-label">Testimonial to show</span>
+          <AdminSelect name="testimonialId" defaultValue={String(tour?.testimonialId ?? "")}>
+            <option value="">Automatic: one written for this package, if any</option>
+            {testimonialOptions.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </AdminSelect>
+        </label>
+      </section>
+
+      <AdminTourFaqs initial={tour?.faqs} standard={standardFaqs} type={tourType} hidden={tour?.hideFaqs} />
 
       <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
 

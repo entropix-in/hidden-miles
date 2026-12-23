@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminTourForm } from "@/components/admin/admin-tour-form";
+import { loadTourFormChoices } from "@/lib/tour-form-choices";
 import { loadLibraryHotels } from "@/lib/hotel-library";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge, AdminTourStatusControls } from "@/components/admin/admin-tour-status";
@@ -68,6 +69,7 @@ export default async function EditTourPage({
       )}
 
       <AdminTourForm
+        {...await loadTourFormChoices()}
         hotelLibrary={await loadLibraryHotels()}
         key={draft?.savedAt ?? "live"}
         tour={formTour}

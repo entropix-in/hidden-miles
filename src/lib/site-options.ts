@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { siteOptions } from "@/db/schema";
 import { site } from "@/data/site";
 import { defaultItineraryTerms } from "@/lib/site-options-defaults";
+import { DEFAULT_FAQS, parseFaqs, type Faq } from "@/lib/faqs";
 import { DEFAULT_GST_PERCENT } from "@/lib/pricing";
 
 export { defaultItineraryTerms };
@@ -22,9 +23,11 @@ export type SiteOptions = {
   whatsappNumber: string;
   /** GST percentage added to every booking subtotal, e.g. 18 for 18%. */
   gstPercent: number;
+  /** Standard "Good to know" questions for packages without their own. */
+  defaultFaqs: Faq[];
 };
 
-const keys = ["itineraryTerms", "adminEmail", "reminderDays", "expertPhone", "whatsappNumber", "gstPercent"] as const;
+const keys = ["itineraryTerms", "adminEmail", "reminderDays", "expertPhone", "whatsappNumber", "gstPercent", "defaultFaqs"] as const;
 
 export const defaultSiteOptions: SiteOptions = {
   itineraryTerms: defaultItineraryTerms,
@@ -33,6 +36,7 @@ export const defaultSiteOptions: SiteOptions = {
   expertPhone: site.phone,
   whatsappNumber: site.whatsappNumber,
   gstPercent: DEFAULT_GST_PERCENT,
+  defaultFaqs: DEFAULT_FAQS,
 };
 
 export const loadSiteOptions = cache(async (): Promise<SiteOptions> => {
@@ -52,6 +56,8 @@ export const loadSiteOptions = cache(async (): Promise<SiteOptions> => {
       expertPhone: text("expertPhone", defaultSiteOptions.expertPhone),
       whatsappNumber: text("whatsappNumber", defaultSiteOptions.whatsappNumber).replace(/\D/g, "") || defaultSiteOptions.whatsappNumber,
       gstPercent: Number.isFinite(gstPercent) && gstPercent >= 0 && gstPercent <= 100 ? gstPercent : defaultSiteOptions.gstPercent,
+      // A saved empty list is a choice, so only a missing value falls back.
+      defaultFaqs: values.has("defaultFaqs") ? parseFaqs(values.get("defaultFaqs")!) : defaultSiteOptions.defaultFaqs,
     };
   } catch {
     return defaultSiteOptions;

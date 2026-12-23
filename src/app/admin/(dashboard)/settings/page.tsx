@@ -1,3 +1,4 @@
+import { AdminFaqList } from "@/components/admin/admin-faq-list";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
 import { AdminValidatedForm } from "@/components/admin/admin-validated-form";
 import { saveSettingsAction } from "@/app/admin/settings-actions";
@@ -52,6 +53,12 @@ export default async function AdminSettingsPage() {
               <input id="gstPercent" name="gstPercent" type="number" min={0} max={100} step="0.01" defaultValue={options.gstPercent} required className="field" />
             </div>
           </div>
+        </section>
+
+        <section className="admin-form-panel">
+          <h2 className="text-base font-medium text-(--studio-text)">Good to know</h2>
+          <p className="mt-1 text-sm text-stone-600">Standard questions shown on every package page, unless the package has its own.</p>
+          <AdminFaqList name="defaultFaqs" initial={options.defaultFaqs} byType />
         </section>
 
         <section className="admin-form-panel">

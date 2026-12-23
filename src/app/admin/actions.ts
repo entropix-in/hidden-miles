@@ -1,5 +1,6 @@
 "use server";
 
+import { parseFaqs } from "@/lib/faqs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { count, eq, and, ne, inArray, isNull, sql } from "drizzle-orm";
@@ -433,6 +434,9 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     hotels,
     gallery,
     mobileImage,
+    faqs: getBoolean(formData, "ownFaqs") ? parseFaqs(getString(formData, "faqs")) : undefined,
+    hideFaqs: getBoolean(formData, "hideFaqs"),
+    testimonialId: Number(getString(formData, "testimonialId")) || undefined,
     featured: getBoolean(formData, "featured"),
     featuredWidth: ["two", "full"].includes(getString(formData, "featuredWidth")) ? (getString(formData, "featuredWidth") as "two" | "full") : "normal",
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
+import { parseFaqs } from "@/lib/faqs";
 import { saveSiteOptions } from "@/lib/site-options";
 import { termsHaveText } from "@/lib/itinerary-terms";
 
@@ -33,6 +34,7 @@ export async function saveSettingsAction(formData: FormData) {
         whatsappNumber,
         gstPercent: String(gstPercent),
         itineraryTerms: terms,
+        defaultFaqs: JSON.stringify(parseFaqs(text(formData, "defaultFaqs", 60000))),
       });
     } catch (cause) {
       error = cause instanceof Error ? cause.message : "Could not save settings.";
