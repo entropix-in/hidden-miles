@@ -445,6 +445,7 @@ function mapBooking(row: BookingRow): TourBooking {
     originCity: row.originCity ?? undefined,
     originState: row.originState ?? undefined,
     addons: row.addons ?? undefined,
+    discountId: row.discountId ? String(row.discountId) : undefined,
     discountName: row.discountName ?? undefined,
     discountCode: row.discountCode ?? undefined,
     discountAmount: Number(row.discountAmount ?? 0),

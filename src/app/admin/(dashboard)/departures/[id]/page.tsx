@@ -1,3 +1,5 @@
+import { AdminSortHeader, AdminMobileSort } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Download, Inbox, Pause, Play } from "lucide-react";
 import { setDeparturePausedAction } from "@/app/admin/actions";
@@ -33,12 +35,18 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
   const tour = source && departurePackage(source);
   const bookingsResult = await loadAdminBookings(departure.tourSlug);
   const bookings = bookingsResult.data.filter((item) => item.departureId === id);
+  const sorting = tableSort({ path: `/admin/departures/${id}`, params: search, columns: {
+    traveller: { label: "Traveller", value: (booking: typeof bookings[number]) => booking.name },
+    guests: { label: "Guests", value: (booking) => booking.travellers },
+    amount: { label: "Amount", value: (booking) => booking.amount },
+    status: { label: "Status", value: (booking) => bookingStatusLabels[booking.status] },
+  } });
   const requestsPageSize = 10;
   const requestsPage = adminPageNumber(
     search.page,
     Math.max(1, Math.ceil(bookings.length / requestsPageSize)),
   );
-  const visibleBookings = bookings.slice(
+  const visibleBookings = sorting.sort(bookings).slice(
     (requestsPage - 1) * requestsPageSize,
     requestsPage * requestsPageSize,
   );
@@ -125,14 +133,15 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
             <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>
           </div>}
         </header>
+        {bookings.length > 0 && <AdminMobileSort sorting={sorting} />}
         {bookings.length ? (
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Requests for this departure">
             <table role="table" className="admin-data-table admin-departure-bookings">
               <thead role="rowgroup"><tr role="row">
-                <th role="columnheader" scope="col">Traveller</th>
-                <th role="columnheader" scope="col">Guests</th>
-                <th role="columnheader" scope="col">Amount</th>
-                <th role="columnheader" scope="col">Status</th>
+                <AdminSortHeader sorting={sorting} column="traveller" />
+                <AdminSortHeader sorting={sorting} column="guests" />
+                <AdminSortHeader sorting={sorting} column="amount" />
+                <AdminSortHeader sorting={sorting} column="status" />
               </tr></thead>
               <tbody role="rowgroup">
                 {visibleBookings.map((booking) => (
@@ -155,7 +164,7 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
         )}
         <AdminListPagination
           path={url}
-          filters={new URLSearchParams()}
+          filters={new URLSearchParams(sorting.current ? { sort: sorting.current } : {})}
           page={requestsPage}
           pageSize={requestsPageSize}
           total={bookings.length}

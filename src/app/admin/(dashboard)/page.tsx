@@ -1,3 +1,5 @@
+import { AdminSortHeader } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -188,7 +190,10 @@ function StatCard({
   );
 }
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
   const [
     tours,
     destinations,
@@ -403,6 +408,14 @@ export default async function AdminDashboardPage() {
       icon: MessageSquareQuote,
     },
   ];
+
+  const sorting = tableSort({ path: "/admin", params, columns: {
+    traveller: { label: "Traveller", value: (booking: typeof bookings.data[number]) => booking.name },
+    package: { label: "Package", value: (booking) => booking.tourTitle || booking.tourSlug },
+    date: { label: "Travel date", value: (booking) => booking.startDate ?? "" },
+    amount: { label: "Amount", value: (booking) => booking.amount },
+    status: { label: "Status", value: (booking) => booking.status },
+  } });
 
   return (
     <div className="space-y-6">
@@ -743,19 +756,15 @@ export default async function AdminDashboardPage() {
                     <table className="w-full min-w-[680px] text-left text-sm">
                       <thead>
                         <tr className="border-y border-stone-200 bg-sand-50/60 text-sm font-medium text-stone-500">
-                          <th className="px-5 py-2 font-medium">Traveller</th>
-                          <th className="px-3 py-2 font-medium">Package</th>
-                          <th className="px-3 py-2 font-medium">Travel date</th>
-                          <th className="px-3 py-2 text-right font-medium">
-                            Amount
-                          </th>
-                          <th className="px-5 py-2 text-right font-medium">
-                            Status
-                          </th>
+                          <AdminSortHeader sorting={sorting} column="traveller" className="px-5 py-2 font-medium" />
+                          <AdminSortHeader sorting={sorting} column="package" className="px-3 py-2 font-medium" />
+                          <AdminSortHeader sorting={sorting} column="date" className="px-3 py-2 font-medium" />
+                          <AdminSortHeader sorting={sorting} column="amount" className="px-3 py-2 text-right font-medium" />
+                          <AdminSortHeader sorting={sorting} column="status" className="px-5 py-2 text-right font-medium" />
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-stone-100">
-                        {bookings.data.slice(0, 6).map((booking) => (
+                        {sorting.sort(bookings.data.slice(0, 6)).map((booking) => (
                           <tr
                             key={booking._id}
                             className="transition hover:bg-sand-50/70"

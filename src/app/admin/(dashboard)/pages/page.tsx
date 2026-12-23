@@ -1,3 +1,5 @@
+import { AdminSortHeader } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Link from "next/link";
 import { ExternalLink, FilePlus2, House, Plus, Search, Trash2 } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
@@ -22,9 +24,15 @@ export default async function AdminPagesPage({ searchParams }: {
   const filterCount = [query, status].filter(Boolean).length;
   const hasFilters = filterCount > 0;
   const showFilters = params.filters === "open";
-  const visible = pages.filter((page) =>
+  const sorting = tableSort({ path: "/admin/pages", params, columns: {
+    page: { label: "Page", value: (page: typeof pages[number]) => page.title },
+    status: { label: "Status", value: (page) => page.published ? "Published" : "Unpublished" },
+    blocks: { label: "Blocks", value: (page) => page.blocks.length },
+    updated: { label: "Updated", value: (page) => new Date(page.updatedAt).getTime() },
+  } });
+  const visible = sorting.sort(pages.filter((page) =>
     (!status || (status === "published" ? page.published : !page.published)) &&
-    (!search || `${page.title} ${page.slug}`.toLowerCase().includes(search)));
+    (!search || `${page.title} ${page.slug}`.toLowerCase().includes(search))));
   return (
     <div className="admin-departure-workspace">
       <header className="admin-workspace-header">
@@ -50,6 +58,7 @@ export default async function AdminPagesPage({ searchParams }: {
           <div id="page-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
             <search className="admin-filter-panel">
               <form method="get" action="/admin/pages" key={`${query}:${status}`}>
+                {sorting.current && <input type="hidden" name="sort" value={sorting.current} />}
                 <div className="admin-list-filters admin-page-filters">
                   <label><span className="field-label">Search pages</span>
                     <span className="admin-search-field"><Search size={16} aria-hidden />
@@ -75,10 +84,10 @@ export default async function AdminPagesPage({ searchParams }: {
             <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Pages table">
               <table className="admin-data-table">
                 <thead><tr>
-                  <th scope="col">Page</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" className="admin-cell-number">Blocks</th>
-                  <th scope="col">Updated</th>
+                  <AdminSortHeader sorting={sorting} column="page" />
+                  <AdminSortHeader sorting={sorting} column="status" />
+                  <AdminSortHeader sorting={sorting} column="blocks" className="admin-cell-number" />
+                  <AdminSortHeader sorting={sorting} column="updated" />
                   <th scope="col" className="admin-request-details-cell"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody>
