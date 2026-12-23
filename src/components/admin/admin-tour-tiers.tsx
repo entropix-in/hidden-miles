@@ -11,6 +11,7 @@ import { AdminItineraryEditor } from "./admin-itinerary-editor";
 import { AdminTourHotels } from "./admin-tour-hotels";
 import { AdminHighlightsField } from "./admin-highlights-field";
 import { AdminCheckbox } from "./admin-checkbox";
+import { AdminConfirmDialog } from "./admin-confirm-dialog";
 
 type ExtraTier = Exclude<TierKey, "standard">;
 const extraTiers: ExtraTier[] = ["deluxe", "premium"];
@@ -117,6 +118,7 @@ function ExtraTierPanel({ tier, initial, onEnabledChange, nights, library, desti
   const [enabled, setEnabled] = useState(initial?.enabled ?? false);
   const toggle = useRef<HTMLDivElement>(null);
   const [content, setContent] = useState<{ value: Partial<TierContent>; version: number }>({ value: initial ?? {}, version: 0 });
+  const [replacing, setReplacing] = useState<HTMLFormElement | null>(null);
   const isEmpty = !content.value.itinerary?.length && !content.value.hotels?.length
     && !content.value.inclusions?.length && !content.value.exclusions?.length;
 
@@ -139,9 +141,8 @@ function ExtraTierPanel({ tier, initial, onEnabledChange, nights, library, desti
           {enabled ? (
             <button type="button" className="btn-outline"
               onClick={(event) => {
-                if (isEmpty || window.confirm(`Replace ${label} inclusions, exclusions, itinerary and hotels with Standard's?`)) {
-                  copyStandard(event.currentTarget.form);
-                }
+                if (isEmpty) copyStandard(event.currentTarget.form);
+                else setReplacing(event.currentTarget.form);
               }}>
               <Copy className="h-3.5 w-3.5" aria-hidden /> Copy from Standard
             </button>
@@ -151,6 +152,10 @@ function ExtraTierPanel({ tier, initial, onEnabledChange, nights, library, desti
           <PriceFields prefix={prefix} initial={initial} />
         </div>
       </section>
+      <AdminConfirmDialog open={replacing !== null} onOpenChange={(open) => { if (!open) setReplacing(null); }}
+        title="Copy from Standard?" confirmLabel="Replace" destructive
+        description={`This replaces ${label} inclusions, exclusions, itinerary and hotels with Standard's.`}
+        onConfirm={() => copyStandard(replacing)} />
       {/* Kept mounted while off so the tier's content is still saved. */}
       <div hidden={!enabled} className="space-y-4">
         <TierSections prefix={prefix} content={content.value} version={content.version} label={label}

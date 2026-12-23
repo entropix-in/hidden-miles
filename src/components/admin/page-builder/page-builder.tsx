@@ -17,6 +17,7 @@ import {
   blockCategories, blockDefinitionMap, blockDefinitions, blockSummary, createBlock, newBlockId, type PageBlock,
 } from "@/lib/page-blocks";
 import { FieldsEditor, type BuilderCatalog } from "./block-fields";
+import { AdminConfirmDialog } from "../admin-confirm-dialog";
 
 export const builderIcons: Record<string, LucideIcon> = {
   GalleryHorizontal, PanelTop, Search, ChartNoAxesColumn, MapPin, Package, Sparkles, LayoutGrid, ListOrdered, BookOpen, Milestone,
@@ -223,6 +224,8 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
   const [picker, setPicker] = useState<{ at: number } | null>(null);
   useImperativeHandle(ref, () => ({ addBlock: () => setPicker({ at: blocks.length }) }), [blocks.length]);
   const [message, setMessage] = useState("");
+  const [naming, setNaming] = useState<{ block: PageBlock; name: string } | null>(null);
+  const [removing, setRemoving] = useState<PageBlock | null>(null);
   const [, startTransition] = useTransition();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
@@ -235,9 +238,7 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
     requestAnimationFrame(() => document.querySelector(`[data-block-id="${block.id}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
-  function saveToLibrary(block: PageBlock) {
-    const name = window.prompt("Name this reusable block", blockSummary(block) || blockDefinitionMap.get(block.type)?.label);
-    if (!name) return;
+  function saveToLibrary(block: PageBlock, name: string) {
     startTransition(async () => {
       const result = await createSavedBlockAction({ name, block });
       if ("error" in result) { setMessage(result.error ?? "Could not save the block."); return; }
@@ -264,14 +265,9 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
                     library={library} catalog={catalog}
                     onToggle={() => setExpanded(expanded === block.id ? null : block.id)}
                     onChange={(next) => replace(block.id, next)}
-                    onRemove={() => {
-                      const label = blockDefinitionMap.get(block.type)?.label ?? "block";
-                      if (window.confirm(`Remove this ${label.toLowerCase()} block from the page?`)) {
-                        setBlocks((current) => current.filter((item) => item.id !== block.id));
-                      }
-                    }}
+                    onRemove={() => setRemoving(block)}
                     onDuplicate={() => insert(index + 1, { ...structuredClone(block), id: newBlockId() })}
-                    onSaveToLibrary={() => saveToLibrary(block)}
+                    onSaveToLibrary={() => setNaming({ block, name: blockSummary(block) || blockDefinitionMap.get(block.type)?.label || "" })}
                     onDetach={(source) => replace(block.id, { id: block.id, type: source.type, hidden: block.hidden, data: structuredClone(source.data) })}
                     onInsert={() => setPicker({ at: index + 1 })} />
               ))}
@@ -288,6 +284,27 @@ export function PageBuilder({ blocks, setBlocks, library, setLibrary, expanded, 
           </div>
         </div>
       )}
+
+      <AdminConfirmDialog open={removing !== null} onOpenChange={(open) => { if (!open) setRemoving(null); }}
+        title="Remove block?" confirmLabel="Remove" destructive
+        description={`This removes the ${(blockDefinitionMap.get(removing?.type ?? "")?.label ?? "").toLowerCase() || "selected"} block from the page.`}
+        onConfirm={() => setBlocks((current) => current.filter((item) => item.id !== removing?.id))} />
+
+      <AdminConfirmDialog open={naming !== null} onOpenChange={(open) => { if (!open) setNaming(null); }}
+        title="Save as reusable block" confirmLabel="Save" confirmDisabled={!naming?.name.trim()}
+        onConfirm={() => { if (naming) saveToLibrary(naming.block, naming.name.trim()); }}>
+        <label className="mt-4 block">
+          <span className="field-label">Block name</span>
+          <input autoFocus className="field" value={naming?.name ?? ""}
+            onChange={(event) => setNaming((current) => current && { ...current, name: event.target.value })}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || !naming?.name.trim()) return;
+              event.preventDefault();
+              saveToLibrary(naming.block, naming.name.trim());
+              setNaming(null);
+            }} />
+        </label>
+      </AdminConfirmDialog>
 
       <BlockPicker open={Boolean(picker)} onOpenChange={(open) => !open && setPicker(null)} library={library}
         onPick={(choice) => {

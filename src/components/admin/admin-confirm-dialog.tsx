@@ -13,6 +13,8 @@ export function AdminConfirmDialog({
   destructive = false,
   onConfirm,
   trigger,
+  confirmDisabled = false,
+  children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -23,6 +25,9 @@ export function AdminConfirmDialog({
   destructive?: boolean;
   onConfirm: () => void;
   trigger?: ReactNode;
+  confirmDisabled?: boolean;
+  /** Extra content, such as a field, between the description and the buttons. */
+  children?: ReactNode;
 }) {
   return (
     <AlertDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -34,11 +39,13 @@ export function AdminConfirmDialog({
           {description ? (
             <AlertDialog.Description className="admin-confirm-description">{description}</AlertDialog.Description>
           ) : null}
+          {children}
           <div className="admin-confirm-actions">
             <AlertDialog.Close className="btn-outline">{cancelLabel}</AlertDialog.Close>
             <button
               type="button"
               className={destructive ? "btn-danger" : "btn-primary"}
+              disabled={confirmDisabled}
               onClick={() => {
                 onOpenChange(false);
                 onConfirm();
