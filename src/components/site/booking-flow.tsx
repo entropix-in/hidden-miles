@@ -14,7 +14,6 @@ import {
   Lock,
   Minus,
   Plus,
-  ShieldCheck,
   UserRound,
   X,
 } from "lucide-react";
@@ -727,18 +726,6 @@ export function BookingFlow({
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-2.5">
-        {[
-          "Free date change up to 30 days before travel",
-          "Full refund if we cancel — no questions",
-          isPrivate ? "Just your group, with your own vehicle" : "Secure payment via UPI, cards & net banking",
-        ].map((point) => (
-          <p key={point} className="flex items-start gap-2 text-[12px] font-medium text-stone-600">
-            <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
-            {point}
-          </p>
-        ))}
-      </div>
     </>
   );
 
