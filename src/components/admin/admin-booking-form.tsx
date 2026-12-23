@@ -84,7 +84,7 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
       <input type="hidden" name="id" value={booking._id} />
 
       {isPrivate ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div data-field="startDate" data-required>
             <AdminDatePicker name="startDate" label="Travel date" today={today} defaultValue={booking.startDate} />
           </div>
@@ -107,9 +107,12 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
         </label>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
-        <label data-field="travellers" data-required><span className="field-label">Guests</span>
-          <input className="field" name="travellers" type="number" min="1" required defaultValue={booking.travellers} />
+      <div className="grid grid-cols-3 gap-3">
+        <label data-field="adults" data-required><span className="field-label">Adults</span>
+          <input className="field" name="adults" type="number" min="1" required defaultValue={Math.max(1, booking.travellers - (booking.children ?? 0))} />
+        </label>
+        <label data-field="children"><span className="field-label">Children</span>
+          <input className="field" name="children" type="number" min="0" defaultValue={booking.children ?? ""} />
         </label>
         <label data-field="amount"><span className="field-label">Amount (₹)</span>
           <input className="field" name="amount" type="number" min="0" defaultValue={booking.amount || ""} />
@@ -122,13 +125,13 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
       <label data-field="name" data-required><span className="field-label">Name</span>
         <input className="field" name="name" required maxLength={120} defaultValue={booking.name} />
       </label>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label data-field="email"><span className="field-label">Email</span>
           <input className="field" name="email" type="email" maxLength={190} defaultValue={booking.email} />
         </label>
         <div>
-          <span className="field-label">Phone</span>
-          <PhoneInput name="phone" value={phone} onChange={setPhone} aria-label="Phone" />
+          <span className="field-label">WhatsApp no.</span>
+          <PhoneInput name="phone" value={phone} onChange={setPhone} placeholder="98765 43210" aria-label="WhatsApp no." />
         </div>
         <label><span className="field-label">City</span>
           <input className="field" name="originCity" maxLength={120} defaultValue={booking.originCity ?? ""} />

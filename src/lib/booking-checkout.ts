@@ -106,9 +106,9 @@ export async function prepareBooking(
 
   if (!tourSlug) return fail(400, "Tour package is missing.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail)) return fail(400, "Please enter a valid email address.");
-  const phoneError = phoneProblem(leadPhone, { required: true });
+  const phoneError = phoneProblem(leadPhone, { required: true, noun: "WhatsApp number" });
   if (!leadName || phoneError) {
-    return fail(400, phoneError || "Please share your name and a valid phone number.");
+    return fail(400, phoneError || "Please share your name and a valid WhatsApp number.");
   }
   if (!originCity || !originState) {
     return fail(400, "Please share the city and state you are travelling from.");

@@ -40,7 +40,8 @@ export function SearchWidget({
 }) {
   const router = useRouter();
   const [destination, setDestination] = useState("");
-  const [experience, setExperience] = useState("");
+  // A tour type ("group" or "private") or an experience slug.
+  const [style, setStyle] = useState("group");
   const [month, setMonth] = useState("Any month");
   const [travellers, setTravellers] = useState("2");
   const selectedDestination = destinations.find((item) => item.slug === destination);
@@ -49,7 +50,8 @@ export function SearchWidget({
     event.preventDefault();
     const params = new URLSearchParams();
     if (destination) params.set("destination", destination);
-    if (experience) params.set("experience", experience);
+    if (style === "group" || style === "private") params.set("type", style);
+    else params.set("experience", style);
     if (month !== "Any month") params.set("month", month);
     if (travellers) params.set("travellers", travellers);
     router.push(`/tours${params.size ? `?${params.toString()}` : ""}`);
@@ -130,12 +132,13 @@ export function SearchWidget({
             </span>
             <span className="relative mt-0.5 block">
               <Select
-                value={experience}
-                onValueChange={setExperience}
+                value={style}
+                onValueChange={setStyle}
                 aria-label="Travel style"
                 triggerClassName={inlineTriggerClassName}
               >
-                <option value="">Group tour</option>
+                <option value="group">Group tour</option>
+                <option value="private">Private tour</option>
                 {experiences.map((item) => (
                   <option key={item.slug} value={item.slug}>
                     {item.shortTitle}

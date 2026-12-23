@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { AdminBookingEditor } from "@/components/admin/admin-booking-form";
+import { guestLabel } from "@/lib/guests";
 import { resolveTiers, tierLabels } from "@/lib/tour-tiers";
 import { deleteBookingAction } from "@/app/admin/actions";
 import { AdminBookingStatus } from "@/components/admin/admin-booking-status";
@@ -75,7 +76,7 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
                     </Link>
                   ) : booking.startDate ? dateLabel(booking.startDate) : "Date on request"}
                 </dd></div>
-                <div><dt>Guests</dt><dd>{booking.travellers}</dd></div>
+                <div><dt>Guests</dt><dd>{guestLabel(booking.travellers, booking.children)}</dd></div>
                 {booking.city && <div><dt>Joining from</dt><dd>{booking.city}</dd></div>}
                 <div><dt>Amount</dt><dd>{booking.amount ? formatINR(booking.amount) : "On request"}</dd></div>
                 {booking.paidAmount ? (
@@ -106,7 +107,7 @@ export default async function AdminBookingDetailPage({ params, searchParams }: {
               <dl className="admin-booking-contact">
                 <div><dt>Email</dt><dd>{booking.email
                   ? <a className="admin-data-link" href={`mailto:${booking.email}`}>{booking.email}</a> : "Not provided"}</dd></div>
-                <div><dt>Phone</dt><dd>{booking.phone
+                <div><dt>WhatsApp no.</dt><dd>{booking.phone
                   ? <a className="admin-data-link" href={`tel:${booking.phone}`}>{booking.phone}</a> : "Not provided"}</dd></div>
                 <div><dt>Travelling from</dt><dd>
                   {[booking.originCity, booking.originState].filter(Boolean).join(", ") || "Not provided"}

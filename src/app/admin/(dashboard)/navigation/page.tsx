@@ -9,7 +9,7 @@ export default async function AdminNavigationPage({ searchParams }: { searchPara
   const [menu, destinations, { flash }] = await Promise.all([loadNavMenu(), loadDestinations(), searchParams]);
   return (
     <div>
-      <AdminPageHeader title="Navigation" description="The menus in the website’s top bar. Changes go live when you save." />
+      <AdminPageHeader title="Navigation" />
       <AdminNavEditor key={flash ?? "initial"} initial={menu} siteUrl="/"
         destinations={destinations.map(({ slug, name, region }) => ({ slug, name, region }))} />
     </div>

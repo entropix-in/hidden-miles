@@ -17,8 +17,8 @@ export async function saveFooterMenuAction(formData: FormData) {
     await saveFooterMenu(parseFooterMenu(raw));
   } catch (cause) {
     error = cause instanceof SyntaxError
-      ? "The footer links could not be read. Reload and try again."
-      : cause instanceof Error ? cause.message : "Could not save the footer links.";
+      ? "The footer could not be read. Reload and try again."
+      : cause instanceof Error ? cause.message : "Could not save the footer.";
   }
   if (error) redirect(`${back}?error=${encodeURIComponent(error)}&flash=${flash()}`);
   revalidatePath("/", "layout");

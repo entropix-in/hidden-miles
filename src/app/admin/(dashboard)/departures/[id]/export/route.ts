@@ -21,7 +21,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/departure
   const bookings = (await loadAdminBookings(departure.tourSlug)).data
     .filter((item) => item.departureId === id && item.status !== "cancelled");
 
-  const header = ["Booking ID", "Status", "Lead traveller", "Phone", "Email", "Travellers", "Departure city",
+  const header = ["Booking ID", "Status", "Lead traveller", "WhatsApp no.", "Email", "Travellers", "Adults", "Children", "Departure city",
     "Origin city", "Origin state", "Add-ons", "Discount", "Discount amount", "Amount", "Paid now", "Payment ID",
     "Payment method", "Notes", "Booked on"];
   const rows = bookings.map((booking) => [
@@ -31,6 +31,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/admin/departure
     booking.phone,
     booking.email,
     booking.travellers,
+    booking.children === undefined ? "" : booking.travellers - booking.children,
+    booking.children ?? "",
     booking.city ?? "",
     booking.originCity ?? "",
     booking.originState ?? "",

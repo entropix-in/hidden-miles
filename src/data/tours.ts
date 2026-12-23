@@ -104,6 +104,7 @@ export type Tour = {
   /** Extra banner photos shown after the cover on the tour page. */
   gallery?: string[];
   featured?: boolean;
+  featuredWidth?: "normal" | "two" | "full";
   /** Draft and archived packages stay off the website. Static tours are always published. */
   status?: TourStatus;
   /** Set when the package was deleted but is kept for its bookings. Deleted packages are read-only. */

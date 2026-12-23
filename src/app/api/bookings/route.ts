@@ -135,6 +135,7 @@ export async function POST(request: Request) {
       email: booking.email,
       phone: booking.phone,
       travellers: booking.travellers,
+      children: booking.children,
       amount: booking.total,
       city: booking.cityName,
       originCity: booking.originCity,
@@ -182,7 +183,7 @@ export async function POST(request: Request) {
 
     const mailBooking = {
       id: bookingId, tourSlug: booking.tourSlug, tourTitle: booking.tourTitle, startDate: booking.startDate,
-      name: booking.name, email: booking.email, phone: booking.phone, travellers: booking.travellers,
+      name: booking.name, email: booking.email, phone: booking.phone, travellers: booking.travellers, children: booking.children,
       amount: booking.total, paidAmount: booking.payNow, paymentPlan: booking.plan, tier: booking.tier,
       city: booking.cityName, status: booking.tier ? "pending" as const : "confirmed" as const,
     };

@@ -9,7 +9,9 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteTourAction, restoreTourAction } from "@/app/admin/actions";
+import { AdminReorder } from "@/components/admin/admin-reorder";
 import { loadAdminTours } from "@/lib/content";
+import { commaJoin } from "@/lib/text";
 import { formatINR, imageUrl } from "@/lib/utils";
 import { AdminTourDuplicateButton } from "@/components/admin/admin-tour-duplicate";
 import { AdminTourStatusBadge } from "@/components/admin/admin-tour-status";
@@ -61,7 +63,6 @@ export default async function AdminToursPage({ searchParams }: {
       <div>
         <AdminPageHeader
           title="Tour packages"
-          description="Create and manage tour packages, departures, and pricing."
         />
         <DatabaseSetupNotice
           configured={result.status.configured}
@@ -75,12 +76,17 @@ export default async function AdminToursPage({ searchParams }: {
     <div>
       <AdminPageHeader
         title="Tour packages"
-        description="Create and manage tour packages, departures, and pricing."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!!tours.length && (
               <AdminFilterToggle key={String(showFilters)} controls="tour-filters" initialOpen={showFilters} count={filterCount} />
             )}
+            <AdminReorder kind="tours" noun="packages"
+              shownIds={matched.map((tour) => tour._id)}
+              items={result.data.filter((tour) => !tour.deletedAt).map((tour) => ({
+                id: tour._id, label: tour.title, image: tour.image, status: tour.status,
+                detail: commaJoin([tour.destinationName, `${tour.days} days`, formatINR(tour.price)]),
+              }))} />
             <Link href="/admin/tours/new" className="btn-primary shrink-0">
               <Plus className="h-4 w-4" />
               New package

@@ -13,19 +13,22 @@ import { CtaBand } from "./cta-band";
 import { DestinationCard } from "./destination-card";
 import { EnquiryForm } from "./enquiry-form";
 import { FeatureTile } from "./feature-tile";
+import { HeroSlider } from "./hero-slider";
+import { SearchWidget } from "./search-widget";
 import { NewsletterForm } from "./newsletter-form";
 import { PageContentBlocks, RichFieldText } from "./page-content-blocks";
 import { PersonalisedPlanner } from "./personalised-planner";
+import { ReviewAvatar, ReviewMedia } from "./review-author";
 import { Stamp } from "./stamp";
 import { TestimonialCarousel } from "./testimonial-carousel";
 import { LightboxGroup } from "./lightbox";
-import { TourCard } from "./tour-card";
+import { TourGridCard } from "./tour-card";
 import type { Destination } from "@/data/destinations";
 import type { Experience } from "@/data/experiences";
 import type { Testimonial } from "@/data/site";
 import type { Tour } from "@/data/tours";
 import type { ContentBlock } from "@/lib/content-blocks";
-import { ACCENT_FORMAT, richPlainText, type LinkValue, type PageBlock } from "@/lib/page-blocks";
+import { ACCENT_FORMAT, richPlainText, toHeading, toRich, type LinkValue, type PageBlock } from "@/lib/page-blocks";
 import { commaJoin } from "@/lib/text";
 import { cn, imageUrl } from "@/lib/utils";
 
@@ -223,6 +226,28 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   );
 }
 
+function SliderBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
+  const slides = list(data.items).map((item, index) => {
+    const text = toRich(item.text);
+    return {
+      image: photo(item.image, ctx.catalog, index), mobileImage: s(item.mobileImage), title: toHeading(item.title),
+      text: richPlainText(text) ? <RichFieldText editor={text!} fallback="" /> : null,
+      link: link(item.link), secondary: link(item.secondary),
+    };
+  }).filter((slide) => slide.image);
+  if (!slides.length) return null;
+  return (
+    <>
+      <HeroSlider slides={slides} autoplay={data.autoplay === true} heading={ctx.first} />
+      {data.search === true ? (
+        <div className="container-page pt-5">
+          <SearchWidget destinations={ctx.catalog.destinations} experiences={ctx.catalog.experiences} />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 function StatsBlock({ data }: { data: Data }) {
   const dark = data.tone === "ink";
   return (
@@ -286,8 +311,8 @@ function ToursBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   return (
     <Section tone={data.tone}>
       <Heading data={data} dark={data.tone === "ink"} />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((tour) => <TourCard key={tour.slug} tour={tour} />)}
+      <div className="grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((tour) => <TourGridCard key={tour.slug} tour={tour} />)}
       </div>
     </Section>
   );
@@ -593,12 +618,11 @@ function ReviewsBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
                   <blockquote className="mt-3 text-[16px] leading-[1.55] text-ink">
                     “<RichFieldText editor={testimonial.richFields?.quote} fallback={testimonial.quote} />”
                   </blockquote>
+                  <ReviewMedia review={testimonial} />
                   <div className="flex-1" aria-hidden="true" />
                   <div className="route-line my-5" />
                   <div className="flex items-center gap-3.5">
-                    <span className={`grid h-11 w-11 place-items-center rounded-full text-xs font-semibold text-white ${wallColours[(columnIndex + index) % wallColours.length]}`}>
-                      {testimonial.name.split(" ").filter((word) => /[A-Za-z]/.test(word[0] ?? "")).map((word) => word[0]).join("").slice(0, 2)}
-                    </span>
+                    <ReviewAvatar review={testimonial} colour={wallColours[(columnIndex + index) % wallColours.length]} />
                     <span>
                       <span className="block text-[15px] font-semibold text-ink">{testimonial.name}</span>
                       <span className="mt-0.5 block text-[13px] font-medium leading-5 text-stone-500">{commaJoin([testimonial.tour, testimonial.city])}</span>
@@ -748,6 +772,7 @@ const views: Record<string, (props: { data: Data; ctx: Ctx }) => ReactNode> = {
   story: StoryBlock,
   timeline: TimelineBlock,
   photos: PhotosBlock,
+  slider: SliderBlock,
   richText: RichTextBlock,
   testimonials: TestimonialsBlock,
   reviews: ReviewsBlock,
@@ -769,11 +794,13 @@ function toneFor(block: PageBlock) {
  * (its own gap above) but ends on its dark band.
  */
 function edges(block: PageBlock) {
+  // A full-bleed slider never shares a gap with its neighbour.
+  if (block.type === "slider") return { top: "band", bottom: "slider" };
   return block.type === "cta" ? { top: "paper", bottom: "band" } : { top: toneFor(block), bottom: toneFor(block) };
 }
 
 export function PageBlocks({ blocks, catalog, title }: { blocks: PageBlock[]; catalog: BlockCatalog; title: string }) {
-  const firstHero = blocks[0]?.type === "hero" || blocks[0]?.type === "reviews";
+  const firstHero = blocks[0]?.type === "slider" || blocks[0]?.type === "hero" || blocks[0]?.type === "reviews";
   const known = blocks.filter((block) => views[block.type]);
   return known.map((block, index) => {
     const View = views[block.type];

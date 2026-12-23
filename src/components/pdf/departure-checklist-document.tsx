@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { guestLabel } from "@/lib/guests";
 import type { BookingAddon } from "@/lib/pricing";
 
 export type ChecklistBooking = {
@@ -7,6 +8,7 @@ export type ChecklistBooking = {
   phone: string;
   email: string;
   travellers: number;
+  children?: number;
   city?: string;
   originCity?: string;
   originState?: string;
@@ -111,7 +113,7 @@ export function DepartureChecklistDocument({ data }: { data: ChecklistData }) {
         <View style={[s.tr, { paddingTop: 0 }]} fixed>
           <Text style={[s.th, { flex: col.n }]}>#</Text>
           <Text style={[s.th, { flex: col.name }]}>Lead traveller</Text>
-          <Text style={[s.th, { flex: col.phone }]}>Phone</Text>
+          <Text style={[s.th, { flex: col.phone }]}>WhatsApp no.</Text>
           <Text style={[s.th, { flex: col.pax }]}>Pax</Text>
           <Text style={[s.th, { flex: col.city }]}>Pickup</Text>
           <Text style={[s.th, { flex: col.mark }]}>Present</Text>
@@ -123,7 +125,7 @@ export function DepartureChecklistDocument({ data }: { data: ChecklistData }) {
             <Text style={{ flex: col.n }}>{index + 1}</Text>
             <Text style={{ flex: col.name, fontFamily: "Helvetica-Bold" }}>{booking.name}</Text>
             <Text style={{ flex: col.phone }}>{booking.phone || "—"}</Text>
-            <Text style={{ flex: col.pax }}>{booking.travellers}</Text>
+            <Text style={{ flex: col.pax }}>{guestLabel(booking.travellers, booking.children)}</Text>
             <Text style={{ flex: col.city }}>{booking.city || "—"}</Text>
             <View style={{ flex: col.mark }}><Box /></View>
             <View style={{ flex: col.mark }}><Box /></View>
@@ -147,11 +149,11 @@ export function DepartureChecklistDocument({ data }: { data: ChecklistData }) {
               <Text style={s.label}>Booking #{booking.id}</Text>
             </View>
             <View style={s.row}>
-              <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Phone</Text><Text>{booking.phone || "—"}</Text></View>
+              <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>WhatsApp no.</Text><Text>{booking.phone || "—"}</Text></View>
               <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Email</Text><Text>{booking.email}</Text></View>
             </View>
             <View style={s.row}>
-              <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Travellers</Text><Text>{booking.travellers} booked · on board: ____ / {booking.travellers}</Text></View>
+              <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Travellers</Text><Text>{guestLabel(booking.travellers, booking.children)} booked, on board: ____ / {booking.travellers}</Text></View>
               <View style={[s.field, { flex: 1 }]}><Text style={s.fieldLabel}>Pickup city</Text><Text>{booking.city || "—"}</Text></View>
             </View>
             <View style={s.row}>

@@ -207,6 +207,11 @@ export type Testimonial = {
   rating: number;
   quote: string;
   createdAt?: number;
+  authorPhoto?: string;
+  media?: Array<{ url: string; video?: string }>;
+  /** Imported from Google reviews. */
+  fromGoogle?: boolean;
+  hidden?: boolean;
 };
 
 export const testimonials: Testimonial[] = [

@@ -16,7 +16,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { TourCard, TourListCard } from "@/components/site/tour-card";
+import { TourGridCard, TourListCard } from "@/components/site/tour-card";
 import { TourTypeToggle } from "@/components/site/tour-type-toggle";
 import { Select } from "@/components/ui/select";
 import type { Destination } from "@/data/destinations";
@@ -408,12 +408,7 @@ export function ToursExplorer({
       case "rating":
         list.sort((a, b) => b.rating - a.rating);
         break;
-      default:
-        list.sort(
-          (a, b) =>
-            Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-            b.rating - a.rating,
-        );
+      // "Recommended" keeps the order set in the admin panel.
     }
 
     return list;
@@ -837,12 +832,12 @@ export function ToursExplorer({
                 ref={gridRef}
                 className={cn(
                   "mt-6 grid content-start gap-6",
-                  activeView === "grid" ? "sm:grid-cols-2" : "grid-cols-1",
+                  activeView === "grid" ? "grid-flow-row-dense sm:grid-cols-2" : "grid-cols-1",
                 )}
               >
                 {pageTours.map((tour, index) =>
                   activeView === "grid" ? (
-                    <TourCard
+                    <TourGridCard
                       key={tour.slug}
                       tour={tour}
                       priority={index < 2}

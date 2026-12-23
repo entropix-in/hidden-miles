@@ -115,8 +115,8 @@ export default async function AccountPage() {
             <VerifyEmailBanner email={user.email} />
           </div>
         ) : null}
-        <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
-        <section aria-labelledby="my-trips">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
+        <section aria-labelledby="my-trips" className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="my-trips" className="type-h3 text-ink">
               My trips
@@ -178,7 +178,7 @@ export default async function AccountPage() {
                             Ref HM-{booking._id.padStart(5, "0")}
                           </span>
                         </div>
-                        <h3 className="type-h4 mt-2 truncate text-ink">
+                        <h3 className="type-h4 mt-2 line-clamp-2 break-words text-ink sm:line-clamp-1">
                           {booking.tourTitle || tour?.title || booking.tourSlug}
                         </h3>
                         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px] font-medium text-stone-600">

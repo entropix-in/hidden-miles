@@ -218,6 +218,41 @@
       "when": 1797780704239,
       "tag": "0030_saved_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "5",
+      "when": 1797979892462,
+      "tag": "0031_fantastic_the_initiative",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "5",
+      "when": 1797980276745,
+      "tag": "0032_stormy_runaways",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "5",
+      "when": 1797980777306,
+      "tag": "0033_redundant_captain_universe",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "5",
+      "when": 1797980883827,
+      "tag": "0034_public_famine",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "5",
+      "when": 1797981006937,
+      "tag": "0035_steady_sentinels",
+      "breakpoints": true
     }
   ]
 }

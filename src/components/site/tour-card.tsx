@@ -18,13 +18,25 @@ export function TourCard({
   priority = false,
   className,
   compact = false,
+  wide = false,
 }: {
   tour: Tour;
   priority?: boolean;
   className?: string;
   compact?: boolean;
+  wide?: boolean;
 }) {
-  return <TourCardContent tour={tour} priority={priority} className={className} compact={compact} />;
+  return <TourCardContent tour={tour} priority={priority} className={className} compact={compact} wide={wide} />;
+}
+
+/** A card in a multi-column grid. Featured packages can take two columns or the whole row. */
+export function TourGridCard({ tour, priority }: { tour: Tour; priority?: boolean }) {
+  const width = tour.featured ? tour.featuredWidth : "normal";
+  if (width === "full") {
+    return <div className="col-span-full"><TourListCard tour={tour} priority={priority} /></div>;
+  }
+  if (width === "two") return <TourCard tour={tour} priority={priority} wide className="md:col-span-2" />;
+  return <TourCard tour={tour} priority={priority} />;
 }
 
 function TourCardContent({
@@ -32,11 +44,13 @@ function TourCardContent({
   priority,
   className,
   compact,
+  wide,
 }: {
   tour: Tour;
   priority: boolean;
   className?: string;
   compact: boolean;
+  wide: boolean;
 }) {
   const route = commaJoin([tour.destinationName, tour.region]);
   const isPrivate = tour.tourType === "private";
@@ -55,6 +69,8 @@ function TourCardContent({
         className={cn(
           "relative block overflow-hidden rounded-[20px] bg-ink",
           compact ? "aspect-[4/3]" : "aspect-[376/240]",
+          // Twice as wide, same height, so the row stays level.
+          wide && "md:aspect-[776/240]",
         )}
       >
         <Image

@@ -9,7 +9,9 @@ import {
 } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { deleteDestinationAction } from "@/app/admin/actions";
+import { AdminReorder } from "@/components/admin/admin-reorder";
 import { loadAdminDestinations, loadAdminTours } from "@/lib/content";
+import { commaJoin } from "@/lib/text";
 import { imageUrl } from "@/lib/utils";
 
 export default async function AdminDestinationsPage() {
@@ -23,7 +25,6 @@ export default async function AdminDestinationsPage() {
       <div>
         <AdminPageHeader
           title="Destinations"
-          description="Manage destinations shown across tours, search, and the website."
         />
         <DatabaseSetupNotice
           configured={result.status.configured}
@@ -37,9 +38,13 @@ export default async function AdminDestinationsPage() {
     <div>
       <AdminPageHeader
         title="Destinations"
-        description="Manage destinations shown across tours, search, and the website."
         actionHref="/admin/destinations/new"
         actionLabel="New destination"
+        actions={<AdminReorder kind="destinations" noun="destinations"
+          items={result.data.map((item) => {
+            const count = tours.data.filter((tour) => !tour.deletedAt && tour.destinationSlug === item.slug).length;
+            return { id: item._id, label: item.name, image: item.image, detail: commaJoin([item.region, `${count} ${count === 1 ? "package" : "packages"}`]) };
+          })} />}
       />
 
       {result.status.error ? (

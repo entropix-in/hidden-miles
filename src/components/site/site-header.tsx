@@ -101,7 +101,9 @@ export function SiteHeader({
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // Two thresholds: shrinking the header moves the page by 24px, so a single
+    // one would flip straight back and flicker.
+    const onScroll = () => setScrolled((current) => window.scrollY > (current ? 4 : 48));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -245,7 +247,8 @@ export function SiteHeader({
       {/* Main nav */}
       <div
         className={cn(
-          "relative border-b bg-paper/90 backdrop-blur-xl transition-[border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none",
+          // transform-gpu keeps this bar the frame for the `fixed` dropdown panels below.
+          "relative transform-gpu border-b bg-paper transition-[border-color,box-shadow] duration-300 ease-out motion-reduce:transition-none",
           expanded
             ? "border-transparent shadow-none"
             : "border-sand-300/80 shadow-[0_4px_20px_-12px_rgba(15,35,50,0.18)]",

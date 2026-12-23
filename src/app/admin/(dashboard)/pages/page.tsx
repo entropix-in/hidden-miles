@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { ExternalLink, FilePlus2, Library, Plus, Search } from "lucide-react";
+import { ExternalLink, FilePlus2, House, Plus, Search } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
-import { createSitePagesAction, deletePageAction } from "@/app/admin/page-actions";
+import { createSitePagesAction, deletePageAction, setLandingPageAction } from "@/app/admin/page-actions";
 import { sitePageSlugs } from "@/lib/page-templates";
-import { loadAdminPages } from "@/lib/pages";
+import { ensureLandingPage, loadAdminPages } from "@/lib/pages";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPagesPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await ensureLandingPage();
   const [pages, params] = await Promise.all([loadAdminPages(), searchParams]);
   const missingSitePages = sitePageSlugs.filter((slug) => !pages.some((page) => page.slug === slug)).length;
   const query = typeof params.q === "string" ? params.q.trim() : "";
@@ -29,10 +30,6 @@ export default async function AdminPagesPage({ searchParams }: {
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Pages</h1>
-          <p className="admin-editor-help mt-1">
-            Build landing pages from blocks. Blocks you save as reusable live in the{" "}
-            <Link href="/admin/blocks" className="admin-data-link inline-flex items-center gap-1"><Library size={13} aria-hidden /> block library</Link>.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {missingSitePages ? (
@@ -90,20 +87,29 @@ export default async function AdminPagesPage({ searchParams }: {
                       <td>
                         <div className="admin-request-lines">
                           <Link href={`/admin/pages/${page.id}`} className="admin-departure-package-title admin-row-link">{page.title}</Link>
-                          <p>/{page.slug}</p>
+                          <p>{page.isLanding ? "/" : `/${page.slug}`}</p>
                         </div>
                       </td>
-                      <td data-mobile-label="Status"><span className="admin-pb-badge" data-muted={!page.published || undefined}>{page.published ? "Published" : "Unpublished"}</span></td>
+                      <td data-mobile-label="Status"><span className="admin-pb-badge" data-muted={!page.published || undefined}>{page.published ? "Published" : "Unpublished"}</span>{page.isLanding ? <span className="admin-pb-badge ml-2">Landing page</span> : null}</td>
                       <td data-mobile-label="Blocks" className="admin-cell-number">{page.blocks.length}</td>
                       <td data-mobile-label="Updated" className="whitespace-nowrap">
                         <time dateTime={page.updatedAt}>{new Date(page.updatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time>
                       </td>
                       <td className="admin-request-details-cell">
                         <div className="admin-request-row-actions">
-                          <Link href={`/${page.slug}${page.published ? "" : `?preview=${page.id}`}`} target="_blank"
+                          {page.isLanding ? null : (
+                            <form action={setLandingPageAction}>
+                              <input type="hidden" name="id" value={page.id} />
+                              <button type="submit" className="btn-outline admin-icon-button" title="Make this the landing page"
+                                aria-label={`Make ${page.title} the landing page`}><House className="h-3.5 w-3.5" /></button>
+                            </form>
+                          )}
+                          <Link href={page.isLanding ? "/" : `/${page.slug}${page.published ? "" : `?preview=${page.id}`}`} target="_blank"
                             className="btn-outline admin-icon-button" aria-label={`Open ${page.title} on the website`}><ExternalLink className="h-3.5 w-3.5" /></Link>
-                          <AdminDeleteButton action={deletePageAction} id={String(page.id)} compact label={`Delete ${page.title}`}
-                            confirmText={`Delete the page “${page.title}”?`} />
+                          {page.isLanding ? null : (
+                            <AdminDeleteButton action={deletePageAction} id={String(page.id)} compact label={`Delete ${page.title}`}
+                              confirmText={`Delete the page “${page.title}”?`} />
+                          )}
                         </div>
                       </td>
                     </tr>

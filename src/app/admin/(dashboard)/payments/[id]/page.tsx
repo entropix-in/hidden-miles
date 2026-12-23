@@ -108,7 +108,7 @@ export default async function AdminPaymentDetailPage({ params, searchParams }: {
                     : "Not provided"}</dd>
                 </div>
                 <div>
-                  <dt>Phone</dt>
+                  <dt>WhatsApp no.</dt>
                   <dd>{payment.phone
                     ? <a className="admin-data-link" href={`tel:${payment.phone.replace(/\s/g, "")}`}>{payment.phone}</a>
                     : "Not provided"}</dd>

@@ -178,7 +178,6 @@ export function AdminTourHotels({ initial = [], initialNights, library: initialL
                       {[hotel.stars ? `${hotel.stars}-star` : "Unrated", hotel.location, `${hotel.photos.length} photos`].filter(Boolean).join(" · ")}
                     </p>
                     {hotel.description && <p className="mt-1 line-clamp-2 text-sm text-stone-600">{hotel.description}</p>}
-                    <p className="admin-editor-help mt-2">Name, photos and description come from the hotel library and stay in sync.</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-stretch gap-2">
                     <a href={`/admin/hotels/${hotel.libraryId}`} target="_blank" rel="noreferrer" className="btn-outline">

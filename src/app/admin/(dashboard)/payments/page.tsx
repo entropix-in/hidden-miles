@@ -82,7 +82,6 @@ export default async function AdminPaymentsPage({ searchParams }: {
     <div className="admin-departure-workspace">
       <AdminPageHeader
         title="Payments"
-        description="Every Razorpay order, payment, refund and webhook event, logged for the team."
       />
 
       {!result.status.configured ? (

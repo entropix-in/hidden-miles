@@ -7,11 +7,13 @@ export function Logo({
   compact = false,
   size = 1,
   className,
+  name = "Hidden Miles",
 }: {
   light?: boolean;
   compact?: boolean;
   size?: number;
   className?: string;
+  name?: string;
 }) {
   const scale = compact ? 0.82 : size;
   const dimension = Math.round(48 * scale);
@@ -19,7 +21,7 @@ export function Logo({
   return (
     <Link
       href="/"
-      aria-label="Hidden Miles home"
+      aria-label={`${name || "Hidden Miles"} home`}
       className={cn("group inline-flex shrink-0 items-center gap-3", className)}
     >
       <Image
@@ -38,7 +40,7 @@ export function Logo({
         )}
         style={{ fontSize: Math.round(18 * scale) }}
       >
-        Hidden Miles
+        {name}
       </span>
     </Link>
   );

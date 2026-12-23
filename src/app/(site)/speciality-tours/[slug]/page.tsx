@@ -6,7 +6,7 @@ import { Check, Compass } from "lucide-react";
 import { CtaBand } from "@/components/site/cta-band";
 import { PageHero } from "@/components/site/page-hero";
 import { SectionHeading } from "@/components/site/section-heading";
-import { TourCard, TourListCard } from "@/components/site/tour-card";
+import { TourGridCard, TourListCard } from "@/components/site/tour-card";
 import { loadExperiences, loadTours } from "@/lib/content";
 import { imageUrl } from "@/lib/utils";
 
@@ -50,18 +50,14 @@ export default async function SpecialityTourPage({
   if (!experience) notFound();
   if (experience.slug !== slug) redirect(`/speciality-tours/${experience.slug}`);
 
-  const matchingTours = tours
-    .filter((tour) => tour.experiences.includes(experience.slug))
-    .sort(
-      (a, b) =>
-        Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
-        b.rating - a.rating,
-    );
+  const matchingTours = tours.filter((tour) => tour.experiences.includes(experience.slug));
 
   // One rule for every speciality page: full rows of three, with any remainder
-  // leading as featured wide cards (top-rated first), so no row is ragged.
+  // leading as featured wide cards, so no row is ragged.
   const gridCount = matchingTours.length - (matchingTours.length % 3);
-  const extraCount = matchingTours.length - gridCount;
+  // Widths chosen in the admin panel take over from the automatic rule.
+  const chosenWidths = matchingTours.some((tour) => tour.featured && (tour.featuredWidth === "two" || tour.featuredWidth === "full"));
+  const extraCount = chosenWidths ? 0 : matchingTours.length - gridCount;
   const extraTours = matchingTours.slice(0, extraCount);
   const gridTours = matchingTours.slice(extraCount);
 
@@ -113,9 +109,9 @@ export default async function SpecialityTourPage({
               <TourListCard key={tour.slug} tour={tour} priority={index === 0} />
             ))}
             {gridTours.length ? (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {gridTours.map((tour, index) => (
-                  <TourCard key={tour.slug} tour={tour} priority={!extraTours.length && index < 3} />
+                  <TourGridCard key={tour.slug} tour={tour} priority={!extraTours.length && index < 3} />
                 ))}
               </div>
             ) : null}

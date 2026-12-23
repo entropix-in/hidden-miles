@@ -156,10 +156,8 @@ function LinkList({ items, onChange, emptyText }: { items: NavMenuItem[]; onChan
 function TopFields({ label, href, onChange, name }: { label: string; href: string; name: string; onChange: (patch: { label?: string; href?: string }) => void }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <TextField label="Menu label" required value={label} max={NAV_LIMITS.label} placeholder={name}
-        hint="The word shown in the top bar." onChange={(value) => onChange({ label: value })} />
-      <TextField label="Opens when clicked" required href value={href} max={NAV_LIMITS.href}
-        hint="Hovering shows the dropdown; clicking goes here." onChange={(value) => onChange({ href: value })} />
+      <TextField label="Menu label" required value={label} max={NAV_LIMITS.label} placeholder={name} onChange={(value) => onChange({ label: value })} />
+      <TextField label="Opens when clicked" required href value={href} max={NAV_LIMITS.href} onChange={(value) => onChange({ href: value })} />
     </div>
   );
 }
@@ -310,12 +308,12 @@ export function AdminNavEditor({ initial, destinations, siteUrl }: {
 
         {/* Tours */}
         <div role="tabpanel" id="nav-panel-tours" aria-labelledby="nav-tab-tours" hidden={tab !== "tours"} className="space-y-4">
-          <Panel title="Tours menu" description="A wide dropdown with up to four columns of links side by side.">
+          <Panel title="Tours menu">
             <TopFields name="Tours" label={menu.tours.label} href={menu.tours.href} onChange={(patch) => set("tours", patch)} />
           </Panel>
 
           {menu.tours.columns.map((column, index) => (
-            <Panel key={column.id} title={column.title || `Column ${index + 1}`} description={`Column ${index + 1} of ${menu.tours.columns.length}`}
+            <Panel key={column.id} title={column.title || `Column ${index + 1}`}
               action={
                 <div className="flex items-center gap-1">
                   <button type="button" className="admin-icon-button" title="Move left" aria-label={`Move ${column.title || "column"} left`}
@@ -332,8 +330,7 @@ export function AdminNavEditor({ initial, destinations, siteUrl }: {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <TextField label="Column heading" required value={column.title} max={NAV_LIMITS.label} placeholder="Group Tours"
                     onChange={(title) => updateColumn(column.id, { title })} />
-                  <TextField label="“View all” link (optional)" href value={column.href} max={NAV_LIMITS.href} placeholder="/tours?type=group"
-                    hint="Makes the heading clickable." onChange={(href) => updateColumn(column.id, { href })} />
+                  <TextField label="“View all” link (optional)" href value={column.href} max={NAV_LIMITS.href} placeholder="/tours?type=group" onChange={(href) => updateColumn(column.id, { href })} />
                 </div>
                 <LinkList items={column.items} emptyText="No links in this column yet." onChange={(items) => updateColumn(column.id, { items })} />
               </div>
@@ -348,7 +345,7 @@ export function AdminNavEditor({ initial, destinations, siteUrl }: {
             </button>
           </div>
 
-          <Panel title="Call to action" description="A highlighted button at the bottom of the last column, and in the mobile menu.">
+          <Panel title="Call to action">
             <AdminCheckbox label="Show the call to action" checked={menu.tours.cta.show}
               onCheckedChange={(show) => set("tours", { cta: { ...menu.tours.cta, show } })} />
             {menu.tours.cta.show ? (
@@ -379,7 +376,6 @@ export function AdminNavEditor({ initial, destinations, siteUrl }: {
                     <option key={destination.slug} value={destination.slug}>{`${destination.name} · ${destination.region}`}</option>
                   ))}
                 </AdminSelect>
-                <p className="admin-field-hint">The large photo before a visitor hovers a destination.</p>
               </label>
               <div>
                 <label htmlFor="nav-per-region" className="field-label">Destinations per region</label>
@@ -396,7 +392,7 @@ export function AdminNavEditor({ initial, destinations, siteUrl }: {
 
         {(["business", "more"] as const).map((key) => (
           <div key={key} role="tabpanel" id={`nav-panel-${key}`} aria-labelledby={`nav-tab-${key}`} hidden={tab !== key} className="space-y-4">
-            <Panel title={`${menu[key].label || (key === "business" ? "Business" : "More")} menu`} description="A compact dropdown list. Drag links to change their order.">
+            <Panel title={`${menu[key].label || (key === "business" ? "Business" : "More")} menu`}>
               <TopFields name={key === "business" ? "Business" : "More"} label={menu[key].label} href={menu[key].href} onChange={(patch) => set(key, patch)} />
             </Panel>
             <Panel title="Dropdown links">

@@ -91,6 +91,8 @@ export const tours = mysqlTable(
     /** Extra banner photos after the cover, in display order. */
     gallery: json("gallery").$type<string[]>(),
     featured: tinyint("featured").notNull().default(0),
+    /** How wide a featured package's card is in grids: normal, two or full. */
+    featuredWidth: varchar("featured_width", { length: 8 }).notNull().default("normal"),
     /** Only published packages appear on the website. */
     status: mysqlEnum("status", ["draft", "published", "archived"])
       .notNull()
@@ -99,6 +101,8 @@ export const tours = mysqlTable(
     pendingChanges: json("pending_changes").$type<{ savedAt: number; tour: Tour }>(),
     /** Soft delete: set when a package with bookings is deleted. Hidden everywhere except past bookings. */
     deletedAt: timestamp("deleted_at"),
+    /** Position the admin dragged it to. New rows sort after the arranged ones. */
+    sortOrder: int("sort_order").notNull().default(1000000),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -133,6 +137,8 @@ export const destinations = mysqlTable(
     urlAliases: json("url_aliases").$type<string[]>(),
     bestTime: varchar("best_time", { length: 190 }).notNull().default(""),
     highlights: json("highlights").$type<string[]>().notNull(),
+    /** Position the admin dragged it to. New rows sort after the arranged ones. */
+    sortOrder: int("sort_order").notNull().default(1000000),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -158,6 +164,8 @@ export const experiences = mysqlTable(
     urlAliases: json("url_aliases").$type<string[]>(),
     icon: varchar("icon", { length: 32 }).notNull().default("sparkles"),
     highlights: json("highlights").$type<string[]>().notNull(),
+    /** Position the admin dragged it to. New rows sort after the arranged ones. */
+    sortOrder: int("sort_order").notNull().default(1000000),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()
@@ -177,9 +185,14 @@ export const testimonials = mysqlTable("testimonials", {
   rating: tinyint("rating", { unsigned: true }).notNull().default(5),
   quote: text("quote").notNull(),
   richFields: json("rich_fields").$type<RichFields>(),
+  authorPhoto: varchar("author_photo", { length: 1000 }),
+  media: json("media").$type<Array<{ url: string; video?: string }>>(),
+  /** The Google review id, for imported reviews. */
+  externalId: varchar("external_id", { length: 190 }),
+  hidden: tinyint("hidden").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
-});
+}, (table) => [uniqueIndex("uniq_testimonials_external").on(table.externalId)]);
 
 export const enquiries = mysqlTable(
   "enquiries",
@@ -368,6 +381,8 @@ export const bookings = mysqlTable(
     email: varchar("email", { length: 190 }).notNull(),
     phone: varchar("phone", { length: 40 }).notNull().default(""),
     travellers: int("travellers", { unsigned: true }).notNull().default(1),
+    /** Children among `travellers`. Null on bookings taken before the split was recorded. */
+    children: int("children", { unsigned: true }),
     amount: int("amount", { unsigned: true }).notNull().default(0),
     city: varchar("city", { length: 120 }),
     /** Where the lead traveller is travelling from (customer origin). */
@@ -547,6 +562,8 @@ export const pages = mysqlTable(
     description: varchar("description", { length: 320 }).notNull().default(""),
     blocks: json("blocks").$type<PageBlock[]>().notNull(),
     published: tinyint("published").notNull().default(0),
+    /** The page served at "/". Exactly one page carries it, and it cannot be deleted. */
+    isLanding: tinyint("is_landing").notNull().default(0),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at")
       .notNull()

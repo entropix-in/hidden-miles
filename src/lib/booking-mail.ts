@@ -1,4 +1,5 @@
 import "server-only";
+import { guestLabel } from "@/lib/guests";
 import { site } from "@/data/site";
 import { deliverMail, escapeHtml } from "@/lib/mail";
 import { planLabel } from "@/lib/booking-checkout";
@@ -15,6 +16,7 @@ export type MailBooking = {
   email: string;
   phone: string;
   travellers: number;
+  children?: number | null;
   amount: number;
   paidAmount: number;
   paymentPlan: string | null;
@@ -52,7 +54,7 @@ function detailRows(booking: MailBooking): [string, string][] {
     ...(booking.tier && isTierKey(booking.tier) ? [["Category", `${tierLabels[booking.tier]} (private tour)`] as [string, string]] : []),
     ["Travel date", formatTravelDate(booking.startDate)],
     ...(booking.city ? [["Starting city", booking.city] as [string, string]] : []),
-    ["Travellers", String(booking.travellers)],
+    ["Travellers", guestLabel(booking.travellers, booking.children)],
     ["Tour price", inr.format(booking.amount)],
     ["Paid", `${inr.format(booking.paidAmount)} (${planLabel(booking.paymentPlan)})`],
     ...(fullyPaid ? [] : [["Balance", `${inr.format(owed)}${balanceDueDate(booking.startDate) ? ` due by ${formatTravelDate(balanceDueDate(booking.startDate))}` : ""}`] as [string, string]]),
@@ -316,7 +318,7 @@ export async function sendAdminNewBookingEmail(booking: MailBooking) {
     subject: `New booking #${booking.id}: ${booking.tourTitle} · ${inr.format(booking.paidAmount)} paid`,
     heading: "New booking",
     intro: [
-      `${booking.name} (${booking.email}, ${booking.phone}) booked ${booking.tourTitle}.`,
+      `${booking.name} (${booking.email}, WhatsApp no. ${booking.phone}) booked ${booking.tourTitle}.`,
       booking.status === "pending" ? "This private tour is waiting for confirmation. Confirm it in the admin once hotels are reserved." : "The booking is confirmed automatically.",
     ],
     booking,

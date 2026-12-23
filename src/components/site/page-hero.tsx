@@ -29,11 +29,11 @@ export function PageHero({
     <section className={cn("container-page pt-8 pb-10 md:pt-12 md:pb-14", className)}>
       <div
         className={cn(
-          "grid gap-8 xl:grid-cols-[1fr_500px] xl:gap-12",
+          "grid grid-cols-1 gap-8 xl:grid-cols-[1fr_500px] xl:gap-12",
           description ? "items-start" : "items-center",
         )}
       >
-        <div className="max-w-[600px]">
+        <div className="min-w-0 max-w-[600px]">
           <Breadcrumbs items={items} />
           <h1 className="type-h1 mt-4 text-ink">
             {title}

@@ -11,6 +11,7 @@ import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminPackagePicker } from "@/components/admin/admin-package-picker";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
+import { guestLabel } from "@/lib/guests";
 import { bookingStatusLabels } from "@/lib/booking-status";
 import { calendarToday } from "@/lib/departure-dates";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTours } from "@/lib/content";
@@ -107,7 +108,6 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Booking requests</h1>
-          <p className="admin-editor-help mt-1">Review traveller details and confirm or cancel requests.</p>
         </div>
       </header>
       {!toursResult.status.configured ? (
@@ -138,7 +138,7 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                 <div className="admin-booking-filters">
                   <label className="admin-booking-filters-search"><span className="field-label">Search requests</span>
                     <span className="admin-search-field"><Search size={16} aria-hidden />
-                      <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, phone, city or state" />
+                      <input className="field" type="search" name="q" defaultValue={query} placeholder="Name, email, WhatsApp no., city or state" />
                     </span>
                   </label>
                   <div className="admin-booking-filters-package">
@@ -229,7 +229,7 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                               <Link className="admin-data-link" href={`/admin/departures/${booking.departureId}`}>{date}<ArrowUpRight size={13} aria-hidden /></Link>
                             ) : date}
                           </td>
-                          <td role="cell" data-mobile-label="Guests" className="admin-cell-number">{booking.travellers}</td>
+                          <td role="cell" data-mobile-label="Guests" className="admin-cell-number">{guestLabel(booking.travellers, booking.children)}</td>
                           <td role="cell" data-mobile-label="Amount" className="admin-cell-number whitespace-nowrap"><strong>{booking.amount ? formatINR(booking.amount) : "On request"}</strong></td>
                           <td role="cell" data-mobile-label="Received" className="whitespace-nowrap">{dateFormatter.format(new Date(booking.createdAt))}</td>
                           <td role="cell" className="admin-booking-status-cell">

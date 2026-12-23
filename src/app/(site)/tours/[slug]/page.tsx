@@ -23,7 +23,7 @@ import { SaveTourButton } from "@/components/site/save-tour-button";
 import { DownloadItineraryButton } from "@/components/site/download-itinerary-button";
 import { TourHotels } from "@/components/site/tour-hotels";
 import { SectionHeading } from "@/components/site/section-heading";
-import { TourCard } from "@/components/site/tour-card";
+import { TourGridCard } from "@/components/site/tour-card";
 import {
   loadAutomaticDiscounts,
   loadDepartures,
@@ -425,7 +425,6 @@ export default async function TourDetailPage({
                 selectedTier={tier.key}
                 minDate={isPrivate ? earliestPrivateDate(leadDays(tour)) : undefined}
                 contact={{ phone: options.expertPhone, whatsapp: options.whatsappNumber }}
-                paymentPlans={paymentPlans}
                 childPrice={tour.childPrice}
                 departures={departures}
                 sampleDates={!hasHidden}
@@ -449,9 +448,9 @@ export default async function TourDetailPage({
               href="/tours"
               linkLabel="View all tours"
             />
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
+            <div className="mt-8 grid grid-flow-row-dense gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
               {related.map((item) => (
-                <TourCard key={item.slug} tour={item} />
+                <TourGridCard key={item.slug} tour={item} />
               ))}
             </div>
           </div>

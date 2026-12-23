@@ -34,7 +34,7 @@ export default async function AdminDiscountsPage() {
   if (!result.status.configured) {
     return (
       <div>
-        <AdminPageHeader title="Discounts" description="Create promo codes and automatic offers for one, some, or all packages." />
+        <AdminPageHeader title="Discounts" />
         <DatabaseSetupNotice configured={result.status.configured} error={result.status.error} />
       </div>
     );
@@ -45,7 +45,7 @@ export default async function AdminDiscountsPage() {
 
   return (
     <div>
-      <AdminPageHeader title="Discounts" description="Create promo codes and automatic offers for one, some, or all packages." actionHref="/admin/discounts/new" actionLabel="New discount" />
+      <AdminPageHeader title="Discounts" actionHref="/admin/discounts/new" actionLabel="New discount" />
 
       {result.status.error ? <AdminNotice error={result.status.error} /> : null}
 

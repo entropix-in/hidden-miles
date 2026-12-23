@@ -97,7 +97,6 @@ export default async function AdminDeparturesPage({ searchParams }: {
       <div className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Departures</h1>
-          <p className="admin-editor-help mt-1">Set travel dates, prices, and seats for each package.</p>
         </div>
         {!!packages.length && <AdminDepartureEditor key={`${selected?.slug ?? "all"}-${params.flash ?? ""}`} packages={packages}
           selected={selected} unavailable={unavailable} minDate={today}

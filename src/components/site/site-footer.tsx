@@ -1,12 +1,17 @@
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
+import { HeadingText } from "@/components/site/page-block-view";
 import { NewsletterForm } from "@/components/site/newsletter-form";
-import { site } from "@/data/site";
-import { defaultFooterMenu, type FooterMenu } from "@/lib/footer-menu";
+import { defaultFooterMenu, type FooterMenu, type SocialPlatform } from "@/lib/footer-menu";
 
 
 // Simple monochrome brand marks for the social links (lucide has no brand icons).
-const socialIcons: Record<string, React.ReactNode> = {
+const socialIcons: Record<SocialPlatform, React.ReactNode> = {
+  X: (
+    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M4 4l16 16M20 4L4 20" strokeLinecap="round" />
+    </svg>
+  ),
   Instagram: (
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -33,22 +38,27 @@ const socialIcons: Record<string, React.ReactNode> = {
   ),
 };
 
+const lines = (value: string) => value.split("\n").map((line) => line.trim()).filter(Boolean);
+
 export function SiteFooter({ menu = defaultFooterMenu }: { menu?: FooterMenu }) {
+  const { text, socials, bottomLinks } = menu;
+  const contactLines = lines(text.contactLines);
+  const notes = lines(text.notes.replaceAll("{year}", String(new Date().getFullYear())));
+  const hasContact = Boolean(text.contactTitle || contactLines.length || text.phone || text.email);
+
   return (
     <footer className="on-ink relative overflow-hidden border-t border-white/10 bg-ink text-paper">
       <div className="container-page">
         <div className="flex flex-col gap-6 py-10 md:py-12 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="lg:min-w-0 lg:flex-1">
             <p className="type-h1 text-paper">
-              Wander well,
-              <br />
-              <span className="accent-line">we&apos;ll handle the rest.</span>
+              <HeadingText value={menu.heading} />
             </p>
           </div>
           <div className="w-full shrink-0 lg:max-w-[420px]">
-            <p className="type-title text-paper">Postcards, once a month</p>
+            <p className="type-title text-paper">{text.newsletterTitle}</p>
             <div className="mt-4">
-              <NewsletterForm />
+              <NewsletterForm placeholder={text.newsletterPlaceholder} button={text.newsletterButton} thanks={text.newsletterThanks} />
             </div>
           </div>
         </div>
@@ -57,26 +67,19 @@ export function SiteFooter({ menu = defaultFooterMenu }: { menu?: FooterMenu }) 
 
         <div className="grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-[320px_1fr] lg:gap-12">
           <div>
-            <Logo light />
-            <p className="type-small mt-4 max-w-[300px] text-navy-200">
-              Offbeat journeys, thoughtfully planned.
-            </p>
-            <div className="mt-5 flex gap-2">
-              {[
-                { label: "Instagram", short: "IG", href: site.socials[0]?.href ?? "#" },
-                { label: "Facebook", short: "FB", href: site.socials[1]?.href ?? "#" },
-                { label: "YouTube", short: "YT", href: site.socials[2]?.href ?? "#" },
-                { label: "LinkedIn", short: "IN", href: "https://linkedin.com" },
-              ].map((social) => (
+            <Logo light name={text.brandName} />
+            <p className="type-small mt-4 max-w-[300px] text-navy-200">{text.tagline}</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {socials.map((social) => (
                 <a
-                  key={social.label}
+                  key={social.id}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={social.label}
+                  aria-label={social.platform}
                   className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-paper transition hover:bg-gold-400 hover:text-ink"
                 >
-                  {socialIcons[social.label]}
+                  {socialIcons[social.platform]}
                 </a>
               ))}
             </div>
@@ -101,39 +104,36 @@ export function SiteFooter({ menu = defaultFooterMenu }: { menu?: FooterMenu }) 
               </div>
             ))}
 
-            <div>
-              <h3 className="type-label text-gold-400">Visit us</h3>
-              <ul className="type-small mt-3.5 space-y-2.5 text-navy-100">
-                <li>302, Meridian House</li>
-                <li>Andheri East, Mumbai</li>
-                <li>Mon–Sat</li>
-                <li>9:30 am – 7:00 pm</li>
-                <li>
-                  <a href={site.phoneHref} className="transition hover:text-gold-300">
-                    {site.phone}
-                  </a>
-                </li>
-                <li>
-                  <a href={site.emailHref} className="transition hover:text-gold-300">
-                    {site.email}
-                  </a>
-                </li>
-              </ul>
-            </div>
+            {hasContact ? (
+              <div className="min-w-0 break-words">
+                <h3 className="type-label text-gold-400">{text.contactTitle}</h3>
+                <ul className="type-small mt-3.5 space-y-2.5 text-navy-100">
+                  {contactLines.map((line, index) => <li key={index}>{line}</li>)}
+                  {text.phone ? (
+                    <li>
+                      <a href={`tel:${text.phone.replace(/[^+\d]/g, "")}`} className="transition hover:text-gold-300">{text.phone}</a>
+                    </li>
+                  ) : null}
+                  {text.email ? (
+                    <li>
+                      <a href={`mailto:${text.email}`} className="transition hover:text-gold-300">{text.email}</a>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </div>
 
         <div className="flex flex-col gap-3 border-t border-white/10 py-5 text-[13px] sm:flex-row sm:items-center sm:justify-between">
           {/* Separate items wrap cleanly, so no line ends on a dangling separator. */}
           <p className="flex flex-col gap-1 font-medium text-navy-300 sm:flex-row sm:flex-wrap sm:gap-x-3">
-            <span>© {new Date().getFullYear()} {site.legalName}</span>
-            <span>IATA accredited</span>
-            <span>GSTIN 27AAACH1234F1Z5</span>
+            {notes.map((note, index) => <span key={index}>{note}</span>)}
           </p>
           <p className="flex flex-wrap gap-x-4 gap-y-1 font-medium text-navy-100">
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>Cookie settings</span>
+            {bottomLinks.map((item) => (
+              <Link key={item.id} href={item.href} className="transition hover:text-gold-300">{item.label}</Link>
+            ))}
           </p>
         </div>
       </div>

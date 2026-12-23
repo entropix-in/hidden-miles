@@ -11,7 +11,7 @@ import type { PageBlock } from "@/lib/page-blocks";
 import type { BuilderCatalog } from "./block-fields";
 import { PageBuilder, type LibraryBlock, type PageBuilderHandle } from "./page-builder";
 
-type EditablePage = { id: number; title: string; slug: string; description: string; published: number; blocks: PageBlock[] };
+type EditablePage = { id: number; title: string; slug: string; description: string; published: number; isLanding: number; blocks: PageBlock[] };
 
 const DESKTOP_WIDTH = 1440;
 
@@ -160,7 +160,7 @@ export function PageEditor({ page, catalog, library: initialLibrary }: {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const liveHref = page ? `/${page.slug}${page.published ? "" : `?preview=${page.id}`}` : null;
+  const liveHref = page?.isLanding ? "/" : page ? `/${page.slug}${page.published ? "" : `?preview=${page.id}`}` : null;
 
   return (
     <UploadActivity.Provider value={(change) => setUploads((count) => count + change)}>

@@ -31,9 +31,6 @@ export default async function AdminHotelsPage({ searchParams }: {
       <header className="admin-workspace-header">
         <div>
           <h1 className="admin-page-title">Hotel library</h1>
-          <p className="admin-editor-help mt-1">
-            Hotels you reuse across packages. Edit one here and every package that uses it updates.
-          </p>
         </div>
         <Link href="/admin/hotels/new" className="btn-primary"><Plus className="h-4 w-4" aria-hidden /> Add hotel</Link>
       </header>

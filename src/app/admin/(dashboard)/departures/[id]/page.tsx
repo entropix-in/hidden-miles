@@ -7,6 +7,7 @@ import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor"
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
+import { guestLabel } from "@/lib/guests";
 import { loadAdminBookings, loadAdminDepartures, loadAdminTours } from "@/lib/content";
 import { bookingStatusLabels } from "@/lib/booking-status";
 import { calendarToday, dateLabel, shiftDay } from "@/lib/departure-dates";
@@ -60,7 +61,7 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
     officePhone: site.phone,
     officeEmail: site.email,
     bookings: confirmed.map((item) => ({
-      id: item._id, name: item.name, phone: item.phone, email: item.email, travellers: item.travellers,
+      id: item._id, name: item.name, phone: item.phone, email: item.email, travellers: item.travellers, children: item.children,
       city: item.city, originCity: item.originCity, originState: item.originState,
       addons: item.addons, notes: item.notes,
     })),
@@ -141,7 +142,7 @@ export default async function AdminDepartureDetailPage({ params, searchParams }:
                       {(booking.originCity || booking.originState) && (
                         <p>{[booking.originCity, booking.originState].filter(Boolean).join(", ")}</p>
                       )}</td>
-                    <td role="cell" data-mobile-label="Guests">{booking.travellers}</td>
+                    <td role="cell" data-mobile-label="Guests">{guestLabel(booking.travellers, booking.children)}</td>
                     <td role="cell" data-mobile-label="Amount">{booking.amount ? formatINR(booking.amount) : "On request"}</td>
                     <td role="cell"><span className="admin-departure-status" data-status={booking.status}>{bookingStatusLabels[booking.status]}</span></td>
                   </tr>

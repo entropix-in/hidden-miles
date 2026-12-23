@@ -171,7 +171,7 @@ export function BookingFlow({
     ? {
         name: !lead.name.trim() ? "Add your full name as on your ID." : "",
         email: !lead.email.trim() ? "Add an email for tickets and invoices." : "",
-        phone: phoneProblem(lead.phone, { required: true }),
+        phone: phoneProblem(lead.phone, { required: true, noun: "WhatsApp number" }),
         originCity: !lead.originCity.trim() ? "Add the city you are travelling from." : "",
         originState: !lead.originState.trim() ? "Add the state you are travelling from." : "",
       }
@@ -904,10 +904,11 @@ export function BookingFlow({
                       </div>
                       <div>
                         <label htmlFor="lead-phone" className="field-label">
-                          Phone
+                          WhatsApp no.
                         </label>
                         <PhoneInput
                           id="lead-phone"
+                          required
                           value={lead.phone}
                           onChange={(value) =>
                             setLead((current) => ({ ...current, phone: value }))
@@ -1035,7 +1036,7 @@ export function BookingFlow({
                   next={() => {
                     const missing = (["name", "email", "phone", "originCity", "originState"] as const).find((key) =>
                       key === "phone"
-                        ? Boolean(phoneProblem(lead.phone, { required: true }))
+                        ? Boolean(phoneProblem(lead.phone, { required: true, noun: "WhatsApp number" }))
                         : !lead[key].trim(),
                     );
                     if (missing) {
@@ -1272,8 +1273,11 @@ export function BookingFlow({
                     onChange={(event) => setAgree(event.target.checked)}
                     className="mt-0.5 h-[22px] w-[22px] rounded-[6px] accent-ink"
                   />
-                  I agree to the booking terms, cancellation policy and privacy
-                  policy.
+                  <span>
+                    I agree to the <Link href="/terms" target="_blank" className="underline">booking terms</Link>,{" "}
+                    <Link href="/cancellation-policy" target="_blank" className="underline">cancellation policy</Link> and{" "}
+                    <Link href="/privacy-policy" target="_blank" className="underline">privacy policy</Link>.
+                  </span>
                 </label>
 
                 {status === "error" ? (

@@ -98,6 +98,7 @@ function mapTour(row: TourRow): AdminTour {
     gallery: row.gallery ?? [],
     mobileImage: row.mobileImage || undefined,
     featured: Boolean(row.featured),
+    featuredWidth: row.featuredWidth === "two" || row.featuredWidth === "full" ? row.featuredWidth : "normal",
     status: row.status,
     pendingChanges: row.pendingChanges ?? undefined,
     deletedAt: row.deletedAt ? row.deletedAt.getTime() : undefined,
@@ -150,6 +151,10 @@ function mapTestimonial(row: TestimonialRow): AdminTestimonial {
     quote: row.quote,
     richFields: row.richFields ?? undefined,
     createdAt: row.createdAt.getTime(),
+    authorPhoto: row.authorPhoto ?? undefined,
+    media: row.media ?? undefined,
+    fromGoogle: Boolean(row.externalId),
+    hidden: row.hidden === 1,
   };
 }
 
@@ -207,6 +212,7 @@ export async function loadTours({ includeUnlisted = false } = {}): Promise<Tour[
       .from(toursTable)
       .where(includeUnlisted ? undefined : and(eq(toursTable.status, "published"), isNull(toursTable.deletedAt)))
       .orderBy(
+        asc(toursTable.sortOrder),
         desc(toursTable.featured),
         desc(toursTable.rating),
         asc(toursTable.id),
@@ -266,7 +272,7 @@ export async function loadDestinations(): Promise<Destination[]> {
     const rows = await db
       .select()
       .from(destinationsTable)
-      .orderBy(asc(destinationsTable.id));
+      .orderBy(asc(destinationsTable.sortOrder), asc(destinationsTable.id));
     return rows.map(mapDestination);
   } catch {
     return staticDestinations;
@@ -292,7 +298,7 @@ export async function loadExperiences(): Promise<Experience[]> {
     const rows = await db
       .select()
       .from(experiencesTable)
-      .orderBy(asc(experiencesTable.id));
+      .orderBy(asc(experiencesTable.sortOrder), asc(experiencesTable.id));
     return rows.map(mapExperience);
   } catch {
     return staticExperiences;
@@ -428,6 +434,7 @@ function mapBooking(row: BookingRow): TourBooking {
     email: row.email,
     phone: row.phone,
     travellers: Number(row.travellers),
+    children: row.children === null ? undefined : Number(row.children),
     amount: Number(row.amount),
     city: row.city ?? undefined,
     originCity: row.originCity ?? undefined,
@@ -533,6 +540,7 @@ export async function loadTestimonials(): Promise<Testimonial[]> {
     const rows = await db
       .select()
       .from(testimonialsTable)
+      .where(eq(testimonialsTable.hidden, 0))
       .orderBy(asc(testimonialsTable.id));
     return rows.map(mapTestimonial);
   } catch {
@@ -564,7 +572,7 @@ async function adminResult<Row, T>(
 /** Every package, deleted ones included (bookings and reports still need them). Pickers should filter `deletedAt`. */
 export async function loadAdminTours(): Promise<AdminResult<AdminTour>> {
   return adminResult(
-    (db) => db.select().from(toursTable).orderBy(asc(toursTable.id)),
+    (db) => db.select().from(toursTable).orderBy(asc(toursTable.sortOrder), asc(toursTable.id)),
     mapTour,
   );
 }
@@ -581,7 +589,7 @@ export async function loadAdminDestinations(): Promise<
 > {
   return adminResult(
     (db) =>
-      db.select().from(destinationsTable).orderBy(asc(destinationsTable.id)),
+      db.select().from(destinationsTable).orderBy(asc(destinationsTable.sortOrder), asc(destinationsTable.id)),
     mapDestination,
   );
 }
@@ -598,7 +606,7 @@ export async function loadAdminExperiences(): Promise<
 > {
   return adminResult(
     (db) =>
-      db.select().from(experiencesTable).orderBy(asc(experiencesTable.id)),
+      db.select().from(experiencesTable).orderBy(asc(experiencesTable.sortOrder), asc(experiencesTable.id)),
     mapExperience,
   );
 }
