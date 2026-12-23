@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BedDouble, Plus, Search } from "lucide-react";
+import { BedDouble, Plus, Search, Trash2 } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { deleteLibraryHotelAction } from "@/app/admin/hotel-actions";
@@ -97,8 +97,10 @@ export default async function AdminHotelsPage({ searchParams }: {
                       </td>
                       <td className="admin-request-details-cell">
                         <div className="admin-request-row-actions">
-                          <AdminDeleteButton action={deleteLibraryHotelAction} id={String(hotel.id)} compact label={`Delete ${hotel.name}`}
-                            confirmText={`Delete "${hotel.name}" from the library?${hotel.usedBy.length ? ` ${hotel.usedBy.length} package(s) keep their own copy.` : ""}`} />
+                          <AdminRowMenu label={`Actions for ${hotel.name}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteLibraryHotelAction, fields: { id: String(hotel.id) },
+                              confirm: { title: `Delete ${hotel.name}?`, description: `Delete "${hotel.name}" from the library?${hotel.usedBy.length ? ` ${hotel.usedBy.length} package(s) keep their own copy.` : ""}` } },
+                          ]} />
                         </div>
                       </td>
                     </tr>

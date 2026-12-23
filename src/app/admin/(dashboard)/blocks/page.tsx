@@ -1,6 +1,7 @@
+import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { deleteSavedBlockAction } from "@/app/admin/page-actions";
 import { blockDefinitionMap } from "@/lib/page-blocks";
 import { loadSavedBlocks } from "@/lib/pages";
@@ -44,8 +45,10 @@ export default async function AdminBlocksPage() {
                     <td data-mobile-label="Used on">{block.usedBy} {block.usedBy === 1 ? "page" : "pages"}</td>
                     <td className="admin-request-details-cell">
                       <div className="admin-request-row-actions">
-                        <AdminDeleteButton action={deleteSavedBlockAction} id={String(block.id)} compact label={`Delete ${block.name}`}
-                          confirmText={`Delete “${block.name}”? ${block.usedBy ? `It disappears from ${block.usedBy} page(s).` : ""}`} />
+                        <AdminRowMenu label={`Actions for ${block.name}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteSavedBlockAction, fields: { id: String(block.id) },
+                              confirm: { title: `Delete ${block.name}?`, description: `Delete “${block.name}”? ${block.usedBy ? `It disappears from ${block.usedBy} page(s).` : ""}` } },
+                          ]} />
                       </div>
                     </td>
                   </tr>

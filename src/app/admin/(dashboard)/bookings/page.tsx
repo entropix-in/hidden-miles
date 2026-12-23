@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, Inbox, Search } from "lucide-react";
+import { ArrowUpRight, Inbox, Search, Trash2 } from "lucide-react";
 import { deleteBookingAction } from "@/app/admin/actions";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminBookingSortButton } from "@/components/admin/admin-booking-sort-button";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminBookingStatus } from "@/components/admin/admin-booking-status";
@@ -237,9 +237,10 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                           </td>
                           <td role="cell" className="admin-request-details-cell">
                             <div className="admin-request-row-actions">
-                              <AdminDeleteButton action={deleteBookingAction} id={booking._id} fields={{ returnTo }} compact
-                                label={`Delete booking request from ${booking.name}`}
-                                confirmText={`Delete the booking request from ${booking.name}? This cannot be undone.`} />
+                              <AdminRowMenu label={`Actions for ${booking.name}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteBookingAction, fields: { id: booking._id, returnTo },
+                              confirm: { title: "Delete booking request?", description: `Delete the booking request from ${booking.name}? This cannot be undone.` } },
+                          ]} />
                             </div>
                           </td>
                         </tr>

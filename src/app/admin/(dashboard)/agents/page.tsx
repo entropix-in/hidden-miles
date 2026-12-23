@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Handshake, Search } from "lucide-react";
+import { Handshake, Search, Trash2 } from "lucide-react";
 import { deleteAgentAction, updateAgentStatusAction } from "@/app/admin/agent-actions";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
@@ -146,9 +146,10 @@ export default async function AdminAgentsPage({ searchParams }: {
                       </td>
                       <td className="admin-request-details-cell">
                         <div className="admin-request-row-actions">
-                          <AdminDeleteButton action={deleteAgentAction} id={String(item.id)} fields={{ returnTo }} compact
-                            label={`Delete registration from ${item.agency}`}
-                            confirmText={`Delete the registration from ${item.agency}? This cannot be undone.`} />
+                          <AdminRowMenu label={`Actions for ${item.agency}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteAgentAction, fields: { id: String(item.id), returnTo },
+                              confirm: { title: "Delete registration?", description: `Delete the registration from ${item.agency}? This cannot be undone.` } },
+                          ]} />
                         </div>
                       </td>
                     </tr>

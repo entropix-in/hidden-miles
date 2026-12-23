@@ -1,12 +1,11 @@
-import Link from "next/link";
-import { Pause, Pencil, Play } from "lucide-react";
+import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import {
   AdminEmptyState,
   AdminNotice,
   AdminPageHeader,
   DatabaseSetupNotice,
 } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { deleteDiscountAction, toggleDiscountAction } from "@/app/admin/actions";
 import { loadAdminDiscounts, loadAdminTours } from "@/lib/content";
 import type { AdminDiscount } from "@/lib/types";
@@ -79,19 +78,13 @@ export default async function AdminDiscountsPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  <form action={toggleDiscountAction}>
-                    <input type="hidden" name="id" value={discount._id} />
-                    <input type="hidden" name="active" value={String(!discount.active)} />
-                    <button type="submit" className="btn-outline">
-                      {discount.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                      {discount.active ? "Pause" : "Resume"}
-                    </button>
-                  </form>
-                  <Link href={`/admin/discounts/${discount._id}`} className="btn-outline">
-                    <Pencil className="h-3.5 w-3.5" /> Edit
-                  </Link>
-                  <AdminDeleteButton action={deleteDiscountAction} id={discount._id} compact label={`Delete ${discount.name}`}
-                    confirmText={`Delete "${discount.name}"? Past bookings keep the saving they got.`} />
+                  <AdminRowMenu label={`Actions for ${discount.name}`} items={[
+                    { label: "Edit", icon: <Pencil size={15} aria-hidden />, href: `/admin/discounts/${discount._id}` },
+                    { label: discount.active ? "Pause" : "Resume", icon: discount.active ? <Pause size={15} aria-hidden /> : <Play size={15} aria-hidden />, action: toggleDiscountAction,
+                      fields: { id: discount._id, active: String(!discount.active) } },
+                    { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteDiscountAction, fields: { id: discount._id },
+                      confirm: { title: `Delete ${discount.name}?`, description: `Delete "${discount.name}"? Past bookings keep the saving they got.` } },
+                  ]} />
                 </div>
               </article>
             );

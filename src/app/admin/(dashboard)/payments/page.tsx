@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, CreditCard, Search } from "lucide-react";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
@@ -179,9 +180,9 @@ export default async function AdminPaymentsPage({ searchParams }: {
                           </td>
                           <td role="cell" className="admin-request-details-cell">
                             <div className="admin-request-row-actions">
-                              <Link href={detailHref} className="btn-outline admin-icon-button" aria-label="View transaction details">
-                                <ArrowUpRight size={15} aria-hidden />
-                              </Link>
+                              <AdminRowMenu label={"Transaction actions"} items={[
+                                { label: "View details", icon: <ArrowUpRight size={15} aria-hidden />, href: detailHref },
+                              ]} />
                             </div>
                           </td>
                         </tr>

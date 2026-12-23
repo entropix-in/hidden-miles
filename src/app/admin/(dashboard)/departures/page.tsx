@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, CalendarDays, List } from "lucide-react";
-import { deleteDepartureAction } from "@/app/admin/actions";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminDepartureRowActions } from "@/components/admin/admin-departure-row-actions";
 import { AdminDepartureOverview } from "@/components/admin/admin-departure-overview";
 import { AdminDeparturePackage, departurePackage } from "@/components/admin/admin-departure-package";
 import { AdminDepartureEditor } from "@/components/admin/admin-departure-editor";
@@ -208,11 +207,9 @@ export default async function AdminDeparturesPage({ searchParams }: {
                                 <p>{past ? "Past departure" : departure.bookable ? `${departure.seatsLeft} available` : departure.availabilityLabel}</p>
                               </td>
                               <td role="cell" className="admin-departure-actions"><div className="admin-table-actions">
-                                <AdminDepartureEditor key={`${params.edit === departure._id ? "edit" : "closed"}-${params.flash ?? ""}`}
+                                <AdminDepartureRowActions key={`${params.edit === departure._id ? "edit" : "closed"}-${params.flash ?? ""}`} label={date}
                                   packages={packages} selected={tour} departure={departure} unavailable={unavailable.filter((item) => item.tourSlug === departure.tourSlug)}
                                   minDate={today} returnTo={href({ page: page > 1 ? String(page) : "" })} defaultOpen={params.edit === departure._id} />
-                                <AdminDeleteButton action={deleteDepartureAction} id={departure._id}
-                                  fields={{ tourSlug: departure.tourSlug, returnTo: href({ page: page > 1 ? String(page) : "" }) }} confirmText={`Delete the departure on ${date}?`} compact />
                               </div></td>
                             </tr>
                           );

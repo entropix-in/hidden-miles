@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ExternalLink, FilePlus2, House, Plus, Search } from "lucide-react";
+import { ExternalLink, FilePlus2, House, Plus, Search, Trash2 } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { createSitePagesAction, deletePageAction, setLandingPageAction } from "@/app/admin/page-actions";
@@ -97,19 +97,13 @@ export default async function AdminPagesPage({ searchParams }: {
                       </td>
                       <td className="admin-request-details-cell">
                         <div className="admin-request-row-actions">
-                          {page.isLanding ? null : (
-                            <form action={setLandingPageAction}>
-                              <input type="hidden" name="id" value={page.id} />
-                              <button type="submit" className="btn-outline admin-icon-button" title="Make this the landing page"
-                                aria-label={`Make ${page.title} the landing page`}><House className="h-3.5 w-3.5" /></button>
-                            </form>
-                          )}
-                          <Link href={page.isLanding ? "/" : `/${page.slug}${page.published ? "" : `?preview=${page.id}`}`} target="_blank"
-                            className="btn-outline admin-icon-button" aria-label={`Open ${page.title} on the website`}><ExternalLink className="h-3.5 w-3.5" /></Link>
-                          {page.isLanding ? null : (
-                            <AdminDeleteButton action={deletePageAction} id={String(page.id)} compact label={`Delete ${page.title}`}
-                              confirmText={`Delete the page “${page.title}”?`} />
-                          )}
+                          <AdminRowMenu label={`Actions for ${page.title}`} items={[
+                            !page.isLanding && { label: "Make landing page", icon: <House size={15} aria-hidden />, action: setLandingPageAction, fields: { id: String(page.id) } },
+                            { label: "View on website", icon: <ExternalLink size={15} aria-hidden />, external: true,
+                              href: page.isLanding ? "/" : `/${page.slug}${page.published ? "" : `?preview=${page.id}`}` },
+                            !page.isLanding && { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deletePageAction, fields: { id: String(page.id) },
+                              confirm: { title: `Delete ${page.title}?`, description: `Delete the page “${page.title}”?` } },
+                          ]} />
                         </div>
                       </td>
                     </tr>

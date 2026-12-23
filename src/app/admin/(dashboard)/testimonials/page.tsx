@@ -1,12 +1,11 @@
-import Link from "next/link";
-import { Pencil, RefreshCw, Star } from "lucide-react";
+import { Pencil, RefreshCw, Star, Eye, EyeOff, Trash2 } from "lucide-react";
 import {
   AdminEmptyState,
   AdminNotice,
   AdminPageHeader,
   DatabaseSetupNotice,
 } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { deleteTestimonialAction } from "@/app/admin/actions";
 import { setTestimonialHiddenAction, syncGoogleReviewsAction } from "@/app/admin/review-actions";
 import { commaJoin } from "@/lib/text";
@@ -69,23 +68,13 @@ export default async function AdminTestimonialsPage() {
                   )}
                 </span>
                 <div className="flex items-center gap-2">
-                  <Link
-                    href={`/admin/testimonials/${testimonial._id}`}
-                    className="btn-outline"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    Edit
-                  </Link>
-                  <form action={setTestimonialHiddenAction}>
-                    <input type="hidden" name="id" value={testimonial._id} />
-                    <input type="hidden" name="hidden" value={testimonial.hidden ? "0" : "1"} />
-                    <button type="submit" className="btn-outline">{testimonial.hidden ? "Show" : "Hide"}</button>
-                  </form>
-                  <AdminDeleteButton
-                    action={deleteTestimonialAction}
-                    id={testimonial._id}
-                    confirmText={`Delete testimonial from "${testimonial.name}"?`}
-                  />
+                  <AdminRowMenu label={`Actions for ${testimonial.name}`} items={[
+                    { label: "Edit", icon: <Pencil size={15} aria-hidden />, href: `/admin/testimonials/${testimonial._id}` },
+                    { label: testimonial.hidden ? "Show" : "Hide", icon: testimonial.hidden ? <Eye size={15} aria-hidden /> : <EyeOff size={15} aria-hidden />, action: setTestimonialHiddenAction,
+                      fields: { id: testimonial._id, hidden: testimonial.hidden ? "0" : "1" } },
+                    { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteTestimonialAction, fields: { id: testimonial._id },
+                      confirm: { title: "Delete testimonial?", description: `Delete testimonial from "${testimonial.name}"?` } },
+                  ]} />
                 </div>
               </div>
               <blockquote className="mt-3 flex-1 text-sm leading-6 text-stone-600">
