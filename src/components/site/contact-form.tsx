@@ -110,6 +110,21 @@ export function ContactForm() {
           />
         </div>
         <div>
+          <label htmlFor="contact-email" className="field-label">
+            Email
+          </label>
+          <input
+            id="contact-email"
+            type="email"
+            required
+            value={form.email}
+            onChange={(event) => update("email", event.target.value)}
+            placeholder="you@email.com"
+            autoComplete="email"
+            className="field"
+          />
+        </div>
+        <div className="sm:col-span-2">
           <label htmlFor="contact-phone" className="field-label">
             Phone
           </label>
@@ -127,22 +142,7 @@ export function ContactForm() {
             </p>
           ) : null}
         </div>
-        <div>
-          <label htmlFor="contact-email" className="field-label">
-            Email
-          </label>
-          <input
-            id="contact-email"
-            type="email"
-            required
-            value={form.email}
-            onChange={(event) => update("email", event.target.value)}
-            placeholder="you@email.com"
-            autoComplete="email"
-            className="field"
-          />
-        </div>
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="contact-interest" className="field-label">
             I&apos;m interested in
           </label>

@@ -107,6 +107,20 @@ export function CollaborationForm() {
           />
         </div>
         <div>
+          <label htmlFor="collab-email" className="field-label">
+            Email <span className="font-normal text-stone-500">(optional)</span>
+          </label>
+          <input
+            id="collab-email"
+            type="email"
+            value={form.email}
+            onChange={(event) => update("email", event.target.value)}
+            placeholder="you@email.com"
+            autoComplete="email"
+            className="field"
+          />
+        </div>
+        <div className="sm:col-span-2">
           <label htmlFor="collab-phone" className="field-label">
             Phone
           </label>
@@ -124,21 +138,7 @@ export function CollaborationForm() {
             </p>
           ) : null}
         </div>
-        <div>
-          <label htmlFor="collab-email" className="field-label">
-            Email <span className="font-normal text-stone-500">(optional)</span>
-          </label>
-          <input
-            id="collab-email"
-            type="email"
-            value={form.email}
-            onChange={(event) => update("email", event.target.value)}
-            placeholder="you@email.com"
-            autoComplete="email"
-            className="field"
-          />
-        </div>
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="collab-organisation" className="field-label">
             Organisation / brand <span className="font-normal text-stone-500">(optional)</span>
           </label>

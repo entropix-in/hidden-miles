@@ -17,7 +17,7 @@ export function AdminEnquiryEditor({ enquiry, returnTo }: { enquiry: AdminEnquir
       <label><span className="field-label">Name</span>
         <input className="field" name="name" maxLength={120} defaultValue={enquiry.name} />
       </label>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3">
         <label data-field="email" data-required><span className="field-label">Email</span>
           <input className="field" name="email" type="email" required maxLength={190} defaultValue={enquiry.email} />
         </label>

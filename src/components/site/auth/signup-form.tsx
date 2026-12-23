@@ -140,7 +140,7 @@ export function SignupForm({
           <FieldError id="name-error" message={show("name")} />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           <div>
             <label htmlFor="email" className="field-label">
               Email address

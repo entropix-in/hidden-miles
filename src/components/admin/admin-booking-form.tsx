@@ -126,10 +126,10 @@ function BookingFields({ booking, today, departures, tiers }: Props) {
         <input className="field" name="name" required maxLength={120} defaultValue={booking.name} />
       </label>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label data-field="email"><span className="field-label">Email</span>
+        <label data-field="email" className="sm:col-span-2"><span className="field-label">Email</span>
           <input className="field" name="email" type="email" maxLength={190} defaultValue={booking.email} />
         </label>
-        <div>
+        <div className="sm:col-span-2">
           <span className="field-label">WhatsApp no.</span>
           <PhoneInput name="phone" value={phone} onChange={setPhone} placeholder="98765 43210" aria-label="WhatsApp no." />
         </div>

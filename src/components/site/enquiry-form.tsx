@@ -157,7 +157,7 @@ export function EnquiryForm({
           />
         </div>
 
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="enquiry-phone" className="field-label">
             Phone number
           </label>
@@ -176,7 +176,7 @@ export function EnquiryForm({
           ) : null}
         </div>
 
-        <div>
+        <div className="sm:col-span-2">
           <label htmlFor="enquiry-email" className="field-label">
             Email address
           </label>

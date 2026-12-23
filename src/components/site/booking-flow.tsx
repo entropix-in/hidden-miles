@@ -1039,7 +1039,7 @@ export function BookingFlow({
                       />
                       {leadErrors.name ? <p id="lead-name-error" className="field-error">{leadErrors.name}</p> : null}
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-4">
                       <div>
                         <label htmlFor="lead-email" className="field-label">
                           Email

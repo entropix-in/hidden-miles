@@ -108,7 +108,7 @@ export function ProfilePanel({ name, phone }: { name: string; phone: string }) {
     >
       <AuthNotice message={notice} />
       <AuthError message={error} />
-      <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
+      <form onSubmit={onSubmit} className="grid gap-4" noValidate>
         <div>
           <label htmlFor="profile-name" className="field-label">
             Full name
@@ -139,7 +139,7 @@ export function ProfilePanel({ name, phone }: { name: string; phone: string }) {
           />
           <FieldError id="profile-phone-error" message={phoneError} />
         </div>
-        <div className="flex justify-end sm:col-span-2">
+        <div className="flex justify-end">
           <SaveButton pending={pending} variant={dirty ? "btn-primary" : "btn-light"}>
             {dirty ? "Save changes" : "Saved"}
           </SaveButton>
