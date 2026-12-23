@@ -54,6 +54,9 @@ export function SiteHeader({
   const closeTimer = useRef<number | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const firstName = user?.name.split(" ")[0] || "Account";
 
   const cancelClose = useCallback(() => {
@@ -150,13 +153,49 @@ export function SiteHeader({
     if (!mobileOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const focusFrame = window.requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus({ preventScroll: true });
+    });
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = () => {
+      if (!desktopQuery.matches) return;
+      setMobileOpen(false);
+      setOpenGroup(null);
+      mobileToggleRef.current?.focus({ preventScroll: true });
+    };
+    const focusable = () =>
+      Array.from(
+        mobileMenuRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((el) => el.getClientRects().length > 0);
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        mobileToggleRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
+    desktopQuery.addEventListener("change", closeOnDesktop);
+    closeOnDesktop();
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      desktopQuery.removeEventListener("change", closeOnDesktop);
     };
   }, [mobileOpen]);
 
@@ -528,11 +567,14 @@ export function SiteHeader({
               </Link>
             )}
             <button
+              ref={mobileToggleRef}
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
               className="grid h-9 w-9 place-items-center rounded-full bg-ink text-gold-400 lg:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
+              aria-haspopup="dialog"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -563,7 +605,8 @@ export function SiteHeader({
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search tours, destinations or a feeling…"
-                  className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-ink outline-none"
+                  aria-label="Search tours and destinations"
+                  className="min-w-0 flex-1 bg-transparent text-base font-medium text-ink outline-none sm:text-[15px]"
                 />
                 <button type="submit" className="btn btn-primary btn-sm h-9">
                   Search
@@ -585,12 +628,23 @@ export function SiteHeader({
 
       {/* Mobile drawer */}
       {mobileOpen ? (
-        <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-paper lg:hidden">
+        <div
+          ref={mobileMenuRef}
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-paper lg:hidden"
+        >
           <div className="flex items-center justify-between border-b border-sand-300 px-5 py-3">
             <Logo compact />
             <button
+              ref={mobileCloseRef}
               type="button"
-              onClick={() => setMobileOpen(false)}
+              onClick={() => {
+                setMobileOpen(false);
+                mobileToggleRef.current?.focus({ preventScroll: true });
+              }}
               className="grid h-9 w-9 place-items-center rounded-full bg-ink text-gold-400"
               aria-label="Close menu"
             >
@@ -608,7 +662,8 @@ export function SiteHeader({
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search tours & destinations"
-                className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
+                aria-label="Search tours and destinations"
+                className="min-w-0 flex-1 bg-transparent text-base font-medium outline-none"
               />
             </form>
           </div>
@@ -629,6 +684,12 @@ export function SiteHeader({
             {navItems.map((section) => {
               const isOpen = openGroup === section.key;
               const panelId = `mobile-menu-${section.key}`;
+              const sectionActive =
+                section.key === "more"
+                  ? section.children.some((child) => isActive(child.href))
+                  : section.key === "tours"
+                    ? isActive("/tours") || isActive("/speciality-tours")
+                    : isActive(section.href);
 
               return (
                 <div
@@ -640,9 +701,14 @@ export function SiteHeader({
                     onClick={() => setOpenGroup(isOpen ? null : section.key)}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
+                    aria-current={sectionActive ? "true" : undefined}
                     className={cn(
-                      "flex h-12 w-full items-center justify-between rounded-[14px] px-4 text-left text-[15px] font-semibold text-ink transition",
-                      !isOpen && "hover:bg-sand-100",
+                      "flex h-12 w-full items-center justify-between rounded-[14px] px-4 text-left text-[15px] font-semibold transition",
+                      isOpen
+                        ? "text-ink"
+                        : sectionActive
+                          ? "bg-sand-100 text-gold-600"
+                          : "text-ink hover:bg-sand-100",
                     )}
                   >
                     {section.label}

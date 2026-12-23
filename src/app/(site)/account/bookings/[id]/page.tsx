@@ -84,7 +84,9 @@ export default async function AccountBookingPage({
   const travellers = `${booking.travellers} ${
     booking.travellers === 1 ? "traveller" : "travellers"
   }`;
-  const balance = Math.max(0, booking.amount - (booking.paidAmount ?? 0));
+  const balance = booking.paymentPlan === "full"
+    ? 0
+    : Math.max(0, booking.amount - (booking.paidAmount ?? 0));
   const origin = [booking.originCity, booking.originState].filter(Boolean).join(", ");
 
   return (

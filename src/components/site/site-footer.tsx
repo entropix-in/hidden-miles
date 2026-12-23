@@ -65,7 +65,7 @@ export function SiteFooter({ menu = defaultFooterMenu }: { menu?: FooterMenu }) 
 
         <div className="route-line-ink" />
 
-        <div className="grid gap-8 py-10 md:grid-cols-2 lg:grid-cols-[320px_1fr] lg:gap-12">
+        <div className="grid gap-10 py-10 lg:grid-cols-[320px_1fr] lg:gap-12">
           <div>
             <Logo light name={text.brandName} />
             <p className="type-small mt-4 max-w-[300px] text-navy-200">{text.tagline}</p>

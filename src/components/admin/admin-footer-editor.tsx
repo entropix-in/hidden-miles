@@ -365,11 +365,11 @@ export function AdminFooterEditor({ initial }: { initial: FooterMenu }) {
           </div>
         </Panel>
 
-        <div className="admin-form-footer sticky bottom-3 z-20 flex items-center justify-between gap-3 shadow-[0_4px_16px_rgb(18_35_27/0.08)]">
+        <div className="admin-form-footer sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_16px_rgb(18_35_27/0.08)]">
           <button type="button" className="btn-outline" onClick={() => setResetOpen(true)}>
             <RotateCcw size={15} aria-hidden /> Restore defaults
           </button>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-sm text-(--studio-muted)" aria-live="polite">{dirty ? "Unsaved changes" : "All changes saved"}</span>
             {dirty ? (
               <button type="button" className="btn-outline" onClick={() => {

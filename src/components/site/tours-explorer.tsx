@@ -509,7 +509,12 @@ export function ToursExplorer({
   if (priceMin > 25000 || priceMax < 300000) {
     activeFilters.push({
       key: "price",
-      label: `Under ₹${Math.round(priceMax / 1000)}k`,
+      label:
+        priceMin > 25000 && priceMax < 300000
+          ? `${formatINR(priceMin)} – ${formatINR(priceMax)}`
+          : priceMin > 25000
+            ? `From ${formatINR(priceMin)}`
+            : `Under ${formatINR(priceMax)}`,
       clear: () => {
         setPriceMin(25000);
         setPriceMax(300000);
@@ -713,7 +718,7 @@ export function ToursExplorer({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search tours..."
                 aria-label="Search tours"
-                className="h-10 w-full rounded-full border border-sand-300 bg-paper pl-10 pr-9 text-sm font-medium text-ink outline-none transition placeholder:text-stone-500 focus:border-ink [&::-webkit-search-cancel-button]:appearance-none"
+                className="h-10 w-full rounded-full border border-sand-300 bg-paper pl-10 pr-9 text-base font-medium text-ink outline-none transition placeholder:text-stone-500 focus:border-ink sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query ? (
                 <button

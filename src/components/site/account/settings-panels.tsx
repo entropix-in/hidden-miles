@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { LoaderCircle, Monitor, Smartphone } from "lucide-react";
 import { AuthError, AuthNotice } from "@/components/site/auth-card";
@@ -354,12 +355,12 @@ function ChangePasswordPanel() {
     <Panel
       title="Password"
       aside={
-        <a
+        <Link
           href="/forgot-password"
           className="inline-flex min-h-8 shrink-0 items-center text-xs font-semibold text-blue-700 underline-offset-4 transition hover:text-blue-800 hover:underline"
         >
           Forgot it?
-        </a>
+        </Link>
       }
     >
       <AuthNotice message={notice} />

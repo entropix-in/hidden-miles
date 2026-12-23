@@ -26,6 +26,8 @@ export type BookingPayload = {
   adults?: string | number;
   children?: string | number;
   notes?: string;
+  /** Optional GSTIN for the invoice; stored alongside the booking notes. */
+  gstin?: string;
   city?: string;
   originCity?: string;
   originState?: string;
@@ -89,7 +91,8 @@ export async function prepareBooking(
   const name = cleanField(payload.name, 120);
   const email = cleanField(payload.email, 190).toLowerCase();
   const phone = cleanField(payload.phone, 40);
-  const notes = cleanField(payload.notes, 2000);
+  const rawNotes = cleanField(payload.notes, 2000);
+  const gstin = cleanField(payload.gstin, 20).toUpperCase();
   const tourSlug = cleanField(payload.tourSlug, 190);
   const tourTitle = cleanField(payload.tourTitle, 190);
   const originCity = cleanField(payload.originCity, 120);
@@ -113,6 +116,10 @@ export async function prepareBooking(
   if (!originCity || !originState) {
     return fail(400, "Please share the city and state you are travelling from.");
   }
+  if (gstin && !/^[0-9]{2}[A-Z0-9]{13}$/.test(gstin)) {
+    return fail(400, "Enter a valid 15-character GSTIN.");
+  }
+  const notes = [rawNotes, gstin ? `GSTIN: ${gstin}` : ""].filter(Boolean).join("\n").slice(0, 2000);
 
   try {
     const [tour] = await db
@@ -206,6 +213,8 @@ export async function prepareBooking(
       departureId = Number(departure.id);
       startDate = String(departure.startDate);
       adultFare = Number(departure.price);
+    } else {
+      return fail(409, "Please choose a valid departure date to book this tour.");
     }
 
     const discountRules = discountsForDeparture(

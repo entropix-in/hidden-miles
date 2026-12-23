@@ -144,7 +144,8 @@ export function DepartureCalendar({
 
 /** ₹36,990 → ₹37k, ₹1,07,990 → ₹1.08L: fits a calendar cell. */
 function compactINR(value: number) {
-  if (value >= 100000) return `₹${(value / 100000).toFixed(value >= 1000000 ? 0 : 2).replace(/\.?0+$/, "")}L`;
+  if (value >= 10000000) return `₹${(value / 10000000).toFixed(2).replace(/\.?0+$/, "")}Cr`;
+  if (value >= 100000) return `₹${(value / 100000).toFixed(2).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")}L`;
   if (value >= 1000) return `₹${Math.round(value / 1000)}k`;
   return formatINR(value);
 }

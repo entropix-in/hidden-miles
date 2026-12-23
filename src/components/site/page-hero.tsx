@@ -54,7 +54,7 @@ export function PageHero({
 
         <div
           className={cn(
-            "relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-ink sm:block",
+            "relative aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-ink lg:block",
             // A heading-only hero gets a shorter photo so the text column isn't left with dead space.
             description ? "xl:aspect-[16/11]" : children ? "xl:aspect-[2/1]" : "xl:aspect-[21/9]",
             !showImageOnMobile && "hidden",
