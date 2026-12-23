@@ -31,7 +31,7 @@ import { PhoneInput } from "@/components/ui/phone-input";
 import { phoneProblem } from "@/lib/phone";
 import type { TourAddon } from "@/lib/addons";
 import { fullDiscountText, payNowFor, paymentOptions, planLabel, type PaymentPlans } from "@/lib/payment-plans";
-import { addonQuantity, discountsForDeparture, quoteBooking, type DiscountRule } from "@/lib/pricing";
+import { addonQuantity, discountsForDeparture, formatGstPercent, quoteBooking, type DiscountRule } from "@/lib/pricing";
 
 const STEPS = ["Trip details", "Lead traveller", "Add-ons", "Payment"];
 
@@ -66,6 +66,7 @@ export function BookingFlow({
   addons: tourAddons,
   paymentPlans,
   automaticDiscounts,
+  gstPercent,
   cities,
   initialDate,
   initialCity,
@@ -103,6 +104,8 @@ export function BookingFlow({
   /** Deposit options for this tour. With none, the traveller pays in full and sees no choice. */
   paymentPlans: PaymentPlans;
   automaticDiscounts: DiscountRule[];
+  /** GST percentage added to the subtotal, from admin settings. */
+  gstPercent: number;
   cities: TourCity[];
   initialDate?: string;
   initialCity?: string;
@@ -272,6 +275,7 @@ export function BookingFlow({
     addons: tourAddons,
     selectedAddonIds: addons,
     discounts: discountsForDeparture(promoRule ? [...automaticDiscounts, promoRule] : automaticDiscounts, selectedDate?._id),
+    gstPercent,
   });
   const { gst, total } = quote;
   const appliedDiscount = quote.discount;
@@ -692,7 +696,7 @@ export function BookingFlow({
           </div>
         ) : null}
         <div className="flex items-center justify-between gap-4 text-[13px]">
-          <span className="text-stone-600">GST (5%)</span>
+          <span className="text-stone-600">GST ({formatGstPercent(quote.gstPercent)}%)</span>
           <span className="font-semibold text-ink">{formatINR(gst)}</span>
         </div>
         {fullDiscountAmount > 0 ? (

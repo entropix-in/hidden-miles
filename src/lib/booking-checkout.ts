@@ -6,6 +6,7 @@ import { dbErrorMessage } from "@/db";
 import { departureAvailability } from "@/lib/departure-availability";
 import { availableDiscounts, normalizeCode, toDiscountRules } from "@/lib/discounts";
 import { discountsForDeparture, quoteBooking, type BookingAddon } from "@/lib/pricing";
+import { loadSiteOptions } from "@/lib/site-options";
 import { resolveTourCities } from "@/lib/tour-cities";
 import type { SessionUser } from "@/lib/user-auth";
 import { normalizePaymentPlans, payNowFor, planLabel, resolvePlan } from "@/lib/payment-plans";
@@ -235,6 +236,7 @@ export async function prepareBooking(
     const selectedAddonIds = Array.isArray(payload.addons)
       ? payload.addons.filter((id): id is string => typeof id === "string").slice(0, 20)
       : [];
+    const { gstPercent } = await loadSiteOptions();
     const quote = quoteBooking({
       adultFare,
       childFare,
@@ -243,6 +245,7 @@ export async function prepareBooking(
       addons: tour.addons ?? [],
       selectedAddonIds,
       discounts: discountRules,
+      gstPercent,
     });
     const total = Math.max(0, quote.total);
     const discount = quote.discount;

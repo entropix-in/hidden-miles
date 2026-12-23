@@ -14,11 +14,14 @@ export async function saveSettingsAction(formData: FormData) {
   const adminEmail = text(formData, "adminEmail", 190);
   const reminderDays = Number(text(formData, "reminderDays", 3));
   const whatsappNumber = text(formData, "whatsappNumber", 20).replace(/\D/g, "");
+  const gstPercentText = text(formData, "gstPercent", 6);
+  const gstPercent = Number(gstPercentText);
   const back = "/admin/settings";
   let error = "";
   if (adminEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) error = "Enter a valid admin email address.";
   else if (!Number.isInteger(reminderDays) || reminderDays < 1 || reminderDays > 14) error = "Reminder days must be between 1 and 14.";
   else if (whatsappNumber && whatsappNumber.length < 10) error = "Enter the WhatsApp number with its country code, e.g. 919820412345.";
+  else if (!/^\d+(\.\d{1,2})?$/.test(gstPercentText) || gstPercent < 0 || gstPercent > 100) error = "GST percentage must be a number between 0 and 100.";
   const terms = text(formData, "itineraryTerms", 200000);
   if (!error && !termsHaveText(terms)) error = "Add the itinerary terms and conditions.";
   if (!error) {
@@ -28,6 +31,7 @@ export async function saveSettingsAction(formData: FormData) {
         reminderDays: String(reminderDays),
         expertPhone: text(formData, "expertPhone", 40),
         whatsappNumber,
+        gstPercent: String(gstPercent),
         itineraryTerms: terms,
       });
     } catch (cause) {

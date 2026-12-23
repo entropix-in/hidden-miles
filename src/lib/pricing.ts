@@ -28,7 +28,12 @@ export function discountsForDeparture(rules: DiscountRule[], departureId?: strin
   return rules.filter((rule) => !rule.departureIds || Boolean(departureId && rule.departureIds.includes(departureId)));
 }
 
-export const GST_RATE = 0.05;
+/** Default GST percentage used when the setting is missing or invalid. */
+export const DEFAULT_GST_PERCENT = 18;
+
+export function formatGstPercent(value: number) {
+  return String(Number(value.toFixed(2)));
+}
 
 /** Travellers charged for per-person add-ons. */
 export function addonQuantity(addon: Pick<TourAddon, "unit">, adults: number, children: number) {
@@ -60,11 +65,16 @@ export type QuoteInput = {
   addons: TourAddon[];
   selectedAddonIds: string[];
   discounts: DiscountRule[];
+  /** GST percentage added to the subtotal, e.g. 18 for 18%. */
+  gstPercent: number;
 };
 
 /** One price calculation shared by the checkout page and the bookings API. */
 export function quoteBooking(input: QuoteInput) {
   const { adults, children } = input;
+  const gstPercent = Number.isFinite(input.gstPercent)
+    ? Math.min(100, Math.max(0, input.gstPercent))
+    : DEFAULT_GST_PERCENT;
   const travellers = adults + children;
   const fare = input.adultFare * adults + input.childFare * children;
   const addons: BookingAddon[] = input.addons
@@ -76,6 +86,6 @@ export function quoteBooking(input: QuoteInput) {
   const addonTotal = addons.reduce((sum, addon) => sum + addon.total, 0);
   const discount = bestDiscount(input.discounts, fare, travellers);
   const subtotal = fare + addonTotal - (discount?.amount ?? 0);
-  const gst = Math.round(subtotal * GST_RATE);
-  return { travellers, fare, addons, addonTotal, discount, subtotal, gst, total: subtotal + gst };
+  const gst = Math.round(subtotal * (gstPercent / 100));
+  return { travellers, fare, addons, addonTotal, discount, subtotal, gstPercent, gst, total: subtotal + gst };
 }

@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { siteOptions } from "@/db/schema";
 import { site } from "@/data/site";
 import { defaultItineraryTerms } from "@/lib/site-options-defaults";
+import { DEFAULT_GST_PERCENT } from "@/lib/pricing";
 
 export { defaultItineraryTerms };
 
@@ -19,9 +20,11 @@ export type SiteOptions = {
   expertPhone: string;
   /** WhatsApp number with country code, digits only. */
   whatsappNumber: string;
+  /** GST percentage added to every booking subtotal, e.g. 18 for 18%. */
+  gstPercent: number;
 };
 
-const keys = ["itineraryTerms", "adminEmail", "reminderDays", "expertPhone", "whatsappNumber"] as const;
+const keys = ["itineraryTerms", "adminEmail", "reminderDays", "expertPhone", "whatsappNumber", "gstPercent"] as const;
 
 export const defaultSiteOptions: SiteOptions = {
   itineraryTerms: defaultItineraryTerms,
@@ -29,6 +32,7 @@ export const defaultSiteOptions: SiteOptions = {
   reminderDays: 2,
   expertPhone: site.phone,
   whatsappNumber: site.whatsappNumber,
+  gstPercent: DEFAULT_GST_PERCENT,
 };
 
 export const loadSiteOptions = cache(async (): Promise<SiteOptions> => {
@@ -39,12 +43,15 @@ export const loadSiteOptions = cache(async (): Promise<SiteOptions> => {
     const values = new Map(rows.map((row) => [row.optionKey, row.value]));
     const text = (key: (typeof keys)[number], fallback: string) => values.get(key)?.trim() || fallback;
     const reminder = Number(values.get("reminderDays"));
+    const gstValue = values.get("gstPercent")?.trim();
+    const gstPercent = gstValue ? Number(gstValue) : NaN;
     return {
       itineraryTerms: text("itineraryTerms", defaultSiteOptions.itineraryTerms),
       adminEmail: text("adminEmail", defaultSiteOptions.adminEmail),
       reminderDays: Number.isInteger(reminder) && reminder >= 1 && reminder <= 14 ? reminder : defaultSiteOptions.reminderDays,
       expertPhone: text("expertPhone", defaultSiteOptions.expertPhone),
       whatsappNumber: text("whatsappNumber", defaultSiteOptions.whatsappNumber).replace(/\D/g, "") || defaultSiteOptions.whatsappNumber,
+      gstPercent: Number.isFinite(gstPercent) && gstPercent >= 0 && gstPercent <= 100 ? gstPercent : defaultSiteOptions.gstPercent,
     };
   } catch {
     return defaultSiteOptions;
