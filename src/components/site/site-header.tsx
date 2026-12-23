@@ -101,7 +101,9 @@ export function SiteHeader({
 
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // Two thresholds: shrinking the header moves the page by 24px, so a single
+    // one would flip straight back and flicker.
+    const onScroll = () => setScrolled((current) => window.scrollY > (current ? 4 : 48));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
