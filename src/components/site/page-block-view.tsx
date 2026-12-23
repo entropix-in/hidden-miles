@@ -511,7 +511,7 @@ function RichTextBlock({ data }: { data: Data }) {
   if (!blocks.length) return null;
   return (
     <Section tone={data.tone} inner="py-10 md:py-14">
-      <div className={cn("mx-auto max-w-3xl", data.tone === "ink" && "text-paper")}>
+      <div className={cn("max-w-3xl", data.tone === "ink" && "text-paper")}>
         <PageContentBlocks blocks={blocks} />
       </div>
     </Section>
