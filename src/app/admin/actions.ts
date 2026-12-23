@@ -30,7 +30,7 @@ import {
 } from "@/db/schema";
 import { readRichValues, type RichFields } from "@/lib/rich-fields";
 import { parseContentBlocks, type ContentBlock } from "@/lib/content-blocks";
-import { mediaPathPattern } from "@/lib/media-path";
+import { MAX_REVIEW_PHOTOS, mediaPathPattern } from "@/lib/media-path";
 import { photoExists } from "@/lib/media";
 import { slugify } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
@@ -901,6 +901,16 @@ export async function saveTestimonialAction(formData: FormData) {
 
     await ensureContentSeeded(db);
 
+    // Google reviews post no photo fields, so theirs are left alone.
+    const photos: { authorPhoto?: string | null; media?: Array<{ url: string }> } = {};
+    if (formData.has("authorPhoto")) {
+      const authorPhoto = getString(formData, "authorPhoto");
+      photos.authorPhoto = mediaPathPattern.test(authorPhoto) ? authorPhoto : null;
+      photos.media = parseGallery(getString(formData, "media"))
+        .slice(0, MAX_REVIEW_PHOTOS).map((url) => ({ url }));
+      await requireSavedPhotos(photos.authorPhoto ?? "", [], photos.media.map((item) => item.url));
+    }
+
     if (id) {
       const numericId = parseId(id);
       const existing = await db
@@ -912,10 +922,10 @@ export async function saveTestimonialAction(formData: FormData) {
 
       await db
         .update(testimonialsTable)
-        .set(testimonialValues(data))
+        .set({ ...testimonialValues(data), ...photos })
         .where(eq(testimonialsTable.id, numericId));
     } else {
-      await db.insert(testimonialsTable).values(testimonialValues(data));
+      await db.insert(testimonialsTable).values({ ...testimonialValues(data), ...photos });
     }
   } catch (error) {
     fail(backPath, error);

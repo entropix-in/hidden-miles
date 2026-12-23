@@ -197,6 +197,7 @@ export const testimonials = mysqlTable("testimonials", {
   /** The Google review id, for imported reviews. */
   externalId: varchar("external_id", { length: 190 }),
   hidden: tinyint("hidden").notNull().default(0),
+  sortOrder: int("sort_order").notNull().default(1000000),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 }, (table) => [uniqueIndex("uniq_testimonials_external").on(table.externalId)]);

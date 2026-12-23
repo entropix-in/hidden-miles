@@ -547,7 +547,7 @@ export async function loadTestimonials(): Promise<Testimonial[]> {
       .select()
       .from(testimonialsTable)
       .where(eq(testimonialsTable.hidden, 0))
-      .orderBy(asc(testimonialsTable.id));
+      .orderBy(asc(testimonialsTable.sortOrder), asc(testimonialsTable.id));
     return rows.map(mapTestimonial);
   } catch {
     return staticTestimonials;
@@ -629,7 +629,7 @@ export async function loadAdminTestimonials(): Promise<
 > {
   return adminResult(
     (db) =>
-      db.select().from(testimonialsTable).orderBy(asc(testimonialsTable.id)),
+      db.select().from(testimonialsTable).orderBy(asc(testimonialsTable.sortOrder), asc(testimonialsTable.id)),
     mapTestimonial,
   );
 }

@@ -70,7 +70,7 @@ export function AdminPhotoUpload({
           void upload(Array.from(event.dataTransfer.files));
         }}>
         {value ? (
-          <Image src={value} alt="Current cover photo" width={144} height={96} className="admin-photo-preview" unoptimized />
+          <Image src={value} alt={`Current ${label.toLowerCase()}`} width={144} height={96} className="admin-photo-preview" unoptimized />
         ) : (
           <span className="admin-photo-symbol"><ImagePlus size={20} aria-hidden /></span>
         )}

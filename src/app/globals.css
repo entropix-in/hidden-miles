@@ -1028,6 +1028,18 @@
   body:not(:has(.admin-studio)) main > :is(section, div):first-child .hero-collage > * {
     animation-timeline: auto;
   }
+
+  /* A reveal on a wrapper of the review deck would stop its cards blurring
+     the page behind them, so only the column beside the deck reveals. */
+  body:not(:has(.admin-studio)) main section > .container-page > :is(.review-deck, :has(> .review-deck)) {
+    animation: none;
+  }
+
+  body:not(:has(.admin-studio)) main section > .container-page > :has(> .review-deck) > :not(.review-deck) {
+    animation: fade-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0 entry 180px;
+  }
 }
 
 /* Page transitions (React <ViewTransition default="page">). The header and
@@ -1919,43 +1931,103 @@ body:has(.admin-dashboard) {
   border-radius: 9px 0 0 9px;
 }
 
-/* Testimonial carousel slide transitions */
-@keyframes testimonial-slide-next {
+/* Testimonial card deck, see components/site/testimonial-carousel.tsx.
+   Cards move by script: see use-deck-motion.ts. */
+.review-card {
+  background: var(--color-paper);
+  box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.45);
+  transform-origin: 50% 100%;
+}
+
+.review-card[data-depth="0"] {
+  z-index: 20;
+}
+
+.review-card[data-depth="1"] {
+  z-index: 10;
+  background: var(--color-sand-300);
+  transform: translateY(16px) rotate(2.5deg) scale(0.95);
+}
+
+.review-card[data-depth="2"] {
+  z-index: 5;
+  background: var(--color-navy-300);
+  transform: translateY(30px) rotate(-3deg) scale(0.9);
+}
+
+.review-card[data-depth="3"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(30px) scale(0.86);
+}
+
+.review-card:not([data-depth="0"]) > * {
+  opacity: 0;
+}
+
+.review-card[data-depth="0"] > .review-rise {
+  animation: review-rise 600ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
+}
+
+.review-card[data-depth="0"] > blockquote.review-rise {
+  animation-delay: 140ms;
+}
+
+.review-card[data-depth="0"] > figcaption.review-rise {
+  animation-delay: 260ms;
+}
+
+.review-mark {
+  position: absolute;
+  top: -0.05em;
+  right: 0.1em;
+  font-size: 180px;
+  line-height: 1;
+  color: var(--color-gold-100);
+  pointer-events: none;
+}
+
+.review-card > :not(.review-mark) {
+  position: relative;
+}
+
+/* A returning card arrives with its words already on it. */
+.review-card[data-depth="0"][data-move="in"] > * {
+  animation: none;
+}
+
+@keyframes review-rise {
   from {
     opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
+    transform: translateY(14px);
   }
 }
 
-@keyframes testimonial-slide-prev {
+/* Hold the deck while one of its photos is being viewed. */
+.review-deck:has(dialog[open]) .review-timer {
+  animation-play-state: paused !important;
+}
+
+/* Its end moves the deck on, so without motion there is no autoplay. */
+.review-timer {
+  transform-origin: left;
+  animation: review-timer 6s linear both;
+}
+
+@keyframes review-timer {
   from {
-    opacity: 0;
-    transform: translateX(-28px);
+    transform: scaleX(0);
   }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-.testimonial-slide-next {
-  animation: testimonial-slide-next 700ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
-  will-change: transform, opacity;
-}
-
-.testimonial-slide-prev {
-  animation: testimonial-slide-prev 700ms cubic-bezier(0.22, 0.68, 0.28, 1) both;
-  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .testimonial-slide-next,
-  .testimonial-slide-prev {
+  .review-card[data-depth="0"] > .review-rise,
+  .review-timer {
     animation: none;
+  }
+
+  .review-timer {
+    display: none;
   }
 }
 

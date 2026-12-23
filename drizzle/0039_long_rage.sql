@@ -1,0 +1,1 @@
+ALTER TABLE `testimonials` ADD `sort_order` int DEFAULT 1000000 NOT NULL;
