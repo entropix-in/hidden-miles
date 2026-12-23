@@ -147,6 +147,7 @@ export function AgentRegistrationForm() {
                   <label htmlFor="agent-phone" className="field-label">Mobile</label>
                   <PhoneInput
                     id="agent-phone"
+                    required
                     value={form.phone}
                     onChange={(value) => update("phone", value)}
                     placeholder="98765 43210"

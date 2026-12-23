@@ -126,6 +126,7 @@ export function CollaborationForm() {
           </label>
           <PhoneInput
             id="collab-phone"
+            required
             value={form.phone}
             onChange={(value) => update("phone", value)}
             placeholder="98765 43210"

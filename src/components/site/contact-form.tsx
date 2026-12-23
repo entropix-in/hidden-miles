@@ -130,6 +130,7 @@ export function ContactForm() {
           </label>
           <PhoneInput
             id="contact-phone"
+            required
             value={form.phone}
             onChange={(value) => update("phone", value)}
             placeholder="98765 43210"

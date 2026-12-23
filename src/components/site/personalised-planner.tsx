@@ -310,6 +310,7 @@ export function PersonalisedPlanner() {
               </label>
               <PhoneInput
                 id="planner-phone"
+                required
                 value={contact.phone}
                 onChange={(value) =>
                   setContact((current) => ({ ...current, phone: value }))
