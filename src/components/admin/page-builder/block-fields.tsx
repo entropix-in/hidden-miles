@@ -4,7 +4,6 @@ import { useId, useState } from "react";
 import Image from "next/image";
 import { ChevronDown, Plus, Trash2, X } from "lucide-react";
 import { arrayMove } from "@dnd-kit/sortable";
-import type { SerializedEditorState } from "lexical";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminCheckbox } from "@/components/admin/admin-checkbox";
 import { AdminPhotoUpload } from "@/components/admin/admin-photo-upload";
@@ -13,7 +12,7 @@ import { HeadingField } from "./heading-field";
 import { SortableItem, SortableList } from "./sortable";
 import { blockIcons } from "@/components/site/block-icon";
 import type { ContentBlock } from "@/lib/content-blocks";
-import { blockIconNames, isBlockLink, type BlockField, type LinkValue } from "@/lib/page-blocks";
+import { blockIconNames, isBlockLink, richPlainText, toHeading, toRich, type BlockField, type LinkValue } from "@/lib/page-blocks";
 
 export type CatalogOption = { slug: string; label: string; image?: string };
 export type BuilderCatalog = Record<"destinations" | "tours" | "experiences", CatalogOption[]>;
@@ -74,13 +73,13 @@ function FieldInput({ field, value, onChange, catalog, id }: {
         <div className="admin-rich-field">
           <span className="field-label">{field.label}</span>
           <div className="admin-day-editor">
-            <RichTextBlock compact label={field.label} value={(value as SerializedEditorState | null) ?? null}
+            <RichTextBlock compact label={field.label} value={toRich(value)}
               onChange={(editor, plain) => onChange(plain.trim() ? editor : null)} />
           </div>
         </div>
       );
     case "heading":
-      return <HeadingField label={field.label} placeholder={field.placeholder} value={value as SerializedEditorState | null} onChange={onChange} />;
+      return <HeadingField label={field.label} placeholder={field.placeholder} value={toHeading(value)} onChange={onChange} />;
     case "choice":
       return (
         <>
@@ -255,7 +254,7 @@ function ListField({ field, value, onChange, catalog, id }: {
   const move = (from: number, to: number) => update(arrayMove(value, from, to), arrayMove(itemKeys, from, to));
   const title = (item: Data, index: number) => {
     const raw = item[field.titleKey];
-    const label = typeof raw === "string" ? raw : (raw as LinkValue | undefined)?.label;
+    const label = typeof raw === "string" ? raw : (raw as LinkValue | undefined)?.label ?? richPlainText(raw);
     const linkLabel = (item.link as LinkValue | undefined)?.label;
     return label || linkLabel || `${field.itemLabel[0].toUpperCase()}${field.itemLabel.slice(1)} ${index + 1}`;
   };

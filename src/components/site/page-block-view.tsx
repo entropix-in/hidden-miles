@@ -28,7 +28,7 @@ import type { Experience } from "@/data/experiences";
 import type { Testimonial } from "@/data/site";
 import type { Tour } from "@/data/tours";
 import type { ContentBlock } from "@/lib/content-blocks";
-import { ACCENT_FORMAT, richPlainText, type LinkValue, type PageBlock } from "@/lib/page-blocks";
+import { ACCENT_FORMAT, richPlainText, toHeading, toRich, type LinkValue, type PageBlock } from "@/lib/page-blocks";
 import { commaJoin } from "@/lib/text";
 import { cn, imageUrl } from "@/lib/utils";
 
@@ -227,9 +227,14 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
 }
 
 function SliderBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
-  const slides = list(data.items).map((item, index) => ({
-    image: photo(item.image, ctx.catalog, index), mobileImage: s(item.mobileImage), title: s(item.title), text: s(item.text), link: link(item.link),
-  })).filter((slide) => slide.image);
+  const slides = list(data.items).map((item, index) => {
+    const text = toRich(item.text);
+    return {
+      image: photo(item.image, ctx.catalog, index), mobileImage: s(item.mobileImage), title: toHeading(item.title),
+      text: richPlainText(text) ? <RichFieldText editor={text!} fallback="" /> : null,
+      link: link(item.link), secondary: link(item.secondary),
+    };
+  }).filter((slide) => slide.image);
   if (!slides.length) return null;
   return (
     <>

@@ -4,10 +4,12 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getImageProps } from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ACCENT_FORMAT } from "@/lib/page-blocks";
 import { cn, imageUrl } from "@/lib/utils";
 
-export type HeroSlide = { image: string; /** Shown on phones instead of `image`. */ mobileImage?: string; title: string; text: string; link: { label: string; href: string } | null };
+type SlideLink = { label: string; href: string } | null;
+export type HeroSlide = { image: string; /** Shown on phones instead of `image`. */ mobileImage?: string; title: unknown; text: ReactNode; link: SlideLink; secondary: SlideLink };
 
 /** How long a slide rests, and how long its copy takes to leave before the image moves. */
 const DWELL_MS = 8000;
@@ -17,6 +19,38 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 
 /** Position of a line in the reveal sequence. */
 const step = (value: number) => ({ "--step": value }) as CSSProperties;
+
+type HeadingNode = { type?: string; text?: string; format?: number; children?: HeadingNode[] };
+type Word = { line: number; parts: Array<{ text: string; accent: boolean }> };
+
+/** Splits a headline into words for the reveal, keeping line breaks and accent marks. */
+function headlineWords(value: unknown): Word[] {
+  const words: Word[] = [];
+  let line = 0;
+  let open: Word | null = null;
+  const walk = (node: HeadingNode) => {
+    if (node.type === "linebreak") {
+      line += 1;
+      open = null;
+    } else if (typeof node.text === "string") {
+      const accent = Boolean((node.format ?? 0) & ACCENT_FORMAT);
+      for (const text of node.text.split(/(\s+)/)) {
+        if (!text) continue;
+        if (!text.trim()) open = null;
+        else {
+          if (!open) words.push((open = { line, parts: [] }));
+          open.parts.push({ text, accent });
+        }
+      }
+    } else node.children?.forEach(walk);
+  };
+  (value as { root?: HeadingNode } | null)?.root?.children?.forEach((paragraph) => {
+    walk(paragraph);
+    line += 1;
+    open = null;
+  });
+  return words;
+}
 
 function SlidePhoto({ slide, first }: { slide: HeroSlide; first: boolean }) {
   const common = { alt: "", fill: true, sizes: "100vw", ...(first ? { loading: "eager" as const, fetchPriority: "high" as const } : {}) };
@@ -85,7 +119,7 @@ export function HeroSlider({ slides, autoplay, heading }: { slides: HeroSlide[];
         <div className="flex touch-pan-y">
           {slides.map((slide, index) => {
             const Title = heading && index === 0 ? "h1" : "h2";
-            const words = slide.title.split(/\s+/).filter(Boolean);
+            const words = headlineWords(slide.title);
             const after = Math.min(words.length, 8);
             return (
               <div key={index} data-state={index === selected && !leaving ? "in" : "out"} className="hero-slide relative overflow-hidden h-[clamp(440px,70svh,640px)] min-w-0 flex-[0_0_100%]" inert={index !== selected}
@@ -98,18 +132,30 @@ export function HeroSlider({ slides, autoplay, heading }: { slides: HeroSlide[];
                   {words.length ? (
                     <Title className="type-hero max-w-3xl text-paper">
                       {words.map((word, at) => (
-                        <span key={at}>
-                          <span className="hero-word"><span style={step(at)}>{word}</span></span>{" "}
-                        </span>
+                        <Fragment key={at}>
+                          {at && word.line !== words[at - 1].line ? <br /> : null}
+                          <span className="hero-word">
+                            <span style={step(at)}>
+                              {word.parts.map((part, index) => part.accent
+                                ? <span key={index} className="accent-line">{part.text}</span>
+                                : <Fragment key={index}>{part.text}</Fragment>)}
+                            </span>
+                          </span>{" "}
+                        </Fragment>
                       ))}
                     </Title>
                   ) : null}
-                  {slide.text ? <p className="hero-line type-lead mt-4 max-w-xl text-paper/90" style={step(after)}>{slide.text}</p> : null}
-                  {slide.link ? (
-                    <div className="hero-line mt-7" style={step(after + 2)}>
-                      <Link href={slide.link.href} className="btn btn-primary btn-lg">
-                        {slide.link.label}<span className="btn-dot">→</span>
-                      </Link>
+                  {slide.text ? <div className="hero-line type-lead mt-4 max-w-xl text-paper/90" style={step(after)}>{slide.text}</div> : null}
+                  {slide.link || slide.secondary ? (
+                    <div className="hero-line mt-7 flex flex-wrap items-center gap-3" style={step(after + 2)}>
+                      {slide.link ? (
+                        <Link href={slide.link.href} className="btn btn-primary btn-lg">
+                          {slide.link.label}<span className="btn-dot">→</span>
+                        </Link>
+                      ) : null}
+                      {slide.secondary ? (
+                        <Link href={slide.secondary.href} className="btn btn-ghost btn-lg">{slide.secondary.label}</Link>
+                      ) : null}
                     </div>
                   ) : null}
                 </div>

@@ -69,6 +69,18 @@ export function headingState(source: string): SerializedEditorState {
   return { root: { type: "root", version: 1, direction: null, format: "", indent: 0, children: paragraphs } } as unknown as SerializedEditorState;
 }
 
+/** A heading value from the editor, or from a headline saved as plain text before it had accents. */
+export function toHeading(value: unknown): SerializedEditorState | null {
+  if (typeof value === "string") return value.trim() ? headingState(value.trim()) : null;
+  return (value as SerializedEditorState | null | undefined) || null;
+}
+
+/** A rich value from the editor, or from a field saved as plain text before it had one. */
+export function toRich(value: unknown): RichValue {
+  if (typeof value === "string") return plainTextEditorState(value.trim());
+  return (value as RichValue | undefined) || null;
+}
+
 /** Lexical's highlight bit — used as the accent style in headings. */
 export const ACCENT_FORMAT = 128;
 
@@ -103,9 +115,10 @@ export const blockDefinitions: BlockDefinition[] = [
       { key: "items", label: "Slides", kind: "list", itemLabel: "slide", max: 8, titleKey: "title", fields: [
         { key: "image", label: "Photo", kind: "image" },
         { key: "mobileImage", label: "Mobile photo (optional)", kind: "image", optional: true },
-        { key: "title", label: "Headline", kind: "text", placeholder: "Offbeat India and the world", max: 90 },
-        { key: "text", label: "Text", kind: "textarea", placeholder: "One short line under the headline.", max: 200 },
+        { key: "title", label: "Headline", kind: "heading", placeholder: "Offbeat India and the world" },
+        { key: "text", label: "Text", kind: "rich", placeholder: "One short line under the headline." },
         { key: "link", label: "Button", kind: "link", placeholder: "/tours" },
+        { key: "secondary", label: "Second button", kind: "link", placeholder: "/contact" },
       ] },
       { key: "autoplay", label: "Change slides automatically", kind: "toggle" },
       { key: "search", label: "Show the tour search under the slider", kind: "toggle" },
@@ -538,7 +551,14 @@ function text(value: unknown, max = 400) {
 function cleanField(field: BlockField, value: unknown, cleaners: Cleaners, where: string): unknown {
   switch (field.kind) {
     case "text": case "textarea": return text(value, field.max);
-    case "rich": case "heading": return value ? cleaners.rich(value) : null;
+    case "rich": {
+      const content = toRich(value);
+      return content ? cleaners.rich(content) : null;
+    }
+    case "heading": {
+      const heading = toHeading(value);
+      return heading ? cleaners.rich(heading) : null;
+    }
     case "document": return cleaners.document(value);
     case "image": {
       const url = text(value, 1000);
