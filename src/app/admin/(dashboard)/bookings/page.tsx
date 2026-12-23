@@ -179,12 +179,12 @@ export default async function AdminBookingRequestsPage({ searchParams }: {
                 {[...filters].filter(([key]) => key !== "sort").map(([key, value]) =>
                   <input type="hidden" key={key} name={key} value={value} />)}
                 <label><span className="field-label">Sort by</span>
-                  <select name="sort" className="field" defaultValue={sort}>
+                  <AdminSelect name="sort" defaultValue={sort}>
                     {columns.flatMap(([key, label]) => [
-                      <option key={key + "-asc"} value={key + "-asc"}>{label} · {key === "departure" ? "Earliest first" : key === "received" ? "Oldest first" : key === "guests" || key === "amount" ? "Lowest first" : "A to Z"}</option>,
-                      <option key={key + "-desc"} value={key + "-desc"}>{label} · {key === "departure" ? "Latest first" : key === "received" ? "Newest first" : key === "guests" || key === "amount" ? "Highest first" : "Z to A"}</option>,
+                      <option key={key + "-asc"} value={key + "-asc"}>{label}, {key === "departure" ? "Earliest first" : key === "received" ? "Oldest first" : key === "guests" || key === "amount" ? "Lowest first" : "A to Z"}</option>,
+                      <option key={key + "-desc"} value={key + "-desc"}>{label}, {key === "departure" ? "Latest first" : key === "received" ? "Newest first" : key === "guests" || key === "amount" ? "Highest first" : "Z to A"}</option>,
                     ])}
-                  </select>
+                  </AdminSelect>
                 </label>
                 <button type="submit" className="btn-outline">Sort</button>
               </form>

@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSelect } from "./admin-select";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowLeft, ArrowRight, ChevronDown, ExternalLink, GripVertical, Plus, RotateCcw, Trash2 } from "lucide-react";
@@ -61,10 +62,10 @@ function SocialList({ socials, onChange }: { socials: FooterSocial[]; onChange: 
           <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[12rem_1fr]">
             <label className="min-w-0">
               <span className="field-label">Network</span>
-              <select className="field h-10" value={social.platform}
-                onChange={(event) => update(social.id, { platform: event.target.value as SocialPlatform })}>
-                {SOCIAL_PLATFORMS.map((platform) => <option key={platform}>{platform}</option>)}
-              </select>
+              <AdminSelect className="h-10" value={social.platform}
+                onValueChange={(platform) => update(social.id, { platform: platform as SocialPlatform })}>
+                {SOCIAL_PLATFORMS.map((platform) => <option key={platform} value={platform}>{platform}</option>)}
+              </AdminSelect>
             </label>
             <TextField label="Link" required href value={social.href} max={FOOTER_LIMITS.href} placeholder="https://instagram.com/yourpage"
               onChange={(href) => update(social.id, { href })} />

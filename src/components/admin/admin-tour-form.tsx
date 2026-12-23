@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminSelect } from "./admin-select";
 import { AdminHighlightsField } from "./admin-highlights-field";
 import { AdminRichField } from "./admin-rich-fields";
 import { AdminCheckbox } from "./admin-checkbox";
@@ -255,7 +256,7 @@ export function AdminTourForm({
           </div>
 
           <div className="admin-detail-group">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label htmlFor="rating" className="field-label">Rating (out of 5)</label>
                 <input id="rating" name="rating" type="number" min="0" max="5" step="0.1"
@@ -266,18 +267,18 @@ export function AdminTourForm({
                 <input id="reviews" name="reviews" type="number" min="0"
                   defaultValue={tour?.reviews ?? 0} className="field" />
               </div>
-              <div className="sm:pt-7">
-                <AdminCheckbox name="featured" defaultChecked={Boolean(tour?.featured)}
-                  label="Featured package" />
-              </div>
               <label className="block">
                 <span className="field-label">Featured card width</span>
-                <select name="featuredWidth" className="field" defaultValue={tour?.featuredWidth ?? "normal"}>
+                <AdminSelect name="featuredWidth" defaultValue={tour?.featuredWidth ?? "normal"}>
                   <option value="normal">Normal</option>
                   <option value="two">2 columns</option>
                   <option value="full">Full row</option>
-                </select>
+                </AdminSelect>
               </label>
+              <div className="lg:pt-7">
+                <AdminCheckbox name="featured" defaultChecked={Boolean(tour?.featured)}
+                  label="Featured package" />
+              </div>
             </div>
           </div>
         </div>
