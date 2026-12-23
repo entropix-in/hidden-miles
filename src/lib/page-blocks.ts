@@ -27,7 +27,7 @@ export type BlockField = BaseField & (
   | { kind: "textarea"; placeholder?: string; max?: number }
   | { kind: "rich"; placeholder?: string }
   | { kind: "document" }
-  | { kind: "image" }
+  | { kind: "image"; optional?: boolean }
   | { kind: "heading"; placeholder?: string }
   | { kind: "select"; options: Array<{ value: string; label: string }> }
   | { kind: "choice"; options: Array<{ value: string; label: string }> }
@@ -102,6 +102,7 @@ export const blockDefinitions: BlockDefinition[] = [
     fields: [
       { key: "items", label: "Slides", kind: "list", itemLabel: "slide", max: 8, titleKey: "title", fields: [
         { key: "image", label: "Photo", kind: "image" },
+        { key: "mobileImage", label: "Mobile photo (optional)", kind: "image", optional: true },
         { key: "title", label: "Headline", kind: "text", placeholder: "Offbeat India and the world", max: 90 },
         { key: "text", label: "Text", kind: "textarea", placeholder: "One short line under the headline.", max: 200 },
         { key: "link", label: "Button", kind: "link", placeholder: "/tours" },

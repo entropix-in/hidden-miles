@@ -228,7 +228,7 @@ function HeroBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
 
 function SliderBlock({ data, ctx }: { data: Data; ctx: Ctx }) {
   const slides = list(data.items).map((item, index) => ({
-    image: photo(item.image, ctx.catalog, index), title: s(item.title), text: s(item.text), link: link(item.link),
+    image: photo(item.image, ctx.catalog, index), mobileImage: s(item.mobileImage), title: s(item.title), text: s(item.text), link: link(item.link),
   })).filter((slide) => slide.image);
   if (!slides.length) return null;
   return (

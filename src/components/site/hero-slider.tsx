@@ -2,12 +2,12 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn, imageUrl } from "@/lib/utils";
 
-export type HeroSlide = { image: string; title: string; text: string; link: { label: string; href: string } | null };
+export type HeroSlide = { image: string; /** Shown on phones instead of `image`. */ mobileImage?: string; title: string; text: string; link: { label: string; href: string } | null };
 
 /** How long a slide rests, and how long its copy takes to leave before the image moves. */
 const DWELL_MS = 8000;
@@ -17,6 +17,18 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 
 /** Position of a line in the reveal sequence. */
 const step = (value: number) => ({ "--step": value }) as CSSProperties;
+
+function SlidePhoto({ slide, first }: { slide: HeroSlide; first: boolean }) {
+  const common = { alt: "", fill: true, sizes: "100vw", ...(first ? { loading: "eager" as const, fetchPriority: "high" as const } : {}) };
+  const { props: desktop } = getImageProps({ ...common, src: imageUrl(slide.image, 2000), className: "hero-slide-image object-cover" });
+  const mobile = slide.mobileImage ? getImageProps({ ...common, src: imageUrl(slide.mobileImage, 1000) }).props : null;
+  return (
+    <picture>
+      {mobile ? <source media="(max-width: 767px)" srcSet={mobile.srcSet ?? mobile.src} sizes="100vw" /> : null}
+      <img {...desktop} alt="" />
+    </picture>
+  );
+}
 
 /**
  * Edge-to-edge banner slider that opens a page. Each change runs in order: the copy
@@ -78,7 +90,7 @@ export function HeroSlider({ slides, autoplay, heading }: { slides: HeroSlide[];
             return (
               <div key={index} data-state={index === selected && !leaving ? "in" : "out"} className="hero-slide relative overflow-hidden h-[clamp(440px,70svh,640px)] min-w-0 flex-[0_0_100%]" inert={index !== selected}
                 role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}`}>
-                <Image src={imageUrl(slide.image, 2000)} alt="" fill priority={index === 0} sizes="100vw" className="hero-slide-image object-cover" />
+                <SlidePhoto slide={slide} first={index === 0} />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-ink/10" />
                 {/* Darkens the side the copy sits on, so it stays readable over bright photos. */}
                 <div className="absolute inset-0 bg-ink/45 md:bg-transparent md:bg-gradient-to-r md:from-ink/80 md:via-ink/50 md:via-45% md:to-transparent md:to-80%" />
