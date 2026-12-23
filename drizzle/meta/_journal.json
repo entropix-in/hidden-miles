@@ -267,6 +267,13 @@
       "when": 1798016486013,
       "tag": "0037_easy_ikaris",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "5",
+      "when": 1798016635428,
+      "tag": "0038_shiny_mentor",
+      "breakpoints": true
     }
   ]
 }

@@ -119,7 +119,7 @@ export default async function TourDetailPage({
       Boolean(image) && all.indexOf(image) === index,
   );
 
-  const quote =
+  const quote = tour.hideTestimonial ? undefined :
     testimonials.find((item) => "_id" in item && item._id === String(tour.testimonialId)) ??
     testimonials.find((item) => item.tour === tour.title);
   // A package's own questions all show; the standard list is filtered by package type.

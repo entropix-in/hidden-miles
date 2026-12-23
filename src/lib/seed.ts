@@ -102,6 +102,7 @@ export function tourValues(tour: Tour) {
     mobileImage: tour.mobileImage ?? null,
     faqs: tour.faqs ?? null,
     hideFaqs: tour.hideFaqs ? 1 : 0,
+    hideTestimonial: tour.hideTestimonial ? 1 : 0,
     testimonialId: tour.testimonialId ?? null,
     featured: tour.featured ? 1 : 0,
     featuredWidth: tour.featuredWidth ?? "normal",

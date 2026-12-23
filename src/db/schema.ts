@@ -90,6 +90,7 @@ export const tours = mysqlTable(
     /** "Good to know" questions. Null = the standard ones from Settings. */
     faqs: json("faqs").$type<Faq[]>(),
     hideFaqs: tinyint("hide_faqs").notNull().default(0),
+    hideTestimonial: tinyint("hide_testimonial").notNull().default(0),
     /** The testimonial shown on the package page. Null = one written for this package, if any. */
     testimonialId: bigint("testimonial_id", { mode: "number", unsigned: true }),
     /** Optional portrait cover shown on phones instead of the main cover. */

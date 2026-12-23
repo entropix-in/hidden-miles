@@ -100,6 +100,7 @@ function mapTour(row: TourRow): AdminTour {
     mobileImage: row.mobileImage || undefined,
     faqs: row.faqs ? normalizeFaqs(row.faqs) : undefined,
     hideFaqs: Boolean(row.hideFaqs),
+    hideTestimonial: Boolean(row.hideTestimonial),
     testimonialId: row.testimonialId ?? undefined,
     featured: Boolean(row.featured),
     featuredWidth: row.featuredWidth === "two" || row.featuredWidth === "full" ? row.featuredWidth : "normal",

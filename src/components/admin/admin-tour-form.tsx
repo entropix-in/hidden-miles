@@ -143,6 +143,7 @@ export function AdminTourForm({
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
   const [tourType, setTourType] = useState<TourType>(tour?.tourType ?? "group");
   const isPrivate = tourType === "private";
+  const [hideTestimonial, setHideTestimonial] = useState(Boolean(tour?.hideTestimonial));
   const status = tour?.status ?? "draft";
   return (
     <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
@@ -329,7 +330,12 @@ export function AdminTourForm({
       <section className="admin-form-panel">
         <h2 className="text-base font-medium text-(--studio-text)">Testimonial</h2>
         <p className="admin-editor-help mt-1">The review quoted on this package page. Add or edit reviews under Testimonials.</p>
-        <label className="mt-3 block max-w-xl">
+        <div className="mt-3">
+          <AdminCheckbox name="hideTestimonial" checked={hideTestimonial} onCheckedChange={setHideTestimonial}
+            label="Hide this section on the package page" />
+        </div>
+        {/* Stays in the form while hidden, so saving keeps the chosen review. */}
+        <label className="mt-3 block max-w-xl" hidden={hideTestimonial}>
           <span className="field-label">Testimonial to show</span>
           <AdminSelect name="testimonialId" defaultValue={String(tour?.testimonialId ?? "")}>
             <option value="">Automatic: one written for this package, if any</option>

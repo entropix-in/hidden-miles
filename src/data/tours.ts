@@ -104,6 +104,8 @@ export type Tour = {
   faqs?: Faq[];
   /** Leaves the "Good to know" section off the package page. */
   hideFaqs?: boolean;
+  /** Leaves the testimonial section off the package page. */
+  hideTestimonial?: boolean;
   /** Testimonial chosen for the package page. */
   testimonialId?: number;
   /** Optional portrait cover for phones. */

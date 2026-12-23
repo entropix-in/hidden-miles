@@ -436,6 +436,7 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     mobileImage,
     faqs: getBoolean(formData, "ownFaqs") ? parseFaqs(getString(formData, "faqs")) : undefined,
     hideFaqs: getBoolean(formData, "hideFaqs"),
+    hideTestimonial: getBoolean(formData, "hideTestimonial"),
     testimonialId: Number(getString(formData, "testimonialId")) || undefined,
     featured: getBoolean(formData, "featured"),
     featuredWidth: ["two", "full"].includes(getString(formData, "featuredWidth")) ? (getString(formData, "featuredWidth") as "two" | "full") : "normal",
