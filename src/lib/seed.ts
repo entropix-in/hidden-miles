@@ -101,6 +101,7 @@ export function tourValues(tour: Tour) {
     gallery: tour.gallery ?? [],
     mobileImage: tour.mobileImage ?? null,
     featured: tour.featured ? 1 : 0,
+    featuredWidth: tour.featuredWidth ?? "normal",
     status: tour.status ?? "published",
   } satisfies typeof toursTable.$inferInsert;
 }
