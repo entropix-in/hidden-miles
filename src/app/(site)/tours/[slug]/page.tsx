@@ -119,8 +119,12 @@ export default async function TourDetailPage({
       Boolean(image) && all.indexOf(image) === index,
   );
 
-  const quote =
-    testimonials.find((item) => item.tour === tour.title) ?? testimonials[0];
+  const quote = tour.hideTestimonial ? undefined :
+    testimonials.find((item) => "_id" in item && item._id === String(tour.testimonialId)) ??
+    testimonials.find((item) => item.tour === tour.title);
+  // A package's own questions all show; the standard list is filtered by package type.
+  const faqs = tour.hideFaqs ? [] : tour.faqs ?? options.defaultFaqs
+    .filter((faq) => !faq.audience || faq.audience === (isPrivate ? "private" : "group"));
 
   const tabs = [
     { label: "Overview", href: "#overview" },
@@ -128,7 +132,7 @@ export default async function TourDetailPage({
     ...(hotels.length ? [{ label: "Stays", href: "#stays" }] : []),
     { label: "Inclusions", href: "#inclusions" },
     ...(quote ? [{ label: "Reviews", href: "#reviews" }] : []),
-    { label: "FAQs", href: "#faqs" },
+    ...(faqs.length ? [{ label: "FAQs", href: "#faqs" }] : []),
   ];
 
   return (
@@ -361,33 +365,11 @@ export default async function TourDetailPage({
               </section>
             ) : null}
 
+            {faqs.length ? (
             <section id="faqs" className="scroll-mt-40 pt-12">
               <h2 className="type-h3 text-ink">Good to know</h2>
               <div className="mt-6 border-t border-sand-300">
-                {[
-                  {
-                    question: "What is the pace of this journey?",
-                    answer:
-                      "Moderately paced with a few early starts. Free time is built into every itinerary, and your leader will always share the plan the night before.",
-                  },
-                  {
-                    question: "Who is this tour best for?",
-                    answer:
-                      "Families, couples, solo travellers and friend groups. If you can walk comfortably for an hour, you will love it.",
-                  },
-                  {
-                    question: "Can you customise this itinerary?",
-                    answer:
-                      isPrivate
-                        ? "Yes. This is a private tour, so we can add or remove days, change hotels within your category or adjust the pace. Ask us on WhatsApp."
-                        : "Yes. We run private departures for groups of six or more — any date, any route, and we can add or remove days.",
-                  },
-                  {
-                    question: "How do payments work?",
-                    answer:
-                      `${paymentPlansSentence(paymentPlans)} UPI, cards and net banking are accepted.`,
-                  },
-                ].map((faq, index) => (
+                {faqs.map((faq, index) => (
                   <details
                     key={faq.question}
                     open={index === 0}
@@ -395,7 +377,7 @@ export default async function TourDetailPage({
                   >
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                       <span className="type-title text-ink">
-                        {faq.question}
+                        {normalizeDots(faq.question)}
                       </span>
                       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sand-200 text-ink transition group-open:bg-ink group-open:text-gold-400">
                         <Plus className="h-4 w-4 group-open:hidden" />
@@ -403,12 +385,13 @@ export default async function TourDetailPage({
                       </span>
                     </summary>
                     <p className="type-body max-w-2xl pt-3 text-stone-600">
-                      {faq.answer}
+                      {normalizeDots(faq.answer.replaceAll("{payments}", paymentPlansSentence(paymentPlans)))}
                     </p>
                   </details>
                 ))}
               </div>
             </section>
+            ) : null}
             </div>
           </div>
 

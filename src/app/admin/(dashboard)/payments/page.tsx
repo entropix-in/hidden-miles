@@ -1,5 +1,8 @@
+import { AdminSortHeader, AdminMobileSort } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Link from "next/link";
 import { ArrowUpRight, CreditCard, Search } from "lucide-react";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
@@ -68,6 +71,14 @@ export default async function AdminPaymentsPage({ searchParams }: {
   const matched = result.data.filter((payment) =>
     (!term || paymentSearchText(payment).includes(term)) &&
     (!status || payment.status === status));
+  const sorting = tableSort({ path: "/admin/payments", params, columns: {
+    transaction: { label: "Transaction", value: (payment: AdminPaymentTransaction) => payment.paymentId || payment.orderId || payment._id },
+    customer: { label: "Customer", value: (payment) => payment.email || payment.phone || "" },
+    amount: { label: "Amount", value: (payment) => payment.amount },
+    status: { label: "Status", value: (payment) => statusLabels[payment.status] ?? payment.status },
+    received: { label: "Received", value: (payment) => payment.createdAt },
+  } });
+  const sorted = sorting.sort(matched);
   const filterCount = [query, status].filter(Boolean).length;
   const hasFilters = filterCount > 0;
   const showFilters = params.filters === "open";
@@ -76,6 +87,7 @@ export default async function AdminPaymentsPage({ searchParams }: {
   if (query) filters.set("q", query);
   if (status) filters.set("status", status);
   if (showFilters) filters.set("filters", "open");
+  if (sorting.current) filters.set("sort", sorting.current);
   const returnTo = `/admin/payments${filters.size ? `?${filters}` : ""}`;
 
   return (
@@ -100,6 +112,7 @@ export default async function AdminPaymentsPage({ searchParams }: {
             <div id="payment-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
               <search className="admin-filter-panel">
                 <form method="get" action="/admin/payments" key={filters.toString()}>
+                  {sorting.current && <input type="hidden" name="sort" value={sorting.current} />}
                   <div className="admin-list-filters admin-payment-filters">
                     <label><span className="field-label">Search transactions</span>
                       <span className="admin-search-field"><Search size={16} aria-hidden />
@@ -123,21 +136,22 @@ export default async function AdminPaymentsPage({ searchParams }: {
               </search>
             </div>
 
+            {matched.length > 0 && <AdminMobileSort sorting={sorting} />}
             {matched.length ? (
               <div className="admin-enquiry-table-wrap" tabIndex={0} role="region" aria-labelledby="payments-list-title">
                 <table className="admin-data-table admin-enquiry-table" role="table">
                   <thead role="rowgroup">
                     <tr role="row">
-                      <th scope="col" role="columnheader">Transaction</th>
-                      <th scope="col" role="columnheader">Customer</th>
-                      <th scope="col" role="columnheader">Amount</th>
-                      <th scope="col" role="columnheader" className="admin-enquiry-status">Status</th>
-                      <th scope="col" role="columnheader">Received</th>
+                      <AdminSortHeader sorting={sorting} column="transaction" />
+                      <AdminSortHeader sorting={sorting} column="customer" />
+                      <AdminSortHeader sorting={sorting} column="amount" />
+                      <AdminSortHeader sorting={sorting} column="status" className="admin-enquiry-status" />
+                      <AdminSortHeader sorting={sorting} column="received" />
                       <th scope="col" role="columnheader" className="admin-request-details-cell"><span className="sr-only">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody role="rowgroup">
-                    {matched.slice((page - 1) * pageSize, page * pageSize).map((payment) => {
+                    {sorted.slice((page - 1) * pageSize, page * pageSize).map((payment) => {
                       const detailHref = `/admin/payments/${payment._id}?from=${encodeURIComponent(returnTo)}`;
                       const tone = statusTones[payment.status] ?? "bg-sand-200 text-navy-700";
                       return (
@@ -179,9 +193,9 @@ export default async function AdminPaymentsPage({ searchParams }: {
                           </td>
                           <td role="cell" className="admin-request-details-cell">
                             <div className="admin-request-row-actions">
-                              <Link href={detailHref} className="btn-outline admin-icon-button" aria-label="View transaction details">
-                                <ArrowUpRight size={15} aria-hidden />
-                              </Link>
+                              <AdminRowMenu label={"Transaction actions"} items={[
+                                { label: "View details", icon: <ArrowUpRight size={15} aria-hidden />, href: detailHref },
+                              ]} />
                             </div>
                           </td>
                         </tr>

@@ -139,7 +139,7 @@ export function AdminDiscountForm({ discount, packages, departures }: {
   return (
     <AdminAuthoringForm action={saveDiscountAction} requiresCover={false} label="Discount"
       submitLabel={discount ? "Save changes" : "Create discount"}
-      cancel={<Link href="/admin/discounts" className="btn-outline">Cancel</Link>}>
+      cancel={<Link href={discount ? `/admin/discounts/${discount._id}` : "/admin/discounts"} className="btn-outline">Cancel</Link>}>
       <input type="hidden" name="id" value={discount?._id ?? ""} />
 
       <section className="admin-form-panel">

@@ -1,21 +1,23 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ExternalLink, Pencil } from "lucide-react";
 import {
   AdminEmptyState,
   AdminNotice,
   AdminPageHeader,
   DatabaseSetupNotice,
 } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminCatalogTable } from "@/components/admin/admin-catalog-table";
 import { deleteExperienceAction } from "@/app/admin/actions";
 import { ExperienceIcon } from "@/components/site/experience-icon";
 import { AdminReorder } from "@/components/admin/admin-reorder";
-import { loadAdminExperiences } from "@/lib/content";
-import { imageUrl } from "@/lib/utils";
+import { loadAdminExperiences, loadAdminTours } from "@/lib/content";
 
-export default async function AdminExperiencesPage() {
-  const result = await loadAdminExperiences();
+export default async function AdminExperiencesPage({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [result, tours, params] = await Promise.all([
+    loadAdminExperiences(), loadAdminTours(), searchParams,
+  ]);
+  // Archived and deleted packages are left out, matching the package list.
+  const active = tours.data.filter((tour) => !tour.deletedAt && tour.status !== "archived");
 
   if (!result.status.configured) {
     return (
@@ -32,7 +34,7 @@ export default async function AdminExperiencesPage() {
   }
 
   return (
-    <div>
+    <div className="admin-departure-workspace">
       <AdminPageHeader
         title="Experiences"
         actionHref="/admin/experiences/new"
@@ -41,69 +43,23 @@ export default async function AdminExperiencesPage() {
           items={result.data.map((item) => ({ id: item._id, label: item.title, image: item.image, detail: item.description }))} />}
       />
 
-      {result.status.error ? (
-        <AdminNotice error={result.status.error} />
-      ) : null}
+      {(result.status.error || tours.status.error) && (
+        <AdminNotice error={result.status.error ?? tours.status.error} />
+      )}
 
       {result.data.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {result.data.map((experience) => (
-            <article
-              key={experience._id}
-              className="overflow-hidden rounded-xl border border-stone-200 bg-white"
-            >
-              <div className="relative aspect-[16/9]">
-                {experience.image ? (
-                  <Image
-                    src={imageUrl(experience.image, 600)}
-                    alt={experience.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="grid h-full w-full place-items-center bg-sand-200 text-sm font-medium text-stone-500">
-                    No image
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-950/60 to-transparent" />
-                <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-(--studio-pine)">
-                  <ExperienceIcon icon={experience.icon} />
-                </span>
-              </div>
-              <div className="p-4">
-                <h2 className="text-base font-medium text-(--studio-text)">
-                  {experience.title}
-                </h2>
-                <p className="mt-1 line-clamp-2 text-sm leading-5 text-stone-500">
-                  {experience.description}
-                </p>
-                <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/tours?experience=${experience.slug}`}
-                    target="_blank"
-                    className="btn-outline admin-icon-button"
-                    aria-label={`View ${experience.title} on the website`}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </Link>
-                  <Link
-                    href={`/admin/experiences/${experience._id}`}
-                    className="btn-outline"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    Edit
-                  </Link>
-                  <AdminDeleteButton
-                    action={deleteExperienceAction}
-                    id={experience._id}
-                    confirmText={`Delete "${experience.title}"? This cannot be undone.`}
-                  />
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <AdminCatalogTable path="/admin/experiences" params={params} title="Experiences" nameLabel="Experience"
+          deleteAction={deleteExperienceAction}
+          rows={result.data.map((item) => {
+            const packages = active.filter((tour) => tour.experiences.includes(item.slug));
+            return {
+              id: item._id, name: item.title, summary: item.description, image: item.image, icon: <ExperienceIcon icon={item.icon} />,
+              packages: packages.length,
+              editHref: `/admin/experiences/${item._id}`, viewHref: `/tours?experience=${item.slug}`,
+              packagesHref: `/admin/tours?experience=${encodeURIComponent(item.slug)}`,
+              confirmText: `Delete "${item.title}"? This cannot be undone.`,
+            };
+          })} />
       ) : (
         <AdminEmptyState
           title="No experiences yet"

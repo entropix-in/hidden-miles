@@ -4,6 +4,8 @@ import { AdminValidatedForm } from "./admin-validated-form";
 import { Save } from "lucide-react";
 import { saveTestimonialAction } from "@/app/admin/actions";
 import { AdminStarRating } from "@/components/admin/admin-star-rating";
+import { OptionalPhotoField } from "./admin-photo-upload";
+import { AdminTestimonialPhotos } from "./admin-testimonial-photos";
 import type { AdminTestimonial } from "@/lib/types";
 
 export function AdminTestimonialForm({
@@ -65,6 +67,19 @@ export function AdminTestimonialForm({
             <AdminRichField name="quote" label="Quote"
               initial={testimonial?.quote} editor={testimonial?.richFields?.quote} />
           </div>
+          {testimonial?.fromGoogle ? (
+            <p className="admin-editor-help sm:col-span-2">Photos for this review come from Google and refresh with each sync.</p>
+          ) : (
+            <>
+              <div className="sm:col-span-2">
+                <OptionalPhotoField name="authorPhoto" label="Guest photo" initialValue={testimonial?.authorPhoto}
+                  hint="Optional. Without one, the guest's initials are shown." />
+              </div>
+              <div className="sm:col-span-2">
+                <AdminTestimonialPhotos initial={testimonial?.media?.map((item) => item.url)} />
+              </div>
+            </>
+          )}
         </div>
       </section>
 

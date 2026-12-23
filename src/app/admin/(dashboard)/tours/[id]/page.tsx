@@ -1,3 +1,5 @@
+import { AdminSortHeader, AdminMobileSort } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Image from "next/image";
 import Link from "next/link";
 import { ArchiveRestore, ArrowLeft, ArrowRight, ExternalLink, Inbox, Package, Pencil } from "lucide-react";
@@ -49,7 +51,17 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
   const confirmed = bookings.filter((item) => item.status === "confirmed");
   const revenue = confirmed.reduce((sum, item) => sum + item.amount, 0);
   const page = adminPageNumber(search.page, Math.max(1, Math.ceil(bookings.length / requestsPageSize)));
-  const visible = bookings.slice((page - 1) * requestsPageSize, page * requestsPageSize);
+  const travelDate = (booking: typeof bookings[number]) =>
+    booking.startDate ?? (booking.departureId && departureDate.get(booking.departureId)) ?? "";
+  const sorting = tableSort({ path: `/admin/tours/${id}`, params: search, columns: {
+    traveller: { label: "Traveller", value: (booking: typeof bookings[number]) => booking.name },
+    date: { label: isPrivateTour(tour) ? "Travel date" : "Departure", value: travelDate },
+    category: { label: "Category", value: (booking) => tierLabels[isTierKey(booking.tier) ? booking.tier : "standard"] },
+    guests: { label: "Guests", value: (booking) => booking.travellers },
+    amount: { label: "Amount", value: (booking) => booking.amount },
+    status: { label: "Status", value: (booking) => bookingStatusLabels[booking.status] },
+  } });
+  const visible = sorting.sort(bookings).slice((page - 1) * requestsPageSize, page * requestsPageSize);
 
   const url = `/admin/tours/${id}`;
   const pkg = departurePackage(tour);
@@ -196,16 +208,17 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
           </div>
           {!!bookings.length && <Link className="btn-outline" href={requestsUrl}>Manage requests <ArrowRight size={15} aria-hidden /></Link>}
         </header>
+        {bookings.length > 0 && <AdminMobileSort sorting={{ ...sorting, options: sorting.options.filter((option) => isPrivate || option.name !== "category") }} />}
         {bookings.length ? (
           <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Requests for this package">
             <table role="table" className="admin-data-table admin-departure-bookings">
               <thead role="rowgroup"><tr role="row">
-                <th role="columnheader" scope="col">Traveller</th>
-                <th role="columnheader" scope="col">{isPrivate ? "Travel date" : "Departure"}</th>
-                {isPrivate && <th role="columnheader" scope="col">Category</th>}
-                <th role="columnheader" scope="col">Guests</th>
-                <th role="columnheader" scope="col">Amount</th>
-                <th role="columnheader" scope="col">Status</th>
+                <AdminSortHeader sorting={sorting} column="traveller" />
+                <AdminSortHeader sorting={sorting} column="date" />
+                {isPrivate && <AdminSortHeader sorting={sorting} column="category" />}
+                <AdminSortHeader sorting={sorting} column="guests" />
+                <AdminSortHeader sorting={sorting} column="amount" />
+                <AdminSortHeader sorting={sorting} column="status" />
               </tr></thead>
               <tbody role="rowgroup">
                 {visible.map((booking) => {
@@ -231,7 +244,7 @@ export default async function AdminTourDetailPage({ params, searchParams }: {
         ) : (
           <div className="admin-list-empty"><Inbox size={22} aria-hidden /><span>No booking requests for this package yet.</span></div>
         )}
-        <AdminListPagination path={url} filters={new URLSearchParams()} page={page} pageSize={requestsPageSize} total={bookings.length} />
+        <AdminListPagination path={url} filters={new URLSearchParams(sorting.current ? { sort: sorting.current } : {})} page={page} pageSize={requestsPageSize} total={bookings.length} />
       </section>
     </div>
   );

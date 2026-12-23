@@ -1,13 +1,15 @@
 "use client";
 
-import { RichFieldText } from "@/components/site/page-content-blocks";
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Star } from "lucide-react";
 import { Rating } from "@/components/site/rating";
-import { ReviewAvatar, ReviewMedia } from "@/components/site/review-author";
+import { ReviewAvatar } from "@/components/site/review-author";
+import { ReviewMedia } from "@/components/site/review-media";
+import { ReviewQuote } from "@/components/site/review-quote";
 import type { Testimonial } from "@/data/site";
 import { commaJoin } from "@/lib/text";
 import { cn } from "@/lib/utils";
+import { useDeckMotion } from "./use-deck-motion";
 
 const avatarColours = ["bg-blue-600", "bg-gold-700", "bg-navy-500", "bg-danger"];
 
@@ -16,37 +18,36 @@ export function TestimonialCarousel({
 }: {
   testimonials: Testimonial[];
 }) {
-  const [index, setIndex] = useState(0);
-  const [direction, setDirection] = useState<"next" | "prev">("next");
-  const [hasNavigated, setHasNavigated] = useState(false);
+  const [{ index, direction }, setState] = useState<{ index: number; direction: "next" | "prev" | null }>({
+    index: 0,
+    direction: null,
+  });
+  const deck = useRef<HTMLDivElement>(null);
+  const capture = useDeckMotion(deck, index);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // Someone going through a card's photos keeps it until they move the deck.
+  const [held, setHeld] = useState(false);
+  const dragStart = useRef<number | null>(null);
   const total = testimonials.length;
 
-  useEffect(() => {
-    if (total <= 1 || hovered || focused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      setDirection("next");
-      setHasNavigated(true);
-      setIndex((current) => (current + 1) % total);
-    }, 5000);
-    return () => window.clearInterval(timer);
-  }, [total, hovered, focused, index]);
+  if (!total) return null;
 
-  if (!testimonials.length) return null;
+  const current = index % total;
 
-  const active = testimonials[index % total];
-
-  function goTo(next: number, step: "next" | "prev") {
-    setDirection(step);
-    setHasNavigated(true);
-    setIndex(((next % total) + total) % total);
+  // Next throws the front card off the deck; previous brings one back.
+  function step(by: 1 | -1) {
+    setHeld(false);
+    capture();
+    setState((state) => ({ index: (state.index + by + total) % total, direction: by === 1 ? "next" : "prev" }));
   }
 
   return (
-    <figure
-      className="flex flex-col gap-5 self-center rounded-[20px] bg-paper p-6 text-ink lg:p-8"
+    <div
+      ref={deck}
+      data-direction={direction ?? undefined}
+      className="review-deck relative isolate grid self-center pb-8"
+      role="group"
       aria-roledescription="carousel"
       aria-label="Guest reviews"
       onMouseEnter={() => setHovered(true)}
@@ -56,67 +57,100 @@ export function TestimonialCarousel({
       }}
       onBlurCapture={() => setFocused(false)}
     >
-      <span className="type-display h-10 leading-none text-gold-400">“</span>
-
-      <div aria-live="polite" aria-atomic="true">
-        <div
-          key={index}
-          className={cn(
-            hasNavigated &&
-              (direction === "next"
-                ? "testimonial-slide-next"
-                : "testimonial-slide-prev"),
-          )}
-        >
-          <blockquote className="text-[17px] leading-[1.5] font-medium text-ink">
-            <RichFieldText editor={active.richFields?.quote} fallback={active.quote} />
-          </blockquote>
-          <ReviewMedia review={active} />
-
-          <div className="mt-5 flex items-center gap-3">
-            <ReviewAvatar review={active} colour={avatarColours[index % avatarColours.length]} />
-            <span>
-              <span className="block text-[15px] font-semibold text-ink">
-                {active.name}
-              </span>
-              <span className="block text-sm font-medium text-stone-500">
-                {commaJoin([active.tour, active.city])}
-              </span>
+      {testimonials.map((review, i) => {
+        const depth = (i - current + total) % total;
+        const front = depth === 0;
+        return (
+          <figure
+            key={i}
+            data-depth={Math.min(depth, 3)}
+            data-move={front && direction === "prev" ? "in" : undefined}
+            inert={!front}
+            aria-label={`Review ${i + 1} of ${total}`}
+            className={cn(
+              "review-card relative flex touch-pan-y flex-col overflow-hidden rounded-[24px] p-6 pb-28 text-ink [grid-area:1/1] lg:p-8 lg:pb-28",
+              total > 1 && "cursor-grab active:cursor-grabbing",
+            )}
+            onDragStart={(event) => event.preventDefault()}
+            onPointerDown={(event) => {
+              const onPhotos = Boolean((event.target as Element).closest("[data-noswipe]"));
+              if (onPhotos) setHeld(true);
+              dragStart.current = onPhotos ? null : event.clientX;
+            }}
+            onPointerUp={(event) => {
+              const distance = event.clientX - (dragStart.current ?? event.clientX);
+              dragStart.current = null;
+              if (total > 1 && Math.abs(distance) > 50) step(distance < 0 ? 1 : -1);
+            }}
+          >
+            <span aria-hidden="true" className="review-mark type-display">
+              ”
             </span>
-          </div>
+
+            <span className="review-rise flex gap-1" aria-hidden="true">
+              {Array.from({ length: 5 }, (_, star) => (
+                <Star key={star} className="h-4 w-4 fill-gold-400 text-gold-400" />
+              ))}
+            </span>
+
+            <ReviewQuote review={review} colour={avatarColours[i % avatarColours.length]} />
+
+            <div className="review-rise">
+              <ReviewMedia review={review} />
+            </div>
+
+            <figcaption className="review-rise mt-auto flex items-center gap-3 pt-6">
+              <span className="rounded-full p-[3px] ring-2 ring-gold-400">
+                <ReviewAvatar review={review} colour={avatarColours[i % avatarColours.length]} />
+              </span>
+              <span>
+                <span className="block text-[15px] font-semibold text-ink">{review.name}</span>
+                <span className="block text-sm font-medium text-stone-500">
+                  {commaJoin([review.tour, review.city])}
+                </span>
+              </span>
+            </figcaption>
+          </figure>
+        );
+      })}
+
+      {/* Stays put while the cards move beneath it. */}
+      <div className="pointer-events-none z-30 self-end px-6 pb-6 [grid-area:1/1] lg:px-8 lg:pb-7">
+        <div className="h-[3px] overflow-hidden rounded-full bg-sand-200">
+          {total > 1 ? (
+            <span
+              key={current}
+              className="review-timer block h-full rounded-full bg-gold-400"
+              style={{ animationPlayState: hovered || focused || held ? "paused" : "running" }}
+              onAnimationEnd={() => step(1)}
+            />
+          ) : null}
         </div>
+        <div className="mt-4 flex h-11 items-center justify-between gap-4 text-ink">
+          <Rating score="4.9" count="12,400+" />
 
-        <span className="sr-only">
-          Review {index + 1} of {total}
-        </span>
+          {total > 1 ? (
+            <div className="pointer-events-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label="Previous review"
+                className="group grid h-11 w-11 place-items-center rounded-full border border-sand-300 text-ink transition hover:bg-sand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-90"
+              >
+                <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label="Next review"
+                className="group grid h-11 w-11 place-items-center rounded-full bg-ink text-gold-400 transition hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-90"
+              >
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
-
-      <div className="route-line" />
-
-      <div className="flex items-center justify-between gap-4">
-        <Rating score="4.9" count="12,400+" />
-
-        {total > 1 ? (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => goTo(index - 1, "prev")}
-              aria-label="Previous review"
-              className="grid h-10 w-10 place-items-center rounded-full bg-sand-200 text-ink transition hover:bg-sand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(index + 1, "next")}
-              aria-label="Next review"
-              className="grid h-10 w-10 place-items-center rounded-full bg-ink text-gold-400 transition hover:bg-navy-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            >
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        ) : null}
-      </div>
-    </figure>
+    </div>
   );
 }

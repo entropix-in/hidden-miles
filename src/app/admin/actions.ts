@@ -1,5 +1,6 @@
 "use server";
 
+import { parseFaqs } from "@/lib/faqs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { count, eq, and, ne, inArray, isNull, sql } from "drizzle-orm";
@@ -29,7 +30,7 @@ import {
 } from "@/db/schema";
 import { readRichValues, type RichFields } from "@/lib/rich-fields";
 import { parseContentBlocks, type ContentBlock } from "@/lib/content-blocks";
-import { mediaPathPattern } from "@/lib/media-path";
+import { MAX_REVIEW_PHOTOS, mediaPathPattern } from "@/lib/media-path";
 import { photoExists } from "@/lib/media";
 import { slugify } from "@/lib/utils";
 import type { Destination } from "@/data/destinations";
@@ -433,6 +434,10 @@ async function readTourForm(db: AppDb, formData: FormData, id: string, mode: Tou
     hotels,
     gallery,
     mobileImage,
+    faqs: getBoolean(formData, "ownFaqs") ? parseFaqs(getString(formData, "faqs")) : undefined,
+    hideFaqs: getBoolean(formData, "hideFaqs"),
+    hideTestimonial: getBoolean(formData, "hideTestimonial"),
+    testimonialId: Number(getString(formData, "testimonialId")) || undefined,
     featured: getBoolean(formData, "featured"),
     featuredWidth: ["two", "full"].includes(getString(formData, "featuredWidth")) ? (getString(formData, "featuredWidth") as "two" | "full") : "normal",
     richFields: { summary: summary.editor, highlights: highlights.editors, inclusions: inclusions.editors, exclusions: exclusions.editors } satisfies RichFields,
@@ -896,6 +901,16 @@ export async function saveTestimonialAction(formData: FormData) {
 
     await ensureContentSeeded(db);
 
+    // Google reviews post no photo fields, so theirs are left alone.
+    const photos: { authorPhoto?: string | null; media?: Array<{ url: string }> } = {};
+    if (formData.has("authorPhoto")) {
+      const authorPhoto = getString(formData, "authorPhoto");
+      photos.authorPhoto = mediaPathPattern.test(authorPhoto) ? authorPhoto : null;
+      photos.media = parseGallery(getString(formData, "media"))
+        .slice(0, MAX_REVIEW_PHOTOS).map((url) => ({ url }));
+      await requireSavedPhotos(photos.authorPhoto ?? "", [], photos.media.map((item) => item.url));
+    }
+
     if (id) {
       const numericId = parseId(id);
       const existing = await db
@@ -907,10 +922,10 @@ export async function saveTestimonialAction(formData: FormData) {
 
       await db
         .update(testimonialsTable)
-        .set(testimonialValues(data))
+        .set({ ...testimonialValues(data), ...photos })
         .where(eq(testimonialsTable.id, numericId));
     } else {
-      await db.insert(testimonialsTable).values(testimonialValues(data));
+      await db.insert(testimonialsTable).values({ ...testimonialValues(data), ...photos });
     }
   } catch (error) {
     fail(backPath, error);

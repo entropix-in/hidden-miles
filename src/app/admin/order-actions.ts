@@ -3,10 +3,10 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
-import { destinations, experiences, tours } from "@/db/schema";
+import { destinations, experiences, testimonials, tours } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-auth";
 
-const tables = { tours, destinations, experiences } as const;
+const tables = { tours, destinations, experiences, testimonials } as const;
 export type OrderedKind = keyof typeof tables;
 
 /** Saves the order the admin dragged the items into; the whole site lists them by it. */

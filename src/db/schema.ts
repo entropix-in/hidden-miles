@@ -1,3 +1,4 @@
+import type { Faq } from "../lib/faqs";
 import type { RichFields } from "@/lib/rich-fields";
 import type { ItineraryDay, Tour } from "@/data/tours";
 import type { TourAddon } from "@/lib/addons";
@@ -86,6 +87,12 @@ export const tours = mysqlTable(
     /** Deposit options and pay-in-full discount. Null = full payment only. */
     paymentPlans: json("payment_plans").$type<PaymentPlans>(),
     hotels: json("hotels").$type<TourHotel[]>(),
+    /** "Good to know" questions. Null = the standard ones from Settings. */
+    faqs: json("faqs").$type<Faq[]>(),
+    hideFaqs: tinyint("hide_faqs").notNull().default(0),
+    hideTestimonial: tinyint("hide_testimonial").notNull().default(0),
+    /** The testimonial shown on the package page. Null = one written for this package, if any. */
+    testimonialId: bigint("testimonial_id", { mode: "number", unsigned: true }),
     /** Optional portrait cover shown on phones instead of the main cover. */
     mobileImage: varchar("mobile_image", { length: 1000 }),
     /** Extra banner photos after the cover, in display order. */
@@ -190,6 +197,7 @@ export const testimonials = mysqlTable("testimonials", {
   /** The Google review id, for imported reviews. */
   externalId: varchar("external_id", { length: 190 }),
   hidden: tinyint("hidden").notNull().default(0),
+  sortOrder: int("sort_order").notNull().default(1000000),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
 }, (table) => [uniqueIndex("uniq_testimonials_external").on(table.externalId)]);

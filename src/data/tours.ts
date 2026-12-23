@@ -1,6 +1,7 @@
 import type { RichFields } from "@/lib/rich-fields";
 import type { ContentBlock } from "@/lib/content-blocks";
 
+import type { Faq } from "@/lib/faqs";
 import type { TourCity } from "@/lib/tour-cities";
 import type { TourAddon } from "@/lib/addons";
 import type { PaymentPlans } from "@/lib/payment-plans";
@@ -99,6 +100,14 @@ export type Tour = {
   paymentPlans?: PaymentPlans;
   /** Where the group stays, each hotel tagged with its nights. */
   hotels?: TourHotel[];
+  /** Own "Good to know" questions. Unset = the standard ones from Settings. */
+  faqs?: Faq[];
+  /** Leaves the "Good to know" section off the package page. */
+  hideFaqs?: boolean;
+  /** Leaves the testimonial section off the package page. */
+  hideTestimonial?: boolean;
+  /** Testimonial chosen for the package page. */
+  testimonialId?: number;
   /** Optional portrait cover for phones. */
   mobileImage?: string;
   /** Extra banner photos shown after the cover on the tour page. */

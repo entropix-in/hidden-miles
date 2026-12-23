@@ -50,6 +50,7 @@ import { testimonials as staticTestimonials } from "@/data/site";
 import type { Testimonial } from "@/data/site";
 import { tours as staticTours } from "@/data/tours";
 import type { Tour } from "@/data/tours";
+import { normalizeFaqs } from "@/lib/faqs";
 import { normalizePaymentPlans } from "@/lib/payment-plans";
 
 export type AdminResult<T> = {
@@ -97,6 +98,10 @@ function mapTour(row: TourRow): AdminTour {
     hotels: row.hotels ?? [],
     gallery: row.gallery ?? [],
     mobileImage: row.mobileImage || undefined,
+    faqs: row.faqs ? normalizeFaqs(row.faqs) : undefined,
+    hideFaqs: Boolean(row.hideFaqs),
+    hideTestimonial: Boolean(row.hideTestimonial),
+    testimonialId: row.testimonialId ?? undefined,
     featured: Boolean(row.featured),
     featuredWidth: row.featuredWidth === "two" || row.featuredWidth === "full" ? row.featuredWidth : "normal",
     status: row.status,
@@ -440,6 +445,7 @@ function mapBooking(row: BookingRow): TourBooking {
     originCity: row.originCity ?? undefined,
     originState: row.originState ?? undefined,
     addons: row.addons ?? undefined,
+    discountId: row.discountId ? String(row.discountId) : undefined,
     discountName: row.discountName ?? undefined,
     discountCode: row.discountCode ?? undefined,
     discountAmount: Number(row.discountAmount ?? 0),
@@ -541,7 +547,7 @@ export async function loadTestimonials(): Promise<Testimonial[]> {
       .select()
       .from(testimonialsTable)
       .where(eq(testimonialsTable.hidden, 0))
-      .orderBy(asc(testimonialsTable.id));
+      .orderBy(asc(testimonialsTable.sortOrder), asc(testimonialsTable.id));
     return rows.map(mapTestimonial);
   } catch {
     return staticTestimonials;
@@ -623,7 +629,7 @@ export async function loadAdminTestimonials(): Promise<
 > {
   return adminResult(
     (db) =>
-      db.select().from(testimonialsTable).orderBy(asc(testimonialsTable.id)),
+      db.select().from(testimonialsTable).orderBy(asc(testimonialsTable.sortOrder), asc(testimonialsTable.id)),
     mapTestimonial,
   );
 }

@@ -74,6 +74,8 @@ export function showFieldError(form: HTMLFormElement, field: string, message: st
     container.addEventListener("click", clear);
   }
 
+  // Open collapsed sections or other categories first, or there is nothing to scroll to.
+  container.dispatchEvent(new CustomEvent("admin-reveal", { bubbles: true }));
   container.scrollIntoView({ behavior: "smooth", block: "center" });
   target?.focus({ preventScroll: true });
   return true;

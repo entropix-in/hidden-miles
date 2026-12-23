@@ -253,6 +253,34 @@
       "when": 1797981006937,
       "tag": "0035_steady_sentinels",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "5",
+      "when": 1798014163549,
+      "tag": "0036_slow_union_jack",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "5",
+      "when": 1798016486013,
+      "tag": "0037_easy_ikaris",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "5",
+      "when": 1798016635428,
+      "tag": "0038_shiny_mentor",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "5",
+      "when": 1798024609885,
+      "tag": "0039_long_rage",
+      "breakpoints": true
     }
   ]
 }

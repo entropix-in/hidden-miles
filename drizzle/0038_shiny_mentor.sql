@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD `hide_testimonial` tinyint DEFAULT 0 NOT NULL;

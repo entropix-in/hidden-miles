@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Inbox, Search } from "lucide-react";
+import { Inbox, Search, Trash2 } from "lucide-react";
 import { AdminNotice, DatabaseSetupNotice } from "@/components/admin/admin-ui";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { AdminBookingSortButton as AdminSortButton } from "@/components/admin/admin-booking-sort-button";
@@ -7,7 +7,7 @@ import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
 import { deleteEnquiryAction, updateEnquiryStatusAction } from "@/app/admin/actions";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { splitEnquiryMessage } from "@/lib/enquiry-message";
 import { loadAdminEnquiries } from "@/lib/content";
 import { enquiryStatusLabels as statusLabels } from "@/lib/enquiry-status";
@@ -217,9 +217,10 @@ export default async function AdminEnquiriesPage({ searchParams }: {
                           </td>
                           <td role="cell" className="admin-request-details-cell">
                             <div className="admin-request-row-actions">
-                              <AdminDeleteButton action={deleteEnquiryAction} id={item._id} fields={{ returnTo }} compact
-                                label={`Delete enquiry from ${item.name || item.email}`}
-                                confirmText={`Delete the enquiry from ${item.name || item.email}? This cannot be undone.`} />
+                              <AdminRowMenu label={`Actions for ${item.name || item.email}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteEnquiryAction, fields: { id: item._id, returnTo },
+                              confirm: { title: "Delete enquiry?", description: `Delete the enquiry from ${item.name || item.email}? This cannot be undone.` } },
+                          ]} />
                             </div>
                           </td>
                         </tr>

@@ -1,8 +1,10 @@
+import { AdminSortHeader } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Image from "next/image";
 import Link from "next/link";
-import { BedDouble, Plus, Search } from "lucide-react";
+import { BedDouble, Plus, Search, Trash2 } from "lucide-react";
 import { AdminEmptyState } from "@/components/admin/admin-ui";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { deleteLibraryHotelAction } from "@/app/admin/hotel-actions";
@@ -23,9 +25,15 @@ export default async function AdminHotelsPage({ searchParams }: {
   const filterCount = [query, stars].filter(Boolean).length;
   const hasFilters = filterCount > 0;
   const showFilters = params.filters === "open";
-  const visible = hotels.filter((hotel) =>
+  const sorting = tableSort({ path: "/admin/hotels", params, columns: {
+    hotel: { label: "Hotel", value: (hotel: typeof hotels[number]) => hotel.name },
+    category: { label: "Category", value: (hotel) => hotel.stars ?? 0 },
+    photos: { label: "Photos", value: (hotel) => hotel.photos.length },
+    used: { label: "Used in", value: (hotel) => hotel.usedBy.length },
+  } });
+  const visible = sorting.sort(hotels.filter((hotel) =>
     (!stars || hotel.stars === Number(stars)) &&
-    (!search || `${hotel.name} ${hotel.location}`.toLowerCase().includes(search)));
+    (!search || `${hotel.name} ${hotel.location}`.toLowerCase().includes(search))));
   return (
     <div className="admin-departure-workspace">
       <header className="admin-workspace-header">
@@ -44,6 +52,7 @@ export default async function AdminHotelsPage({ searchParams }: {
           <div id="hotel-filters" className="admin-filter-collapse" data-open={showFilters} inert={!showFilters}>
             <search className="admin-filter-panel">
               <form method="get" action="/admin/hotels" key={`${query}:${stars}`}>
+                {sorting.current && <input type="hidden" name="sort" value={sorting.current} />}
                 <div className="admin-list-filters admin-hotel-filters">
                   <label><span className="field-label">Search hotels</span>
                     <span className="admin-search-field"><Search size={16} aria-hidden />
@@ -69,10 +78,10 @@ export default async function AdminHotelsPage({ searchParams }: {
             <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Hotel library table">
               <table className="admin-data-table">
                 <thead><tr>
-                  <th scope="col">Hotel</th>
-                  <th scope="col">Category</th>
-                  <th scope="col" className="admin-cell-number">Photos</th>
-                  <th scope="col">Used in</th>
+                  <AdminSortHeader sorting={sorting} column="hotel" />
+                  <AdminSortHeader sorting={sorting} column="category" />
+                  <AdminSortHeader sorting={sorting} column="photos" className="admin-cell-number" />
+                  <AdminSortHeader sorting={sorting} column="used" />
                   <th scope="col" className="admin-request-details-cell"><span className="sr-only">Actions</span></th>
                 </tr></thead>
                 <tbody>
@@ -97,8 +106,10 @@ export default async function AdminHotelsPage({ searchParams }: {
                       </td>
                       <td className="admin-request-details-cell">
                         <div className="admin-request-row-actions">
-                          <AdminDeleteButton action={deleteLibraryHotelAction} id={String(hotel.id)} compact label={`Delete ${hotel.name}`}
-                            confirmText={`Delete "${hotel.name}" from the library?${hotel.usedBy.length ? ` ${hotel.usedBy.length} package(s) keep their own copy.` : ""}`} />
+                          <AdminRowMenu label={`Actions for ${hotel.name}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteLibraryHotelAction, fields: { id: String(hotel.id) },
+                              confirm: { title: `Delete ${hotel.name}?`, description: `Delete "${hotel.name}" from the library?${hotel.usedBy.length ? ` ${hotel.usedBy.length} package(s) keep their own copy.` : ""}` } },
+                          ]} />
                         </div>
                       </td>
                     </tr>

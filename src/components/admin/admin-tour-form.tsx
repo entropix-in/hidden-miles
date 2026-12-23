@@ -18,6 +18,9 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { autosaveTourAction, saveTourAction } from "@/app/admin/actions";
+import { TourSection, TourSectionLayout } from "./admin-tour-sections";
+import { AdminTourFaqs } from "./admin-tour-faqs";
+import type { Faq } from "@/lib/faqs";
 import type { AdminTour } from "@/lib/types";
 import type { TourCity } from "@/lib/tour-cities";
 import { defaultTourCities } from "@/lib/tour-cities";
@@ -128,7 +131,11 @@ export function AdminTourForm({
   experienceOptions,
   destinationOptions,
   hotelLibrary = [],
+  standardFaqs,
+  testimonialOptions,
 }: {
+  standardFaqs: Faq[];
+  testimonialOptions: { id: string; label: string }[];
   hotelLibrary?: LibraryHotel[];
   tour?: AdminTour;
   experienceOptions: ExperienceOption[];
@@ -137,6 +144,7 @@ export function AdminTourForm({
   const [pageTitle, setPageTitle] = useState(tour?.title ?? "");
   const [tourType, setTourType] = useState<TourType>(tour?.tourType ?? "group");
   const isPrivate = tourType === "private";
+  const [hideTestimonial, setHideTestimonial] = useState(Boolean(tour?.hideTestimonial));
   const status = tour?.status ?? "draft";
   return (
     <AdminAuthoringForm action={saveTourAction} autosave={autosaveTourAction}
@@ -150,11 +158,8 @@ export function AdminTourForm({
     }>
       <input type="hidden" name="id" defaultValue={tour?._id ?? ""} />
 
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Package details
-        </h2>
-
+      <TourSectionLayout isPrivate={isPrivate}>
+      <TourSection id="details" title="Package details">
         <div className="admin-details-layout">
           <div className="grid min-w-0 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
@@ -229,7 +234,10 @@ export function AdminTourForm({
           </div>
         </div>
 
-        <div className="admin-detail-groups border-t border-stone-200 pt-4">
+      </TourSection>
+
+      <TourSection id="facts" title="Trip facts">
+        <div className="admin-detail-groups">
           <div className="admin-detail-group">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
@@ -282,13 +290,39 @@ export function AdminTourForm({
             </div>
           </div>
         </div>
-      </section>
+      </TourSection>
 
-      <AdminTourGallery initial={tour?.gallery} />
+      <TourSection id="banner" title="Banner photos">
+        <AdminTourGallery initial={tour?.gallery} />
+      </TourSection>
 
-      <AdminContentEditor initialBlocks={tour?.contentBlocks}>
+      <TourSection id="content" title="Page content">
+        <AdminContentEditor initialBlocks={tour?.contentBlocks} />
+      </TourSection>
+
+      <TourSection id="highlights" title="Highlights">
         <AdminHighlightsField initial={tour?.highlights} />
-      </AdminContentEditor>
+      </TourSection>
+
+      <TourSection id="faqs" title="Good to know">
+        <AdminTourFaqs initial={tour?.faqs} standard={standardFaqs} type={tourType} hidden={tour?.hideFaqs} />
+      </TourSection>
+
+      <TourSection id="testimonial" title="Testimonial">
+        <p className="admin-editor-help">The review quoted on this package page. Add or edit reviews under Testimonials.</p>
+        <div className="mt-3">
+          <AdminCheckbox name="hideTestimonial" checked={hideTestimonial} onCheckedChange={setHideTestimonial}
+            label="Hide this section on the package page" />
+        </div>
+        {/* Stays in the form while hidden, so saving keeps the chosen review. */}
+        <label className="mt-3 block max-w-xl" hidden={hideTestimonial}>
+          <span className="field-label">Testimonial to show</span>
+          <AdminSelect name="testimonialId" defaultValue={String(tour?.testimonialId ?? "")}>
+            <option value="">Automatic: one written for this package, if any</option>
+            {testimonialOptions.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </AdminSelect>
+        </label>
+      </TourSection>
 
       <AdminTourTiers
         isPrivate={isPrivate}
@@ -307,30 +341,33 @@ export function AdminTourForm({
         }}
       />
 
-      <AdminTourAddons initial={tour?.addons} />
+      <TourSection id="addons" title="Add-ons">
+        <AdminTourAddons initial={tour?.addons} />
+      </TourSection>
 
-      <AdminTourPayments initial={tour?.paymentPlans} />
+      <TourSection id="payments" title="Payment options">
+        <AdminTourPayments initial={tour?.paymentPlans} />
+      </TourSection>
 
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">
-          Where travellers can join
-        </h2>
+      <TourSection id="cities" title="Departure cities">
         <DepartureCitiesEditor
           initial={tour?.departureCities ?? defaultTourCities}
         />
-      </section>
+      </TourSection>
 
-      <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
+      <TourSection id="experiences" title="Experiences">
+        <AdminTourExperiences options={experienceOptions} selected={tour?.experiences} />
+      </TourSection>
 
-      <section className="admin-form-panel">
-        <h2 className="text-base font-medium text-(--studio-text)">Itinerary PDF</h2>
-        <div className="mt-4 grid gap-5 md:grid-cols-2">
+      <TourSection id="pdf" title="Itinerary PDF">
+        <div className="grid gap-5 md:grid-cols-2">
           <OptionalPhotoField name="pdfCover" label="Cover page" initialValue={tour?.pdfCover}
             hint="Fills the whole first page (A4 portrait). Use a tall photo or a finished cover design, 1240 × 1754 px or larger." />
           <OptionalPhotoField name="pdfBackImage" label="Last page photo" initialValue={tour?.pdfBackImage}
             hint="Shown on the closing page, behind the contact details." />
         </div>
-      </section>
+      </TourSection>
+      </TourSectionLayout>
 
     </AdminAuthoringForm>
   );

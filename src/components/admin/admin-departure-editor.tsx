@@ -12,7 +12,7 @@ import { AdminCheckbox } from "./admin-checkbox";
 import { AdminPackagePicker } from "./admin-package-picker";
 import { DepartureCalendar } from "./departure-calendar";
 
-export function AdminDepartureEditor({ packages, selected, departure, unavailable, minDate, returnTo, defaultOpen, triggerLabel }: {
+export function AdminDepartureEditor({ packages, selected, departure, unavailable, minDate, returnTo, defaultOpen, triggerLabel, open: controlledOpen, onOpenChange }: {
   packages: DeparturePackage[];
   selected?: DeparturePackage;
   departure?: TourDeparture;
@@ -21,13 +21,18 @@ export function AdminDepartureEditor({ packages, selected, departure, unavailabl
   returnTo: string;
   defaultOpen?: boolean;
   triggerLabel?: string;
+  /** Pass both to open the drawer from elsewhere; no trigger button is drawn then. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const title = departure ? "Edit departure" : "Add departure dates";
-  const [open, setOpen] = useState(Boolean(defaultOpen));
+  const [ownOpen, setOwnOpen] = useState(Boolean(defaultOpen));
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const Icon = departure ? Pencil : CalendarPlus;
   return (
     <Dialog.Root open={open} onOpenChange={setOpen} disablePointerDismissal>
-      <Dialog.Trigger className={departure ? "btn-outline" : "btn-primary"}><Icon size={16} aria-hidden />{triggerLabel ?? (departure ? "Edit" : "Add dates")}</Dialog.Trigger>
+      {!onOpenChange && <Dialog.Trigger className={departure ? "btn-outline" : "btn-primary"}><Icon size={16} aria-hidden />{triggerLabel ?? (departure ? "Edit" : "Add dates")}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Backdrop className="admin-drawer-backdrop" />
         <Dialog.Popup className="admin-studio admin-drawer">

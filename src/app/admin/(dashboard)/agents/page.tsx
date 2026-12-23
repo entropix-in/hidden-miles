@@ -1,7 +1,9 @@
+import { AdminSortHeader, AdminMobileSort } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Link from "next/link";
-import { Handshake, Search } from "lucide-react";
+import { Handshake, Search, Trash2 } from "lucide-react";
 import { deleteAgentAction, updateAgentStatusAction } from "@/app/admin/agent-actions";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminRowMenu } from "@/components/admin/admin-row-menu";
 import { AdminFilterToggle } from "@/components/admin/admin-filter-toggle";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminRequestStatus } from "@/components/admin/admin-request-status";
@@ -39,7 +41,13 @@ export default async function AdminAgentsPage({ searchParams }: {
       .some((value) => value?.toLowerCase().includes(term))));
   const counts: Record<AgentStatus, number> = { new: 0, approved: 0, rejected: 0 };
   for (const item of matched) counts[item.status]++;
-  const visible = matched.filter((item) => !active || item.status === active);
+  const sorting = tableSort({ path: "/admin/agents", params, columns: {
+    agency: { label: "Agency", value: (item: typeof matched[number]) => item.agency },
+    business: { label: "Business", value: (item) => [item.city, item.state].filter(Boolean).join(", ") },
+    received: { label: "Received", value: (item) => item.createdAt },
+    status: { label: "Status", value: (item) => agentStatusLabels[item.status] },
+  } });
+  const visible = sorting.sort(matched.filter((item) => !active || item.status === active));
   const href = (status?: AgentStatus, search = query) => {
     const values = new URLSearchParams();
     if (status) values.set("status", status);
@@ -47,6 +55,7 @@ export default async function AdminAgentsPage({ searchParams }: {
     if (type) values.set("type", type);
     if (state) values.set("state", state);
     if (showFilters) values.set("filters", "open");
+    if (sorting.current) values.set("sort", sorting.current);
     return values.size ? `/admin/agents?${values}` : "/admin/agents";
   };
   const returnTo = href(active);
@@ -81,6 +90,7 @@ export default async function AdminAgentsPage({ searchParams }: {
           <search className="admin-filter-panel">
             <form method="get" action="/admin/agents" key={returnTo}>
               {active && <input type="hidden" name="status" value={active} />}
+              {sorting.current && <input type="hidden" name="sort" value={sorting.current} />}
               <div className="admin-list-filters admin-enquiry-filters">
                 <label><span className="field-label">Search agents</span>
                   <span className="admin-search-field"><Search size={16} aria-hidden />
@@ -110,12 +120,15 @@ export default async function AdminAgentsPage({ searchParams }: {
           </search>
         </div>
 
+        {visible.length > 0 && <AdminMobileSort sorting={sorting} />}
         {visible.length ? (
           <div className="admin-enquiry-table-wrap" tabIndex={0} role="region" aria-labelledby="agent-inbox">
             <table className="admin-data-table admin-enquiry-table">
               <thead><tr>
-                <th scope="col">Agency</th><th scope="col">Business</th><th scope="col">Received</th>
-                <th scope="col" className="admin-enquiry-status">Status</th>
+                <AdminSortHeader sorting={sorting} column="agency" />
+                <AdminSortHeader sorting={sorting} column="business" />
+                <AdminSortHeader sorting={sorting} column="received" />
+                <AdminSortHeader sorting={sorting} column="status" className="admin-enquiry-status" />
                 <th scope="col" className="admin-request-details-cell"><span className="sr-only">Actions</span></th>
               </tr></thead>
               <tbody>
@@ -146,9 +159,10 @@ export default async function AdminAgentsPage({ searchParams }: {
                       </td>
                       <td className="admin-request-details-cell">
                         <div className="admin-request-row-actions">
-                          <AdminDeleteButton action={deleteAgentAction} id={String(item.id)} fields={{ returnTo }} compact
-                            label={`Delete registration from ${item.agency}`}
-                            confirmText={`Delete the registration from ${item.agency}? This cannot be undone.`} />
+                          <AdminRowMenu label={`Actions for ${item.agency}`} items={[
+                            { label: "Delete", icon: <Trash2 size={15} aria-hidden />, action: deleteAgentAction, fields: { id: String(item.id), returnTo },
+                              confirm: { title: "Delete registration?", description: `Delete the registration from ${item.agency}? This cannot be undone.` } },
+                          ]} />
                         </div>
                       </td>
                     </tr>

@@ -1,3 +1,5 @@
+import { AdminSortHeader } from "@/components/admin/admin-table-sort";
+import { tableSort } from "@/lib/table-sort";
 import Link from "next/link";
 import { AdminListPagination, adminPageNumber } from "@/components/admin/admin-list-pagination";
 import { reportRangeOptions, type ReportId, type ReportRangeValue, type ReportTable } from "@/lib/reports";
@@ -17,6 +19,14 @@ export function exportHref(reportId: ReportId, rangeValue: ReportRangeValue, for
   return `/admin/reports/export?${query}`;
 }
 
+/** Report cells are formatted text, so read amounts and dates back out of them. */
+function sortValue(cell = "") {
+  const number = cell.replace(/[₹,%\s]/g, "").replace(/^–/, "-");
+  if (/^-?\d+(\.\d+)?$/.test(number)) return Number(number);
+  if (/^\d{1,2} \w{3,4} \d{4}$/.test(cell)) return Date.parse(cell.replace("Sept", "Sep"));
+  return cell === "—" ? "" : cell;
+}
+
 export function ReportTableBlock({
   table,
   params,
@@ -26,9 +36,14 @@ export function ReportTableBlock({
   path: string;
   params: Record<string, string | string[] | undefined>;
 }) {
+  const sorting = tableSort({
+    path, params, param: `sort_${table.key}`, pageParam: `page_${table.key}`,
+    columns: Object.fromEntries(table.columns.map((column, index) =>
+      [String(index), { label: column.label, value: (row: string[]) => sortValue(row[index]) }])),
+  });
   const lastPage = Math.max(1, Math.ceil(table.rows.length / pageSize));
   const page = adminPageNumber(params[`page_${table.key}`], lastPage);
-  const visible = table.rows.slice((page - 1) * pageSize, page * pageSize);
+  const visible = sorting.sort(table.rows).slice((page - 1) * pageSize, page * pageSize);
   const filters = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
     if (typeof value === "string" && value && key !== `page_${table.key}` && key !== "page") {
@@ -48,9 +63,8 @@ export function ReportTableBlock({
           <thead>
             <tr className="bg-sand-50/60 text-stone-500">
               {table.columns.map((column, index) => (
-                <th key={`${table.key}-head-${index}`} className={`${th} ${column.align === "right" ? num : ""}`}>
-                  {column.label}
-                </th>
+                <AdminSortHeader key={`${table.key}-head-${index}`} sorting={sorting} column={String(index)}
+                  className={`${th} ${column.align === "right" ? num : ""}`} />
               ))}
             </tr>
           </thead>

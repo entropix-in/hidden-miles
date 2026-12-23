@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD `hide_faqs` tinyint DEFAULT 0 NOT NULL;
